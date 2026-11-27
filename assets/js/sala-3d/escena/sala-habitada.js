@@ -1,0 +1,867 @@
+/* escena/sala-habitada.js
+   ESCENA VIVA: efectos gráficos de la sala
+   Parte de la sala 3D (antes en assets/js/sala-3d.js, líneas 15647–16466).
+   Comparte con otros archivos: Habitada.
+   Usa de otros archivos: esPersonaje, texturaCanvas, sinRaycast, rayoNuevo, pocoMovimiento, CONFIG, ESTA_TACTIL, Museo, Sonido.
+*/
+SalaPartes.parte('escena/sala-habitada', function* (S3D) {
+  'use strict';
+  yield;   /* 1: funciones de este archivo ya disponibles para los demás */
+  var esPersonaje = S3D.esPersonaje, texturaCanvas = S3D.texturaCanvas, sinRaycast = S3D.sinRaycast,
+      rayoNuevo = S3D.rayoNuevo, pocoMovimiento = S3D.pocoMovimiento;
+  yield;   /* 2: funciones de los demás archivos ya enlazadas */
+  var CONFIG = S3D.CONFIG, ESTA_TACTIL = S3D.ESTA_TACTIL, Museo = S3D.Museo, Sonido = S3D.Sonido;
+
+  /* ======================================================================
+     ESCENA VIVA: efectos gráficos de la sala
+     1. Haces de luz de las lámparas (con polvo flotando) según la hora
+     2. Recorrido con linterna (tecla K o el menú)
+     3. Brillo de barniz que se mueve sobre la foto al caminar
+     4. Brillo de la lámpara reflejado en el piso encerado
+     5. Fotos que se enfocan (de borrosas a nítidas) la primera vez que te acercas
+     6. Sello de lacre (Antiguo) / marca de neón (Digital) en las obras vistas
+     7. Profundidad: la foto se mueve un poco dentro del marco al acercarte
+     8. Marcos de neón que se dibujan solos (modo Digital)
+     9. Claqueta de cine al entrar a una sección (ver mostrarRotulo)
+    10. Proyector colgado cerca de las vigas en cada video (antiguo / moderno)
+    11. Telón de terciopelo al entrar (en el bloque de diseño, al final)
+    12. Créditos de "FIN" al conocer todas las obras
+    13. Marquesina "Próxima función" hacia la siguiente sala
+    14. Vida afuera: mariposas, pájaros o luciérnagas según la hora
+    15. Foto del recuerdo (apagada: CONFIG.fotoRecuerdo)
+    Rendimiento: todo usa piezas recicladas (unas pocas a la vez, solo las
+    obras cercanas), texturas dibujadas una sola vez y nada pide dibujar
+    a toda velocidad salvo mientras dura una animación corta.
+    Respeta "Menos movimiento", los niveles de animación y "Quitar adornos".
+    ====================================================================== */
+  /* ======================================================================
+     SALA HABITADA: cinco detalles para que la sala se sienta viva.
+       1. VISITANTES DE OTRA ÉPOCA: seis personas EN 3D hechas con código, con la ropa a color
+          de la época (sólidas en Antiguo; holograma translúcido con velo aqua en Digital), paradas frente a la foto o el video de un
+          Punto_cuadro / Punto_video y mirándola, con su sombra en el piso. Se desvanecen al acercarte, como
+          un recuerdo, y nunca tapan la obra que quieres ver.
+       2. CADA SECCIÓN CON SU VOZ Y SU LUZ: junto a la semblanza suena un "radio de
+          época" (melodía propia de cada sección, con crujido de disco en Antiguo y
+          sintetizador suave en Digital) que se oye al acercarte y del lado donde está;
+          la luz general toma un tono distinto en cada sección.
+       3. TU SOMBRA en el piso, suave, siguiéndote.
+       4. FOCO DE TEATRO: si te quedas unos segundos frente a una obra, lo demás baja
+          un poco y la obra queda como en escenario.
+       5. (El polvo que se arremolina al caminar vive en iniciarAtmosfera.)
+     OPTIMIZACIÓN:
+       · Visitantes: unos cientos de triángulos por persona, sin texturas; una llamada de
+         dibujo por tipo de persona que esté a la vista (las demás no se dibujan) y una
+         para todas las sombras; máximo 4 a la vez (3 en teléfono), solo las cercanas.
+       · Sombra: un plano con una textura de 64 px.
+       · Foco: es una capa de la página (CSS), no le cuesta nada al 3D.
+       · Radio: solo suena el de la sección más cercana y solo si estás cerca;
+         lejos no existe ningún nodo de sonido trabajando.
+       · Nada pide dibujar a toda velocidad si no te mueves (salvo fundidos cortos).
+     Respeta: sonido apagado, "Silenciar sonidos", "Quitar adornos", "Animaciones:
+     pocas / nada", movimiento reducido del sistema y contraste alto.
+     Cada parte se apaga en CONFIG: visitantesEpoca, radioSecciones, luzPorSeccion,
+     sombraVisitante, focoTeatro.
+     ====================================================================== */
+  var Habitada = (function () {
+    var html = document.documentElement;
+    var reduceSis = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var escena = null, raiz = null, jugador = null, listo = false, modo = '';
+    var V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), M1 = new THREE.Matrix4(), Q1 = new THREE.Quaternion(), S1 = new THREE.Vector3();
+    var E1 = new THREE.Euler(0, 0, 0, 'YXZ'), C1 = new THREE.Color();
+    var K = 2;                                  /* escala del museo (alturaOjos / 1.6) */
+    var rayo = null, ABAJO = new THREE.Vector3(0, -1, 0);
+    function activo(nombre) { return CONFIG[nombre] !== false; }
+    function sinAdornos() { return html.classList.contains('a11y-sin-adornos'); }
+    function quieto() { return pocoMovimiento() || reduceSis; }
+    function digital() { return html.getAttribute('data-mode') === 'digital'; }
+    function modelo() { var m = document.getElementById('museo-modelo'); return m && m.getObject3D('mesh'); }
+    /* RAYOS BARATOS: en lugar de probar todo el edificio, solo las piezas originales del modelo
+       (no las grandes piezas "unidas" para dibujar) cuya caja toca el rayo. Las cajas se
+       calculan una vez (y se refrescan cada pocos segundos por si el edificio se reacomodó). */
+    var piezas = null, piezasT = 0, golpes = [], CAJA = new THREE.Vector3();
+    function lasPiezas() {
+      var ahora = performance.now();
+      if (piezas && ahora - piezasT < 8000) return piezas;
+      var o3 = modelo(); if (!o3) return [];
+      piezasT = ahora;
+      var L = [];
+      o3.updateMatrixWorld(true);
+      o3.traverse(function (o) {
+        if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.userData.esUnion || !o.geometry) return;
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        L.push({ m: o, caja: o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld) });
+      });
+      piezas = L;
+      return L;
+    }
+    function golpeValido(h) {
+      var mat = Array.isArray(h.object.material) ? h.object.material[0] : h.object.material;
+      return !(mat && mat.visible === false);
+    }
+    /* altura real del piso bajo un punto (rayo hacia abajo) */
+    function piso(x, z, desde) {
+      var P = lasPiezas(); if (!P.length) return null;
+      rayo = rayo || rayoNuevo(); rayo.layers.enableAll();
+      V1.set(x, desde, z); rayo.set(V1, ABAJO); rayo.near = 0; rayo.far = 12 * K;
+      var mejor = Infinity, y = null;
+      for (var i = 0; i < P.length; i++) {
+        var c = P[i].caja;
+        if (x < c.min.x || x > c.max.x || z < c.min.z || z > c.max.z || c.min.y > desde) continue;
+        golpes.length = 0;
+        try { P[i].m.raycast(rayo, golpes); } catch (e) { continue; }
+        for (var k = 0; k < golpes.length; k++) if (golpes[k].distance < mejor && golpeValido(golpes[k])) { mejor = golpes[k].distance; y = golpes[k].point.y; }
+      }
+      return y;
+    }
+    /* ¿hay muro entre dos puntos (a la altura del pecho)? */
+    function muroEntre(ax, az, bx, bz, y) {
+      /* RENDIMIENTO: si el rayo rápido del edificio (rejilla de triángulos) ya está listo, se usa ese:
+         es decenas de veces más barato que preguntarle a cada pieza del modelo */
+      var RR = S3D.RayoRapido;
+      if (RR && RR.listo && RR.listo()) {
+        var lx = bx - ax, lz = bz - az, LL = Math.hypot(lx, lz); if (LL < 1e-3) return false;
+        var h = RR.lanzar(ax, y, az, lx, 0, lz, LL);
+        if (h !== undefined) return !!h;
+      } else if (RR && RR.preparar) RR.preparar();
+      var P = lasPiezas(); if (!P.length) return true;
+      rayo = rayo || rayoNuevo(); rayo.layers.enableAll();
+      var dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); if (L < 1e-3) return false;
+      V1.set(ax, y, az); V2.set(dx / L, 0, dz / L); rayo.set(V1, V2); rayo.near = 0; rayo.far = L;
+      for (var i = 0; i < P.length; i++) {
+        if (!rayo.ray.intersectBox(P[i].caja, CAJA) || CAJA.distanceTo(V1) > L) continue;
+        golpes.length = 0;
+        try { P[i].m.raycast(rayo, golpes); } catch (e) { continue; }
+        for (var k = 0; k < golpes.length; k++) if (golpes[k].distance <= L && golpeValido(golpes[k])) return true;
+      }
+      return false;
+    }
+    /* Los rayos se hacen en los ratos libres del navegador (entre cuadros), nunca en medio de uno:
+       así medir el piso o un muro no provoca tirones aunque el teléfono sea lento. Uno a la vez. */
+    var ocioCola = [], ocioCorre = false;
+    function enOcio(clave, fn) {
+      if (ocioCola.some(function (q) { return q.clave === clave; })) return;
+      ocioCola.push({ clave: clave, fn: fn });
+      if (ocioCorre) return;
+      ocioCorre = true;
+      var pedir = window.requestIdleCallback ? function (f) { window.requestIdleCallback(f, { timeout: 1200 }); } : function (f) { setTimeout(f, 60); };
+      var uno = function () {
+        var q = ocioCola.shift();
+        if (q) { try { q.fn(); } catch (e) {} }
+        if (ocioCola.length) pedir(uno); else ocioCorre = false;
+      };
+      pedir(uno);
+    }
+    function azar(n) { var x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }
+
+    /* ------------------------------------------------------------------
+       1. VISITANTES DE OTRA ÉPOCA
+       ------------------------------------------------------------------ */
+    var vis = { malla: null, mallas: [], material: null, sombras: null, lugares: null, activos: [], ultX: 1e9, ultZ: 1e9, anima: false };
+    /* ------------------------------------------------------------------
+       PERSONAS EN 3D, hechas con código (sin archivos que descargar).
+       Cada figura se arma con formas suaves (cabeza, torso torneado, hombros, brazos con
+       codo y mano, piernas con rodilla, sombrero, rebozo, bastón…) y se junta en UNA sola
+       geometría. Estilo "escultura de museo" sin cara:
+         · Antiguo: a todo color (manta, rebozo, palma, mezclilla…), sólida, con brillo cálido en la orilla.
+         · Digital: holograma a color con velo aqua, translúcido y limpio (solo se ve su cara exterior, no
+           sus piezas por dentro), orilla de luz y líneas de barrido.
+       Medidas en metros para una persona de ~1.70 m, mirando hacia +Z, pies en y = 0.
+       Cada parte lleva su color (ver PALETAS: piel, ropa, sombrero, cabello, zapatos…),
+       los mismos de la gente de la vida cotidiana; sin texturas, todo va en la geometría.
+       ------------------------------------------------------------------ */
+    var NFIG = 6, MAXV = ESTA_TACTIL ? 3 : 4, SEG = ESTA_TACTIL ? 7 : 10;
+    var TONO = { piel: 'piel', ropa: 'ropa', ropa2: 'ropa2', oscuro: 'oscuro', claro: 'claro' };
+    /* LOS COLORES DE CADA PERSONA (los mismos de la gente de la época: manta, rebozo, palma, mezclilla…).
+       Cada parte nombra su color; lo que no esté en la lista usa el de "ropa". */
+    var PIEL = '#9a6a48', PIEL2 = '#86583a', PELO = '#1d1612', ZAPATO = '#2a1f19', HUARACHE = '#7a5032', PALMA = '#d9c18a', MANTA = '#efe8d8', MANTA2 = '#ddd3bd';
+    var PALETAS = [
+      { piel: PIEL2, ropa: '#4a3b30', ropa2: '#3b3a3f', oscuro: '#2a221d', claro: '#d8cdb4', cabello: PELO, zapato: ZAPATO, sombrero: '#3b302a', cinta: '#7a2f28' },   /* señor de traje */
+      { piel: PIEL, ropa: '#f2ece0', ropa2: '#2f3d5e', oscuro: PELO, claro: '#8a3b30', cabello: PELO, zapato: ZAPATO, liston: '#c0436e' },                             /* señora de rebozo */
+      { piel: PIEL, ropa: MANTA, ropa2: '#3d4a63', oscuro: PELO, claro: MANTA, cabello: PELO, zapato: ZAPATO, sombrero: '#6b5a44', tirantes: '#5a3d27' },             /* niño de tirantes */
+      { piel: PIEL2, ropa: MANTA, ropa2: MANTA2, oscuro: '#5c3c24', claro: '#7a4a3a', cabello: '#b8b1a6', zapato: HUARACHE, sombrero: PALMA, baston: '#5c3c24' },      /* abuelo de jorongo */
+      { piel: PIEL, ropa: '#c46a5a', ropa2: '#b65a4c', oscuro: PELO, claro: '#f3efe4', cabello: PELO, zapato: '#3a2a22', cinto: '#2a211c', bolsa: '#5a3d27' },        /* joven de los 50 */
+      { piel: PIEL2, ropa: MANTA2, ropa2: PALMA, oscuro: PELO, claro: MANTA, cabello: PELO, zapato: HUARACHE, sombrero: PALMA, morral: '#a8863f' }                    /* campesino */
+    ];
+    var CACHE_COL = {};
+    function colorParte(tipo, k) {
+      var P = PALETAS[tipo] || PALETAS[0], hex = P[k] || P.ropa, c = CACHE_COL[hex];
+      if (!c) { var cc = new THREE.Color(hex); c = CACHE_COL[hex] = [cc.r, cc.g, cc.b]; }
+      return c;
+    }
+    function armarFigura(tipo) {
+      var pos = [], nor = [], ton = [], esTipo = tipo, NM = new THREE.Matrix3(), PV = new THREE.Vector3(), NV = new THREE.Vector3();
+      function poner(geo, m, tono) {
+        var g = geo.index ? geo.toNonIndexed() : geo;            /* conserva las normales suaves de cada forma */
+        var p = g.attributes.position, n = g.attributes.normal;
+        NM.getNormalMatrix(m);
+        for (var i = 0; i < p.count; i++) {
+          PV.fromBufferAttribute(p, i).applyMatrix4(m); NV.fromBufferAttribute(n, i).applyMatrix3(NM).normalize();
+          var cp = colorParte(esTipo, tono); pos.push(PV.x, PV.y, PV.z); nor.push(NV.x, NV.y, NV.z); ton.push(cp[0], cp[1], cp[2]);
+        }
+        g.dispose(); if (g !== geo) geo.dispose();
+      }
+      function mat(x, y, z, sx, sy, sz, rx, ry, rz) {
+        return new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, ry || 0, rz || 0)), new THREE.Vector3(sx || 1, sy || 1, sz || 1));
+      }
+      function ovalo(r, x, y, z, sx, sy, sz, tono, rx, ry, rz) {
+        var n = r < 0.03 ? 6 : (r < 0.06 ? Math.max(6, SEG - 3) : SEG);           /* piezas chicas, menos caras */
+        poner(new THREE.SphereGeometry(r, n, Math.max(4, Math.round(n * 0.6))), mat(x, y, z, sx, sy, sz, rx, ry, rz), tono);
+      }
+      /* cápsula de a hasta b */
+      function capsula(r, a, b, tono) {
+        var A = new THREE.Vector3(a[0], a[1], a[2]), B = new THREE.Vector3(b[0], b[1], b[2]), d = B.clone().sub(A), L = d.length();
+        var q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+        poner(new THREE.CapsuleGeometry(r, Math.max(0.001, L), r < 0.02 ? 1 : 2, r < 0.02 ? 5 : SEG - 2), new THREE.Matrix4().compose(A.clone().add(B).multiplyScalar(0.5), q, new THREE.Vector3(1, 1, 1)), tono);
+      }
+      /* tramo que se adelgaza (muslo → rodilla, brazo → muñeca) */
+      function tramo(r1, r2, a, b, tono) {
+        var A = new THREE.Vector3(a[0], a[1], a[2]), B = new THREE.Vector3(b[0], b[1], b[2]), d = B.clone().sub(A), L = d.length();
+        var q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+        poner(new THREE.CylinderGeometry(r2, r1, L, SEG - 1, 1, true), new THREE.Matrix4().compose(A.clone().add(B).multiplyScalar(0.5), q, new THREE.Vector3(1, 1, 1)), tono);
+        if (!tramo.sinTapa) ovalo(r1, a[0], a[1], a[2], 1, 1, 1, tono);
+        ovalo(r2, b[0], b[1], b[2], 1, 1, 1, tono);
+      }
+      /* pieza torneada: perfil [[radio, altura]...]; sz < 1 la aplana de adelante hacia atrás.
+         Si se inclina (rx), gira alrededor de la altura "giro" (no de los pies) */
+      function torno(perfil, sz, tono, dz, rx, giro) {
+        var y0 = giro || 0;
+        var pts = perfil.map(function (p) { return new THREE.Vector2(Math.max(0.0001, p[0]), p[1] - y0); });
+        poner(new THREE.LatheGeometry(pts, SEG + 2), mat(0, y0, dz || 0, 1, 1, sz, rx), tono);
+      }
+      function disco(r, h, x, y, z, tono, rx, rz, r2) { poner(new THREE.CylinderGeometry(r2 || r, r, h, SEG + 8, 1), mat(x, y, z, 1, 1, 1, rx, 0, rz), tono); }
+      function caja(w, h, d, x, y, z, tono, rx, ry) { poner(new THREE.BoxGeometry(w, h, d), mat(x, y, z, 1, 1, 1, rx, ry), tono); }
+
+      /* piezas del cuerpo */
+      function piernas(sep, cadera, grosor, tono, tonoZapato, zapato) {
+        var g = grosor || 1;
+        for (var s = -1; s <= 1; s += 2) {
+          tramo(0.07 * g, 0.054 * g, [s * sep, cadera, 0], [s * sep * 1.04, cadera * 0.54, 0.018], tono);
+          tramo.sinTapa = true;
+          tramo(0.054 * g, 0.042 * g, [s * sep * 1.04, cadera * 0.54, 0.018], [s * sep * 1.08, 0.085, 0], tono);
+          tramo.sinTapa = false;
+          ovalo(0.048, s * sep * 1.08, 0.04, 0.045, 1.05, 0.72, zapato || 2.3, tonoZapato || 'zapato');
+        }
+      }
+      function brazo(s, hombro, codo, mano, tono, rArriba, rAbajo) {
+        ovalo((rArriba || 0.055) * 1.02, hombro[0], hombro[1], hombro[2], 1, 1, 1, tono);
+        tramo.sinTapa = true;
+        tramo(rArriba || 0.055, (rAbajo || 0.046) * 1.04, hombro, codo, tono);
+        tramo((rAbajo || 0.046) * 1.04, (rAbajo || 0.046) * 0.78, codo, mano, tono);
+        tramo.sinTapa = false;
+        var d = new THREE.Vector3(mano[0] - codo[0], mano[1] - codo[1], mano[2] - codo[2]).normalize();
+        ovalo(0.04, mano[0] + d.x * 0.045, mano[1] + d.y * 0.045, mano[2] + d.z * 0.045, 0.8, 1.25, 0.55, TONO.piel);
+      }
+      function cabeza(y, z, inclina, cabello) {
+        capsula(0.044, [0, y - 0.17, (z || 0) * 0.5], [0, y - 0.07, (z || 0) * 0.8], TONO.piel);                /* cuello */
+        ovalo(0.098, 0, y, z || 0, 0.9, 1.1, 1, TONO.piel, inclina || 0);
+        ovalo(0.018, -0.088, y - 0.008, (z || 0) - 0.004, 0.55, 1.2, 1, TONO.piel); ovalo(0.018, 0.088, y - 0.008, (z || 0) - 0.004, 0.55, 1.2, 1, TONO.piel);
+        if (cabello !== false) ovalo(0.101, 0, y + 0.018, (z || 0) - 0.014, 0.91, 1.02, 0.98, 'cabello', (inclina || 0) - 0.25);   /* cabello corto atrás */
+      }
+
+      if (tipo === 0) {              /* señor de traje y sombrero de fieltro, manos atrás */
+        piernas(0.092, 0.9, 1, TONO.ropa2);
+        torno([[0, 0.82], [0.172, 0.83], [0.19, 0.96], [0.188, 1.12], [0.205, 1.3], [0.215, 1.38], [0.19, 1.44], [0.12, 1.48], [0.05, 1.5], [0, 1.5]], 0.6, TONO.ropa);   /* saco */
+        cabeza(1.64);
+        brazo(-1, [-0.2, 1.39, -0.01], [-0.215, 1.13, -0.07], [-0.06, 0.99, -0.15], TONO.ropa);
+        brazo(1, [0.2, 1.39, -0.01], [0.215, 1.13, -0.07], [0.06, 0.99, -0.15], TONO.ropa);
+        disco(0.19, 0.012, 0, 1.722, 0, 'sombrero', 0, 0, 0.188);                            /* ala */
+        torno([[0, 1.72], [0.098, 1.72], [0.095, 1.78], [0.084, 1.82], [0.05, 1.836], [0, 1.83]], 0.9, 'sombrero');   /* copa */
+        disco(0.0985, 0.024, 0, 1.736, 0, 'cinta');                                         /* cinta */
+      } else if (tipo === 1) {       /* señora con rebozo de flecos y trenza */
+        for (var s1 = -1; s1 <= 1; s1 += 2) ovalo(0.045, s1 * 0.075, 0.04, 0.05, 1, 0.7, 1.9, 'zapato');
+        torno([[0, 0.025], [0.3, 0.025], [0.29, 0.12], [0.26, 0.32], [0.21, 0.62], [0.165, 0.88], [0.135, 0.98], [0, 0.99]], 0.82, TONO.ropa2);   /* falda amplia */
+        torno([[0, 0.95], [0.138, 0.96], [0.148, 1.16], [0.165, 1.34], [0.11, 1.44], [0, 1.46]], 0.64, TONO.ropa);
+        torno([[0, 1.0], [0.252, 1.0], [0.272, 1.1], [0.262, 1.26], [0.225, 1.37], [0.15, 1.45], [0.07, 1.49], [0, 1.495]], 0.68, TONO.claro);   /* rebozo */
+        for (var f = -6; f <= 6; f++) { var an = f / 6 * 1.35, rr = 0.262; capsula(0.007, [Math.sin(an) * rr, 1.0, -Math.cos(an) * rr * 0.68], [Math.sin(an) * rr * 1.02, 0.95, -Math.cos(an) * rr * 0.7], TONO.claro); }   /* flecos */
+        brazo(-1, [-0.19, 1.36, 0.02], [-0.22, 1.12, 0.07], [-0.1, 1.05, 0.17], TONO.claro, 0.055, 0.05);   /* brazos bajo el rebozo, al frente */
+        brazo(1, [0.19, 1.36, 0.02], [0.22, 1.12, 0.07], [0.1, 1.05, 0.17], TONO.claro, 0.055, 0.05);
+        cabeza(1.6, 0, 0, false);
+        ovalo(0.104, 0, 1.618, -0.01, 0.94, 1.02, 1.02, 'cabello');                          /* cabello recogido */
+        for (var t = 0; t < 8; t++) ovalo(0.026, (t % 2 ? 0.006 : -0.006), 1.53 - t * 0.052, -0.118 - t * 0.004, 1.15, 1.35, 1, 'cabello');   /* trenza */
+        ovalo(0.026, 0, 1.11, -0.15, 1.6, 0.7, 0.8, 'liston');                               /* listón */
+      } else if (tipo === 2) {       /* niño de tirantes y gorra que señala la foto */
+        piernas(0.068, 0.6, 0.78, TONO.ropa2, TONO.oscuro, 1.9);
+        torno([[0, 0.55], [0.13, 0.56], [0.136, 0.7], [0.14, 0.86], [0.11, 0.92], [0.05, 0.95], [0, 0.95]], 0.66, TONO.ropa);
+        cabeza(1.065, 0.01, -0.28);                                                             /* mira hacia arriba, a la foto */
+        torno([[0, 1.1], [0.098, 1.1], [0.094, 1.14], [0.07, 1.175], [0, 1.185]], 1, 'sombrero', 0.01, -0.28, 1.065);   /* gorra */
+        caja(0.13, 0.012, 0.085, 0, 1.151, 0.078, 'sombrero', -0.28);                           /* visera */
+        brazo(-1, [-0.145, 0.88, 0], [-0.165, 0.7, 0.02], [-0.155, 0.54, 0.04], TONO.ropa, 0.042, 0.036);
+        brazo(1, [0.145, 0.88, 0], [0.18, 1.04, 0.12], [0.2, 1.2, 0.26], TONO.ropa, 0.042, 0.036);   /* señala */
+        capsula(0.012, [-0.075, 0.58, -0.088], [-0.072, 0.9, -0.08], 'tirantes'); capsula(0.012, [0.075, 0.58, -0.088], [0.072, 0.9, -0.08], 'tirantes');   /* tirantes */
+      } else if (tipo === 3) {       /* abuelo con sombrero de palma y bastón, un poco encorvado */
+        piernas(0.09, 0.86, 1, TONO.ropa2);
+        torno([[0, 0.8], [0.17, 0.81], [0.185, 1.0], [0.198, 1.2], [0.205, 1.32], [0.16, 1.41], [0.07, 1.46], [0, 1.47]], 0.64, TONO.ropa, 0, 0.14, 0.82);   /* espalda encorvada */
+        torno([[0, 1.02], [0.226, 1.02], [0.24, 1.16], [0.228, 1.3], [0.165, 1.4], [0.06, 1.45], [0, 1.45]], 0.7, TONO.claro, 0, 0.14, 0.82);   /* jorongo */
+        cabeza(1.555, 0.12, 0.06);
+        disco(0.27, 0.014, 0, 1.655, 0.12, 'sombrero', 0.12, 0, 0.265);                          /* ala ancha de palma */
+        torno([[0, 1.655], [0.1, 1.655], [0.09, 1.72], [0.06, 1.77], [0, 1.785]], 1, 'sombrero', 0.12, 0.12, 1.655);
+        brazo(-1, [-0.2, 1.31, 0.06], [-0.225, 1.06, 0.08], [-0.21, 0.84, 0.11], TONO.claro);
+        brazo(1, [0.2, 1.31, 0.06], [0.245, 1.08, 0.13], [0.255, 0.9, 0.21], TONO.claro);
+        capsula(0.015, [0.262, 0.92, 0.24], [0.29, 0.02, 0.28], 'baston');                 /* bastón */
+        capsula(0.02, [0.24, 0.94, 0.235], [0.3, 0.94, 0.245], 'baston');
+      } else if (tipo === 4) {       /* joven de vestido de los 50, peinado de ondas y bolsa */
+        for (var s4 = -1; s4 <= 1; s4 += 2) {
+          tramo(0.05, 0.036, [s4 * 0.07, 0.6, 0], [s4 * 0.074, 0.09, 0.005], TONO.piel);
+          ovalo(0.042, s4 * 0.075, 0.035, 0.04, 1, 0.75, 1.9, 'zapato');
+        }
+        torno([[0, 0.48], [0.31, 0.48], [0.3, 0.53], [0.27, 0.64], [0.2, 0.83], [0.135, 0.97], [0, 0.98]], 0.8, TONO.ropa2);   /* falda acampanada */
+        torno([[0, 0.95], [0.122, 0.96], [0.13, 1.08], [0.155, 1.3], [0.15, 1.38], [0.1, 1.44], [0, 1.45]], 0.62, TONO.ropa);
+        disco(0.128, 0.03, 0, 0.975, 0, 'cinto');                                          /* cinturón */
+        cabeza(1.58, 0, 0, false);
+        ovalo(0.108, 0, 1.6, -0.012, 0.98, 1.0, 1.0, 'cabello');
+        ovalo(0.058, -0.082, 1.525, -0.03, 1, 0.85, 1, 'cabello'); ovalo(0.058, 0.082, 1.525, -0.03, 1, 0.85, 1, 'cabello'); ovalo(0.068, 0, 1.51, -0.065, 1.35, 0.8, 1, 'cabello');   /* ondas */
+        brazo(-1, [-0.165, 1.37, 0], [-0.19, 1.12, 0.01], [-0.18, 0.91, 0.04], TONO.ropa, 0.044, 0.038);
+        brazo(1, [0.165, 1.37, 0], [0.2, 1.16, 0.05], [0.13, 1.07, 0.15], TONO.ropa, 0.044, 0.038);
+        caja(0.17, 0.12, 0.065, 0.225, 1.04, 0.09, 'bolsa', 0, 0.3);                       /* bolsa en el brazo */
+        capsula(0.008, [0.17, 1.12, 0.06], [0.26, 1.13, 0.11], 'bolsa');
+      } else {                       /* campesino con sombrero ancho, camisa de manta y morral */
+        piernas(0.094, 0.9, 1, TONO.ropa, TONO.oscuro, 1.9);
+        torno([[0, 0.82], [0.172, 0.83], [0.186, 1.0], [0.198, 1.2], [0.21, 1.34], [0.19, 1.43], [0.12, 1.48], [0.05, 1.5], [0, 1.5]], 0.6, TONO.claro);
+        cabeza(1.64);
+        brazo(-1, [-0.2, 1.39, 0], [-0.222, 1.12, 0.01], [-0.212, 0.88, 0.05], TONO.claro);
+        brazo(1, [0.2, 1.39, 0], [0.222, 1.12, 0.01], [0.212, 0.88, 0.05], TONO.claro);
+        disco(0.3, 0.014, 0, 1.726, 0, 'sombrero', -0.05, 0, 0.296);                          /* sombrero ancho */
+        torno([[0, 1.72], [0.1, 1.72], [0.092, 1.8], [0.07, 1.87], [0.03, 1.9], [0, 1.9]], 1, 'sombrero');
+        caja(0.2, 0.18, 0.07, 0.21, 0.92, -0.06, 'morral', 0, 0.15);                        /* morral */
+        capsula(0.011, [-0.17, 1.42, -0.105], [0.22, 1.0, -0.105], 'morral');               /* correa cruzada */
+      }
+      var g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+      g.setAttribute('aCol', new THREE.Float32BufferAttribute(ton, 3));
+      g.computeBoundingSphere();
+      return g;
+    }
+    /* Un solo material para las 6 figuras (un solo programa en la tarjeta de video).
+       Por persona: r del color de instancia = transparencia. */
+    var uniVis = { uOrilla: { value: new THREE.Color() }, uFuerza: { value: 0.5 }, uLuzPropia: { value: 0.15 }, uDig: { value: 0 } };
+    function colorearVisitantes() {
+      var dig = digital();
+      uniVis.uOrilla.value.set(dig ? '#c8fff8' : '#ffd99a');
+      uniVis.uFuerza.value = dig ? 1.0 : 0.3;
+      uniVis.uLuzPropia.value = dig ? 0.45 : 0.12;
+      uniVis.uDig.value = dig ? 1 : 0;
+      /* los colores de la ropa vienen de cada figura: Antiguo los deja tal cual (un poco cálidos, como foto
+         iluminada a mano); Digital les pone un velo aqua de holograma, sin perder el color */
+      if (vis.material) vis.material.color.set(dig ? '#b8f2ea' : '#fff6ea');
+    }
+    function materialVisitantes() {
+      var m = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, depthWrite: true });
+      m.onBeforeCompile = function (sh) {
+        Object.keys(uniVis).forEach(function (k) { sh.uniforms[k] = uniVis[k]; });
+        sh.vertexShader = 'attribute vec3 aCol;\nvarying vec3 vCol;\nvarying float vAlfa;\nvarying float vAltura;\nvarying vec3 vNormalV;\n' + sh.vertexShader
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\n vCol = aCol;\n vAltura = position.y;\n#ifdef USE_INSTANCING_COLOR\n vAlfa = instanceColor.r;\n#else\n vAlfa = 1.0;\n#endif')
+          .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\n vNormalV = normalize(transformedNormal);');
+        sh.fragmentShader = 'uniform vec3 uOrilla;\nuniform float uFuerza;\nuniform float uLuzPropia;\nuniform float uDig;\nvarying vec3 vCol;\nvarying float vAlfa;\nvarying float vAltura;\nvarying vec3 vNormalV;\n' + sh.fragmentShader
+          .replace('#include <color_fragment>', 'diffuseColor.rgb *= vCol;')
+          .replace('#include <opaque_fragment>',
+            ' float orilla = pow(1.0 - abs(dot(normalize(vNormalV), normalize(vViewPosition))), 2.0);\n' +
+            ' float pies = smoothstep(0.0, 0.45, vAltura);\n' +                                   /* hacia los pies se apaga un poco */
+            ' outgoingLight += diffuseColor.rgb * uLuzPropia + uOrilla * orilla * uFuerza;\n' +
+            ' outgoingLight *= mix(0.72, 1.0, pies);\n' +
+            ' float barrido = mix(1.0, 0.7 + 0.3 * step(0.5, fract(gl_FragCoord.y * 0.25)), uDig);\n' +
+            ' float grano = mix(0.93 + 0.07 * fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453), 1.0, uDig);\n' +
+            ' outgoingLight *= grano;\n' +
+            ' diffuseColor.a = vAlfa * barrido * mix(1.0, (0.4 + 0.6 * orilla) * mix(0.55, 1.0, pies), uDig);\n' +
+            '#include <opaque_fragment>');
+      };
+      m.customProgramCacheKey = function () { return 'mm-visitantes-3d-color'; };
+      return m;
+    }
+    /* Pasada previa SOLO de profundidad (no pinta nada): así de cada figura se ve únicamente
+       su superficie de afuera, sin brazos ni piernas "por dentro" cuando es translúcida. */
+    function materialProfundidad() {
+      var m = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true });
+      return m;
+    }
+    function crearMallaVisitantes() {
+      colorearVisitantes();
+      vis.material = materialVisitantes();
+      colorearVisitantes();
+      vis.mallas = []; vis.profundas = [];
+      var prof = materialProfundidad();
+      for (var f = 0; f < NFIG; f++) {
+        var geo = armarFigura(f);
+        var malla = new THREE.InstancedMesh(geo, vis.material, MAXV);
+        malla.frustumCulled = false; malla.renderOrder = 3; sinRaycast(malla);
+        malla.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        for (var i = 0; i < MAXV; i++) malla.setColorAt(i, C1.setRGB(0, 0, 0));
+        malla.count = 0; malla.visible = false;                /* sin nadie de este tipo: no se dibuja */
+        /* su "molde" de profundidad: misma figura y mismas posiciones (comparten la lista de matrices) */
+        var molde = new THREE.InstancedMesh(geo, prof, MAXV);
+        molde.instanceMatrix = malla.instanceMatrix;
+        molde.frustumCulled = false; molde.renderOrder = 2; sinRaycast(molde);
+        molde.count = 0; molde.visible = false;
+        raiz.add(molde); raiz.add(malla);
+        vis.mallas.push(malla); vis.profundas.push(molde);
+      }
+      vis.malla = vis.mallas[0];
+      /* sombra suave de cada visitante en el piso (otra sola llamada de dibujo para todas) */
+      var cs = document.createElement('canvas'); cs.width = cs.height = 64;
+      var cc = cs.getContext('2d'), gs = cc.createRadialGradient(32, 32, 1, 32, 32, 31);
+      gs.addColorStop(0, 'rgba(0,0,0,0.7)'); gs.addColorStop(0.5, 'rgba(0,0,0,0.35)'); gs.addColorStop(1, 'rgba(0,0,0,0)');
+      cc.fillStyle = gs; cc.fillRect(0, 0, 64, 64);
+      var geoS = new THREE.PlaneGeometry(1, 1); geoS.rotateX(-Math.PI / 2);
+      var ms = new THREE.MeshBasicMaterial({ map: texturaCanvas(cs), transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+      ms.onBeforeCompile = function (sh) {
+        sh.vertexShader = 'varying float vAlfa;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING_COLOR\n vAlfa = instanceColor.r;\n#else\n vAlfa = 1.0;\n#endif');
+        sh.fragmentShader = 'varying float vAlfa;\n' + sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.a *= vAlfa;');
+      };
+      ms.customProgramCacheKey = function () { return 'mm-visitantes-sombra'; };
+      var sombras = new THREE.InstancedMesh(geoS, ms, MAXV);
+      sombras.frustumCulled = false; sombras.renderOrder = 1; sinRaycast(sombras);
+      sombras.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      for (var j = 0; j < MAXV; j++) { M1.makeScale(0, 0, 0); sombras.setMatrixAt(j, M1); sombras.setColorAt(j, C1.setRGB(0, 0, 0)); }
+      sombras.instanceMatrix.needsUpdate = true; sombras.instanceColor.needsUpdate = true;
+      raiz.add(sombras);
+      vis.sombras = sombras;
+    }
+    /* Lugares posibles: 1 o 2 por sección, frente a fotos y videos (Punto_cuadro / Punto_video);
+       la semblanza se deja libre (ahí está el radio y es a donde llevan las huellas) */
+    function lugaresVisitantes() {
+      var nObras = (Museo.obras || []).length;
+      if (vis.lugares && vis.lugaresN === nObras) return vis.lugares;
+      var porSec = {}, lista = [];
+      (Museo.obras || []).forEach(function (el, i) {
+        if (!el || !el.__obra || !el.object3D) return;
+        var s = el.__obra.seccion || 1;
+        (porSec[s] = porSec[s] || []).push({ el: el, i: i, retrato: el.__obra.tipoPunto === 'personaje' || esPersonaje(el.__obra.item) });
+      });
+      Object.keys(porSec).forEach(function (s) {
+        var obras = porSec[s].filter(function (o) { return !o.retrato; });
+        if (!obras.length) obras = porSec[s];
+        var cuantos = obras.length >= 4 ? 2 : 1;
+        for (var q = 0; q < cuantos; q++) {
+          var o = obras[Math.floor(azar(+s * 7 + q * 13) * obras.length)];
+          if (lista.some(function (l) { return l.el === o.el; })) continue;
+          lista.push({ n: lista.length, el: o.el, fig: (lista.length + (+s) * 3) % NFIG, lado: azar(o.i + 0.5) - 0.5, ok: null, x: 0, z: 0, y: 0, yaw0: 0, a: 0, meta: 0, slot: -1 });
+        }
+      });
+      vis.lugares = lista; vis.lugaresN = nObras;
+      return lista;
+    }
+    /* La primera vez que hace falta: dónde se para (frente a la obra, un poco de lado) y si cabe ahí */
+    function asentar(L, ojos, suelo) {
+      if (L.ok !== null) return L.ok;
+      if (!L.pidiendo) { L.pidiendo = true; enOcio('lugar' + L.n, function () { medirLugar(L, ojos, suelo); }); }
+      return false;
+    }
+    function medirLugar(L, ojos, suelo) {
+      var o = L.el.object3D;
+      o.getWorldPosition(V1); var ox = V1.x, oz = V1.z, oy = V1.y;
+      o.getWorldDirection(V2); V2.y = 0; if (V2.lengthSq() < 1e-4) { L.ok = false; return false; }
+      V2.normalize();
+      /* parado frente a la foto, a la distancia a la que uno la miraría, apenas corrido a un lado */
+      var frente = (L.fig === 2 ? 1.25 : 1.55) * K, lado = 0.85 * K * L.lado;
+      L.x = ox + V2.x * frente - V2.z * lado; L.z = oz + V2.z * frente + V2.x * lado;
+      L.yaw0 = Math.atan2(L.x - ox, L.z - oz);           /* de espaldas al cuarto y con la vista puesta en el centro de la foto */
+      var y = piso(L.x, L.z, ojos);                      /* desde la altura de los ojos (debajo del techo y las lámparas) */
+      if (y == null || Math.abs(y - suelo) > 0.6 * K) { L.ok = false; return false; }   /* mismo piso que tú */
+      L.y = y + 0.01;
+      L.ok = !muroEntre(ox + V2.x * 0.2 * K, oz + V2.z * 0.2 * K, L.x, L.z, y + 1.1 * K);   /* no detrás de un muro */
+      return L.ok;
+    }
+    function alfaPorDistancia(d) {
+      var cerca0 = 1.3 * K, cerca1 = 2.6 * K, lejos1 = 13 * K, lejos0 = 16 * K;   /* al acercarte a ver la foto ya se fueron */
+      if (d <= cerca0 || d >= lejos0) return 0;
+      if (d < cerca1) return (d - cerca0) / (cerca1 - cerca0);
+      if (d > lejos1) return 1 - (d - lejos1) / (lejos0 - lejos1);
+      return 1;
+    }
+    function revisarVisitantes(pj) {
+      if (!vis.malla) return;
+      var apagado = !activo('visitantesEpoca') || sinAdornos() || Museo.enPortada;
+      var L = lugaresVisitantes(), cand = [];
+      if (!apagado) for (var i = 0; i < L.length; i++) {
+        var l = L[i], el = l.el;
+        if (!el.object3D.visible || el.__fuera) { l.meta = 0; continue; }
+        if (sombraY == null || !asentar(l, pj.y, sombraY)) continue;
+        var d = Math.hypot(l.x - pj.x, l.z - pj.z);
+        l.meta = alfaPorDistancia(d) * (digital() ? 0.75 : 1)    /* Antiguo: escultura sólida; Digital: holograma */ * (html.classList.contains('a11y-contraste-alto') ? 0.6 : 1);
+        l.d = d;
+        if (l.meta > 0 || l.a > 0.01) cand.push(l);
+      }
+      else L.forEach(function (l) { l.meta = 0; });
+      /* solo las más cercanas ocupan un lugar */
+      cand.sort(function (a, b) { return a.d - b.d; });
+      var usados = {};
+      cand.slice(0, MAXV).forEach(function (l) { if (l.slot >= 0) usados[l.slot] = l; });
+      cand.slice(0, MAXV).forEach(function (l) {
+        if (l.slot >= 0) return;
+        for (var s = 0; s < MAXV; s++) if (!usados[s]) { l.slot = s; usados[s] = l; l.a = 0; break; }
+      });
+      L.forEach(function (l) { if (l.slot >= 0 && usados[l.slot] !== l) { l.slot = -1; l.a = 0; } });
+      vis.activos = L.filter(function (l) { return l.slot >= 0; });
+      vis.anima = true;
+    }
+    function cuadroVisitantes(pj, dt, movido) {
+      if (!vis.mallas.length || !vis.anima) return false;        /* quietos: no se recalcula nada aunque camines */
+      var sigue = false, esc = 1.62 * K * 1.05 / 1.7, cuenta = [0, 0, 0, 0, 0, 0], tenue = [], ns = 0, dig = digital();
+      vis.activos.forEach(function (l) {
+        var paso = quieto() ? 1 : Math.min(1, dt / 600);
+        var a = l.a + (l.meta - l.a) * paso;
+        if (Math.abs(a - l.meta) < 0.004) a = l.meta; else sigue = true;
+        l.a = a;
+        if (a <= 0.003) return;
+        /* de frente a la foto (de espaldas al cuarto), en 3D: se ve bien desde cualquier lado */
+        var m = vis.mallas[l.fig], i = cuenta[l.fig]++;
+        if (a < 0.995) tenue[l.fig] = true;
+        E1.set(0, l.yaw0 + Math.PI, 0); Q1.setFromEuler(E1); V1.set(l.x, l.y, l.z); S1.set(esc, esc, esc);
+        M1.compose(V1, Q1, S1); m.setMatrixAt(i, M1); m.setColorAt(i, C1.setRGB(a, 0, 0));
+        if (vis.sombras) {
+          E1.set(0, l.yaw0, 0); Q1.setFromEuler(E1); V1.set(l.x, l.y + 0.004, l.z); S1.set(1.0 * K, 1, 0.62 * K);
+          M1.compose(V1, Q1, S1); vis.sombras.setMatrixAt(ns, M1);
+          vis.sombras.setColorAt(ns, C1.setRGB(a * (dig ? 0.45 : 0.65), 0, 0)); ns++;
+        }
+      });
+      vis.mallas.forEach(function (m, f) {
+        m.count = cuenta[f]; m.visible = cuenta[f] > 0;
+        var molde = vis.profundas[f]; if (molde) { molde.count = cuenta[f]; molde.visible = m.visible && (dig || !!tenue[f]); }   /* el molde solo hace falta si se ve a través (holograma o mientras aparece) */
+        if (m.visible) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+      });
+      if (vis.sombras) {
+        vis.sombras.count = ns; vis.sombras.visible = ns > 0;
+        if (ns) { vis.sombras.instanceMatrix.needsUpdate = true; vis.sombras.instanceColor.needsUpdate = true; }
+      }
+      vis.anima = sigue;
+      return sigue;
+    }
+
+    /* ------------------------------------------------------------------
+       2. CADA SECCIÓN CON SU VOZ (radio de época) Y SU LUZ
+       ------------------------------------------------------------------ */
+    var secs = null, secActual = null, tinte = { luz: null, base: null, meta: null, k: 1 };
+    var TINTES_A = ['#fff0d2', '#ffe2c8', '#f3eedc', '#ffe6b4', '#f8e2d4', '#fbe9c4'];
+    var TINTES_D = ['#d4f4ff', '#dae2ff', '#d2fff2', '#e4dcff', '#d4eaff', '#dcfff9'];
+    function secciones() {
+      if (secs && secs.n === (Museo.obras || []).length) return secs.lista;
+      var m = {}, lista = [];
+      (Museo.obras || []).forEach(function (el) {
+        if (!el || !el.__obra || !el.object3D) return;
+        var n = el.__obra.seccion || 1, s = m[n];
+        if (!s) { s = m[n] = { num: n, obras: [], voz: null }; lista.push(s); }
+        el.object3D.getWorldPosition(V1);
+        s.obras.push({ x: V1.x, z: V1.z, el: el });
+        if (!s.voz && (el.__obra.tipoPunto === 'personaje' || esPersonaje(el.__obra.item))) s.voz = { x: V1.x, z: V1.z, el: el };
+      });
+      lista.forEach(function (s) { if (!s.voz) s.voz = s.obras[0]; });
+      lista.sort(function (a, b) { return a.num - b.num; });
+      secs = { n: (Museo.obras || []).length, lista: lista };
+      return lista;
+    }
+    /* en qué sección estás: la de la obra más cercana (con margen para no parpadear en la orilla) */
+    function seccionDe(pj) {
+      var L = secciones(), mejor = null, md = Infinity;
+      L.forEach(function (s) { s.obras.forEach(function (o) { var d = Math.hypot(o.x - pj.x, o.z - pj.z); if (d < md) { md = d; mejor = s; } }); });
+      if (md > 7.5 * K) return null;
+      if (secActual && mejor !== secActual && md > 3.2 * K) return secActual;
+      return mejor;
+    }
+    function revisarLuz(sec) {
+      if (!tinte.luz) {
+        escena.object3D.traverse(function (o) { if (!tinte.luz && (o.isAmbientLight || o.isHemisphereLight)) tinte.luz = o; });
+        if (!tinte.luz) return;
+        tinte.base = tinte.luz.color.clone(); tinte.meta = tinte.base.clone(); tinte.desde = tinte.base.clone();
+      }
+      var meta = tinte.base.clone();
+      if (sec && activo('luzPorSeccion') && !html.classList.contains('a11y-contraste-alto')) {
+        var T = digital() ? TINTES_D : TINTES_A;
+        meta.multiply(C1.set(T[(sec.num - 1) % T.length]));
+      }
+      if (!meta.equals(tinte.meta)) { tinte.meta = meta; tinte.desde = tinte.luz.color.clone(); tinte.k = 0; }
+    }
+    function cuadroLuz(dt) {
+      if (!tinte.luz || tinte.k >= 1) return false;
+      tinte.k = quieto() ? 1 : Math.min(1, tinte.k + dt / 1400);
+      var e = tinte.k * tinte.k * (3 - 2 * tinte.k);
+      tinte.luz.color.copy(tinte.desde).lerp(tinte.meta, e);
+      return tinte.k < 1;
+    }
+
+    /* Radio de época: un solo aparato de sonido, que se "muda" a la sección más cercana */
+    var radio = { nodo: null, sec: null, prog: null, sig: 0, nota: 0, crujido: null, vol: 0, tMuro: 0, muro: false, muroSec: null, muroK: 1, muroVotos: 0 };
+    function melodia(num, dig) {
+      /* escala pentatónica; cada sección arma su frase con su número (siempre la misma) */
+      var base = dig ? [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33] : [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25];
+      var compas = dig ? 4 : 3, bpm = (dig ? 84 : 96) + (num * 7) % 18, frase = [];
+      var h = num * 31.7, nota = 3;
+      for (var i = 0; i < compas * 4; i++) {
+        var r = azar(h + i * 1.37);
+        nota = Math.max(0, Math.min(base.length - 1, nota + (r < 0.35 ? -1 : r < 0.7 ? 1 : r < 0.85 ? 2 : -2)));
+        frase.push(azar(h + i * 5.1) < (dig ? 0.12 : 0.18) ? 0 : base[nota]);          /* 0 = silencio */
+      }
+      return { frase: frase, compas: compas, beat: 60 / bpm, bajo: base[0] / 2, dig: dig };
+    }
+    function armarRadio(n) {
+      if (radio.nodo) return radio.nodo;
+      var ctx = n.ctx, entrada = ctx.createGain(), filtro = ctx.createBiquadFilter(), salida = ctx.createGain(), pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      filtro.type = 'bandpass'; filtro.frequency.value = 1300; filtro.Q.value = 0.6;
+      salida.gain.value = 0;
+      entrada.connect(filtro);
+      if (pan) { filtro.connect(pan); pan.connect(salida); } else filtro.connect(salida);
+      salida.connect(n.musica || n.destino);                               /* canal de música del administrador */
+      if (n.eco) { var ge = ctx.createGain(); ge.gain.value = 0.25; salida.connect(ge); ge.connect(n.eco); }
+      radio.nodo = { ctx: ctx, entrada: entrada, filtro: filtro, salida: salida, pan: pan, ruido: n.ruido };
+      return radio.nodo;
+    }
+    function crujidoOn(r, si) {
+      var cuanto = CONFIG.volumenEstatica == null ? 0.3 : Math.max(0, +CONFIG.volumenEstatica || 0);
+      if (si && !cuanto) si = false;                 /* volumen 0: sin estática */
+      if (si && !radio.crujido && r.ruido) {
+        var src = r.ctx.createBufferSource(); src.buffer = r.ruido; src.loop = true;
+        var hp = r.ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2600;
+        var g = r.ctx.createGain(); g.gain.value = 0.18 * cuanto;
+        src.connect(hp); hp.connect(g); g.connect(r.entrada); src.start();
+        radio.crujido = src;
+      } else if (!si && radio.crujido) { try { radio.crujido.stop(); } catch (e) {} radio.crujido = null; }
+    }
+    function tocarNota(r, t, f, dur, vol, dig) {
+      var ctx = r.ctx, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = dig ? 'sine' : 'triangle'; o.frequency.setValueAtTime(f, t);
+      if (!dig) { o.frequency.setValueAtTime(f * 1.004, t + dur * 0.4); }         /* el disco "llora" un poquito */
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + (dig ? 0.08 : 0.015));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur * (dig ? 1.6 : 1.1));
+      o.connect(g); g.connect(r.entrada); o.start(t); o.stop(t + dur * (dig ? 1.7 : 1.2));
+      if (dig) {                                                                   /* una octava arriba, muy suave: brillo del sintetizador */
+        var o2 = ctx.createOscillator(), g2 = ctx.createGain(); o2.type = 'sine'; o2.frequency.value = f * 2;
+        g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(vol * 0.25, t + 0.1); g2.gain.exponentialRampToValueAtTime(0.0001, t + dur * 1.4);
+        o2.connect(g2); g2.connect(r.entrada); o2.start(t); o2.stop(t + dur * 1.5);
+      }
+    }
+    /* se programan las notas de los próximos 0.6 s; solo corre mientras el radio se oye */
+    function programar() {
+      var r = radio.nodo; if (!r || !radio.prog) return;
+      var ctx = r.ctx, m = radio.prog, hasta = ctx.currentTime + 0.6;
+      if (radio.sig < ctx.currentTime) radio.sig = ctx.currentTime + 0.05;
+      while (radio.sig < hasta) {
+        var i = radio.nota % m.frase.length, f = m.frase[i];
+        if (f) tocarNota(r, radio.sig, f, m.beat * 0.95, m.dig ? 0.05 : 0.07, m.dig);
+        if (i % m.compas === 0) tocarNota(r, radio.sig, m.bajo * (i % (m.compas * 2) === 0 ? 1 : 1.5), m.beat * 1.6, m.dig ? 0.035 : 0.045, m.dig);
+        radio.nota++; radio.sig += m.beat;
+      }
+    }
+    var reloj = null;
+    function revisarRadio(pj) {
+      var n = Sonido.nucleo ? Sonido.nucleo() : null;
+      var L = secciones(), cerca = null, dc = Infinity;
+      /* (antes se callaba al abrir una ficha; ahora solo baja: el administrador de audio lo agacha si la ficha tiene voz o video) */
+      if (n && activo('radioSecciones') && !Museo.enPortada) L.forEach(function (s) {
+        var d = Math.hypot(s.voz.x - pj.x, s.voz.z - pj.z);
+        if (d < dc) { dc = d; cerca = s; }
+      });
+      var oye = cerca ? Math.max(0, Math.min(1, 1 - (dc - 2.5 * K) / (5 * K))) : 0;
+      /* SONIDO SIEMPRE: el radio de la sección más cercana nunca se calla del todo; lejos queda bajito */
+      var pisoR = CONFIG.pisoRadio == null ? 0.3 : Math.max(0, Math.min(1, +CONFIG.pisoRadio || 0));
+      if (cerca && pisoR) oye = Math.max(oye, Math.sqrt(pisoR));
+      if (cerca && Museo.abierto) oye *= 0.6;
+      if (oye > 0) {                              /* detrás de un muro se oye apagado (se revisa como mucho 1 vez por segundo) */
+        var ahora = performance.now();
+        if (ahora - radio.tMuro > 1000 || radio.muroSec !== cerca) {
+          if (radio.muroSec !== cerca) radio.muroVotos = 0;
+          radio.tMuro = ahora; radio.muroSec = cerca;
+          var ax = pj.x, az = pj.z, ay = pj.y + 1.4 * K, sc = cerca;
+          enOcio('muro', function () {
+            if (radio.muroSec !== sc) return;
+            /* SIN CORTES: antes UN solo rayo decidía; entre columnas y arcos a veces chocaba y a veces no, y la música
+               se iba y volvía. Ahora son tres rayos (centro y a los lados) y manda la mayoría; además el cambio
+               se confirma en dos revisiones seguidas antes de aplicarse */
+            var lx = sc.voz.x - ax, lz = sc.voz.z - az, L = Math.hypot(lx, lz) || 1, nx = -lz / L * 0.6 * K, nz = lx / L * 0.6 * K, golpes = 0;
+            if (muroEntre(ax, az, sc.voz.x, sc.voz.z, ay)) golpes++;
+            if (muroEntre(ax + nx, az + nz, sc.voz.x + nx, sc.voz.z + nz, ay)) golpes++;
+            if (muroEntre(ax - nx, az - nz, sc.voz.x - nx, sc.voz.z - nz, ay)) golpes++;
+            var hay = golpes >= 2;
+            if (hay === radio.muro) { radio.muroVotos = 0; return; }
+            if (++radio.muroVotos >= 2) { radio.muro = hay; radio.muroVotos = 0; }
+          });
+        }
+        /* el muro apaga un poco (no a un tercio) y el cambio es gradual, nunca de golpe */
+        var metaMuro = radio.muro ? 0.6 : 1;
+        radio.muroK += (metaMuro - radio.muroK) * 0.35;
+        oye *= radio.muroK;
+        if (cerca && pisoR) oye = Math.max(oye, Math.sqrt(pisoR) * 0.8);   /* el piso de "sonido siempre" se respeta también tras un muro */
+      }
+      if (!n) {                                   /* sonido apagado: el radio se calla y deja de programar notas */
+        if (reloj) { clearInterval(reloj); reloj = null; radio.prog = null; radio.sec = null; }
+        if (radio.nodo) { radio.nodo.salida.gain.value = 0; crujidoOn(radio.nodo, false); }
+        return;
+      }
+      if (!radio.nodo && oye <= 0) return;
+      var r = armarRadio(n);
+      var volM = CONFIG.volumenMusica == null ? 2.2 : Math.max(0, +CONFIG.volumenMusica || 0);   /* la música se oía muy bajita */
+      var t = r.ctx.currentTime, vol = oye * oye * 0.9 * volM;
+      /* de qué lado está (izquierda / derecha según hacia dónde miras) */
+      if (r.pan && cerca && Museo.escena && Museo.escena.camera) {
+        Museo.escena.camera.getWorldDirection(V1);
+        var dx = cerca.voz.x - pj.x, dz = cerca.voz.z - pj.z, L2 = Math.hypot(dx, dz) || 1;
+        var lado = (V1.z * dx - V1.x * dz) / L2;                                   /* producto cruz: + derecha */
+        r.pan.pan.setTargetAtTime(Math.max(-0.8, Math.min(0.8, -lado * 0.8)), t, 0.25);
+      }
+      r.salida.gain.setTargetAtTime(vol, t, 0.5);
+      Museo.__radioOye = oye;                   /* el sonido de la sección baja cuando el radio está cerca */
+      var dig = digital();
+      if (oye > 0 && cerca) {
+        if (radio.sec !== cerca || radio.modo !== dig) {
+          radio.sec = cerca; radio.modo = dig; radio.prog = melodia(cerca.num, dig); radio.nota = 0;
+          r.filtro.type = dig ? 'lowpass' : 'bandpass'; r.filtro.frequency.setTargetAtTime(dig ? 1900 : 1300, t, 0.1);
+        }
+        crujidoOn(r, !dig);
+        if (!reloj) { programar(); reloj = setInterval(programar, 200); }
+      } else if (reloj) {
+        /* ya no se oye: se apaga todo (ningún nodo trabajando de lejos) */
+        clearInterval(reloj); reloj = null; radio.prog = null; radio.sec = null;
+        setTimeout(function () { if (!reloj) crujidoOn(r, false); }, 1500);
+      }
+    }
+
+    /* ------------------------------------------------------------------
+       3. TU SOMBRA
+       ------------------------------------------------------------------ */
+    var sombra = null, sombraY = null, pisos = new Map();
+    function crearSombra() {
+      var cv = document.createElement('canvas'); cv.width = cv.height = 64;
+      var c = cv.getContext('2d'), g = c.createRadialGradient(32, 32, 2, 32, 32, 31);
+      g.addColorStop(0, 'rgba(0,0,0,0.75)'); g.addColorStop(0.45, 'rgba(0,0,0,0.42)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = g; c.fillRect(0, 0, 64, 64);
+      var geo = new THREE.PlaneGeometry(1, 1); geo.rotateX(-Math.PI / 2);
+      sombra = sinRaycast(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: texturaCanvas(cv), transparent: true, depthWrite: false, toneMapped: false, opacity: 0.38,
+        polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })));
+      sombra.renderOrder = 1; sombra.frustumCulled = false; sombra.visible = false; sombra.tRayo = 0;
+      sombra.scale.set(1.25 * K, 1, 1.05 * K);
+      raiz.add(sombra);
+    }
+    function revisarSombra(pj) {
+      if (!sombra) return;
+      var si = activo('sombraVisitante') && !Museo.enPortada;
+      /* la altura del piso bajo ti (la usan también los visitantes): un rayo solo cada medio paso */
+      /* se guarda por casillas (una vez medida, una casilla no vuelve a costar nada) y se mide
+         como mucho un rayo por segundo aunque camines rápido */
+      var cel = Math.round(pj.x / (1.5 * K)) + ':' + Math.round(pj.z / (1.5 * K));
+      if (pisos.has(cel)) sombraY = pisos.get(cel);
+      else if (performance.now() - sombra.tRayo > 1000) {
+        sombra.tRayo = performance.now();
+        var x = pj.x, z = pj.z, yo = pj.y;
+        enOcio('piso', function () {
+          var y = piso(x, z, yo);
+          if (y != null) { sombraY = y; if (pisos.size > 600) pisos.clear(); pisos.set(cel, y); }
+        });
+      }
+      sombra.visible = si && sombraY != null;
+      sombra.material.opacity = digital() ? 0.32 : 0.38;
+    }
+    function cuadroSombra(pj, cam) {
+      if (!sombra || !sombra.visible) return;
+      cam.getWorldDirection(V1);
+      sombra.position.set(pj.x - V1.x * 0.12 * K, sombraY + 0.012, pj.z - V1.z * 0.12 * K);   /* un poco atrás de los pies */
+      sombra.rotation.y = Math.atan2(V1.x, V1.z);
+    }
+
+    /* ------------------------------------------------------------------
+       4. FOCO DE TEATRO
+       ------------------------------------------------------------------ */
+    var foco = { capa: null, el: null, desde: 0, on: false, fx: -1, fy: -1, quietoDesde: 0 };
+    function crearFoco() {
+      foco.capa = document.createElement('div');
+      foco.capa.className = 'mm-foco'; foco.capa.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(foco.capa);
+    }
+    function sonarFoco() {
+      var n = Sonido.nucleo ? Sonido.nucleo() : null; if (!n) return;
+      var ctx = n.ctx, t = ctx.currentTime, src = ctx.createBufferSource(); src.buffer = n.ruido;
+      var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900;
+      var g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+      src.connect(f); f.connect(g); g.connect(n.maestro); src.start(t, Math.random(), 0.14);       /* "clac" del reflector */
+      var o = ctx.createOscillator(), go = ctx.createGain(); o.type = 'sine'; o.frequency.value = 110;   /* zumbido que se apaga */
+      go.gain.setValueAtTime(0.0001, t + 0.05); go.gain.exponentialRampToValueAtTime(0.012, t + 0.12); go.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+      o.connect(go); go.connect(n.maestro); o.start(t + 0.05); o.stop(t + 1.3);
+    }
+    function revisarFoco(t, movido) {
+      if (!foco.capa) return;
+      var puede = activo('focoTeatro') && !quieto() && !sinAdornos() && !Museo.abierto && !Museo.enPortada && !Museo.enEntrada &&
+        !html.classList.contains('mm-con-linterna') && !!(Museo.hover && Museo.hover.components && Museo.hover.components['obra-cuadro']);
+      var el = puede ? Museo.hover : null;
+      if (movido || el !== foco.el) {            /* te moviste o miras otra cosa: el foco se va y la cuenta empieza de nuevo */
+        foco.el = el; foco.quietoDesde = t;
+        if (foco.on) apagarFoco();
+        return;
+      }
+      if (el && !foco.on && t - foco.quietoDesde > 2200) {
+        foco.on = true; foco.fx = foco.fy = -1;
+        moverFoco();
+        foco.capa.classList.add('is-on');
+        html.classList.add('mm-en-foco');
+        sonarFoco();
+      }
+    }
+    function apagarFoco() { foco.on = false; foco.capa.classList.remove('is-on'); html.classList.remove('mm-en-foco'); }
+    function moverFoco() {
+      if (!foco.on || !foco.el || !Museo.escena || !Museo.escena.camera) return;
+      foco.el.object3D.getWorldPosition(V1); V1.project(Museo.escena.camera);
+      var x = (V1.x * 0.5 + 0.5) * 100, y = (-V1.y * 0.5 + 0.5) * 100;
+      if (Math.abs(x - foco.fx) > 0.3 || Math.abs(y - foco.fy) > 0.3) {
+        foco.fx = x; foco.fy = y;
+        foco.capa.style.setProperty('--fx', x.toFixed(1) + '%'); foco.capa.style.setProperty('--fy', y.toFixed(1) + '%');
+      }
+    }
+
+    /* ------------------------------------------------------------------ */
+    var pj = new THREE.Vector3(), ultX = 1e9, ultZ = 1e9, ultYaw = 1e9, ultRev = { x: 1e9, z: 1e9 };
+    function posJugador() {
+      if (!jugador) return null;
+      jugador.object3D.getWorldPosition(pj);
+      return pj;
+    }
+    return {
+      iniciar: function (esc) {
+        if (listo) return;
+        escena = esc; jugador = document.getElementById('player');
+        if (!escena || !escena.object3D || !jugador) return;
+        var c = jugador.getAttribute('caminante');
+        K = Math.max(0.6, ((c && +c.alturaOjos) || 3.2) / 1.6);
+        raiz = new THREE.Group(); raiz.name = 'sala-habitada'; escena.object3D.add(raiz);
+        try { crearMallaVisitantes(); } catch (e) { console.warn('[Sala 3D] Visitantes no disponibles:', e); }
+        try { crearSombra(); } catch (e) {}
+        try { crearFoco(); } catch (e) {}
+        modo = digital() ? 'd' : 'a';
+        listo = true;
+      },
+      /* cada cuadro: solo trabaja si te moviste o si algo se está fundiendo */
+      cuadro: function (dt, cam) {
+        if (!listo || !cam) return false;
+        var p = posJugador(); if (!p) return false;
+        var movido = Math.abs(p.x - ultX) > 0.005 || Math.abs(p.z - ultZ) > 0.005;
+        if (movido) { ultX = p.x; ultZ = p.z; }
+        var anima = false;
+        if (cuadroVisitantes(p, dt || 16, movido)) anima = true;
+        if (cuadroLuz(dt || 16)) anima = true;
+        cuadroSombra(p, cam);
+        if (foco.on) {
+          cam.getWorldDirection(V2); var yaw = Math.atan2(V2.x, V2.z) + V2.y;
+          if (Math.abs(yaw - ultYaw) > 0.002) { ultYaw = yaw; moverFoco(); }
+        }
+        return anima;
+      },
+      /* para "un visitante recuerda": quiénes se ven ahora (posición, transparencia, obra que miran) */
+      visitantes: function () { return (vis.activos || []).filter(function (l) { return l.a > 0.55 && l.ok; }); },
+      /* ¿hay muro entre dos puntos? (para que los globos de diálogo no se vean a través de las paredes) */
+      muroEntre: function (ax, az, bx, bz, y) { return listo ? muroEntre(ax, az, bx, bz, y) : false; },
+      escala: function () { return K; },
+      /* unas 3 veces por segundo */
+      revisar: function (t) {
+        if (!listo) return;
+        var p = posJugador(); if (!p) return;
+        var m = digital() ? 'd' : 'a';
+        if (m !== modo) { modo = m; try { colorearVisitantes(); } catch (e) {} radio.sec = null; }
+        var movido = Math.hypot(p.x - ultRev.x, p.z - ultRev.z) > 0.04 * K;
+        ultRev.x = p.x; ultRev.z = p.z;
+        try { revisarSombra(p); } catch (e) {}
+        try { revisarVisitantes(p); } catch (e) {}
+        var s = seccionDe(p);
+        if (s !== secActual) secActual = s;
+        try { revisarLuz(secActual); } catch (e) {}
+        try { revisarRadio(p); } catch (e) {}
+        try { revisarFoco(t, movido); } catch (e) {}
+      }
+    };
+  })(); S3D.Habitada = Habitada;
+});
