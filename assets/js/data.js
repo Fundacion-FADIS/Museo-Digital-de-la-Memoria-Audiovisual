@@ -1424,7 +1424,7 @@ const museoData = crearMuseo({
                         {
                             titulo: "Participantes de la danza del torito pinto",
                             anio: "Finales de la década de los años 70",
-                            foto: "assets/images/imagenes/Sala 2/Torito/1.webp",
+                            foto: "assets/images/Imagenes/Sala 2/Torito/1.webp",
                             descripcion: "Foto capturada al final de una interpretación de la danza, frente a la entrada de la iglesia de la comunidad de Santa Ana Tlachiahualpa. Aparecen del lado izquierdo Bonifacio Tenorio y del lado derecho Miguel Ramos, ambos caracterizados como los personajes de los arrieros.",
                             fuente: "Propiedad de Miguel Ramos, vecino de Santa Ana.",
                             punto: "cuadro"
@@ -1432,28 +1432,28 @@ const museoData = crearMuseo({
                         {
                             titulo: "Participantes de la danza del torito pinto con las imágenes de Santa Ana y San Joaquín",
                             anio: "Finales de la década de los años 70",
-                            foto: "assets/images/imagenes/Sala 2/Torito/2.webp",
+                            foto: "assets/images/Imagenes/Sala 2/Torito/2.webp",
                             descripcion: "Foto capturada al final de una interpretación de la danza, al interior de la iglesia de la comunidad de Santa Ana Tlachiahualpa. Frente al altar mayor. Aparecen del lado izquierdo Jeronimo Arredondo y del lado derecho Teodoro Arredondo, ambos caracterizados como los personajes de los arrieros posan a lado de las imágenes de Santa Ana y San Joaquín.",
                             fuente: "Propiedad de Teodoro Arredondo, vecino de Santa Ana."
                         },
                         {
                             titulo: "Interpretación de la Danza del torito pinto en el atrio de la iglesia de Santa Ana Tlachiahualpa",
                             anio: "2017",
-                            foto: "assets/images/imagenes/Sala 2/Torito/3.webp",
+                            foto: "assets/images/Imagenes/Sala 2/Torito/3.webp",
                             descripcion: "Foto capturada durante una interpretación de la Danza del torito pinto en los primeros actos. Al centro aparece Héctor Romo Quezada, caracterizado como el personaje “mariscal de campo”.",
                             fuente: "Grupo Buscando nuestras raíces."
                         },
                         {
                             titulo: "Interpretación de la Danza del torito pinto en el atrio de la iglesia de Santa Ana Tlachiahualpa",
                             anio: "2017",
-                            foto: "assets/images/imagenes/Sala 2/Torito/4.webp",
+                            foto: "assets/images/Imagenes/Sala 2/Torito/4.webp",
                             descripcion: "Foto capturada durante una interpretación de la Danza del torito pinto. En primer plano aparece Pedro Medina, caracterizado como el personaje “Caporal de Alvarado”.",
                             fuente: "Grupo Buscando nuestras raíces."
                         },
                         {
                             titulo: "Participantes de la danza del torito pinto al interior de la iglesia de Santa Ana Tlachiahualpa",
                             anio: "2017",
-                            foto: "assets/images/imagenes/Sala 2/Torito/5.webp",
+                            foto: "assets/images/Imagenes/Sala 2/Torito/5.webp",
                             descripcion: "Foto capturada posterior a la interpretación de la Danza del torito pinto, al interior de la iglesia de la comunidad. Aparecen en fila superior de izquierda a derecha: Juan Palma, Juana Meneses (Organizadora), Smith Martínez, Pedro Medina, Alan Palma. Fila intermedia: Juan Carlos Lira, Rocío Romo, Osvaldo Navarrete, Raciel Romo, Fernanda Goméz, Sandra Medina, Mayra Medina, Ashley Palma, Erick Romo, Héctor Romo. Fila inferior: Julio Valdéz, Emiliano Gómez, Monse Villaseca, Iván Chalqueño.",
                             fuente: "Grupo Buscando nuestras raíces."
                         }
@@ -1492,14 +1492,14 @@ const museoData = crearMuseo({
                         {
                             titulo: "Ofrenda comunitaria",
                             anio: "2016",
-                            foto: "assets/images/imagenes/Sala 2/Dia_muertos/6.webp",
+                            foto: "assets/images/Imagenes/Sala 2/Dia_muertos/6.webp",
                             descripcion: "Ofrenda colocada en el kiosco de la plaza principal de la comunidad de Santa Ana Tlachiahualpa.",
                             fuente: "Grupo Buscando Nuestras Raíces."
                         },
                         {
                             titulo: "Letanía",
                             anio: "2016",
-                            foto: "assets/images/imagenes/Sala 2/Dia_muertos/7.webp",
+                            foto: "assets/images/Imagenes/Sala 2/Dia_muertos/7.webp",
                             descripcion: "Miembros de la comunidad realizan cantos religiosos frente a la ofrenda colocada en el kiosco de la plaza principal de la comunidad de Santa Ana. Se interpretan la noche del 1 de noviembre de 2016.",
                             fuente: "Grupo Buscando Nuestras Raíces."
                         }
@@ -1609,7 +1609,7 @@ const museoData = crearMuseo({
                             titulo: "Recibimiento de la imagen de la Preciosa sangre de Cristo en el Recorrido de la espiga",
                             lugar: 4,
                             anio: "2016",
-                            foto: "assets/images/imagenes/Sala 2/Preciosa_sangre/1.webp",
+                            foto: "assets/images/Imagenes/Sala 2/Preciosa_sangre/1.webp",
                             descripcion: "Se trata de una toma del cortejo que realiza el Recorrido de la espiga, es recibido por el sacerdote que realizará la misa de acción de gracias.",
                             fuente: "Grupo Buscando Nuestras Raíces"
                         },
@@ -1617,7 +1617,7 @@ const museoData = crearMuseo({
                             titulo: "Recibimiento de la imagen de la Preciosa sangre de Cristo en el Recorrido de la espiga 2",
                             lugar: 6,
                             anio: "2016",
-                            foto: "assets/images/imagenes/Sala 2/Preciosa_sangre/2.webp",
+                            foto: "assets/images/Imagenes/Sala 2/Preciosa_sangre/2.webp",
                             descripcion: "Se trata de una toma del cortejo que realiza el Recorrido de la espiga, es recibido por el sacerdote que realizará la misa de acción de gracias.",
                             fuente: "Grupo Buscando Nuestras Raíces"
                         },
@@ -1625,7 +1625,7 @@ const museoData = crearMuseo({
                             titulo: "Salida del recorrido de la espiga en el atrio de la iglesia",
                             lugar: 7,
                             anio: "Sin fecha",
-                            foto: "assets/images/imagenes/Sala 2/Preciosa_sangre/3.webp",
+                            foto: "assets/images/Imagenes/Sala 2/Preciosa_sangre/3.webp",
                             descripcion: "Se trata de una toma del cortejo que realizará el Recorrido de la espiga, que se encuentra en el atrio de la iglesia de Santa Ana Tlachiahualpa, previo a partir.",
                             fuente: "Grupo Buscando Nuestras Raíces"
                         },
@@ -1633,7 +1633,7 @@ const museoData = crearMuseo({
                             titulo: "Reunión de personas ejidatarias y organizadoras junto a la imagen.",
                             lugar: 8,
                             anio: "2026",
-                            foto: "assets/images/imagenes/Sala 2/Preciosa_sangre/4.webp",
+                            foto: "assets/images/Imagenes/Sala 2/Preciosa_sangre/4.webp",
                             descripcion: "Foto tomada durante una parada en “Cuatro Caminos”. Del lado izquierdo posan las personas ejidatarias y organizadoras de la tradición, algunas sosteniendo cañas de maíz; del lado derecho está la imagen religiosa acompañada de una ofrenda de pan y espigas.",
                             fuente: "Fundación Xilu Xahui."
                         },
@@ -1641,7 +1641,7 @@ const museoData = crearMuseo({
                             titulo: "Convivencia entre personas organizadoras, mayordomía y familia anfitriona.",
                             lugar: 9,
                             anio: "2026",
-                            foto: "assets/images/imagenes/Sala 2/Preciosa_sangre/5.webp",
+                            foto: "assets/images/Imagenes/Sala 2/Preciosa_sangre/5.webp",
                             descripcion: "Foto tomada durante una pausa del recorrido. Al centro está la imagen religiosa adornada con un arco de milpas y mazorcas; a la izquierda aparecen integrantes (Edith Romo) de la mayordomía 2026-2027 junto a Mariano Tenorio, y a la derecha se ve a Emma y Jerónimo, familia que recibió una parada de la procesión.",
                             fuente: "Fundación Xilu Xahui."
                         },
@@ -1649,7 +1649,7 @@ const museoData = crearMuseo({
                             titulo: "Recorrido de la imagen por los campos de Santa Ana Tlachiahualpa. ",
                             lugar: 10,
                             anio: "2026",
-                            foto: "assets/images/imagenes/Sala 2/Preciosa_sangre/6.webp",
+                            foto: "assets/images/Imagenes/Sala 2/Preciosa_sangre/6.webp",
                             descripcion: "Foto tomada durante el recorrido en la comunidad de Santa Ana Tlachiahualpa. En primer plano, de espaldas, se ve a quienes acompañan la imagen de la Preciosa Sangre de Cristo adornada con ramas verdes; al fondo, en el cielo nublado, se observa un avión que forma parte de las rutas del Aeropuerto Internacional Felipe Ángeles (AIFA), mostrando cómo este megaproyecto está presente en el paisaje actual del pueblo.",
                             fuente: "Fundación Xilu Xahui. "
                         }
