@@ -1,0 +1,745 @@
+/* ============================================================
+   portada-pro.css — Archivo FOCINE
+   Capa de diseño para la portada (index.html). Va DESPUÉS de todas
+   tus hojas de estilo y usa SOLO tus variables (--bg-*, --ink-*,
+   --accent-*, --card-*, --line…), así respeta el modo Antiguo, el
+   modo Digital, el modo oscuro y los ajustes de accesibilidad.
+   No agrega textos ni cambia tu contenido: solo cómo se ve y se mueve.
+
+   Idea de diseño: "cine de archivo". Película perforada, visor de
+   cámara, luz de proyector y grano, porque FOCINE es memoria filmada.
+   ============================================================ */
+
+:root{
+  --pp-curva: cubic-bezier(.2,.7,.2,1);
+  --pp-acento-suave: color-mix(in srgb, var(--accent-0) 14%, transparent);
+  --pp-acento-medio: color-mix(in srgb, var(--accent-0) 38%, transparent);
+  --pp-perfora: color-mix(in srgb, var(--ink-0) 16%, transparent);
+}
+html[data-mode="digital"]{
+  --pp-perfora: color-mix(in srgb, var(--accent-0) 22%, transparent);
+}
+
+/* ---------- 1. Barra de avance de lectura (arriba de todo) ---------- */
+.pp-avance{
+  position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 600;
+  background: linear-gradient(90deg, var(--accent-0), var(--accent-1));
+  transform-origin: left; transform: scaleX(var(--pp-avance, 0));
+  pointer-events: none;
+}
+html[data-mode="digital"] .pp-avance{ box-shadow: 0 0 10px var(--accent-0); }
+
+/* ---------- 2. Encabezado: se compacta al bajar ---------- */
+.site-header{ transition: background var(--transition-mode), border-color var(--transition-mode), box-shadow 300ms ease; }
+.header-inner{ transition: padding 300ms var(--pp-curva); }
+html.pp-bajando .site-header{ box-shadow: 0 12px 30px -22px var(--shadow-color); }
+html.pp-bajando .header-inner{ padding-top: 9px; padding-bottom: 9px; }
+.brand-mark{ transition: transform 500ms var(--pp-curva); }
+.brand:hover .brand-mark{ transform: rotate(-12deg) scale(1.06); }
+.main-nav a.is-actual{ color: var(--ink-0); }
+.main-nav a.is-actual::after{ right: 0; }
+
+/* ---------- 3. Portada (hero) ---------- */
+.hero{ isolation: isolate; }
+/* luz de proyector que sigue al puntero */
+.hero::after{
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(520px circle at var(--pp-x, 30%) var(--pp-y, 30%), var(--pp-acento-suave), transparent 70%);
+  opacity: var(--pp-luz, 0); transition: opacity 600ms ease;
+}
+/* tira de película al pie de la portada */
+.hero::before{
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26px; z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--pp-perfora) 0 14px, transparent 14px 30px) center 7px / 100% 10px no-repeat;
+  border-top: 1px solid var(--line);
+  opacity: .9;
+}
+
+.hero h1{ text-wrap: balance; }
+.hero h1 em{
+  background: linear-gradient(100deg, var(--accent-0) 10%, var(--accent-1) 50%, var(--accent-0) 90%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent-0);
+  animation: pp-brillo 7s ease-in-out infinite;
+  padding-right: .06em;                     /* la cursiva no se recorta */
+}
+@keyframes pp-brillo{ 0%,100%{ background-position: 0% 50%; } 50%{ background-position: 100% 50%; } }
+/* si el título se anima palabra por palabra, cada palabra lleva su propio degradado */
+.hero h1 em .pp-palabra{
+  background-image: linear-gradient(100deg, var(--accent-0) 10%, var(--accent-1) 50%, var(--accent-0) 90%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: pp-palabra 900ms var(--pp-curva) forwards, pp-brillo 7s ease-in-out infinite;
+  animation-delay: calc(120ms + var(--i, 0) * 70ms), 0s;
+}
+html[data-mode="digital"] .hero h1 em{ filter: drop-shadow(0 0 18px color-mix(in srgb, var(--accent-0) 45%, transparent)); }
+
+/* entrada de la portada: el título aparece palabra por palabra */
+.pp-palabra{ display: inline-block; opacity: 0; transform: translateY(.45em); filter: blur(6px);
+  animation: pp-palabra 900ms var(--pp-curva) forwards; animation-delay: calc(120ms + var(--i, 0) * 70ms); }
+@keyframes pp-palabra{ to{ opacity: 1; transform: none; filter: none; } }
+.hero-eyebrow, .hero p.lede, .hero-cta-row, .hero-meta{
+  animation: pp-sube 900ms var(--pp-curva) both;
+}
+.hero-eyebrow{ animation-delay: 60ms; }
+.hero p.lede{ animation-delay: 650ms; }
+.hero-cta-row{ animation-delay: 800ms; }
+.hero-meta{ animation-delay: 950ms; }
+@keyframes pp-sube{ from{ opacity: 0; transform: translateY(18px); } to{ opacity: 1; transform: none; } }
+
+.hero-eyebrow{
+  padding: 7px 14px 7px 12px; border-radius: 999px;
+  border: 1px solid var(--pp-acento-medio); background: var(--pp-acento-suave);
+}
+.hero-eyebrow .dot{ position: relative; }
+.hero-eyebrow .dot::after{
+  content: ""; position: absolute; inset: -4px; border-radius: 50%;
+  border: 1px solid var(--accent-0); animation: pp-latido 2.2s ease-out infinite;
+}
+@keyframes pp-latido{ 0%{ transform: scale(.6); opacity: 1; } 100%{ transform: scale(2.2); opacity: 0; } }
+
+/* cifras del hero con separadores */
+.hero-meta{ gap: 0; }
+.hero-meta > div{ padding: 4px 20px 4px 0; margin-right: 20px; border-right: 1px solid var(--line); }
+.hero-meta > div:last-child{ border-right: 0; margin-right: 0; }
+.hero-meta dt{ font-size: clamp(22px, 2.2vw, 27px); letter-spacing: -.01em; }
+@media (max-width: 560px){
+  .hero-meta{ gap: 18px 0; }
+  .hero-meta > div{ padding-right: 18px; margin-right: 18px; }
+}
+
+/* panel del hero: visor de cámara, inclinación 3D y brillo */
+.hero-grid > .hero-panel{ perspective: 1200px; }
+.hero-panel{
+  transform-style: preserve-3d;
+  transform: rotateX(var(--pp-rx, 0deg)) rotateY(var(--pp-ry, 0deg));
+  transition: transform 500ms var(--pp-curva), box-shadow 500ms ease, border-color 500ms ease;
+  box-shadow: 0 40px 80px -40px var(--shadow-color);
+}
+.hero-panel:hover{ border-color: var(--pp-acento-medio); }
+.pp-visor{ position: absolute; inset: 14px; z-index: 3; pointer-events: none; }
+.pp-visor i{ position: absolute; width: 22px; height: 22px; border: 2px solid var(--accent-0); opacity: .85; }
+.pp-visor i:nth-child(1){ top: 0; left: 0; border-right: 0; border-bottom: 0; }
+.pp-visor i:nth-child(2){ top: 0; right: 0; border-left: 0; border-bottom: 0; }
+.pp-visor i:nth-child(3){ bottom: 0; left: 0; border-right: 0; border-top: 0; }
+.pp-visor i:nth-child(4){ bottom: 0; right: 0; border-left: 0; border-top: 0; }
+.pp-visor b{
+  position: absolute; top: 2px; left: 34px; display: inline-flex; align-items: center; gap: 6px;
+  font: 600 10.5px/1 var(--font-body); letter-spacing: .14em; color: var(--ink-2);
+}
+.pp-visor b::before{ content: ""; width: 7px; height: 7px; border-radius: 50%; background: #c0392b; animation: pp-rec 1.6s steps(2) infinite; }
+html[data-mode="digital"] .pp-visor b::before{ background: var(--accent-0); box-shadow: 0 0 8px var(--accent-0); }
+@keyframes pp-rec{ 50%{ opacity: .15; } }
+/* barrido de luz sobre el panel */
+.hero-panel::after{
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, color-mix(in srgb, #fff 22%, transparent) 50%, transparent 65%);
+  transform: translateX(-120%); animation: pp-barrido 9s ease-in-out 1.6s infinite;
+}
+html[data-mode="digital"] .hero-panel::after{ background: linear-gradient(115deg, transparent 35%, color-mix(in srgb, var(--accent-0) 18%, transparent) 50%, transparent 65%); }
+@keyframes pp-barrido{ 0%, 70%{ transform: translateX(-120%); } 100%{ transform: translateX(120%); } }
+/* líneas de barrido de pantalla en modo digital */
+html[data-mode="digital"] .hero-panel-texture::after{
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--accent-0) 6%, transparent) 0 1px, transparent 1px 4px);
+}
+
+/* ---------- 4. Cinta de lugares (entre la portada y la Fundación) ---------- */
+.pp-cinta{
+  position: relative; z-index: 2; overflow: hidden;
+  background: var(--ink-0); color: var(--bg-1);
+  border-block: 1px solid var(--line);
+  padding: 14px 0;
+}
+html[data-mode="digital"] .pp-cinta{ background: color-mix(in srgb, var(--accent-0) 10%, var(--bg-0)); color: var(--ink-0); }
+.pp-cinta::before, .pp-cinta::after{
+  content: ""; position: absolute; left: 0; right: 0; height: 6px; pointer-events: none;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--bg-1) 55%, transparent) 0 8px, transparent 8px 20px);
+  opacity: .55;
+}
+html[data-mode="digital"] .pp-cinta::before, html[data-mode="digital"] .pp-cinta::after{ background: repeating-linear-gradient(90deg, var(--pp-acento-medio) 0 8px, transparent 8px 20px); }
+.pp-cinta::before{ top: 3px; } .pp-cinta::after{ bottom: 3px; }
+.pp-cinta__pista{ display: flex; width: max-content; animation: pp-cinta 46s linear infinite; }
+.pp-cinta:hover .pp-cinta__pista{ animation-play-state: paused; }
+.pp-cinta__grupo{ display: flex; align-items: center; flex: none; }
+.pp-cinta__grupo span{
+  font-family: var(--font-display); font-style: italic; font-weight: 500;
+  font-size: clamp(18px, 2.2vw, 26px); white-space: nowrap; padding: 0 22px;
+}
+.pp-cinta__grupo i{ width: 7px; height: 7px; border-radius: 50%; background: var(--accent-1); flex: none; }
+@keyframes pp-cinta{ to{ transform: translateX(-50%); } }
+
+/* ---------- 5. Encabezados de sección ---------- */
+.section-head .eyebrow{
+  display: inline-flex; align-items: center; gap: 12px;
+  font-weight: 600; letter-spacing: .14em; text-transform: uppercase; font-size: 12px;
+}
+.section-head .eyebrow::before{
+  content: counter(pp-sec, decimal-leading-zero);
+  font-family: var(--font-display); font-style: italic; font-weight: 500; letter-spacing: 0; text-transform: none;
+  font-size: 15px; color: var(--ink-2);
+}
+.section-head .eyebrow::after{ content: ""; width: 48px; height: 1px; background: var(--accent-0); }
+main{ counter-reset: pp-sec; }
+main > section .section-head{ counter-increment: pp-sec; }
+.section-head h2{ text-wrap: balance; font-size: clamp(2rem, 3.8vw, 3.1rem); line-height: 1.08; }
+.section-head h2::after{
+  content: ""; display: block; width: 64px; height: 3px; margin-top: 18px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent-0), var(--accent-1));
+  transform-origin: left; transform: scaleX(0); transition: transform 900ms var(--pp-curva) 250ms;
+}
+.section-head.is-visible h2::after{ transform: scaleX(1); }
+
+/* ---------- 6. Tarjetas: luz que sigue al puntero y borde encendido ---------- */
+.territory, .timeline-card, .fiesta, .acervo-card, .sala-card, .mapa-figure, .quiz-box, .fundacion-emblema, .comparte-steps li{
+  --pp-mx: 50%; --pp-my: 0%;
+}
+.territory, .timeline-card, .fiesta, .sala-card{
+  background:
+    radial-gradient(420px circle at var(--pp-mx) var(--pp-my), color-mix(in srgb, var(--accent-0) var(--pp-foco, 0%), transparent), transparent 60%),
+    var(--card-bg);
+  transition: transform 420ms var(--pp-curva), border-color 300ms ease, box-shadow 300ms ease, --pp-foco 300ms ease;
+}
+.territory:hover, .timeline-card:hover, .fiesta:hover, .sala-card:hover{ --pp-foco: 16%; }
+@property --pp-foco{ syntax: '<percentage>'; inherits: true; initial-value: 0%; }
+
+/* acervo: tarjetas con número de cuadro y línea que se enciende */
+.acervo-card{ position: relative; padding: 30px 26px 28px; border: 1px solid var(--card-border); border-radius: var(--radius-m); background: var(--card-bg);
+  transition: transform 420ms var(--pp-curva), border-color 300ms ease, box-shadow 300ms ease; overflow: hidden; }
+.acervo-card::before{ content: ""; position: absolute; left: 0; top: 0; height: 3px; width: 100%;
+  background: linear-gradient(90deg, var(--accent-0), var(--accent-1)); transform: scaleX(0); transform-origin: left; transition: transform 600ms var(--pp-curva); }
+.acervo-card:hover{ transform: translateY(-6px); border-color: var(--accent-0); box-shadow: 0 24px 50px -28px var(--shadow-color); }
+.acervo-card:hover::before{ transform: scaleX(1); }
+.acervo-card .icon{ width: 56px; height: 56px; background: var(--pp-acento-suave); transition: transform 500ms var(--pp-curva), background 300ms ease; }
+.acervo-card:hover .icon{ transform: rotate(-8deg) scale(1.08); background: var(--pp-acento-medio); }
+.acervo-grid{ gap: 22px; }
+
+/* territorios: insignia que gira, apertura más clara */
+.territory__badge{ transition: transform 600ms var(--pp-curva), background 300ms ease; }
+.territory:hover .territory__badge{ transform: rotate(-10deg) scale(1.08); background: var(--pp-acento-suave); }
+.territory.is-open{ box-shadow: 0 30px 60px -36px var(--shadow-color); }
+.pueblos li{ transition: border-color 200ms ease, color 200ms ease, background 200ms ease; }
+.pueblos li:hover{ border-color: var(--accent-0); color: var(--ink-0); background: var(--pp-acento-suave); }
+
+/* ---------- 7. Línea del tiempo como tira de película ---------- */
+.timeline-scroller{ padding-top: 18px; cursor: grab; scroll-padding-left: 4px; }
+.timeline-scroller.is-arrastrando{ cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.timeline-card{
+  flex-basis: 320px; padding: 40px 24px 40px; border-radius: 6px;
+  box-shadow: 0 20px 40px -32px var(--shadow-color);
+}
+.timeline-card::before, .timeline-card::after{
+  content: ""; position: absolute; left: 10px; right: 10px; height: 8px; pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--pp-perfora) 0 10px, transparent 10px 22px);
+  border-radius: 2px;
+}
+.timeline-card::before{ top: 12px; } .timeline-card::after{ bottom: 12px; }
+.timeline-card:hover{ transform: translateY(-6px); border-color: var(--accent-0); box-shadow: 0 30px 60px -30px var(--shadow-color); }
+.timeline-card .years{
+  font-size: clamp(38px, 4vw, 52px); line-height: 1; letter-spacing: -.02em; font-style: normal;
+  color: transparent; -webkit-text-stroke: 1.4px var(--accent-0);
+  transition: color 400ms ease;
+}
+.timeline-card:hover .years{ color: var(--accent-0); }
+.timeline-rail{ height: 3px; }
+.pp-tiempo-nav{ display: flex; gap: 10px; justify-content: flex-end; margin: -40px 0 18px; }
+.pp-tiempo-nav button{
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--card-border); background: var(--card-bg); color: var(--ink-0);
+  display: grid; place-items: center; transition: border-color 200ms ease, color 200ms ease, transform 200ms ease, opacity 200ms ease;
+}
+.pp-tiempo-nav button:hover:not(:disabled){ border-color: var(--accent-0); color: var(--accent-0); transform: scale(1.06); }
+.pp-tiempo-nav button:disabled{ opacity: .35; cursor: default; }
+.pp-tiempo-nav svg{ width: 18px; height: 18px; }
+@media (max-width: 700px){ .pp-tiempo-nav{ margin-top: -28px; } .timeline-card{ flex-basis: 82vw; } }
+
+/* ---------- 8. Fiestas: la próxima resalta ---------- */
+.fiesta.is-next{ position: relative; }
+.fiesta.is-next::after{
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+  border: 1px solid var(--accent-0); animation: pp-anillo 2.6s ease-out infinite;
+}
+@keyframes pp-anillo{ 0%{ opacity: .8; transform: scale(1); } 100%{ opacity: 0; transform: scale(1.04); } }
+.fiesta-date{ transition: transform 400ms var(--pp-curva); }
+.fiesta:hover .fiesta-date{ transform: rotate(-4deg) scale(1.05); }
+
+/* ---------- 9. Fundación ---------- */
+.fundacion-logo{ transition: transform 700ms var(--pp-curva), box-shadow 500ms ease; }
+.fundacion-emblema:hover .fundacion-logo{ transform: rotate(-6deg) scale(1.04); }
+.fundacion-logo::before{
+  content: ""; position: absolute; inset: -18px; border-radius: 50%; pointer-events: none;
+  border: 1px dashed var(--pp-acento-medio); animation: pp-gira 40s linear infinite;
+}
+@keyframes pp-gira{ to{ transform: rotate(360deg); } }
+.fundacion-pilares li{ transition: transform 300ms var(--pp-curva), background 300ms ease; }
+.fundacion-pilares li:hover{ transform: translateY(-3px); background: var(--pp-acento-medio); }
+.fundacion-datos dt{ font-size: 34px; }
+
+/* ---------- 10. Salas: tarjetas tipo cartel de cine ---------- */
+.sala-card{ min-height: 280px; padding-top: 30px; border-radius: 12px; }
+.sala-card .sala-n{
+  font-size: clamp(44px, 5vw, 64px); line-height: .9; font-style: italic; font-weight: 600;
+  color: transparent; -webkit-text-stroke: 1.2px var(--accent-0); letter-spacing: -.02em;
+}
+.sala-card h3{ text-wrap: balance; }
+.sala-card .sala-meta:not(.sala-meta--pronto){ background: var(--pp-acento-suave); }
+
+/* ---------- 11. Banda final: telón de cine ---------- */
+.cta-band{ overflow: hidden; isolation: isolate; }
+.cta-band::before{
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 120% at 85% 50%, var(--pp-acento-medio), transparent 70%),
+    repeating-linear-gradient(90deg, transparent 0 46px, var(--line) 46px 47px);
+}
+.cta-band-inner{ padding-top: 92px; padding-bottom: 92px; }
+.cta-band h2{ font-size: clamp(2rem, 4.2vw, 3.3rem); line-height: 1.05; text-wrap: balance; }
+.cta-band .cta-btn{ padding: 18px 34px; font-size: 16px; }
+
+/* ---------- 12. Botones ---------- */
+.cta-btn, .ghost-btn{ will-change: transform; }
+.cta-btn{ transform: translate(var(--pp-bx, 0), var(--pp-by, 0)); }
+.cta-btn:hover{ transform: translate(var(--pp-bx, 0), calc(var(--pp-by, 0px) - 2px)); }
+.cta-btn [aria-hidden="true"]{ display: inline-block; transition: transform 300ms var(--pp-curva); }
+.cta-btn:hover [aria-hidden="true"]{ transform: translateX(4px); }
+html[data-mode="digital"] .cta-btn{ box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-0) 40%, transparent), 0 10px 30px -10px var(--accent-0); }
+.ghost-btn{ background: color-mix(in srgb, var(--card-bg) 60%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+/* ---------- 13. Aparición escalonada ---------- */
+[data-reveal]{ transition-delay: calc(var(--pp-orden, 0) * 70ms); }
+[data-reveal].is-visible{ transition-delay: calc(var(--pp-orden, 0) * 70ms); }
+
+/* ---------- 14. Pie ---------- */
+.site-footer{ background:
+  linear-gradient(180deg, color-mix(in srgb, var(--accent-0) 6%, transparent), transparent 40%), var(--bg-2); }
+.footer-brand .titulo{ font-size: 26px; }
+.footer-social a{ transition: border-color 200ms ease, color 200ms ease, transform 300ms var(--pp-curva); }
+.footer-social a:hover{ border-color: var(--accent-0); color: var(--accent-0); transform: translateY(-3px); }
+
+/* ---------- Menos movimiento: se respeta siempre ---------- */
+@media (prefers-reduced-motion: reduce){
+  .pp-palabra{ opacity: 1; transform: none; filter: none; animation: none; }
+  .pp-cinta__pista{ animation: none; }
+  .hero-panel{ transform: none; }
+}
+html.a11y-anim-media .pp-cinta__pista, html.a11y-anim-media .hero h1 em, html.a11y-anim-media .hero-panel::after,
+html.a11y-anim-media .fundacion-logo::before, html.a11y-anim-media .fiesta.is-next::after,
+html.a11y-anim-media .hero-eyebrow .dot::after, html.a11y-anim-media .pp-visor b::before{ animation: none !important; }
+html.a11y-anim-media .hero-panel{ transform: none !important; }
+html:is(.a11y-anim-pocas, .a11y-anim-nada) .pp-palabra{ opacity: 1 !important; transform: none !important; filter: none !important; animation: none !important; }
+html:is(.a11y-anim-pocas, .a11y-anim-nada) .pp-cinta__pista{ animation: none !important; }
+html:is(.a11y-anim-pocas, .a11y-anim-nada) .hero-panel{ transform: none !important; }
+html:is(.a11y-anim-pocas, .a11y-anim-nada) .hero::after{ display: none; }
+
+/* Contraste alto: bordes firmes, sin brillos */
+html.a11y-contraste-alto .hero h1 em .pp-palabra{ -webkit-text-fill-color: currentColor; background: none; }
+html.a11y-contraste-alto .hero h1 em{ -webkit-text-fill-color: currentColor; background: none; color: var(--accent-0); }
+html.a11y-contraste-alto .timeline-card .years, html.a11y-contraste-alto .sala-card .sala-n{ color: var(--accent-0); -webkit-text-stroke: 0; }
+html.a11y-contraste-alto .acervo-card{ border-width: 2px; }
+
+/* ============================================================
+   MEJORAS 2
+   ============================================================ */
+
+/* ---------- A. Entrada de cine (primera vez de la visita) ---------- */
+html.pp-intro body{ overflow: hidden; background: #0d0a06; }
+html.pp-intro[data-mode="digital"] body{ background: #02050c; }
+html.pp-intro body > *:not(.pp-intro-capa):not(.tr-capa){ visibility: hidden; }
+/* la portada espera a que termine la intro para hacer su entrada */
+html.pp-intro .pp-palabra, html.pp-intro .hero-eyebrow, html.pp-intro .hero p.lede,
+html.pp-intro .hero-cta-row, html.pp-intro .hero-meta{ animation-play-state: paused; }
+.pp-intro-capa{
+  --pi-fondo: #0d0a06; --pi-tinta: #f4ead0; --pi-luz: #c9932f;
+  position: fixed; inset: 0; z-index: 2147482000; display: grid; place-items: center;
+  background: radial-gradient(70% 70% at 50% 50%, color-mix(in srgb, var(--pi-fondo) 70%, #3a2a14), var(--pi-fondo));
+  color: var(--pi-tinta); cursor: pointer; overflow: hidden;
+  transition: opacity 650ms ease, transform 650ms cubic-bezier(.7,0,.3,1);
+}
+html[data-mode="digital"] .pp-intro-capa{ --pi-fondo: #02050c; --pi-tinta: #e9f1f8; --pi-luz: #38e6d4;
+  background: radial-gradient(70% 70% at 50% 50%, #0a1a2a, var(--pi-fondo)); }
+.pp-intro-capa.is-saliendo{ opacity: 0; transform: scale(1.06); pointer-events: none; }
+.pp-intro__grano{ position: absolute; inset: -50%; opacity: .22; pointer-events: none;
+  background-image: radial-gradient(rgba(255,255,255,.5) 1px, transparent 1px), radial-gradient(rgba(0,0,0,.6) 1px, transparent 1px);
+  background-size: 3px 3px, 5px 5px; animation: pp-ig 0.4s steps(4) infinite; }
+@keyframes pp-ig{ 25%{ transform: translate(-3%, 2%); } 50%{ transform: translate(2%, -3%); } 75%{ transform: translate(-2%, -1%); } }
+.pp-intro__lider{ position: relative; width: min(56vmin, 340px); aspect-ratio: 1; transition: opacity 400ms ease, transform 500ms ease; }
+.pp-intro__lider svg{ position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: color-mix(in srgb, var(--pi-tinta) 55%, transparent); stroke-width: 1.4; }
+.pp-intro__barrido{ position: absolute; inset: 8%; border-radius: 50%;
+  background: conic-gradient(from 0deg, color-mix(in srgb, var(--pi-luz) 55%, transparent) 0 var(--pi-ang, 0deg), transparent 0);
+  animation: pp-ibarrido 620ms linear infinite; }
+@property --pi-ang{ syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes pp-ibarrido{ from{ --pi-ang: 0deg; } to{ --pi-ang: 360deg; } }
+.pp-intro__num{ position: absolute; inset: 0; display: grid; place-items: center;
+  font: 600 clamp(90px, 22vmin, 170px)/1 var(--font-display); color: var(--pi-tinta); text-shadow: 0 0 30px color-mix(in srgb, var(--pi-luz) 50%, transparent); }
+.pp-intro-capa.is-pulso .pp-intro__num{ animation: pp-inum 620ms ease-out; }
+@keyframes pp-inum{ 0%{ transform: scale(1.25); opacity: .2; } 30%{ opacity: 1; } 100%{ transform: scale(1); } }
+.pp-intro-capa.is-pulso{ animation: pp-iparpadeo 620ms steps(1); }
+@keyframes pp-iparpadeo{ 10%{ filter: brightness(1.35); } 20%{ filter: none; } 55%{ filter: brightness(1.15); } 62%{ filter: none; } }
+.pp-intro__titulo{ position: absolute; text-align: center; opacity: 0; transform: translateY(14px) scale(.98); transition: opacity 600ms ease, transform 800ms cubic-bezier(.2,.7,.2,1); }
+.pp-intro__titulo small{ display: block; font: 500 13px/1.3 var(--font-body); letter-spacing: .3em; text-transform: uppercase; color: var(--pi-luz); }
+.pp-intro__titulo strong{ display: block; margin-top: 12px; font: 600 clamp(40px, 8vw, 92px)/1 var(--font-display); letter-spacing: -.01em; }
+.pp-intro-capa.is-titulo .pp-intro__lider{ opacity: 0; transform: scale(.85); }
+.pp-intro-capa.is-titulo .pp-intro__titulo{ opacity: 1; transform: none; }
+.pp-intro__saltar{ position: absolute; right: 22px; bottom: 22px; padding: 9px 16px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--pi-tinta) 35%, transparent); background: transparent; color: var(--pi-tinta);
+  font: 600 13px/1 var(--font-body); }
+.pp-intro__saltar:hover{ border-color: var(--pi-luz); color: var(--pi-luz); }
+
+/* ---------- C. Secciones que se revelan como fotograma ----------
+   Cada bloque llega "fuera de foco" y sobreexpuesto, como un cuadro de película
+   que el proyector enfoca. (Solo filtro y movimiento: no tapa nada.) */
+[data-reveal]{
+  filter: blur(10px) brightness(1.25) sepia(.35);
+  transform: translateY(26px) scale(.98);
+  transition: opacity 800ms var(--pp-curva), transform 900ms var(--pp-curva), filter 1100ms var(--pp-curva);
+  transition-delay: calc(var(--pp-orden, 0) * 70ms);
+}
+[data-reveal].is-visible{ filter: none; transform: none; }
+@media (prefers-reduced-motion: reduce){ [data-reveal]{ filter: none; } }
+html:is(.a11y-anim-media, .a11y-anim-pocas, .a11y-anim-nada) [data-reveal]{ filter: none !important; }
+
+/* ---------- D. Línea del tiempo: regla de años con aguja ---------- */
+.pp-con-regla .timeline-rail{ display: none; }
+@media (hover: hover) and (pointer: fine){ .pp-con-regla .timeline-scroller{ scroll-snap-type: none; } }
+.pp-regla{ position: relative; margin: 6px 22px 30px; padding-top: 34px; }
+.pp-regla__pista{ position: relative; height: 34px; border-bottom: 1.5px solid var(--card-border); }
+.pp-regla__marca{ position: absolute; bottom: 0; width: 1px; height: 9px; background: var(--card-border); }
+.pp-regla__marca.es-decada{ height: 18px; background: var(--ink-2); }
+.pp-regla__marca em{ position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); font: 500 11.5px/1 var(--font-body); font-style: normal; color: var(--ink-2); white-space: nowrap; }
+.pp-regla__aguja{ position: absolute; bottom: -8px; top: -30px; width: 2px; margin-left: -1px; background: var(--accent-0); pointer-events: none;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent-0) 60%, transparent); transition: left 160ms linear; }
+.pp-regla__aguja b{ position: absolute; top: -6px; left: 50%; transform: translate(-50%, -100%); padding: 4px 10px; border-radius: 999px;
+  background: var(--accent-0); color: var(--bg-1); font: 700 13px/1 var(--font-body); font-variant-numeric: tabular-nums; }
+html[data-mode="digital"] .pp-regla__aguja b{ color: #06121a; }
+.pp-regla__puntos{ position: relative; height: 0; }
+.pp-regla__punto{ position: absolute; top: -8px; width: 16px; height: 16px; margin-left: -8px; padding: 0; border-radius: 50%;
+  border: 2px solid var(--accent-0); background: var(--bg-0); cursor: pointer; transition: transform 200ms ease, background 200ms ease; }
+.pp-regla__punto span{ position: absolute; top: 20px; left: 50%; transform: translateX(-50%); font: 600 11px/1 var(--font-body); color: var(--accent-0);
+  opacity: 0; transition: opacity 200ms ease; white-space: nowrap; }
+.pp-regla__punto:hover, .pp-regla__punto:focus-visible{ transform: scale(1.25); }
+.pp-regla__punto:hover span, .pp-regla__punto:focus-visible span{ opacity: 1; }
+.pp-regla__punto.is-pasado{ background: var(--accent-0); }
+.pp-regla__punto.is-actual{ background: var(--accent-0); box-shadow: 0 0 0 5px var(--pp-acento-suave); }
+@media (max-width: 620px){
+  .pp-regla{ margin: 0 8px 26px; }
+  .pp-regla__marca:not(.es-decada){ display: none; }
+  .pp-regla__marca em{ font-size: 10px; }
+  .pp-regla__marca.es-decada:nth-of-type(4n+2) em{ display: none; }
+}
+
+/* ============================================================
+   MEJORAS 3 — acabado profesional
+   ============================================================ */
+
+/* ---------- Contraste: textos pequeños en color acento (modo Antiguo) ---------- */
+:root{ --pp-acento-texto: var(--accent-0); }
+html:not([data-mode="digital"]){ --pp-acento-texto: color-mix(in srgb, var(--accent-0) 62%, var(--ink-0)); }
+.section-head .eyebrow, .hero-eyebrow, .fiesta-date span, .sala-meta, .mapa-panel__tag, .timeline-card .tag,
+.pueblos li[data-highlight="true"], .fundacion-pilares li, .mapa-nota, .acervo-note__ir{ color: var(--pp-acento-texto); }
+.fiesta-date{ color: var(--pp-acento-texto); }
+.fiesta.is-next .fiesta-date{ color: var(--bg-1); }
+html[data-mode="digital"] .fiesta.is-next .fiesta-date{ color: #06121a; }
+
+/* ---------- Ritmo de las secciones ---------- */
+/* Territorios: encabezado centrado */
+#territorios .section-head{ margin-left: auto; margin-right: auto; text-align: center; }
+#territorios .section-head p{ margin-left: auto; margin-right: auto; }
+#territorios .section-head h2::after{ margin-left: auto; margin-right: auto; transform-origin: center; }
+/* Historia: banda con su propio fondo y perforaciones arriba y abajo */
+#historia{ background: linear-gradient(180deg, var(--bg-2), var(--bg-0)); overflow: hidden; }
+#historia::before, #historia::after{ content: ""; position: absolute; left: 0; right: 0; height: 10px; pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--pp-perfora) 0 14px, transparent 14px 30px); }
+#historia::before{ top: 14px; } #historia::after{ bottom: 14px; }
+/* Fiestas: título fijo a la izquierda y calendario a la derecha */
+@media (min-width: 1000px){
+  #fiestas .wrap{ display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.7fr); gap: 56px; align-items: start; }
+  #fiestas .section-head{ position: sticky; top: 110px; margin-bottom: 0; }
+  #fiestas .fiestas-list{ grid-template-columns: repeat(2, 1fr); }
+  #fiestas .fiestas-nota{ grid-column: 2; margin-top: 0; }
+}
+
+/* ---------- Mapa del valle (límites reales del INEGI, composición del mapa de referencia) ---------- */
+.pp-mapa{ margin-top: 8px; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+.pp-mapa-fig{ padding: 18px; }
+.pp-mapa-lienzo{ aspect-ratio: 640 / 646; display: grid; place-items: center; }
+.pp-mapa-lienzo.is-listo{ display: block; }
+.pp-mapa-cargando{ margin: 0; padding: 20px; font-size: 13.5px; color: var(--ink-2); text-align: center; }
+.pp-mapa-svg{ overflow: visible; }
+.pp-mapa-svg text{ pointer-events: none; }
+/* municipios: blancos con línea fina; el elegido, en color */
+.pp-mapa-svg .mun{ fill: var(--bg-1); stroke: var(--ink-0); stroke-width: 1.15; stroke-dasharray: none; stroke-linejoin: round; cursor: pointer; transition: fill 220ms ease; }
+.pp-mapa-svg .mun.es-vecino{ fill: var(--bg-1); opacity: 1; }
+.pp-mapa-svg .mun:hover, .pp-mapa-svg .mun.es-vecino:hover{ fill: color-mix(in srgb, var(--accent-0) 20%, var(--bg-1)); stroke: var(--ink-0); }
+.pp-mapa-svg .mun.is-active, .pp-mapa-svg .mun.es-vecino.is-active{ fill: color-mix(in srgb, var(--accent-0) 72%, var(--bg-1)); stroke: var(--ink-0); stroke-width: 1.6; }
+.pp-mapa-svg .mun:focus{ outline: none; }
+.pp-mapa-svg .mun:focus-visible{ stroke: var(--accent-0); stroke-width: 3.2; }
+html[data-mode="digital"] .pp-mapa-svg .mun{ fill: var(--bg-1); stroke: color-mix(in srgb, var(--accent-0) 70%, var(--bg-1)); stroke-width: 1.1; }
+html[data-mode="digital"] .pp-mapa-svg .mun:hover{ fill: color-mix(in srgb, var(--accent-0) 16%, var(--bg-1)); }
+html[data-mode="digital"] .pp-mapa-svg .mun.is-active{ fill: color-mix(in srgb, var(--accent-0) 55%, var(--bg-1)); stroke: var(--accent-0); stroke-width: 1.6; }
+/* orilla exterior del valle */
+.pp-m-contorno{ fill: none; stroke: var(--ink-0); stroke-width: 2.4; stroke-linejoin: round; pointer-events: none; }
+html[data-mode="digital"] .pp-m-contorno{ stroke: var(--accent-0); stroke-width: 2; }
+/* nombres en mayúsculas */
+.pp-mapa-svg .pp-m-nombres text{ font: 700 12.5px var(--font-body); letter-spacing: .01em; fill: var(--ink-0); text-anchor: middle; paint-order: stroke; stroke: var(--bg-1); stroke-width: 3px; stroke-linejoin: round; }
+.pp-mapa-svg .pp-m-nombres text.is-hover{ fill: var(--pp-acento-texto); }
+.pp-mapa-svg .pp-m-nombres text.is-active{ fill: var(--ink-0); stroke: none; }
+html[data-mode="digital"] .pp-mapa-svg .pp-m-nombres text.is-hover{ fill: var(--accent-0); }
+html[data-mode="digital"] .pp-mapa-svg .pp-m-nombres text.is-active{ fill: #06121a; }
+/* lugares */
+.pp-m-lugar{ font: 500 9.5px var(--font-body); fill: var(--ink-1); text-anchor: middle; paint-order: stroke; stroke: var(--bg-1); stroke-width: 2.5px; }
+.pp-m-lugar.izq{ text-anchor: start; }
+.pp-m-cerro{ pointer-events: none; }
+.pp-m-pico{ fill: var(--ink-1); }
+.pp-m-loc circle{ fill: var(--ink-0); }
+.pp-m-zona{ cursor: pointer; }
+.pp-m-zona__area{ fill: color-mix(in srgb, var(--accent-1) 18%, transparent); stroke: var(--accent-0); stroke-width: 1; stroke-dasharray: 2 2; transition: fill 200ms ease; }
+.pp-m-zona:hover .pp-m-zona__area, .pp-m-zona.is-active .pp-m-zona__area{ fill: color-mix(in srgb, var(--accent-1) 45%, transparent); stroke-dasharray: none; }
+.pp-m-zona:focus{ outline: none; } .pp-m-zona:focus-visible .pp-m-zona__area{ stroke: var(--ink-0); stroke-width: 2.4; }
+.pp-m-pira{ fill: var(--ink-0); stroke: var(--bg-1); stroke-width: .8; stroke-linejoin: round; }
+/* norte y escala */
+.pp-m-norte circle{ fill: var(--bg-1); stroke: var(--card-border); }
+.pp-m-norte path{ fill: var(--ink-0); }
+.pp-m-norte text{ font: 700 9.5px var(--font-body); fill: var(--ink-0); text-anchor: middle; }
+.pp-m-escala rect{ fill: var(--bg-1); stroke: var(--ink-0); stroke-width: .8; }
+.pp-m-escala rect.es-llena{ fill: var(--ink-0); }
+.pp-m-escala text{ font: 500 8.5px var(--font-body); fill: var(--ink-1); text-anchor: middle; }
+/* botones y panel */
+.pp-mapa .mapa-chip{ font-size: 12.5px; }
+.pp-mapa-vecinos{ margin-top: 6px; align-items: center; }
+.pp-mapa-vecinos__t{ font-size: 12px; color: var(--ink-2); margin-right: 2px; }
+.mapa-chip--vecino{ border-style: dashed; opacity: .85; }
+.pp-mapa .mapa-panel .pueblos{ margin-top: 14px; }
+.pp-mapa-cab{ font-size: 13.5px !important; }
+.pp-mapa-archivo{ font-size: 13.5px !important; padding: 10px 12px; border-radius: 8px; background: var(--pp-acento-suave); }
+.pp-mapa-ver{ display: inline-block; margin-top: 14px; font-size: 13.5px; font-weight: 600; color: var(--pp-acento-texto); text-decoration: none; }
+.pp-mapa-ver:hover{ text-decoration: underline; }
+@media (max-width: 900px){ .pp-mapa{ grid-template-columns: 1fr; } }
+@media (max-width: 560px){
+  .pp-mapa-fig{ padding: 10px; }
+  .pp-mapa-svg .pp-m-nombres text{ font-size: 17px; stroke-width: 4px; }
+  .pp-m-lugar{ font-size: 12px; }
+  .pp-m-escala text{ font-size: 11px; }
+}
+
+/* ---------- Nota del archivo y pie ---------- */
+.acervo-note{ border-style: solid; border-color: var(--pp-acento-medio); background: var(--pp-acento-suave); color: var(--ink-1); font-size: 15px; }
+.acervo-note__ir{ display: inline-block; margin-top: 8px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.acervo-note__ir:hover{ text-decoration: underline; }
+.footer-col .footer-titulo{ margin: 0 0 16px; font: 600 13px/1.3 var(--font-body); color: var(--ink-2); letter-spacing: normal; }
+
+/* ---------- Menú con 6 enlaces: hamburguesa antes para que no se amontone ---------- */
+@media (min-width: 1201px) and (max-width: 1380px){
+  .main-nav{
+    position: fixed; top: 70px; right: 16px; left: 16px;
+    background: var(--header-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--line); border-radius: var(--radius-m);
+    flex-direction: column; align-items: flex-start; padding: 18px; gap: 14px;
+    transform: translateY(-12px); opacity: 0; pointer-events: none; transition: transform 280ms ease, opacity 280ms ease;
+  }
+  .main-nav.open{ transform: translateY(0); opacity: 1; pointer-events: auto; }
+  .nav-toggle{ display: inline-flex; }
+}
+@media (min-width: 1381px){ .header-inner{ max-width: 1380px; } .main-nav{ gap: 18px; } .main-nav a{ font-size: 13.5px; white-space: nowrap; } }
+
+
+
+/* ======================================================================
+   MEJORAS DE DISEÑO (ideas 2 a 18)
+   ====================================================================== */
+
+/* ---------- 5. Cómo recorrer el museo ---------- */
+.pp-recorrer{ background: linear-gradient(180deg, var(--bg-0), var(--bg-1)); }
+.pp-pasos{ list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; counter-reset: paso; }
+.pp-paso{ position: relative; padding: 30px 26px 28px; border-radius: var(--radius-m); border: 1px solid var(--card-border); background: var(--card-bg); counter-increment: paso; }
+.pp-paso::before{ content: counter(paso, decimal-leading-zero); position: absolute; top: 18px; right: 22px; font: 600 2.6rem/1 var(--font-display); color: color-mix(in srgb, var(--accent-0) 30%, transparent); font-variant-numeric: oldstyle-nums; }
+.pp-paso__ico{ display: inline-grid; place-items: center; width: 62px; height: 62px; border-radius: 16px; margin-bottom: 18px; color: var(--pp-acento-texto); background: var(--pp-acento-suave); }
+.pp-paso__ico svg{ width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pp-paso h3{ font: 600 1.3rem/1.2 var(--font-display); margin: 0 0 8px; color: var(--ink-0); }
+.pp-paso p{ margin: 0; color: var(--ink-1); font-size: 15px; line-height: 1.6; }
+.pp-recorrer__nota{ margin: 26px auto 0; max-width: 680px; text-align: center; font-size: 14.5px; color: var(--ink-1); }
+@media (max-width: 860px){ .pp-pasos{ grid-template-columns: 1fr; } }
+
+/* ---------- 2. Adelanto en video de la sala ---------- */
+.pp-adelanto{ position: relative; margin: 0 0 34px; border-radius: 16px; overflow: hidden; border: 1px solid var(--card-border); background: #0d0a06; aspect-ratio: 16 / 9; }
+.pp-adelanto[hidden]{ display: none; }
+.pp-adelanto video{ display: block; width: 100%; height: 100%; object-fit: cover; }
+.pp-adelanto figcaption{ position: absolute; left: 18px; bottom: 16px; right: 80px; color: #f4ead0; font-size: 14px; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.pp-adelanto figcaption .eyebrow{ display: block; color: #e2b766; margin-bottom: 4px; }
+.pp-adelanto::after{ content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.55)); }
+.pp-adelanto__btn{ position: absolute; z-index: 2; right: 16px; bottom: 16px; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); background: rgba(13,10,6,.55); color: #fff; cursor: pointer; display: grid; place-items: center; backdrop-filter: blur(6px); }
+.pp-adelanto__btn svg{ width: 20px; height: 20px; fill: currentColor; }
+.pp-adelanto__btn:focus-visible{ outline: 3px solid var(--accent-0); outline-offset: 2px; }
+
+/* ---------- 4. Un museo para todas las personas ---------- */
+.pp-acceso{ background: var(--bg-0); }
+.pp-perfiles{ list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.pp-perfiles li{ display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto auto; column-gap: 14px; row-gap: 2px; align-items: start; padding: 18px; border-radius: var(--radius-m); border: 1px solid var(--card-border); background: var(--card-bg); }
+.pp-perfil__ico{ grid-row: 1 / 3; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--pp-acento-texto); background: var(--pp-acento-suave); }
+.pp-perfil__ico svg{ width: 24px; height: 24px; }
+.pp-perfiles b{ font: 600 1.02rem/1.3 var(--font-display); color: var(--ink-0); }
+.pp-perfiles span:not(.pp-perfil__ico){ font-size: 13.5px; line-height: 1.5; color: var(--ink-1); }
+.pp-acceso__accion{ margin: 28px 0 0; text-align: center; }
+@media (max-width: 960px){ .pp-perfiles{ grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px){ .pp-perfiles{ grid-template-columns: 1fr; } }
+
+/* ---------- 6. Cambio de modo: iris de cámara o cortina de película ---------- */
+html.pp-vt::view-transition-old(root), html.pp-vt::view-transition-new(root){ animation: none; mix-blend-mode: normal; }
+html.pp-vt::view-transition-old(root){ z-index: 1; }
+html.pp-vt::view-transition-new(root){ z-index: 2; }
+.pp-barrido{ position: fixed; inset: 0; z-index: 2147482000; pointer-events: none; transform: translateX(-102%); transition: transform 380ms cubic-bezier(.7,0,.3,1);
+  background: repeating-linear-gradient(180deg, transparent 0 22px, rgba(255,255,255,.08) 22px 36px) left 14px top 0/14px 100% no-repeat,
+              repeating-linear-gradient(180deg, transparent 0 22px, rgba(255,255,255,.08) 22px 36px) right 14px top 0/14px 100% no-repeat, #120d07; }
+html[data-mode="digital"] .pp-barrido{ background-color: #02050c; }
+.pp-barrido.is-entra{ transform: none; }
+.pp-barrido.is-sale{ transform: translateX(102%); transition-duration: 460ms; }
+
+/* ---------- 7. Textura de papel (Antiguo) y líneas de pantalla (Digital), muy suaves ---------- */
+body::after{ content: ""; position: fixed; inset: 0; z-index: 2147480000; pointer-events: none; opacity: .055;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .14 0 0 0 0 .07 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  box-shadow: inset 0 0 160px 40px rgba(60, 40, 15, .5); }
+html[data-mode="digital"] body::after{ opacity: .5; background-image: repeating-linear-gradient(180deg, rgba(120,220,255,.035) 0 1px, transparent 1px 3px); box-shadow: inset 0 0 180px 30px rgba(0,0,0,.3); }
+html:is(.a11y-contraste-alto, .a11y-sin-adornos) body::after{ display: none; }
+
+/* ---------- 8. Tipografía más fina ---------- */
+h1, h2, h3{ text-wrap: balance; }
+p, li{ text-wrap: pretty; }
+.timeline-card .year, .timeline-card time, .fiesta-date strong, .pp-cuenta__num b, .pp-regla, .tag{ font-variant-numeric: oldstyle-nums proportional-nums; }
+.hero-meta dt, .sala-meta, .pp-m-escala text{ font-variant-numeric: lining-nums tabular-nums; }
+blockquote{ hanging-punctuation: first last; }
+.section-head h2{ font-optical-sizing: auto; letter-spacing: -.012em; }
+.eyebrow, .hero-eyebrow, .mapa-panel__tag{ font-feature-settings: "case" 1; }
+
+/* ---------- 9. Iconos propios ---------- */
+.territory__badge svg, .acervo-card .icon svg{ stroke-width: 1.6; }
+.fiesta{ position: relative; }
+.pp-fiesta-ico{ position: absolute; top: 14px; right: 14px; width: 26px; height: 26px; color: var(--pp-acento-texto); opacity: .55; pointer-events: none; }
+.pp-fiesta-ico svg{ width: 100%; height: 100%; }
+.fiesta.is-next .pp-fiesta-ico{ color: currentColor; opacity: .7; }
+
+/* ---------- 10. El mapa se dibuja solo ---------- */
+.pp-mapa-svg.pp-m-espera .mun, .pp-mapa-svg.pp-m-espera .pp-m-contorno{ stroke-dasharray: 1; stroke-dashoffset: 1; fill-opacity: 0; }
+.pp-mapa-svg.pp-m-espera .pp-m-nombres, .pp-mapa-svg.pp-m-espera .pp-m-zona, .pp-mapa-svg.pp-m-espera .pp-m-cerro, .pp-mapa-svg.pp-m-espera .pp-m-loc{ opacity: 0; }
+.pp-mapa-svg.is-dibujando .mun{ stroke-dasharray: 1; animation: ppTrazo 1.5s cubic-bezier(.45,0,.2,1) both; animation-delay: calc(var(--i, 0) * 90ms); }
+.pp-mapa-svg.is-dibujando .pp-m-contorno{ stroke-dasharray: 1; animation: ppTrazoBorde 1.8s cubic-bezier(.45,0,.2,1) both; }
+.pp-mapa-svg.is-dibujando .pp-m-nombres, .pp-mapa-svg.is-dibujando .pp-m-zona, .pp-mapa-svg.is-dibujando .pp-m-cerro, .pp-mapa-svg.is-dibujando .pp-m-loc{ animation: ppAparece .6s ease 1.35s both; }
+@keyframes ppTrazo{ 0%{ stroke-dashoffset: 1; fill-opacity: 0; } 65%{ stroke-dashoffset: 0; fill-opacity: 0; } 100%{ stroke-dashoffset: 0; fill-opacity: 1; } }
+@keyframes ppTrazoBorde{ from{ stroke-dashoffset: 1; } to{ stroke-dashoffset: 0; } }
+@keyframes ppAparece{ from{ opacity: 0; } to{ opacity: 1; } }
+
+/* ---------- 11. Separadores entre secciones: línea fina con una pequeña pirámide al centro ---------- */
+.pp-sep{ position: relative; z-index: 3; width: min(320px, 64%); height: 16px; margin: -8px auto; pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent-0) 55%, transparent) 38%, transparent 44%, transparent 56%, color-mix(in srgb, var(--accent-0) 55%, transparent) 62%, transparent) center / 100% 1px no-repeat; }
+.pp-sep::after{ content: ""; position: absolute; left: 50%; top: 0; width: 16px; height: 16px; transform: translateX(-50%); background: var(--accent-0); opacity: .85;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2.5 14 13H2z' fill='none' stroke='%23000' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M5.2 9.2h5.6' stroke='%23000' stroke-width='1.1'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2.5 14 13H2z' fill='none' stroke='%23000' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M5.2 9.2h5.6' stroke='%23000' stroke-width='1.1'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* ---------- 12. Índice lateral de secciones (computadora) ---------- */
+.pp-puntos{ display: none; }
+@media (min-width: 1180px) and (pointer: fine){
+  .pp-puntos{ display: block; position: fixed; z-index: 60; right: 22px; top: 50%; transform: translateY(-50%); }
+  .pp-puntos ol{ list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .pp-puntos a{ position: relative; display: block; width: 22px; height: 22px; border-radius: 50%; }
+  .pp-puntos a::before{ content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: color-mix(in srgb, var(--ink-2) 50%, transparent); transition: transform 200ms ease, background 200ms ease; }
+  .pp-puntos a:hover::before, .pp-puntos a:focus-visible::before{ transform: scale(1.5); background: var(--accent-0); }
+  .pp-puntos a.is-activo::before{ transform: scale(1.65); background: var(--accent-0); box-shadow: 0 0 0 4px var(--pp-acento-suave); }
+  .pp-puntos__t{ position: absolute; right: 30px; top: 50%; transform: translate(6px, -50%); white-space: nowrap; padding: 4px 10px; border-radius: 999px; font: 600 12px/1.3 var(--font-body); color: var(--ink-0); background: var(--bg-1); border: 1px solid var(--card-border); opacity: 0; pointer-events: none; transition: opacity 180ms ease, transform 180ms ease; }
+  .pp-puntos a:hover .pp-puntos__t, .pp-puntos a:focus-visible .pp-puntos__t{ opacity: 1; transform: translate(0, -50%); }
+  .pp-puntos a:focus-visible{ outline: 2px solid var(--accent-0); outline-offset: 1px; }
+  html.pp-intro .pp-puntos{ display: none; }
+}
+
+/* ---------- 13. Volver arriba ---------- */
+.pp-arriba{ position: fixed; z-index: 70; right: 28px; bottom: 100px; width: 50px; height: 50px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; color: var(--ink-0);
+  opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity 240ms ease, transform 240ms ease, visibility 240ms; }
+.pp-arriba.is-visible{ opacity: 1; visibility: visible; transform: none; }
+.pp-arriba svg{ width: 100%; height: 100%; display: block; }
+.pp-arriba__fondo{ fill: var(--bg-1); stroke: var(--card-border); stroke-width: 1.5; }
+.pp-arriba__anillo{ fill: none; stroke: var(--accent-0); stroke-width: 3; stroke-dasharray: 100; stroke-dashoffset: 100; transform: rotate(-90deg); transform-origin: 50% 50%; stroke-linecap: round; }
+.pp-arriba__flecha{ fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.pp-arriba:hover .pp-arriba__fondo{ fill: color-mix(in srgb, var(--accent-0) 14%, var(--bg-1)); }
+.pp-arriba:focus-visible{ outline: 3px solid var(--accent-0); outline-offset: 2px; }
+html.a11y-boton-izq .pp-arriba{ right: 28px; bottom: 28px; }
+@media (max-width: 640px){ .pp-arriba{ right: 18px; bottom: 88px; width: 44px; height: 44px; } }
+
+/* ---------- 14. Fiestas: la próxima en grande y cuánto falta para cada una ---------- */
+.pp-cuenta{ margin-top: 26px; padding: 22px 22px 20px; border-radius: var(--radius-m); border: 1px solid var(--accent-0); background: var(--pp-acento-suave); }
+.pp-cuenta__t{ font: 700 11.5px/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; color: var(--pp-acento-texto); }
+.pp-cuenta__num{ margin: 10px 0 4px; display: flex; align-items: baseline; gap: 8px; }
+.pp-cuenta__num b{ font: 600 clamp(3rem, 6vw, 4.4rem)/1 var(--font-display); color: var(--ink-0); }
+.pp-cuenta__num span{ font: 500 1.1rem/1 var(--font-display); color: var(--ink-1); }
+.pp-cuenta__nombre{ margin: 0; font: 600 1.15rem/1.3 var(--font-display); color: var(--ink-0); }
+.pp-cuenta__lugar{ margin: 2px 0 0; font-size: 13.5px; color: var(--ink-1); }
+.pp-faltan{ display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--ink-2); letter-spacing: .02em; }
+
+/* ---------- 18. Imágenes de borroso a nítido ---------- */
+img.pp-difuso{ filter: blur(14px); transform: scale(1.02); transition: filter 600ms ease, transform 600ms ease; }
+img.pp-difuso.is-nitida{ filter: none; transform: none; }
+html:is(.a11y-anim-pocas, .a11y-anim-nada) img.pp-difuso{ filter: none; transform: none; transition: none; }
+
+/* ---------- Menos movimiento ---------- */
+@media (prefers-reduced-motion: reduce){
+  .pp-mapa-svg.is-dibujando *, .pp-barrido, .pp-arriba, .pp-puntos *{ animation: none !important; transition: none !important; }
+}
+html:is(.a11y-anim-pocas, .a11y-anim-nada) :is(.pp-arriba, .pp-puntos a::before, .pp-puntos__t){ transition: none !important; }
+
+/* ---------- 16. Impresión: la portada sale limpia en papel ---------- */
+.pp-solo-impresion{ display: none; }
+@media print{
+  @page{ margin: 16mm 14mm; }
+  html, body{ background: #fff !important; color: #000 !important; }
+  body::after, .site-header, .pp-avance, .pp-puntos, .pp-arriba, .a11y-launcher, .a11y-panel, .pp-intro-capa, .cookies, [class*="cookie"], .tr-capa,
+  .hero-panel, .pp-cinta, .mapa-chips, .pp-adelanto, .pp-acceso__accion, .cta-band, .hero-cta-row, .pp-sep, .nav-toggle, .mode-switch, .territory__toggle{ display: none !important; }
+  *, *::before, *::after{ animation: none !important; transition: none !important; box-shadow: none !important; text-shadow: none !important; }
+  [data-reveal], .pp-revela, .is-revelando{ opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; }
+  section{ padding: 18px 0 !important; break-inside: avoid-page; background: none !important; }
+  .wrap{ max-width: none !important; padding: 0 !important; }
+  h1{ font-size: 26pt !important; } h2{ font-size: 18pt !important; break-after: avoid; } h3{ break-after: avoid; }
+  p, li{ font-size: 10.5pt !important; orphans: 3; widows: 3; }
+  .territory__more[hidden]{ display: block !important; }
+  a[href^="http"]::after{ content: " (" attr(href) ")"; font-size: 9pt; color: #555; }
+  .skip-link, .hero-bg-glow, .scroll-cue, .pp-fiesta-ico{ display: none !important; }
+  .pp-mapa-lienzo[aria-busy]{ display: none !important; }
+  .hero::before, .hero::after, #historia::before, #historia::after{ display: none !important; }
+  h1, h1 *, .pp-palabra{ opacity: 1 !important; transform: none !important; filter: none !important; color: #000 !important; -webkit-text-fill-color: #000 !important; background: none !important; }
+  .hero{ padding-top: 0 !important; min-height: 0 !important; }
+  .pp-solo-impresion{ display: block; margin-top: 24px; padding-top: 10px; border-top: 1px solid #999; font-size: 9pt; color: #444; }
+  .mapa{ grid-template-columns: 1fr 1fr !important; } .mapa-panel{ position: static !important; }
+}
+
+/* ---------- Pueblos originarios: estrella ★ en tarjetas y mapa (con tus colores) ---------- */
+.pp-leyenda{ display: inline-flex; align-items: center; gap: 8px; margin: 12px 0 4px; padding: 6px 12px; border-radius: 999px;
+  font-size: 12.5px; color: var(--ink-1); background: color-mix(in srgb, var(--accent-0) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent-0) 35%, transparent); }
+.pp-leyenda__e, .pp-mapa-cuenta__e, .pp-mapa-ley > span{ color: var(--accent-1); font-size: 1.05em; }
+html[data-mode="antiguo"] .pp-leyenda__e, html[data-mode="antiguo"] .pp-mapa-cuenta__e{ color: var(--accent-0); }
+.pp-mun{ margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--card-border); }
+.pp-mun:first-of-type{ border-top: 0; padding-top: 4px; }
+.pp-mun__t{ display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; font: 600 15px/1.25 var(--font-display); color: var(--ink-0); }
+.pp-mun__cuenta{ flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font: 700 11.5px/1 var(--font-body);
+  color: var(--bg-1); background: var(--accent-0); }
+html[data-mode="digital"] .pp-mun__cuenta{ color: #06121a; }
+.pp-mun__nota{ margin: 6px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+.pueblos--mun{ margin-top: 10px; }
+.pueblos--mun li{ display: inline-flex; align-items: center; gap: 5px; }
+.pueblos--mun li.es-originario{ border-color: color-mix(in srgb, var(--accent-0) 70%, transparent); color: var(--ink-0); background: color-mix(in srgb, var(--accent-0) 9%, transparent); font-weight: 500; }
+.pueblos--mun li.es-originario::before{ content: "★"; color: var(--accent-0); font-size: 11px; line-height: 1; }
+html[data-mode="digital"] .pueblos--mun li.es-originario::before{ color: var(--accent-1); }
+.pueblos--mun li small{ font: 700 9.5px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--pp-acento-texto, var(--accent-0)); padding: 2px 5px; border-radius: 4px; background: color-mix(in srgb, var(--accent-0) 14%, transparent); }
+/* panel del mapa */
+.pp-mapa-cuenta{ margin: 14px 0 0; font-size: 13px; color: var(--ink-1); }
+.pp-mapa .mapa-panel .pueblos--mun{ max-height: 230px; overflow: auto; padding-right: 4px; margin-top: 10px; overscroll-behavior: contain; }
+/* insignias ★ en el mapa */
+.pp-m-est rect{ fill: var(--accent-0); }
+.pp-m-est text{ font: 700 9.5px/1 var(--font-body); fill: var(--bg-1); text-anchor: middle; }
+html[data-mode="digital"] .pp-m-est rect{ fill: color-mix(in srgb, var(--accent-1) 85%, var(--bg-1)); }
+html[data-mode="digital"] .pp-m-est text{ fill: #06121a; }
+.pp-m-estrellas{ pointer-events: none; }
+.pp-m-est{ transition: transform 200ms ease; }
+.pp-mapa-ley{ display: block; margin-top: 4px; }
+@media print{ .pp-m-est rect{ fill: #fff; stroke: #000; } .pp-m-est text{ fill: #000; } }
+
+/* la tarjeta del valle, al abrirse, ocupa todo el ancho y acomoda los municipios en columnas */
+.territory[data-territory="teotihuacan"].is-open{ grid-column: 1 / -1; }
+#terr-teotihuacan:not([hidden]){ display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; align-items: start; }
+#terr-teotihuacan > p{ grid-column: 1 / -1; margin: 0; }
+#terr-teotihuacan .pp-mun{ margin: 0; padding: 14px 16px 16px; border: 1px solid var(--card-border); border-radius: 12px; background: color-mix(in srgb, var(--bg-1) 55%, transparent); }
+.pp-leyenda{ display: flex; flex-wrap: wrap; align-items: center; justify-self: start; border-radius: 12px; line-height: 1.35; }

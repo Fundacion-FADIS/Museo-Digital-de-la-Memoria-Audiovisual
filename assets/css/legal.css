@@ -1,0 +1,178 @@
+/* ============================================================
+   PÁGINAS LEGALES — aviso de privacidad, términos, cookies, créditos
+   Se carga después de main.css.
+   Usa solo las variables de color del sitio.
+   ============================================================ */
+
+.legal{ position: relative; z-index: 2; }
+
+.legal-hero{ position: relative; padding: 140px 0 40px; overflow: hidden; }
+.legal-hero .eyebrow{
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 13.5px; color: var(--accent-0); margin-bottom: 16px;
+}
+.legal-hero .eyebrow .dot{ width: 6px; height: 6px; border-radius: 50%; background: var(--accent-0); }
+.legal-hero h1{
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--ink-0);
+}
+.legal-hero .lede{ margin-top: 16px; font-size: clamp(1rem, 1.2vw, 1.1rem); color: var(--ink-1); max-width: 60ch; }
+.legal-fecha{ margin-top: 18px; font-size: 13px; color: var(--ink-2); }
+.legal-proyecto{ margin-top: 14px; max-width: 70ch; font-size: 14px; line-height: 1.55; color: var(--ink-1, var(--ink-2)); }
+.legal-proyecto + .legal-fecha{ margin-top: 6px; }
+
+.legal-grid{
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+  padding-bottom: 110px;
+}
+
+/* ---------- Índice lateral ---------- */
+.legal-indice{
+  position: sticky;
+  top: 96px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  padding: 20px 20px 22px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-m);
+  background: var(--card-bg);
+  font-size: 13.5px;
+}
+.legal-indice-t{ display: block; font-size: 12px; color: var(--ink-2); margin-bottom: 10px; }
+.legal-indice ol + .legal-indice-t{ margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.legal-indice ol, .legal-indice ul{ list-style: none; margin: 0; padding: 0; }
+.legal-indice ol{ counter-reset: ind; }
+.legal-indice ol li{ counter-increment: ind; position: relative; padding-left: 24px; }
+.legal-indice ol li::before{
+  content: counter(ind);
+  position: absolute; left: 0; top: 5px;
+  font-size: 11px; color: var(--accent-0); font-weight: 600;
+}
+.legal-indice a{ display: block; padding: 5px 0; color: var(--ink-1); text-decoration: none; line-height: 1.35; }
+.legal-indice a:hover{ color: var(--accent-0); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Texto ---------- */
+.legal-cuerpo{ max-width: 74ch; min-width: 0; }
+.legal-sec{ padding: 0 0 34px; margin-bottom: 34px; border-bottom: 1px solid var(--line); scroll-margin-top: 100px; }
+.legal-sec:last-child{ border-bottom: none; margin-bottom: 0; }
+.legal-sec h2{
+  display: flex; align-items: baseline; gap: 14px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+  line-height: 1.25;
+  color: var(--ink-0);
+  margin-bottom: 16px;
+}
+.legal-num{
+  flex: none;
+  font-style: italic;
+  font-size: .85em;
+  color: var(--accent-0);
+  min-width: 1.4em;
+}
+.legal-sec h3{ font-size: 15.5px; font-weight: 600; color: var(--ink-0); margin: 22px 0 8px; }
+.legal-sec p{ font-size: 15.5px; line-height: 1.7; color: var(--ink-1); }
+.legal-sec p + p, .legal-sec ul + p, .legal-sec ol + p, .legal-sec div + p{ margin-top: 12px; }
+.legal-sec ul, .legal-sec ol{ margin: 12px 0 0; padding-left: 22px; list-style: disc; }
+.legal-sec ol{ list-style: decimal; }
+.legal-sec li{ font-size: 15.5px; line-height: 1.65; color: var(--ink-1); margin-bottom: 6px; }
+.legal-sec li::marker{ color: var(--accent-0); }
+.legal-sec strong{ color: var(--ink-0); }
+.legal-sec a{ color: var(--accent-0); text-underline-offset: 3px; }
+html[data-mode="digital"] .legal-sec a{ color: var(--accent-0); }
+.legal-sec code{
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .86em;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--ink-0);
+  overflow-wrap: anywhere;
+}
+
+.legal-nota{
+  padding: 18px 20px;
+  border-radius: var(--radius-m);
+  border: 1px solid var(--accent-0);
+  background: color-mix(in srgb, var(--accent-0) 9%, transparent);
+  margin-bottom: 14px;
+}
+.legal-nota p{ color: var(--ink-0); }
+
+/* ---------- Tablas ---------- */
+.legal-tabla-caja{
+  margin: 16px 0 0;
+  overflow-x: auto;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-m);
+  background: var(--card-bg);
+}
+.legal-tabla{ width: 100%; border-collapse: collapse; font-size: 14px; }
+.legal-tabla th, .legal-tabla td{ padding: 12px 14px; text-align: left; vertical-align: top; line-height: 1.5; }
+.legal-tabla th{ font-size: 12px; font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--card-border); white-space: nowrap; }
+.legal-tabla td{ color: var(--ink-1); border-top: 1px solid var(--line); }
+.legal-tabla tbody tr:first-child td{ border-top: none; }
+.legal-tabla td:first-child{ color: var(--ink-0); min-width: 150px; }
+
+/* ---------- Botón para abrir las preferencias de cookies ---------- */
+.legal-boton{
+  margin-top: 6px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-0);
+  background: transparent;
+  color: var(--accent-0);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 200ms ease, color 200ms ease;
+}
+.legal-boton:hover{ background: var(--accent-0); color: var(--bg-1); }
+html[data-mode="digital"] .legal-boton:hover{ color: #06121a; }
+
+/* ---------- Datos pendientes de completar (quitar el marcado al llenarlos) ---------- */
+.legal-pendiente{
+  background: #ffe08a;
+  color: #3a2a00;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: .92em;
+}
+
+@media (max-width: 900px){
+  .legal-hero{ padding-top: 120px; }
+  .legal-grid{ grid-template-columns: 1fr; gap: 28px; padding-bottom: 80px; }
+  .legal-indice{ position: static; max-height: none; }
+}
+@media (max-width: 560px){
+  .legal-tabla, .legal-tabla tbody, .legal-tabla tr, .legal-tabla td{ display: block; width: 100%; }
+  .legal-tabla thead{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .legal-tabla tr{ padding: 12px 14px; border-top: 1px solid var(--line); }
+  .legal-tabla tbody tr:first-child{ border-top: none; }
+  .legal-tabla td{ padding: 2px 0; border: none; }
+  .legal-tabla td:first-child{ font-weight: 600; padding-bottom: 4px; }
+}
+
+html.a11y-contraste-alto :is(.legal-indice, .legal-tabla-caja, .legal-nota, .legal-boton){ border-width: 2px; border-color: currentColor; }
+html.a11y-dark .legal-boton:hover{ color: #0d0f12; }
+
+@media print{
+  .site-header, .site-footer, .legal-indice, .a11y-launcher, .a11y-panel, .lector-bar, .cookies, #meshCanvas, .skip-link{ display: none !important; }
+  .legal-hero{ padding-top: 0; }
+  .legal-grid{ display: block; }
+  body::before{ display: none; }
+}
+
+/* Bloques que dependen de las herramientas configuradas (ver legal.js) */
+[data-herramienta][hidden], [data-sin-herramientas][hidden]{ display: none !important; }

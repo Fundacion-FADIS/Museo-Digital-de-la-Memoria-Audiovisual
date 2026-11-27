@@ -1,0 +1,57 @@
+/* ==========================================================================
+   SALA 3D · PROTECCIÓN DE IMÁGENES
+   Lo carga assets/js/sala-3d/obras/proteccion.js solo cuando CONFIG.proteger es true.
+   ========================================================================== */
+      .mm-media, .mm-media *, .mm-zoom, .mm-zoom *, a-scene, a-scene canvas, canvas.a-canvas {
+        -webkit-user-select: none; user-select: none;
+        -webkit-touch-callout: none; -webkit-user-drag: none;
+      }
+      /* La imagen no recibe el clic: el botón que la envuelve sí (zoom sigue funcionando) */
+      .mm-img, .mm-zoom img { pointer-events: none; }
+      .mm-img-btn { position: relative; }
+
+      /* Marca de agua
+         Va dentro de un marco que mide EXACTAMENTE lo mismo que la foto, y el texto es un
+         dibujo (SVG) que se calcula según la proporción de cada imagen: por eso nunca se
+         sale, sea la foto vertical, horizontal, chica o ampliada. */
+      .mm-marca {
+        position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; z-index: 2;
+      }
+      .mm-marca svg { display: block; width: 100%; height: 100%; }
+      .mm-marca text {
+        font-family: var(--mm-sans, sans-serif); font-weight: 600; text-transform: uppercase;
+        /* discreta: se nota si la buscas, pero no estorba la foto (sube el 0.09 si la quieres más visible) */
+        fill: rgba(255, 255, 255, 0.09); stroke: rgba(0, 0, 0, 0.05); stroke-width: 0.2; paint-order: stroke;
+      }
+      .mm-marca svg { mix-blend-mode: overlay; }
+      /* el botón de la foto se ciñe a la imagen (así la marca cubre la foto y nada más) */
+      .mm-img-btn { width: -moz-fit-content; width: fit-content; height: -moz-fit-content; height: fit-content; line-height: 0; }
+      /* Vista ampliada: la foto y su marca van juntas dentro de un marco del tamaño de la foto */
+      .mm-zoom__marco { position: relative; display: block; line-height: 0; max-width: 100%; max-height: 100%; }
+      .mm-zoom .mm-zoom__marco img {
+        display: block; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px);
+        width: auto; height: auto; object-fit: contain;
+      }
+
+      /* Velo: foco perdido, Impr Pant o herramientas de desarrollo */
+      html.mm-velo .mm-media img, html.mm-velo .mm-zoom img,
+      html.mm-velo .mm-media video, html.mm-velo a-scene canvas {
+        filter: blur(28px) brightness(0.6) !important; transition: filter 0.05s linear;
+      }
+      .mm-bloqueo {
+        position: fixed; inset: 0; z-index: 2147483000; display: none;
+        align-items: center; justify-content: center; text-align: center; padding: 24px;
+        background: var(--mm-media, #1c140b); color: #f4ead0;
+        font: 500 1rem/1.5 var(--mm-sans, sans-serif);
+      }
+      .mm-bloqueo b { display: block; margin-bottom: 8px; font: 600 1.5rem/1.2 var(--mm-serif, serif); color: var(--mm-tezontle, #c9932f); }
+      html.mm-devtools .mm-bloqueo { display: flex; }
+
+      @media print {
+        html, body { background: #fff !important; }
+        body > * { display: none !important; }
+        body::after {
+          content: "Contenido protegido. La impresión del acervo no está permitida.";
+          display: block !important; padding: 40px; font: 16px/1.5 sans-serif; color: #000;
+        }
+      }

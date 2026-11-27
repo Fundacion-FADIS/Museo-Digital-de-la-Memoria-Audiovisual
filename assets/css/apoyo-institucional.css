@@ -1,0 +1,441 @@
+/* ======================================================================
+   APOYO INSTITUCIONAL (Secretaría de Cultura · Imcine · Focine)
+   Un "crédito de película": una cinta de cine de archivo con perforaciones,
+   filete dorado, luz de proyector detrás de los logotipos y un brillo que
+   los recorre al aparecer. Mismo estilo en los tres lugares:
+     · pie de página de index.html y salas.html  (.apoyo)
+     · créditos y licencias                       (.apoyo.apoyo--texto)
+     · introducción y cierre de la sala 1         (.tx__apoyo, en sala-3d.html)
+   Los logotipos van siempre sobre una placa blanca, para respetar sus
+   colores oficiales en el modo Antiguo, el Digital y el modo oscuro.
+   Respeta "Menos movimiento", los niveles de animación y "Quitar adornos".
+   ====================================================================== */
+.apoyo {
+  --ap-fondo: #24160b;
+  --ap-fondo2: #3a2414;
+  --ap-oro: #c9932f;
+  --ap-oro2: #f0c56a;
+  --ap-texto: #f4ead0;
+  --ap-suave: #cdb790;
+  --ap-luz: rgba(240, 197, 106, .32);
+  position: relative;
+  isolation: isolate;
+  margin-top: 52px;
+  padding: 34px clamp(20px, 4vw, 48px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 26px clamp(24px, 4vw, 56px);
+  color: var(--ap-texto);
+  background:
+    radial-gradient(120% 140% at 100% 50%, rgba(240, 197, 106, .16), transparent 55%),
+    linear-gradient(135deg, var(--ap-fondo2), var(--ap-fondo) 70%);
+  border-radius: 18px;
+  box-shadow:
+    inset 0 0 0 1px rgba(240, 197, 106, .35),
+    inset 0 0 0 6px var(--ap-fondo),
+    inset 0 0 0 7px rgba(240, 197, 106, .18),
+    0 24px 50px -28px rgba(30, 18, 6, .75);
+  overflow: hidden;
+}
+/* perforaciones de película arriba y abajo */
+.apoyo::before,
+.apoyo::after {
+  content: "";
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  height: 7px;
+  background: repeating-linear-gradient(90deg, rgba(244, 234, 208, .2) 0 10px, transparent 10px 22px);
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: -1;
+}
+.apoyo::before { top: 11px; }
+.apoyo::after { bottom: 11px; }
+
+.apoyo__texto { min-width: 0; }
+.apoyo__eti {
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 700 11px/1 "Courier Prime", "Courier New", monospace;
+  letter-spacing: .32em;
+  text-transform: uppercase;
+  color: var(--ap-oro2);
+}
+.apoyo__eti::before {                      /* el foco del proyector */
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ap-oro2);
+  box-shadow: 0 0 0 3px rgba(240, 197, 106, .18), 0 0 14px 2px var(--ap-luz);
+}
+.apoyo__eti::after {
+  content: "";
+  flex: 1;
+  max-width: 120px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--ap-oro), transparent);
+}
+.apoyo__leyenda {
+  margin: 0;
+  max-width: 48ch;
+  font: 400 clamp(17px, 1.6vw, 21px)/1.45 Fraunces, Georgia, serif;
+  color: var(--ap-texto);
+  text-wrap: pretty;
+}
+.apoyo__leyenda strong {
+  font-weight: 600;
+  color: var(--ap-oro2);
+}
+
+/* la placa blanca con los logotipos, iluminada como una pantalla */
+.apoyo__placa {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 24px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px rgba(240, 197, 106, .55),
+    0 0 0 5px rgba(240, 197, 106, .12),
+    0 0 46px 6px var(--ap-luz),
+    0 18px 30px -18px rgba(0, 0, 0, .6);
+  overflow: hidden;
+  transition: transform .35s ease, box-shadow .35s ease;
+}
+.apoyo__placa img {
+  display: block;
+  width: clamp(250px, 28vw, 380px);
+  height: auto;
+}
+/* brillo que cruza la placa (al aparecer y al pasar el mouse) */
+.apoyo__placa::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .85), transparent);
+  transform: skewX(-18deg) translateX(0);
+  opacity: 0;
+  pointer-events: none;
+}
+.apoyo:hover .apoyo__placa { transform: translateY(-2px); }
+.apoyo:hover .apoyo__placa::after { animation: apoyo-brillo 1.1s ease; }
+@keyframes apoyo-brillo {
+  0% { opacity: 0; transform: skewX(-18deg) translateX(0); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: skewX(-18deg) translateX(480%); }
+}
+
+/* aparece al llegar a él con el scroll (solo navegadores que lo soportan; los demás lo ven fijo) */
+@supports (animation-timeline: view()) {
+  .apoyo {
+    animation: apoyo-entra linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 70%;
+  }
+  .apoyo .apoyo__placa::after {
+    animation: apoyo-brillo linear both;
+    animation-timeline: view();
+    animation-range: entry 55% cover 45%;
+  }
+  @keyframes apoyo-entra {
+    from { opacity: 0; transform: translateY(26px) scale(.985); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+/* modo Digital: cinta nocturna con acento aqua */
+html[data-mode="digital"] .apoyo {
+  --ap-fondo: #060a14;
+  --ap-fondo2: #0d1a2e;
+  --ap-oro: #38e6d4;
+  --ap-oro2: #38e6d4;
+  --ap-texto: #e9f1f8;
+  --ap-suave: #b6c6d8;
+  --ap-luz: rgba(56, 230, 212, .26);
+}
+html[data-mode="digital"] .apoyo::before,
+html[data-mode="digital"] .apoyo::after { background: repeating-linear-gradient(90deg, rgba(120, 220, 255, .2) 0 10px, transparent 10px 22px); }
+html[data-mode="digital"] .apoyo__leyenda strong { color: #d9b24c; }
+
+/* en el pie: entre las columnas y la línea final */
+.site-footer .apoyo + .footer-bottom { margin-top: 34px; }
+
+/* dentro de un texto (página de créditos) */
+.apoyo.apoyo--texto { margin: 22px 0 6px; }
+.apoyo.apoyo--texto .apoyo__leyenda { font-size: clamp(16px, 1.4vw, 19px); }
+
+@media (max-width: 860px) {
+  .apoyo { grid-template-columns: 1fr; justify-items: start; padding-top: 38px; padding-bottom: 38px; }
+  .apoyo__placa { justify-self: stretch; }
+  .apoyo__placa img { width: min(100%, 360px); margin: 0 auto; }
+}
+
+/* accesibilidad */
+html.a11y-contraste-alto .apoyo { background: #000; box-shadow: inset 0 0 0 2px #fff; }
+html.a11y-contraste-alto .apoyo__leyenda, html.a11y-contraste-alto .apoyo__leyenda strong, html.a11y-contraste-alto .apoyo__eti { color: #fff; }
+html.a11y-contraste-alto .apoyo__placa { box-shadow: 0 0 0 3px #fff; }
+html.a11y-sin-adornos .apoyo::before, html.a11y-sin-adornos .apoyo::after,
+html.a11y-sin-adornos .apoyo__placa::after, html.a11y-sin-adornos .apoyo__eti::after { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .apoyo, .apoyo .apoyo__placa::after { animation: none !important; }
+  .apoyo__placa { transition: none; }
+}
+html:is([data-animaciones="nada"], [data-animaciones="pocas"]) :is(.apoyo, .apoyo .apoyo__placa::after) { animation: none !important; }
+html:is([data-animaciones="nada"], [data-animaciones="pocas"]) .apoyo:hover .apoyo__placa { transform: none; }
+
+/* ---------- sala 3D: final de la introducción y del cierre ---------- */
+.tx__apoyo {
+  position: relative;
+  margin: 1.8em 0 .6em;
+  padding: 26px 18px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  background:
+    radial-gradient(90% 120% at 50% 40%, rgba(240, 197, 106, .2), transparent 60%),
+    linear-gradient(160deg, #3a2414, #24160b 75%);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px rgba(240, 197, 106, .35), inset 0 0 0 5px #24160b, inset 0 0 0 6px rgba(240, 197, 106, .16);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity .7s ease calc(var(--i, 0) * 90ms + 250ms), transform .7s ease calc(var(--i, 0) * 90ms + 250ms);
+}
+.tx.is-visible .tx__apoyo { opacity: 1; transform: none; }
+.tx__apoyo::before, .tx__apoyo::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, rgba(244, 234, 208, .2) 0 9px, transparent 9px 20px);
+  pointer-events: none;
+}
+.tx__apoyo::before { top: 9px; }
+.tx__apoyo::after { bottom: 9px; }
+.tx__cuerpo p.tx__apoyo-eti {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 10.5px/1 "Courier Prime", "Courier New", monospace;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: #f0c56a;
+  opacity: 1;
+  transform: none;
+}
+.tx__cuerpo p.tx__apoyo-eti::before, .tx__cuerpo p.tx__apoyo-eti::after {
+  content: "";
+  width: 34px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #c9932f);
+}
+.tx__cuerpo p.tx__apoyo-eti::after { background: linear-gradient(90deg, #c9932f, transparent); }
+.tx__cuerpo p.tx__apoyo-eti::first-letter { float: none; font: inherit; color: inherit; margin: 0; }
+.tx__apoyo-placa {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 14px 22px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgba(240, 197, 106, .55), 0 0 0 5px rgba(240, 197, 106, .12), 0 0 40px 4px rgba(240, 197, 106, .3);
+  overflow: hidden;
+}
+.tx__apoyo-placa::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .85), transparent);
+  transform: skewX(-18deg);
+  opacity: 0;
+  pointer-events: none;
+}
+.tx.is-visible .tx__apoyo-placa::after { animation: apoyo-brillo 1.3s ease calc(var(--i, 0) * 90ms + 900ms) 1 both; }
+.tx__apoyo-placa .tx__logo-fadis { width: 62px; height: 62px; object-fit: contain; border-radius: 50%; }
+.tx__apoyo-placa i { width: 1px; align-self: stretch; background: rgba(44, 32, 19, .2); }
+.tx__apoyo-placa .tx__logo-inst { display: block; width: min(320px, 60vw); height: auto; }
+.tx__cuerpo p.tx__apoyo-leyenda {
+  margin: 0;
+  max-width: 44ch;
+  font: 400 1rem/1.5 var(--mm-serif, Fraunces, Georgia, serif);
+  color: #f4ead0;
+  opacity: 1;
+  transform: none;
+}
+.tx__cuerpo p.tx__apoyo-leyenda strong { font-weight: 600; color: #f0c56a; }
+.tx__cuerpo p.tx__apoyo-leyenda::first-letter { float: none; font: inherit; color: inherit; margin: 0; }
+html[data-mode="digital"] .tx__apoyo { background: radial-gradient(90% 120% at 50% 40%, rgba(56, 230, 212, .16), transparent 60%), linear-gradient(160deg, #0d1a2e, #060a14 75%); box-shadow: inset 0 0 0 1px rgba(56, 230, 212, .35), inset 0 0 0 5px #060a14, inset 0 0 0 6px rgba(56, 230, 212, .16); }
+html[data-mode="digital"] .tx__cuerpo p.tx__apoyo-eti { color: #38e6d4; }
+html[data-mode="digital"] .tx__cuerpo p.tx__apoyo-leyenda { color: #e9f1f8; }
+html[data-mode="digital"] .tx__cuerpo p.tx__apoyo-leyenda strong { color: #d9b24c; }
+html[data-mode="digital"] .tx__apoyo-placa { box-shadow: 0 0 0 1px rgba(56, 230, 212, .55), 0 0 0 5px rgba(56, 230, 212, .12), 0 0 40px 4px rgba(56, 230, 212, .25); }
+@media (max-width: 420px) { .tx__apoyo-placa i { display: none; } }
+html.a11y-contraste-alto .tx__apoyo { background: #000; box-shadow: inset 0 0 0 2px #fff; }
+html.a11y-contraste-alto .tx__apoyo-placa { box-shadow: 0 0 0 3px #fff; }
+html.a11y-sin-adornos .tx__apoyo::before, html.a11y-sin-adornos .tx__apoyo::after, html.a11y-sin-adornos .tx__apoyo-placa::after { display: none; }
+@media (prefers-reduced-motion: reduce) { .tx__apoyo { transition: none; opacity: 1; transform: none; } .tx__apoyo-placa::after { animation: none !important; } }
+html:is([data-animaciones="nada"], [data-animaciones="pocas"]) .tx__apoyo { transition: none; opacity: 1; transform: none; }
+html:is([data-animaciones="nada"], [data-animaciones="pocas"]) .tx__apoyo-placa::after { animation: none !important; }
+
+/* ==========================================================================
+   DOS FUNDACIONES PRESENTAN: Xilu Xahui y FADIS
+   ========================================================================== */
+/* Encabezado: en el círculo del logo, las dos fundaciones se turnan despacio (cada una ~5 s).
+   Con "menos animaciones" o sin adornos se queda fijo el primero. */
+.brand-mark{ position: relative; }
+.brand-mark-img.brand-mark-par{
+  position: absolute; inset: 0;
+  opacity: 0;
+  animation: sello-turno 10s ease-in-out 2s infinite;
+}
+@keyframes sello-turno{
+  0%, 42%  { opacity: 0; }
+  50%, 92% { opacity: 1; }
+  100%     { opacity: 0; }
+}
+.brand-mark.sin-logo .brand-mark-par{ display: none; }
+@media (prefers-reduced-motion: reduce){ .brand-mark-img.brand-mark-par{ animation: none; } }
+html:is(.a11y-anim-nada, .a11y-anim-pocas, .a11y-sin-adornos, [data-animaciones="nada"], [data-animaciones="pocas"]) .brand-mark-img.brand-mark-par{ animation: none; opacity: 0; }
+
+/* Introducción y cierre de la sala 3D: los dos logos juntos en la placa blanca */
+.tx__apoyo-placa .tx__logo-1 + .tx__logo-2{ margin-left: -6px; }
+
+/* Créditos de la sala 3D: «Una presentación de» con los dos sellos lado a lado */
+.cr__logos{ display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 34px; margin: 0 auto 18px; }
+.cr__logos .cr__logo{ width: clamp(96px, 22vw, 140px); margin: 0; }
+
+/* Encabezado en teléfono: «Fundaciones Xilu Xahui y FADIS presentan» se acorta a «Xilu Xahui y FADIS presentan» */
+@media (max-width: 640px){ .brand-text .fundacion-largo{ display: none; } }
+@media (max-width: 380px){ .brand-text .fundacion{ font-size: 9.5px !important; letter-spacing: 0 !important; } }
+
+/* Pie: «Presentan» con los dos logotipos (inicio, salas y demás páginas) */
+.pie-presentan{ display: flex; align-items: center; gap: 14px; margin-top: 18px; }
+.pie-presentan__eti{ font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); }
+.pie-presentan__eti::after{ content: ""; display: inline-block; width: 26px; height: 1px; margin-left: 12px; vertical-align: middle; background: var(--accent-0); }
+.pie-presentan__logos{ display: flex; gap: 10px; }
+.pie-presentan__logos img{
+  width: 56px; height: 56px; object-fit: contain; padding: 4px; border-radius: 50%;
+  background: #fff; border: 1px solid var(--card-border); box-shadow: 0 6px 16px -10px var(--shadow-color);
+}
+html[data-mode="digital"] .pie-presentan__logos img{ border-color: color-mix(in srgb, var(--accent-0) 45%, transparent); }
+/* el nombre en el pie, del mismo tamaño en todas las páginas */
+.site-footer .footer-brand .titulo{ font-size: 26px; }
+
+/* Logo de un grupo en los créditos (data.js → "logo"; hoy solo el DIF Tecámac, sala 3).
+   Va en una tarjeta clara para que se lea sobre el fondo oscuro de los créditos. */
+.cr__bloque-logo{ display: flex; justify-content: center; align-items: center; width: fit-content; max-width: min(300px, 80%);
+  margin: 16px auto 20px; padding: 12px 20px; border-radius: 10px; background: #fbf6ea;
+  box-shadow: 0 0 0 1px var(--cr-oro2, #c9932f), 0 8px 24px -10px rgba(0,0,0,.6); }
+.cr__bloque-logo img{ display: block; height: clamp(54px, 9vw, 84px); width: auto; max-width: 100%; object-fit: contain; }
+/* =====================================================================
+   NOMBRE DEL MUSEO — «Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán»
+   El nombre es largo, así que se arma como logotipo en dos niveles:
+     1) «Museo Digital de la Memoria Audiovisual» en la letra de títulos
+     2) «DEL VALLE DE TEOTIHUACÁN» en versalitas doradas, más pequeño
+   Así cabe en el encabezado de cualquier pantalla sin cortarse ni encimarse.
+   ===================================================================== */
+html body .brand-text .titulo{
+  display: flex !important; flex-direction: column; gap: 2px;
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+  line-height: 1.08 !important; font-size: inherit !important; max-width: none;
+}
+.titulo .titulo-a, .titulo .titulo-b{ display: block; }
+html body .site-header .brand-text .titulo-a{
+  font-family: var(--font-display); font-weight: 600; color: var(--ink-0);
+  font-size: clamp(14px, 1.2vw, 17.5px); letter-spacing: -.005em; white-space: nowrap;
+}
+html body .brand-text .titulo-b{
+  font-family: var(--font-body, system-ui, sans-serif); font-weight: 600; text-transform: uppercase;
+  font-size: 10px; letter-spacing: .17em; color: var(--accent-0, #a8741f); white-space: nowrap;
+}
+html body .site-header .brand-text{ min-width: 0; line-height: 1.1; }
+html body .site-header .brand-text .fundacion{ margin-bottom: 2px; }
+
+/* pantallas medianas: el menú ya no cabe junto al nombre, se queda solo el botón de menú */
+@media (max-width: 1180px){
+  html body .site-header .brand{ min-width: 0; flex: 0 1 auto; }
+}
+@media (max-width: 900px){
+  html body .site-header .brand-text .titulo-a{ white-space: normal; text-wrap: balance; }
+}
+/* teléfono: el primer renglón puede partirse en dos; todo más compacto */
+@media (max-width: 560px){
+  html body .site-header .header-inner{ gap: 8px; }
+  html body .site-header .brand{ gap: 9px; }
+  html body .site-header .brand-mark{ width: 36px !important; height: 36px !important; flex: 0 0 36px; }
+  html body .site-header .header-actions{ gap: 6px; }
+  html body .site-header .header-actions .cta-btn{ padding-left: 12px; padding-right: 12px; }
+  html body .site-header .brand-text .fundacion{ font-size: 9px !important; letter-spacing: .03em; margin-bottom: 1px; }
+  html body .site-header .brand-text .titulo-a{ font-size: 13.5px; white-space: normal; line-height: 1.12; }
+  html body .site-header .brand-text .titulo-b{ font-size: 8.5px; letter-spacing: .1em; white-space: normal; }
+}
+@media (max-width: 380px){
+  html body .site-header .brand-text .fundacion{ display: none; }
+  html body .site-header .brand-text .titulo-a{ font-size: 12.5px; }
+}
+
+/* pie de página: el mismo logotipo, más grande */
+html body .footer-brand .titulo{ gap: 6px; margin-bottom: 4px; }
+html body .footer-brand .titulo-a{
+  font-family: var(--font-display); font-weight: 600; font-size: clamp(20px, 2.2vw, 26px);
+  line-height: 1.12; color: inherit; max-width: 17ch; text-wrap: balance;
+}
+html body .footer-brand .titulo-b{
+  font-family: var(--font-body, system-ui, sans-serif); font-weight: 600; text-transform: uppercase;
+  font-size: 11px; letter-spacing: .2em; white-space: normal; color: var(--accent-0, #a8741f);
+}
+
+/* lectura con OpenDyslexic: la letra es más ancha */
+html.a11y-font-opendyslexic body .site-header .brand-text .titulo-a{ font-size: 13px; white-space: normal; }
+html.a11y-font-sans body .titulo .titulo-a{ font-family: Arial, Helvetica, sans-serif; }
+
+/* ===== Gráfica y bibliografía en la hoja de lectura (data.js → grafica / bibliografia; p. ej. la contextualización de la sala 2) ===== */
+.tx__grafica, .tx__biblio {
+  margin: 1.6em 0 .4em;
+  opacity: 0; transform: translateY(10px);
+  transition: opacity .7s ease, transform .9s cubic-bezier(.2,.8,.2,1); transition-delay: calc(.45s + var(--i, 0) * .28s);
+}
+.tx.is-visible :is(.tx__grafica, .tx__biblio) { opacity: 1; transform: none; }
+.tx__grafica-tit {
+  margin: 0 0 .55em; font: 700 .95rem/1.3 var(--mm-serif); color: var(--mm-hueso);
+}
+.tx__grafica-img {
+  display: block; padding: 8px; border-radius: 6px; background: #fff;
+  border: 1px solid var(--mm-linea-fuerte, rgba(201,147,47,.45));
+  box-shadow: 0 6px 18px rgba(0,0,0,.25); cursor: zoom-in;
+}
+.tx__grafica-img img { display: block; width: 100%; height: auto; border-radius: 3px; }
+.tx__grafica-img:focus-visible { outline: 2px solid var(--mm-ocre); outline-offset: 3px; }
+.tx__nota { margin-top: .8em; }
+.tx__cuerpo .tx__nota p, .tx__cuerpo .tx__biblio p {
+  margin: 0 0 .35em; font: 400 .9rem/1.55 var(--mm-serif); color: var(--mm-niebla, var(--mm-texto-2));
+}
+.tx__cuerpo .tx__nota p::first-letter, .tx__cuerpo .tx__biblio p::first-letter { float: none; font: inherit; color: inherit; margin: 0; }
+.tx__cuerpo .tx__nota p.tx__nota-eti, .tx__cuerpo .tx__biblio p.tx__biblio-eti { font-weight: 700; font-style: italic; color: var(--mm-texto-2); }
+.tx__biblio { padding-top: 1em; border-top: 1px solid var(--mm-linea, rgba(201,147,47,.3)); }
+.tx__biblio ul { list-style: none; margin: .4em 0 0; padding: 0; }
+.tx__biblio li {
+  margin: 0 0 .7em; padding-left: 1.6em; text-indent: -1.6em;   /* sangría francesa, como en APA */
+  font: 400 .86rem/1.55 var(--mm-serif); color: var(--mm-niebla, var(--mm-texto-2)); overflow-wrap: anywhere;
+}
+.tx__biblio a { color: var(--mm-ocre); text-decoration: underline; text-underline-offset: 2px; }
+.tx__biblio a:hover { color: var(--mm-hueso); }
+html:is(.a11y-anim-pocas, .a11y-anim-nada) :is(.tx__grafica, .tx__biblio) { transition: none !important; opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { html:not(.a11y-anim-max) :is(.tx__grafica, .tx__biblio) { transition: none !important; opacity: 1; transform: none; } }

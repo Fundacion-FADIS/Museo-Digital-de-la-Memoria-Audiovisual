@@ -1,0 +1,143 @@
+/* ============================================================
+   LECTOR EN VOZ ALTA — estilos (usa las variables de tu sitio)
+   ============================================================ */
+
+/* Bloque que se está leyendo */
+.lector-activo{
+  outline: 2px solid var(--accent-0) !important;
+  outline-offset: 6px;
+  border-radius: 6px;
+  background-color: color-mix(in srgb, var(--accent-0) 12%, transparent) !important;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-0) 12%, transparent);
+  transition: background-color 200ms ease, outline-color 200ms ease;
+  scroll-margin: 120px;
+}
+
+/* Con el lector activo, los párrafos invitan a hacer clic para leer desde ahí */
+html.lector-on main p:hover,
+html.lector-on main li:hover,
+html.lector-on main h1:hover,
+html.lector-on main h2:hover,
+html.lector-on main h3:hover{
+  cursor: pointer;
+  text-decoration: underline dotted color-mix(in srgb, var(--accent-0) 60%, transparent);
+  text-underline-offset: 4px;
+}
+
+/* ---------- Barra ---------- */
+.lector-bar{
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  z-index: 950;
+  width: min(860px, calc(100vw - 120px));
+  transform: translate(-50%, 24px);
+  opacity: 0;
+  background: var(--bg-0);
+  color: var(--ink-0);
+  border: 1px solid var(--accent-0);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px -18px var(--shadow-color), 0 0 0 4px color-mix(in srgb, var(--accent-0) 10%, transparent);
+  overflow: hidden;
+  font-family: var(--font-body);
+  transition: transform 320ms cubic-bezier(.2,.7,.2,1), opacity 260ms ease;
+}
+.lector-bar.is-visible{ transform: translate(-50%, 0); opacity: 1; }
+.lector-bar[hidden]{ display: none; }
+
+.lector-progress{ height: 3px; background: var(--line); }
+.lector-progress span{
+  display: block; height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--accent-0), var(--accent-1));
+  transition: width 400ms ease;
+}
+
+.lector-main{
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 14px 12px 18px;
+}
+.lector-info{ display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+.lector-info > div{ min-width: 0; }
+.lector-estado{ display: block; font-size: 14px; font-weight: 600; color: var(--ink-0); }
+.lector-seccion{
+  display: block;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Ondas de voz animadas */
+.lector-onda{ display: inline-flex; align-items: center; gap: 3px; height: 22px; flex: none; }
+.lector-onda i{
+  width: 3px; height: 6px;
+  border-radius: 3px;
+  background: var(--accent-0);
+  opacity: .5;
+}
+.lector-bar.is-playing .lector-onda i{ animation: lectorOnda 1s ease-in-out infinite; opacity: 1; }
+.lector-bar.is-playing .lector-onda i:nth-child(2){ animation-delay: .15s; }
+.lector-bar.is-playing .lector-onda i:nth-child(3){ animation-delay: .3s; }
+.lector-bar.is-playing .lector-onda i:nth-child(4){ animation-delay: .45s; }
+@keyframes lectorOnda{ 0%,100%{ height: 6px; } 50%{ height: 20px; } }
+
+.lector-ctrls{ display: flex; align-items: center; gap: 6px; flex: none; }
+.lector-btn{
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--card-border);
+  background: transparent;
+  color: var(--ink-1);
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: border-color 200ms ease, color 200ms ease, transform 200ms ease;
+}
+.lector-btn:hover{ border-color: var(--accent-0); color: var(--accent-0); }
+.lector-btn svg{ width: 16px; height: 16px; fill: currentColor; }
+.lector-btn--play{
+  width: 50px; height: 50px;
+  border: none;
+  background: linear-gradient(120deg, var(--accent-0), var(--accent-1));
+  color: var(--bg-1);
+  box-shadow: 0 8px 20px -8px var(--shadow-color);
+}
+.lector-btn--play:hover{ color: var(--bg-1); transform: scale(1.06); }
+.lector-btn--play svg{ width: 20px; height: 20px; }
+html[data-mode="digital"] .lector-btn--play{ color: #06121a; }
+.lector-btn--close{ width: 34px; height: 34px; border: none; flex: none; }
+
+.lector-opts{ display: flex; gap: 10px; flex: none; }
+.lector-opts label{ display: flex; flex-direction: column; gap: 2px; font-size: 10.5px; color: var(--ink-2); }
+.lector-opts select{
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink-0);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 5px 8px;
+  max-width: 170px;
+}
+
+/* Deja espacio para que la barra no tape el final de la página */
+html.lector-on body{ padding-bottom: 110px; }
+
+@media (max-width: 900px){
+  .lector-opts{ display: none; }
+}
+@media (max-width: 640px){
+  .lector-bar{ left: 12px; right: 86px; width: auto; transform: translateY(24px); bottom: 14px; }
+  .lector-bar.is-visible{ transform: none; }
+  .lector-main{ gap: 8px; padding: 10px; }
+  .lector-onda{ display: none; }
+  .lector-btn{ width: 36px; height: 36px; }
+  .lector-btn--play{ width: 44px; height: 44px; }
+  .lector-btn[data-a="stop"]{ display: none; }
+  .lector-estado{ font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce){
+  .lector-bar.is-playing .lector-onda i{ animation: none; height: 14px; }
+}

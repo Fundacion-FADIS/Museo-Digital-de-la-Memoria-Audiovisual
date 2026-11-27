@@ -1,0 +1,170 @@
+/* ============================================================
+   ACCESIBILIDAD PLUS — hace que TODOS los modos del menú de
+   accesibilidad se apliquen bien a todo el sitio (lo original y
+   lo nuevo: Fundación, territorios, fiestas, salas, lector…).
+   Cárgalo AL FINAL, después de todos los demás CSS, en las dos páginas.
+   ============================================================ */
+
+/* ---------- 1. TIPOGRAFÍA: cambia la fuente de TODO, títulos y números incluidos ---------- */
+html.a11y-font-opendyslexic{
+  --font-display: 'Atkinson Hyperlegible', Verdana, Tahoma, sans-serif;
+  --font-body: 'Atkinson Hyperlegible', Verdana, Tahoma, sans-serif;
+}
+html.a11y-font-sans{
+  --font-display: Arial, Helvetica, sans-serif;
+  --font-body: Arial, Helvetica, sans-serif;
+}
+html.a11y-font-serif{
+  --font-display: Georgia, 'Times New Roman', serif;
+  --font-body: Georgia, 'Times New Roman', serif;
+}
+html.a11y-font-opendyslexic body, html.a11y-font-opendyslexic body *:not(svg):not(svg *),
+html.a11y-font-sans body, html.a11y-font-sans body *:not(svg):not(svg *),
+html.a11y-font-serif body, html.a11y-font-serif body *:not(svg):not(svg *){
+  font-family: var(--font-body) !important;
+}
+/* Itálicas decorativas: más legibles en recto con fuente de dislexia */
+html.a11y-font-opendyslexic em,
+html.a11y-font-opendyslexic .years,
+html.a11y-font-opendyslexic .sala-n,
+html.a11y-font-opendyslexic .sala-cover-num,
+html.a11y-font-opendyslexic .place-list,
+html.a11y-font-opendyslexic .pulso-index{ font-style: normal !important; }
+html.a11y-font-opendyslexic body{ letter-spacing: 0.02em; }
+
+/* ---------- 2. TEXTO MÁS GRANDE: agranda todo el contenido de forma pareja ----------
+   (antes solo crecía lo que usaba "rem"; casi todo usa px y no cambiaba) */
+html.a11y-zoom{ font-size: 100% !important; }
+html.a11y-zoom main,
+html.a11y-zoom .site-footer{ zoom: 1.15; }
+html.a11y-zoom .site-header{ zoom: 1.08; }
+html.a11y-zoom .lector-bar,
+html.a11y-zoom .a11y-panel{ zoom: 1.1; }
+html.a11y-zoom .modal-box{ zoom: 1.12; }
+/* En celular el texto ya es grande: se agranda un poco menos para que nada se salga */
+@media (max-width: 640px){
+  html.a11y-zoom main, html.a11y-zoom .site-footer{ zoom: 1.1; }
+  html.a11y-zoom .site-header{ zoom: 1; }
+}
+
+/* ---------- 3. ESPACIADO DE TEXTO: llega a cada párrafo, lista y tarjeta ---------- */
+html.a11y-espaciado :is(p, li, dd, dt, blockquote, label, small, a, span, strong, h1, h2, h3, h4){
+  letter-spacing: 0.04em !important;
+  word-spacing: 0.16em !important;
+}
+html.a11y-espaciado :is(p, li, dd, blockquote, small, .territory__lead, .lede, .thumb-txt strong, .lector-seccion){
+  line-height: 1.9 !important;
+}
+html.a11y-espaciado :is(h1, h2, h3, h4){ line-height: 1.35 !important; }
+html.a11y-espaciado :is(p, li){ margin-bottom: 0.35em; }
+html.a11y-espaciado .pueblos,
+html.a11y-espaciado .fundacion-pilares,
+html.a11y-espaciado .sala-chips,
+html.a11y-espaciado .timeline-tags{ gap: 10px 12px !important; }
+/* números grandes: más aire pero sin romper su caja */
+html.a11y-espaciado :is(.hero-meta dt, .salas-stats dt, .fundacion-datos dt, .fiesta-date strong, .years, .sala-cover-num){
+  letter-spacing: 0.06em !important;
+}
+
+/* ---------- 4. RESALTADO DE TEXTO: enlaces y botones de acción subrayados, textos marcados ---------- */
+html.a11y-resaltado :is(a, .cta-btn, .ghost-btn, .btn-sala, .breadcrumb a, .footer-col a){
+  text-decoration: underline !important;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 4px !important;
+}
+html.a11y-resaltado :is(h1, h2, h3){
+  background: color-mix(in srgb, var(--accent-0) 10%, transparent);
+  box-shadow: inset 4px 0 0 var(--accent-0);
+  padding-left: 10px;
+  border-radius: 3px;
+}
+html.a11y-resaltado :is(p, li, dd, .territory__lead){
+  background: color-mix(in srgb, var(--accent-0) 7%, transparent);
+  border-radius: 3px;
+}
+html.a11y-resaltado :is(strong, b, em){
+  background: color-mix(in srgb, var(--accent-1) 28%, transparent);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+/* las etiquetas tipo "píldora" ya tienen fondo propio */
+html.a11y-resaltado :is(.pueblos li, .fundacion-pilares li, .timeline-tags .tag, .sala-chip, .mapa-chip){ background: transparent; }
+
+/* ---------- 5. CONTRASTE +: textos secundarios oscuros/claros al máximo y bordes firmes ---------- */
+html.a11y-contraste-alto{
+  --ink-1: var(--ink-0);
+  --ink-2: var(--ink-0);
+  --line: currentColor;
+  --card-bg: var(--bg-1);
+}
+html.a11y-contraste-alto :is(
+  .territory, .fiesta, .sala-card, .fundacion-emblema, .filters-panel, .salas-stats,
+  .thumb, .modal-box, .lector-bar, .timeline-card, .acervo-note, .search-bar input,
+  .fundacion-pilares li, .pueblos li, .sala-chip, .timeline-tags .tag, .sala-meta,
+  .filter-btn, .timeline-btn, .tool-btn, .favs-toggle-btn, .audio-btn, .ghost-btn,
+  .territory__toggle, .territory__badge, .fav-card-btn, .lector-btn, .reset-filters, .lector-opts select
+){
+  border-width: 2px !important;
+  border-color: currentColor !important;
+}
+html.a11y-contraste-alto :is(.cta-btn, .btn-sala, .lector-btn--play, .filter-btn.active, .timeline-btn.active, .comparte-n){
+  outline: 2px solid var(--ink-0);
+  outline-offset: 1px;
+}
+html.a11y-contraste-alto .hero-scene :is(.sc-line-soft, .sc-sleepers, .sc-steps){ stroke: var(--ink-0); }
+html.a11y-contraste-alto .sala-cover::after{ background: linear-gradient(180deg, transparent 35%, rgba(0,0,0,.65)); }
+html.a11y-contraste-alto .lector-activo{ outline-width: 3px !important; }
+html.a11y-contraste-alto .hero-panel-texture,
+html.a11y-contraste-alto .fundacion-emblema::before,
+html.a11y-contraste-alto .sala-cover--vacia{ opacity: .35; }
+
+/* ---------- 6. MODO OSCURO: lo que tenía colores fijos también se oscurece ---------- */
+html.a11y-dark .cta-btn,
+html.a11y-dark .btn-sala,
+html.a11y-dark .lector-btn--play,
+html.a11y-dark .filter-btn.active,
+html.a11y-dark .timeline-btn.active,
+html.a11y-dark .view-btn.active,
+html.a11y-dark .fiesta-next,
+html.a11y-dark .fiesta.is-next .fiesta-date,
+html.a11y-dark .favs-toggle-btn #favCount{ color: #0d0f12 !important; }
+html.a11y-dark .fundacion-logo{ background: var(--bg-2); }
+html.a11y-dark .fundacion-logo-img{ filter: brightness(1.05); }
+html.a11y-dark .hero-scene .sc-church{ fill: var(--bg-2); }
+html.a11y-dark .modal-overlay{ background: rgba(0,0,0,.72); }
+html.a11y-dark .sala-cover,
+html.a11y-dark .thumb-media{ background-color: var(--bg-2); }
+html.a11y-dark body::before{ opacity: 0.04; }
+
+/* ---------- 7. CURSOR GRANDE: también sobre enlaces, botones y el lector ---------- */
+html.a11y-cursor-grande :is(a, button, select, label, [role="button"], .lector-btn){
+  cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24"><path d="M5 3l14 8.5-6.2.9L16 19l-2.6 1.1-3.2-6.6L5 17V3Z" fill="black" stroke="white" stroke-width="1"/></svg>') 4 4, pointer !important;
+}
+html.a11y-cursor-extragrande :is(a, button, select, label, [role="button"], .lector-btn){
+  cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24"><path d="M5 3l14 8.5-6.2.9L16 19l-2.6 1.1-3.2-6.6L5 17V3Z" fill="black" stroke="white" stroke-width="1"/></svg>') 6 6, pointer !important;
+}
+/* Discapacidad motora (activa el cursor grande): áreas de toque más amplias */
+html.a11y-cursor-grande :is(.territory__toggle, .fav-card-btn, .lector-btn, .view-btn),
+html.a11y-cursor-extragrande :is(.territory__toggle, .fav-card-btn, .lector-btn, .view-btn){
+  min-width: 46px; min-height: 46px;
+}
+html.a11y-cursor-grande :is(.filter-btn, .timeline-btn, .tool-btn, .favs-toggle-btn, .audio-btn, .preview-card-btn, .ghost-btn),
+html.a11y-cursor-extragrande :is(.filter-btn, .timeline-btn, .tool-btn, .favs-toggle-btn, .audio-btn, .preview-card-btn, .ghost-btn){
+  min-height: 46px;
+}
+
+/* ---------- 8. LECTOR DE PANTALLA: el contorno de "pasar el mouse" no estorba al resaltado ---------- */
+html.a11y-audio-hint .lector-bar button:hover{ outline: none; }
+html.a11y-audio-hint .lector-activo a:hover{ outline-offset: 4px; }
+
+/* ---------- 9. SATURACIÓN y DALTONISMO ----------
+   Se aplican con un filtro sobre toda la página (lo hace app.js), así que ya
+   alcanzan todo lo nuevo. Solo nos aseguramos de que el resaltado del lector
+   siga distinguiéndose sin depender del color: */
+html[style*="url(#cb-"] .lector-activo,
+html[style*="saturate"] .lector-activo{ outline-style: dashed !important; outline-width: 3px !important; }
+
+/* ---------- 10. MOVIMIENTO REDUCIDO también para lo nuevo ---------- */
+@media (prefers-reduced-motion: reduce){
+  .territory, .fiesta, .sala-card, .fav-card-btn, .lector-bar, .sala-cover img{ transition: none !important; animation: none !important; }
+}

@@ -1,0 +1,168 @@
+/* ==========================================================================
+   SALA 3D · PANTALLA DE CARGA Y ENCABEZADO DEL SITIO
+   Antes estaba dentro de un <style> en sala-3d.html.
+   ========================================================================== */
+/* Pantalla de carga con la paleta del sitio (analógico por defecto) */
+#carga {
+  --c-fondo: #ece0c4; --c-fondo-2: #e3d3a8; --c-texto: #2c2013; --c-suave: #6b5539;
+  --c-acento: #a9762f; --c-acento-2: #c9932f; --c-riel: rgba(44, 32, 19, 0.14); --c-linea: rgba(44, 32, 19, 0.22);
+  position: fixed; inset: 0; z-index: 100000;
+  display: grid; place-items: center; padding: 24px;
+  background:
+    radial-gradient(60% 60% at 30% 20%, color-mix(in srgb, var(--c-acento) 24%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--c-fondo), var(--c-fondo-2));
+  color: var(--c-texto); font-family: "Inter", system-ui, sans-serif;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+  overflow: hidden;
+}
+html[data-mode="digital"] #carga {
+  --c-fondo: #060a14; --c-fondo-2: #0a1120; --c-texto: #e9f1f8; --c-suave: #7e93aa;
+  --c-acento: #38e6d4; --c-acento-2: #d9b24c; --c-riel: rgba(120, 220, 255, 0.14); --c-linea: rgba(120, 220, 255, 0.2);
+}
+html.a11y-dark #carga { --c-fondo: #08090b; --c-fondo-2: #121417; --c-texto: #f4f2ee; --c-suave: #a6a196; --c-riel: rgba(255, 255, 255, 0.12); --c-linea: rgba(255, 255, 255, 0.18); }
+/* Fondo para leer (crema, amarillo, azul) del menú de accesibilidad: la pantalla de carga también lo usa */
+html[class*="a11y-tema-"] #carga { --c-fondo: var(--bg-0); --c-fondo-2: var(--bg-2); --c-texto: var(--ink-0); --c-suave: var(--ink-2); --c-acento: var(--accent-0); --c-acento-2: var(--accent-1); --c-linea: var(--line); --c-riel: color-mix(in srgb, var(--ink-0) 14%, transparent); }
+#carga::before {   /* textura de líneas, como el panel de la portada del sitio */
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
+  background: repeating-linear-gradient(115deg, transparent 0 26px, var(--c-linea) 26px 27px);
+  -webkit-mask-image: radial-gradient(70% 60% at 50% 50%, #000, transparent);
+          mask-image: radial-gradient(70% 60% at 50% 50%, #000, transparent);
+}
+#carga.is-lista { opacity: 0; visibility: hidden; }
+#carga.is-lista .carga__caja { transform: scale(1.04); opacity: 0; }
+.carga__caja { position: relative; width: min(560px, 92vw); text-align: center; transition: transform 0.8s ease, opacity 0.6s ease; }
+.carga__escena { display: block; width: min(420px, 80vw); height: auto; margin: 0 auto 18px; overflow: visible; }
+.carga__escena .ln { stroke: var(--c-linea); stroke-width: 1; }
+.carga__escena .pir { fill: color-mix(in srgb, var(--c-fondo) 70%, #fff 30%); stroke: var(--c-acento); stroke-width: 1.5; }
+html[data-mode="digital"] .carga__escena .pir, html.a11y-dark .carga__escena .pir { fill: color-mix(in srgb, var(--c-acento) 12%, transparent); }
+.carga__escena .esc { stroke: var(--c-linea); stroke-width: 1; }
+.carga__escena .via { stroke: var(--c-suave); stroke-width: 3; }
+.carga__escena .dur { stroke: var(--c-linea); stroke-width: 2; }
+.carga__escena .mag { stroke: var(--c-acento-2); stroke-width: 3; stroke-linecap: round; fill: none; }
+.carga__escena .igl { stroke: var(--c-suave); stroke-width: 2; fill: var(--c-fondo); }
+.carga__escena .sol-h { fill: var(--c-acento-2); opacity: 0.18; }
+.carga__escena .sol-n { fill: var(--c-acento-2); opacity: 0.9; }
+.carga__escena .tren { fill: var(--c-suave); }
+.carga__escena .vag { fill: var(--c-acento); }
+.carga__escena .humo { fill: var(--c-suave); opacity: 0.25; animation: carga-humo 1.6s ease-out infinite; }
+.carga__escena .humo + .humo { animation-delay: 0.8s; }
+@keyframes carga-humo { from { transform: translate(0, 0) scale(0.6); opacity: 0.35; } to { transform: translate(-10px, -16px) scale(1.4); opacity: 0; } }
+#carga-tren, #carga-sol { transition: transform 0.6s cubic-bezier(.2, .8, .2, 1); }
+.carga__eyebrow { margin: 0 0 10px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c-acento); }
+.carga__sala { display: inline-block; margin: 0 0 4px; font: italic 600 1rem/1 "Fraunces", Georgia, serif; color: var(--c-suave); }
+.carga__titulo { margin: 0 0 10px; font-family: "Fraunces", Georgia, serif; font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 600; line-height: 1.12; text-wrap: balance; }
+.carga__desc { margin: 0 auto 26px; max-width: 44ch; font-size: 0.95rem; line-height: 1.55; color: var(--c-suave); }
+.carga__fila { display: flex; align-items: center; gap: 14px; }
+.carga__barra { flex: 1; height: 4px; border-radius: 4px; background: var(--c-riel); overflow: hidden; }
+.carga__barra span { display: block; height: 100%; width: 100%; transform: scaleX(0.03); transform-origin: left center; background: linear-gradient(90deg, var(--c-acento), var(--c-acento-2)); border-radius: 4px; transition: transform 0.3s ease; will-change: transform; }
+html[dir="rtl"] .carga__barra span { transform-origin: right center; }
+.carga__pct { min-width: 3.2em; text-align: right; font: 600 0.95rem/1 "Fraunces", Georgia, serif; color: var(--c-acento); font-variant-numeric: tabular-nums; }
+.carga__estado { margin: 12px 0 0; font-size: 0.85rem; color: var(--c-suave); }
+.carga__consejo { margin: 26px auto 0; max-width: 46ch; padding-top: 16px; border-top: 1px solid var(--c-linea); font-size: 0.84rem; line-height: 1.5; color: var(--c-suave); min-height: 3em; transition: opacity 0.4s ease; }
+.carga__consejo b { color: var(--c-texto); font-weight: 600; }
+.carga__consejo.is-cambio { opacity: 0; }
+html.a11y-zoom .carga__caja { zoom: 1.15; }
+/* Tipografía OpenDyslexic para el perfil Dislexia (archivos en assets/fonts/opendyslexic/) */
+@font-face { font-family: "OpenDyslexic"; src: url("../fonts/opendyslexic/OpenDyslexic-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "OpenDyslexic"; src: url("../fonts/opendyslexic/OpenDyslexic-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+html.a11y-font-opendyslexic #carga, html.a11y-font-opendyslexic #carga *,
+html.a11y-font-opendyslexic .site-header, html.a11y-font-opendyslexic .site-header * { font-family: "OpenDyslexic", "Atkinson Hyperlegible", Verdana, Tahoma, sans-serif !important; font-style: normal !important; }
+html.a11y-font-sans #carga, html.a11y-font-sans #carga * { font-family: Arial, Helvetica, sans-serif !important; }
+html.a11y-font-serif #carga, html.a11y-font-serif #carga * { font-family: Georgia, "Times New Roman", serif !important; }
+html.a11y-contraste-alto #carga { --c-suave: var(--c-texto); --c-linea: currentColor; }
+@media (max-height: 560px) { .carga__escena { width: 240px; margin-bottom: 8px; } .carga__desc, .carga__consejo { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  #carga, .carga__barra span, .carga__caja, #carga-tren, #carga-sol, .carga__consejo { transition: none; }
+  .carga__escena .humo { animation: none; }
+}
+
+/* ======================================================================
+   ENCABEZADO DEL SITIO dentro de la sala 3D
+   Mismos estilos que en salas.html, copiados aquí porque esta página no
+   carga main.css (sus estilos generales chocarían con la sala).
+   Diferencia: sin "vidrio esmerilado" (desenfocar el 3D en cada cuadro
+   le cuesta a la tarjeta de video); el fondo es casi sólido.
+   ====================================================================== */
+.site-header {
+  --bg-1: #f4ead0; --bg-2: #e3d3a8; --ink-0: #2c2013; --ink-1: #4a3823; --ink-2: #6b5539;
+  --accent-0: #a9762f; --accent-1: #c9932f; --line: rgba(44, 32, 19, 0.22); --card-border: rgba(74, 56, 35, 0.28);
+  --header-bg: rgba(244, 234, 208, 0.96); --shadow-color: rgba(74, 50, 20, 0.25);
+  --font-display: "Fraunces", Georgia, serif; --font-body: "Inter", system-ui, sans-serif;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 62; box-sizing: border-box;   /* sobre la ayuda y los avisos; debajo de la ficha y los paneles laterales */
+  background: var(--header-bg); border-bottom: 1px solid var(--line);
+  color: var(--ink-0); font-family: var(--mm-sans, var(--font-body)); font-size: 16px; line-height: 1.4;
+}
+html[data-mode="digital"] .site-header {
+  --bg-1: #0a1120; --bg-2: #0d1526; --ink-0: #e9f1f8; --ink-1: #b6c6d8; --ink-2: #7e93aa;
+  --accent-0: #38e6d4; --accent-1: #d9b24c; --line: rgba(120, 220, 255, 0.18); --card-border: rgba(56, 230, 212, 0.22);
+  --header-bg: rgba(6, 10, 20, 0.95); --shadow-color: rgba(0, 0, 0, 0.55);
+}
+html.a11y-dark .site-header {
+  --bg-1: #0d0f12; --bg-2: #121417; --ink-0: #f4f2ee; --ink-1: #d4d0c8; --ink-2: #a6a196;
+  --card-border: rgba(255, 255, 255, 0.16); --header-bg: rgba(8, 9, 11, 0.96); --shadow-color: rgba(0, 0, 0, 0.6);
+}
+.site-header *, .site-header *::before, .site-header *::after { box-sizing: border-box; }
+.site-header a { color: inherit; }
+.site-header button { font: inherit; cursor: pointer; }
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 10px clamp(14px, 3vw, 40px); max-width: 1400px; margin: 0 auto; }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; text-decoration: none; color: inherit; }
+.brand-mark {
+  width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; border: 1.5px solid var(--accent-0);
+  display: flex; align-items: center; justify-content: center; position: relative;
+  color: var(--accent-0); font-family: var(--mm-serif, var(--font-display)); font-weight: 600; font-size: 15px;
+}
+.brand-mark::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid var(--line); }
+.brand-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.brand-text .fundacion { font-size: 11px; letter-spacing: 0.04em; color: var(--ink-2); }
+.brand-text .titulo { font-family: var(--mm-serif, var(--font-display)); font-weight: 600; font-size: clamp(15px, 2vw, 19px); color: var(--ink-0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.main-nav { display: flex; align-items: center; gap: 30px; }
+.main-nav a { text-decoration: none; font-size: 14.5px; color: var(--ink-1); position: relative; padding: 4px 0; transition: color 240ms ease; }
+.main-nav a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: -2px; height: 1.5px; background: var(--accent-0); transition: right 280ms cubic-bezier(.65, 0, .35, 1); }
+.main-nav a:hover, .main-nav a.current { color: var(--ink-0); }
+.main-nav a:hover::after, .main-nav a.current::after { right: 0; }
+.header-actions { display: flex; align-items: center; gap: 14px; }
+.mode-switch { display: flex; align-items: center; gap: 8px; background: transparent; border: 1px solid var(--card-border); border-radius: 999px; padding: 4px; position: relative; }
+.mode-switch-track { position: relative; width: 96px; height: 30px; border-radius: 999px; background: var(--bg-2); display: flex; align-items: center; transition: background 400ms ease; }
+.mode-switch-thumb { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-0); box-shadow: 0 2px 6px var(--shadow-color); transition: transform 420ms cubic-bezier(.65, 0, .35, 1), background 420ms ease; }
+html[data-mode="digital"] .mode-switch-thumb { transform: translateX(66px); box-shadow: 0 0 12px var(--accent-0); }
+.mode-switch-labels { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 10px; font-size: 10px; font-weight: 600; letter-spacing: 0.03em; color: var(--ink-2); pointer-events: none; }
+html:not([data-mode="digital"]) .mode-switch-labels { justify-content: flex-end; }
+html:not([data-mode="digital"]) .mode-switch-labels span:last-child { display: none; }
+html[data-mode="digital"] .mode-switch-labels { justify-content: flex-start; }
+html[data-mode="digital"] .mode-switch-labels span:first-child { display: none; }
+.cta-btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap;
+  background: linear-gradient(120deg, var(--accent-0), var(--accent-1)); color: var(--bg-1) !important; font-weight: 600; font-size: 14px; text-decoration: none;
+  box-shadow: 0 6px 20px -6px var(--shadow-color); transition: transform 260ms ease, box-shadow 260ms ease;
+}
+.cta-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 26px -6px var(--shadow-color); }
+html[data-mode="digital"] .cta-btn { color: #06121a !important; }
+.nav-toggle { display: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--card-border); background: transparent; color: var(--ink-0); align-items: center; justify-content: center; }
+.nav-toggle svg { width: 18px; height: 18px; }
+.site-header :is(a, button):focus-visible { outline: 2px solid var(--accent-0); outline-offset: 3px; }
+@media (min-width: 561px) { .brand { flex-shrink: 0; } }
+@media (min-width: 1201px) and (max-width: 1440px) { .main-nav { gap: 18px; } .main-nav a { font-size: 13.5px; white-space: nowrap; } .header-inner { gap: 16px; } }
+@media (max-width: 1200px) {
+  .main-nav {
+    position: fixed; top: calc(var(--mm-sitio-h, 62px) + 8px); right: 16px; left: 16px; z-index: 2;
+    background: var(--header-bg); border: 1px solid var(--line); border-radius: 10px;
+    flex-direction: column; align-items: flex-start; padding: 18px; gap: 14px;
+    transform: translateY(-12px); opacity: 0; pointer-events: none; transition: transform 280ms ease, opacity 280ms ease;
+  }
+  .main-nav.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+  .nav-toggle { display: inline-flex; }
+}
+@media (max-width: 880px) { .cta-btn span.long { display: none; } .cta-btn { padding: 10px 14px; } }
+@media (max-width: 560px) {
+  .mode-switch-track { width: 56px; }
+  html[data-mode="digital"] .mode-switch-thumb { transform: translateX(26px); }
+  .mode-switch-labels { display: none; }
+  .header-inner { gap: 10px; padding: 8px 10px; } .header-actions { gap: 8px; }
+  .brand-text .fundacion { display: none; }
+}
+/* En pantalla completa y en teléfono acostado (muy poca altura) el encabezado se guarda
+   para dejarle la pantalla a la sala; la barra de la sala conserva el botón de volver */
+html:fullscreen .site-header { display: none; }
+@media (max-height: 520px) and (orientation: landscape) { .site-header { display: none; } }
+html.a11y-contraste-alto .site-header { border-bottom-width: 3px; }
+@media (prefers-reduced-motion: reduce) { .site-header * { transition: none !important; } }

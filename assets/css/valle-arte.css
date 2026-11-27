@@ -1,0 +1,160 @@
+/* ==========================================================================
+   VALLE ARTE · estilos que comparten index.html y salas.html (ver assets/js/valle-arte.js)
+   ========================================================================== */
+
+/* --- 1 + 5. luz de época (al bajar) y luz de la hora del valle --- */
+.pp-luz-epoca{ position: fixed; inset: 0; z-index: 60; pointer-events: none; background: rgba(var(--pp-epoca-c, 138,92,34), .055); transition: background-color .6s linear; contain: strict; }
+html[data-mode="digital"] .pp-luz-epoca{ background: rgba(var(--pp-epoca-c, 30,120,150), .06); }
+.pp-luz-epoca::after{ content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 2s ease; }
+html[data-pp-hora="amanecer"] .pp-luz-epoca::after{ opacity: 1; background: radial-gradient(120% 90% at -10% 0%, rgba(255,190,120,.16), transparent 55%); }
+html[data-pp-hora="atardecer"] .pp-luz-epoca::after{ opacity: 1; background: radial-gradient(120% 90% at 110% 0%, rgba(255,140,70,.16), transparent 55%); }
+html[data-pp-hora="noche"] .pp-luz-epoca::after{ opacity: 1; background: radial-gradient(140% 100% at 50% -20%, rgba(40,60,120,.12), transparent 60%); }
+html[data-mode="digital"][data-pp-hora] .pp-luz-epoca::after{ filter: hue-rotate(160deg) saturate(.7); }
+
+/* --- 4. papel envejecido (Antiguo) y rejilla de escáner (Digital) --- */
+.pp-luz-epoca::before{ content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(14px 11px at 6% 12%, rgba(120,70,20,.16), transparent 70%),
+    radial-gradient(9px 9px at 9% 16%, rgba(120,70,20,.12), transparent 70%),
+    radial-gradient(22px 16px at 94% 22%, rgba(120,70,20,.12), transparent 70%),
+    radial-gradient(12px 12px at 88% 84%, rgba(120,70,20,.14), transparent 70%),
+    radial-gradient(18px 13px at 4% 90%, rgba(120,70,20,.12), transparent 70%),
+    radial-gradient(260px 200px at 0 100%, rgba(150,100,40,.08), transparent 70%),
+    radial-gradient(240px 200px at 100% 0, rgba(150,100,40,.07), transparent 70%); }
+html[data-mode="digital"] .pp-luz-epoca::before{ background:
+    linear-gradient(rgba(56,230,212,.03) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, rgba(56,230,212,.03) 1px, transparent 1px) 0 0 / 56px 56px; }
+.pp-escaner{ display: none; }
+html[data-mode="digital"].fx-alta .pp-escaner{ display: block; position: absolute; left: 0; right: 0; top: 0; height: 90px; background: linear-gradient(180deg, transparent, rgba(56,230,212,.05) 60%, rgba(56,230,212,.11) 98%, transparent);
+  animation: ppEscaner 11s linear infinite; will-change: transform; }
+@keyframes ppEscaner{ from{ transform: translateY(-100px); } to{ transform: translateY(110vh); } }
+html:is(.a11y-contraste-alto, .a11y-sin-adornos, .a11y-dark, [class*="a11y-tema-"]) .pp-luz-epoca{ display: none; }
+html:is(.a11y-anim-nada, .a11y-anim-pocas) .pp-escaner{ display: none !important; }
+@media (prefers-reduced-motion: reduce){ .pp-escaner{ display: none !important; } }
+
+/* ===== 3 y 25. ESCENAS DEL VALLE (entre secciones y en el pie) con el tren de la pantalla de carga ===== */
+.pp-silueta{ position: relative; z-index: 2; height: 72px; margin-top: -72px; pointer-events: none; overflow: hidden; }
+.pp-sep.pp-sep--con-silueta{ display: none !important; }
+.pp-horizonte{ position: relative; height: 96px; margin-bottom: 10px; pointer-events: none; overflow: hidden; }
+:is(.pp-silueta, .pp-horizonte) svg{ display: block; width: 100%; height: 100%; overflow: visible;
+  --e-m: color-mix(in srgb, var(--ink-0) 22%, transparent); --e-d: color-mix(in srgb, var(--ink-0) 36%, transparent); --e-f: color-mix(in srgb, var(--ink-0) 10%, transparent);
+  fill: var(--e-m); }
+html[data-mode="digital"] :is(.pp-silueta, .pp-horizonte) svg{ --e-m: color-mix(in srgb, var(--accent-0) 20%, transparent); --e-d: color-mix(in srgb, var(--accent-0) 38%, transparent); --e-f: color-mix(in srgb, var(--accent-0) 9%, transparent); }
+:is(.pp-silueta, .pp-horizonte) .d{ fill: var(--e-d); }
+:is(.pp-silueta, .pp-horizonte) .f{ fill: var(--e-f); }
+:is(.pp-silueta, .pp-horizonte) .hilo, :is(.pp-silueta, .pp-horizonte) .rama{ fill: none; stroke: var(--e-d); stroke-width: .8; }
+/* el tren: mismos colores que en la pantalla de carga */
+.pp-esc-tren{ --t-c: #2c2013; --t-c2: #4a3823; --t-a: #a9762f; --t-o: #c9932f; transform: translateX(-200px); }
+html[data-mode="digital"] .pp-esc-tren{ --t-c: #122339; --t-c2: #1c3550; --t-a: #38e6d4; --t-o: #d9b24c; filter: drop-shadow(0 0 3px rgba(56,230,212,.4)); }
+.pp-esc-tren .t-c{ fill: var(--t-c); } .pp-esc-tren .t-c2{ fill: var(--t-c2); } .pp-esc-tren .t-a{ fill: var(--t-a); } .pp-esc-tren .t-o{ fill: var(--t-o); }
+.pp-esc-tren .t-al{ fill: none; stroke: var(--t-a); stroke-width: 3; }
+.pp-esc-tren .t-ruedas{ fill: var(--t-c); stroke: var(--t-a); stroke-width: 3; }
+.pp-esc-tren .t-humo{ fill: color-mix(in srgb, var(--ink-0) 14%, transparent); }
+html[data-mode="digital"] .pp-esc-tren .t-humo{ fill: rgba(56,230,212,.14); }
+.pp-esc-tren .t-rueda{ transform-box: fill-box; transform-origin: center; }
+/* sin animación: el tren queda parado a la vista solo en la vía de la estación y en el pie */
+:is(.pp-silueta--torres, .pp-silueta--hacienda, .pp-silueta--maguey, .pp-silueta--cerros) .pp-esc-tren{ visibility: hidden; }
+.pp-silueta--via .pp-esc-tren{ transform: translateX(560px); }
+.pp-horizonte .pp-esc-tren{ transform: translateX(520px); }
+/* con animación (calidad alta): cruza rápido cada vez que la tira está a la vista, con las ruedas girando y el humo */
+html.fx-alta:not(.a11y-anim-nada):not(.a11y-anim-pocas) :is(.pp-silueta, .pp-horizonte) .pp-esc-tren{ visibility: visible; animation: ppEscTren 9s linear infinite; animation-play-state: paused; will-change: transform; }
+html.fx-alta:not(.a11y-anim-nada):not(.a11y-anim-pocas) :is(.pp-silueta, .pp-horizonte).is-anda .pp-esc-tren{ animation-play-state: running; }
+html.fx-alta:not(.a11y-anim-nada):not(.a11y-anim-pocas) :is(.pp-silueta, .pp-horizonte) .t-rueda{ animation: ppEscRueda .4s linear infinite; }
+html.fx-alta:not(.a11y-anim-nada):not(.a11y-anim-pocas) :is(.pp-silueta, .pp-horizonte) .t-humo{ animation: ppEscHumo .9s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 100% 100%; }
+.pp-silueta--torres .pp-esc-tren{ animation-delay: -2s !important; } .pp-silueta--hacienda .pp-esc-tren{ animation-delay: -4s !important; } .pp-silueta--maguey .pp-esc-tren{ animation-delay: -1s !important; } .pp-silueta--cerros .pp-esc-tren{ animation-delay: -3s !important; }
+@keyframes ppEscTren{ 0%{ transform: translateX(-200px); } 62%{ transform: translateX(1240px); } 100%{ transform: translateX(1240px); } }
+@keyframes ppEscRueda{ to{ transform: rotate(360deg); } }
+@keyframes ppEscHumo{ from{ transform: scale(.85); opacity: .7; } to{ transform: scale(1.12); opacity: 1; } }
+@media (max-width: 640px){ .pp-silueta{ height: 50px; margin-top: -50px; } .pp-horizonte{ height: 70px; } }
+@media (prefers-reduced-motion: reduce){ .pp-esc-tren, .pp-esc-tren *{ animation: none !important; } }
+html:is(.a11y-contraste-alto, .a11y-sin-adornos) :is(.pp-silueta, .pp-horizonte){ display: none; }
+@media print{ .pp-silueta{ display: none !important; } .pp-horizonte .pp-esc-tren{ display: none; } }
+
+/* --- 29. noche de cine --- */
+.pp-cine-btn{ position: fixed; z-index: 440; left: 22px; top: 122px; display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border-radius: 99px;
+  font: 600 11.5px/1 var(--font-body); color: var(--ink-0); background: color-mix(in srgb, var(--bg-1) 82%, transparent); border: 1px solid var(--line); backdrop-filter: blur(6px); cursor: pointer;
+  opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .3s ease, transform .3s ease, background .3s; }
+.pp-cine-btn.is-visible{ opacity: 1; transform: none; pointer-events: auto; }
+.pp-cine-btn svg{ width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.pp-cine-btn[aria-pressed="true"]{ background: #e8c27a; color: #1a120a; border-color: #e8c27a; }
+.pp-cine-velo{ display: none; }
+/* la sala se apaga: el fondo de la página se vuelve oscuro y las demás secciones se desvanecen */
+html.pp-cine, html.pp-cine body{ background: #0b0806 !important; }
+html[data-mode="digital"].pp-cine, html[data-mode="digital"].pp-cine body{ background: #01040a !important; }
+:is(main > *, .cta-band, .pp-fin, .site-footer, .pp-silueta){ transition: opacity .6s ease; }
+html.pp-cine :is(main > *, .cta-band, .pp-fin, .site-footer, .pp-silueta):not(.pp-en-foco):not(.pp-cine-btn){ opacity: .1; }
+html.pp-cine .pp-en-foco{ background-color: var(--bg-0) !important; box-shadow: 0 0 140px 40px rgba(255,214,140,.1); }
+html[data-mode="digital"].pp-cine .pp-en-foco{ box-shadow: 0 0 140px 40px rgba(56,230,212,.08); }
+html.pp-cine .pp-luz-epoca{ display: none; }
+html.pp-cine .site-header{ opacity: .35; transition: opacity .4s; } html.pp-cine .site-header:is(:hover, :focus-within){ opacity: 1; }
+html:is(.fx-baja, .a11y-anim-nada, .a11y-anim-pocas) :is(main > *, .cta-band, .pp-fin, .site-footer){ transition: none; }
+@media (max-width: 900px){ .pp-cine-btn{ top: auto; bottom: calc(92px + env(safe-area-inset-bottom)); left: 14px; } }
+
+/* --- 26. cursor de lupa sobre las fotografías (computadora; no si se eligió un cursor grande) --- */
+@media (pointer: fine){
+  html:not([class*="a11y-cursor"]) :is(.pp-fotograma img, .pp-negativo img, .sala-card__foto img, .territory img, .sala-cover img, .sp-edificio){
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='13' cy='13' r='9' fill='rgba(255,250,235,.35)' stroke='%232c2013' stroke-width='2.4'/%3E%3Ccircle cx='13' cy='13' r='9' fill='none' stroke='%23fff' stroke-width='.8'/%3E%3Cpath d='M20 20l8 8' stroke='%232c2013' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E") 13 13, zoom-in; }
+}
+
+
+/* --- sello «Sala completa» (aparece una sola vez al volver de completar una sala) --- */
+.pp-logro{ position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; gap: 16px;
+  width: min(520px, calc(100vw - 28px)); padding: 14px 46px 14px 14px; border-radius: 18px;
+  background: var(--bg-1); color: var(--ink-0); border: 1px solid color-mix(in srgb, var(--accent-0) 45%, var(--card-border, transparent));
+  box-shadow: 0 22px 60px -18px rgba(0,0,0,.55); opacity: 0; transform: translate(-50%, 24px); transition: opacity .35s ease, transform .45s cubic-bezier(.2,.8,.2,1); }
+.pp-logro.is-visible{ opacity: 1; transform: translate(-50%, 0); }
+.pp-logro__sello{ flex: 0 0 auto; width: 84px; height: 84px; }
+.pp-logro__sello svg{ width: 100%; height: 100%; display: block; overflow: visible; }
+.pp-logro__o{ fill: color-mix(in srgb, var(--accent-0) 16%, var(--bg-1)); stroke: var(--accent-0); stroke-width: 3; }
+.pp-logro__i{ fill: none; stroke: var(--accent-0); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.pp-logro__arco{ font: 700 10.5px/1 var(--font-body); letter-spacing: .14em; fill: var(--accent-0); }
+.pp-logro__n{ font: 700 30px/1 var(--font-display, Georgia, serif); fill: var(--ink-0); }
+.pp-logro.is-visible .pp-logro__sello{ animation: ppSello .7s cubic-bezier(.3,1.5,.5,1) .1s both; }
+.pp-logro.is-visible .pp-logro__arco{ animation: ppSelloGira 14s linear infinite; transform-origin: 60px 60px; }
+@keyframes ppSello{ 0%{ transform: scale(1.9) rotate(-28deg); opacity: 0; } 60%{ opacity: 1; } 100%{ transform: scale(1) rotate(-8deg); } }
+@keyframes ppSelloGira{ to{ transform: rotate(360deg); } }
+.pp-logro__txt{ display: grid; gap: 4px; min-width: 0; }
+.pp-logro__txt b{ font: 700 1.15rem/1.15 var(--font-display, Georgia, serif); }
+.pp-logro__txt span{ font-size: 13.5px; line-height: 1.4; color: var(--ink-1); }
+.pp-logro__postal{ display: inline-block; text-decoration: none; justify-self: start; margin-top: 6px; padding: 8px 14px; border-radius: 99px; border: 0; cursor: pointer; font: 700 13px/1 var(--font-body); background: var(--accent-0); color: var(--bg-1); }
+.pp-logro__x{ position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 20px; cursor: pointer; }
+.pp-logro__x:hover, .pp-logro__x:focus-visible{ background: color-mix(in srgb, var(--accent-0) 18%, transparent); }
+.pp-logro.es-todas{ background: linear-gradient(135deg, #2c2013, #3a2a16); color: #f4ead0; border-color: #c9932f; }
+.pp-logro.es-todas .pp-logro__txt span{ color: #d8c49a; }
+.pp-logro.es-todas .pp-logro__o{ fill: #3a2a16; stroke: #e8c27a; } .pp-logro.es-todas .pp-logro__i{ stroke: #e8c27a; }
+.pp-logro.es-todas .pp-logro__arco{ fill: #e8c27a; } .pp-logro.es-todas .pp-logro__n{ fill: #e8c27a; }
+.pp-logro.es-todas .pp-logro__postal{ background: #c9932f; color: #2c2013; }
+html[data-mode="digital"] .pp-logro{ background: #0a1120; color: #e9f1f8; box-shadow: 0 22px 60px -18px rgba(0,0,0,.8), 0 0 0 1px rgba(56,230,212,.25); }
+html[data-mode="digital"] .pp-logro__txt span{ color: #b6c6d8; }
+html[data-mode="digital"] .pp-logro__n{ fill: #e9f1f8; }
+html[data-mode="digital"] .pp-logro__postal{ color: #06121a; }
+@media (max-width: 900px){ .pp-logro{ bottom: calc(88px + env(safe-area-inset-bottom)); } }   /* encima de la barra de abajo */
+@media (max-width: 480px){ .pp-logro{ gap: 12px; padding: 12px 40px 12px 12px; } .pp-logro__sello{ width: 64px; height: 64px; } .pp-logro__txt b{ font-size: 1.02rem; } }
+html:is(.fx-baja, .a11y-anim-nada, .a11y-anim-pocas) .pp-logro, .pp-logro.es-quieto{ transition: opacity .2s; transform: translate(-50%, 0); }
+html:is(.fx-baja, .a11y-anim-nada, .a11y-anim-pocas) .pp-logro *, .pp-logro.es-quieto *{ animation: none !important; }
+html:is(.fx-baja, .a11y-anim-nada, .a11y-anim-pocas) .pp-logro .pp-logro__sello, .pp-logro.es-quieto .pp-logro__sello{ transform: rotate(-8deg); }
+@media (prefers-reduced-motion: reduce){ .pp-logro, .pp-logro *{ animation: none !important; transition: opacity .2s !important; } }
+
+
+/* en las páginas sin contador de metraje, el botón de noche de cine sube a su lugar */
+body:not(:has(.pp-metraje)) .pp-cine-btn{ top: 88px; }
+@media (max-width: 900px){ body:not(:has(.pp-metraje)) .pp-cine-btn{ top: auto; } }
+
+/* ===== MENÚ DE ARRIBA igual que en el inicio =====
+   Con 6 enlaces y el botón grande no caben en una línea hasta ~1380 px: ahí se usa la hamburguesa
+   (como el inicio), y en pantallas más anchas el menú va en una sola línea, sin partirse. */
+@media (min-width: 1201px) and (max-width: 1380px){
+  .main-nav{
+    position: fixed; top: 70px; right: 16px; left: 16px;
+    background: var(--bg-0) !important; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--line); border-radius: var(--radius-m, 14px); box-shadow: 0 26px 50px -22px var(--shadow-color, rgba(0,0,0,.35));
+    flex-direction: column; align-items: flex-start; padding: 18px; gap: 14px;
+    max-height: calc(100dvh - 96px); overflow-y: auto; overscroll-behavior: contain;
+    transform: translateY(-12px); opacity: 0; pointer-events: none; transition: transform 280ms ease, opacity 280ms ease;
+  }
+  .main-nav.open{ transform: translateY(0); opacity: 1; pointer-events: auto; }
+  .nav-toggle{ display: inline-flex; }
+}
+.main-nav a{ white-space: nowrap; }
+@media (min-width: 1381px){ .header-inner{ max-width: 1380px; } .main-nav{ gap: 18px; } .main-nav a{ font-size: 13.5px; } }
+.header-actions .cta-btn{ white-space: nowrap; }

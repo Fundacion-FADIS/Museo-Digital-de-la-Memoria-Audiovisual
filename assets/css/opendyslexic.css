@@ -1,0 +1,76 @@
+/* ============================================================
+   TIPOGRAFÍA OPENDYSLEXIC
+   Se aplica a TODO el sitio cuando en el menú de accesibilidad se
+   activa el perfil "Dislexia" o se elige "OpenDyslexic" en Tipografía
+   (las dos cosas ponen la clase a11y-font-opendyslexic en <html>).
+   Cárgalo AL FINAL, después de accesibilidad-plus.css, en todas las páginas.
+   La fuente está en assets/fonts/opendyslexic/ (licencia libre SIL OFL).
+   ============================================================ */
+@font-face{
+  font-family: 'OpenDyslexic';
+  src: url('../fonts/opendyslexic/OpenDyslexic-Regular.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face{
+  font-family: 'OpenDyslexic';
+  src: url('../fonts/opendyslexic/OpenDyslexic-Bold.woff2') format('woff2');
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+html.a11y-font-opendyslexic{
+  --font-display: 'OpenDyslexic', 'Atkinson Hyperlegible', Verdana, sans-serif;
+  --font-body: 'OpenDyslexic', 'Atkinson Hyperlegible', Verdana, sans-serif;
+  /* sala 3D */
+  --mm-serif: 'OpenDyslexic', 'Atkinson Hyperlegible', Verdana, sans-serif;
+  --mm-sans: 'OpenDyslexic', 'Atkinson Hyperlegible', Verdana, sans-serif;
+}
+/* Todo el texto: títulos, botones, campos, menús, avisos y fichas */
+html.a11y-font-opendyslexic body,
+html.a11y-font-opendyslexic body *:not(svg):not(svg *),
+html.a11y-font-opendyslexic :is(button, input, select, textarea, option){
+  font-family: 'OpenDyslexic', 'Atkinson Hyperlegible', Verdana, sans-serif !important;
+  font-style: normal !important;      /* las cursivas dificultan la lectura */
+}
+/* Es una letra más ancha y alta: se compensa para que nada se corte */
+html.a11y-font-opendyslexic body{ font-size: 0.94em; line-height: 1.7; }
+html.a11y-font-opendyslexic :is(h1, h2, h3, h4){ line-height: 1.3 !important; overflow-wrap: break-word; }
+html.a11y-font-opendyslexic :is(h1, .hero h1, .salas-hero h1, .legal-hero h1){ font-size: clamp(1.7rem, 3.6vw, 2.9rem) !important; }
+html.a11y-font-opendyslexic .brand-text .titulo{ font-size: 15px; }
+
+/* Esta letra ya viene muy separada: se junta un poco para que las palabras se lean como bloque */
+html.a11y-font-opendyslexic body,
+html.a11y-font-opendyslexic body *:not(svg):not(svg *){
+  letter-spacing: -0.045em !important;
+  word-spacing: -0.12em !important;
+}
+/* Con "Espaciado de texto" (lo activa el perfil Dislexia) se deja la separación natural de la fuente */
+html.a11y-font-opendyslexic.a11y-espaciado body,
+html.a11y-font-opendyslexic.a11y-espaciado body *:not(svg):not(svg *){
+  letter-spacing: 0 !important;
+  word-spacing: -0.05em !important;
+}
+
+/* Encabezado: como la letra es más ancha, el menú pasa al botón de tres rayas antes */
+html.a11y-font-opendyslexic .mode-switch-labels{ font-size: 8.5px; }
+@media (max-width: 1700px){
+  html.a11y-font-opendyslexic .main-nav{
+    position: fixed;
+    top: 76px; right: 16px; left: 16px;
+    background: var(--bg-0);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m, 10px);
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px;
+    gap: 14px;
+    transform: translateY(-12px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 280ms ease, opacity 280ms ease;
+  }
+  html.a11y-font-opendyslexic .main-nav.open{ transform: translateY(0); opacity: 1; pointer-events: auto; }
+  html.a11y-font-opendyslexic .main-nav a{ font-size: 15px; }
+  html.a11y-font-opendyslexic .nav-toggle{ display: inline-flex; }
+}
+@media (min-width: 700px) and (max-width: 1700px){
+  html.a11y-font-opendyslexic .brand-text .titulo{ overflow: visible; }
+}

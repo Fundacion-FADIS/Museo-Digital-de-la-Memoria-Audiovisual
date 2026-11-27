@@ -1,0 +1,149 @@
+/* ============================================================
+   AVISO DE COOKIES — estilos
+   Usa las variables de color del sitio; si la página no las tiene
+   (por ejemplo la sala 3D), usa los colores del modo Antiguo.
+   ============================================================ */
+.cookies{
+  --ck-fondo: var(--bg-0, #ece0c4);
+  --ck-tinta: var(--ink-0, #2c2013);
+  --ck-suave: var(--ink-1, #4a3823);
+  --ck-acento: var(--accent-0, #a9762f);
+  --ck-acento2: var(--accent-1, #c9932f);
+  --ck-borde: var(--card-border, rgba(74, 56, 35, 0.28));
+  --ck-linea: var(--line, rgba(44, 32, 19, 0.22));
+  position: fixed;
+  left: 22px;
+  bottom: 22px;
+  z-index: 100050;
+  width: min(520px, calc(100vw - 44px));
+  max-height: calc(100vh - 44px);
+  overflow-y: auto;
+  padding: 22px 22px 20px;
+  border-radius: 16px;
+  border: 1px solid var(--ck-acento);
+  background: var(--ck-fondo);
+  color: var(--ck-tinta);
+  font-family: var(--font-body, 'Inter', system-ui, sans-serif);
+  box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.45);
+  animation: cookiesEntra 320ms cubic-bezier(.2, .7, .2, 1) both;
+}
+html[data-mode="digital"] .cookies{
+  --ck-fondo: var(--bg-0, #060a14);
+  --ck-tinta: var(--ink-0, #e9f1f8);
+  --ck-suave: var(--ink-1, #b6c6d8);
+  --ck-acento: var(--accent-0, #38e6d4);
+  --ck-acento2: var(--accent-1, #d9b24c);
+  --ck-borde: var(--card-border, rgba(56, 230, 212, 0.22));
+  --ck-linea: var(--line, rgba(120, 220, 255, 0.18));
+}
+.cookies[hidden]{ display: none; }
+@keyframes cookiesEntra{ from{ opacity: 0; transform: translateY(16px); } to{ opacity: 1; transform: none; } }
+
+.cookies h2{
+  margin: 0 0 8px;
+  font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ck-tinta);
+}
+.cookies p{ margin: 0; font-size: 14px; line-height: 1.55; color: var(--ck-suave); }
+.cookies a{ color: var(--ck-acento); text-underline-offset: 3px; }
+
+.cookies-botones{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.cookies-btn{
+  flex: 1 1 150px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--ck-acento);
+  background: transparent;
+  color: var(--ck-tinta);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 200ms ease, color 200ms ease;
+}
+.cookies-btn:hover{ background: color-mix(in srgb, var(--ck-acento) 16%, transparent); }
+/* Aceptar y rechazar pesan lo mismo a la vista: ninguna opción se esconde */
+.cookies-btn--lleno{
+  background: linear-gradient(120deg, var(--ck-acento), var(--ck-acento2));
+  border-color: transparent;
+  color: var(--bg-1, #f4ead0);
+}
+html[data-mode="digital"] .cookies-btn--lleno, html.a11y-dark .cookies-btn--lleno{ color: #06121a; }
+.cookies-btn--lleno:hover{ background: linear-gradient(120deg, var(--ck-acento2), var(--ck-acento)); }
+.cookies-btn--texto{
+  flex: 1 1 100%;
+  min-height: 36px;
+  border: none;
+  padding: 4px;
+  font-weight: 500;
+  color: var(--ck-acento);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cookies-btn:focus-visible, .cookies-interruptor input:focus-visible + span{
+  outline: 3px solid var(--ck-acento);
+  outline-offset: 3px;
+}
+
+/* ---------- Opciones ---------- */
+.cookies-opciones{ list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--ck-linea); }
+.cookies-opciones li{ display: flex; align-items: flex-start; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--ck-linea); }
+.cookies-opciones div{ flex: 1; min-width: 0; }
+.cookies-opciones strong{ display: block; font-size: 14.5px; color: var(--ck-tinta); }
+.cookies-opciones span.cookies-desc{ display: block; margin-top: 3px; font-size: 13px; line-height: 1.5; color: var(--ck-suave); }
+.cookies-siempre{ flex: none; font-size: 12px; font-weight: 600; color: var(--ck-acento); padding-top: 2px; }
+
+.cookies-interruptor{ position: relative; flex: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12px; font-weight: 600; color: var(--ck-suave); }
+.cookies-interruptor input{ position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.cookies-interruptor span{
+  position: relative;
+  width: 46px; height: 26px;
+  border-radius: 999px;
+  border: 1px solid var(--ck-borde);
+  background: color-mix(in srgb, var(--ck-tinta) 14%, transparent);
+  transition: background 200ms ease;
+}
+.cookies-interruptor span::after{
+  content: "";
+  position: absolute; top: 2px; left: 2px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--ck-fondo);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transition: transform 200ms ease;
+}
+.cookies-interruptor input:checked + span{ background: var(--ck-acento); }
+.cookies-interruptor input:checked + span::after{ transform: translateX(20px); }
+.cookies-interruptor em{ font-style: normal; min-width: 2.2em; }
+
+/* ---------- Botón "Preferencias de cookies" del pie ---------- */
+.footer-cookies{
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink-1);
+  cursor: pointer;
+  text-align: left;
+  transition: color 200ms ease;
+}
+.footer-cookies:hover{ color: var(--accent-0); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 560px){
+  .cookies{ left: 10px; right: 10px; bottom: 10px; width: auto; max-height: calc(100vh - 20px); padding: 18px 16px 16px; }
+}
+/* Teléfono acostado: ocupa menos alto */
+@media (max-height: 480px){
+  .cookies{ padding: 14px 16px; }
+  .cookies h2{ font-size: 16px; }
+  .cookies p{ font-size: 13px; }
+  .cookies-botones{ margin-top: 12px; }
+}
+html.a11y-contraste-alto .cookies{ border-width: 2px; }
+html.a11y-contraste-alto .cookies-btn{ border-width: 2px; border-color: currentColor; }
+@media (prefers-reduced-motion: reduce){ .cookies{ animation: none; } }

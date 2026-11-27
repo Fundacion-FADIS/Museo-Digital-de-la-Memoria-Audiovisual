@@ -1,0 +1,731 @@
+/* ============================================================
+   salas-mejoras.css — Archivo FOCINE (noviembre 2026)
+   Va al final de salas.html. Usa las mismas variables de color.
+   ============================================================ */
+
+/* ---------- Encabezado: más sólido al bajar (el texto ya no se transparenta detrás) ---------- */
+.site-header.pp-compacta{ background: rgb(244, 234, 208) !important; }
+html[data-mode="digital"] .site-header.pp-compacta{ background: rgb(6, 10, 20) !important; }
+
+/* botón «Entrar a la sala 3D» */
+.cta-sala3d{ display: inline-flex; align-items: center; gap: 8px; }
+.cta-sala3d .cta-ico{ width: 18px; height: 18px; flex: none; }
+
+/* ---------- Contador de metraje: con etiqueta (encima de los números) y explicación al pasar el ratón ---------- */
+.pp-metraje{ display: none; grid-template-columns: auto auto; column-gap: 6px; row-gap: 4px; align-items: center; padding: 6px 11px 7px; border-radius: 10px; min-width: 0; }
+@media (min-width: 1100px){ .pp-metraje{ display: grid; } }
+.pp-metraje .pp-metraje__t{ font: 700 9px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-0); }
+.pp-metraje .pp-metraje__n{ grid-column: 1 / -1; }
+body:has(.pp-metraje) .pp-cine-btn{ top: 134px; }
+@media (max-width: 900px){ body:has(.pp-metraje) .pp-cine-btn{ top: auto; } }
+.pp-metraje.is-visible{ pointer-events: auto; cursor: help; }
+
+/* ---------- Línea de épocas: ya sin la fila de años sueltos ---------- */
+.sp-linea{ padding-bottom: 0; }
+.sp-linea .timeline-btn:nth-last-child(2):not(:last-child){ border-radius: 0 !important; }
+.sp-linea .timeline-btn:last-child{ border-radius: 0 99px 99px 0 !important; }
+
+/* ---------- «Exportar guardadas» apagado sin guardadas ---------- */
+.tool-btn:disabled{ opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; }
+.tool-btn:disabled:hover{ background: transparent; color: inherit; border-color: var(--card-border); }
+
+/* ---------- Celular ---------- */
+.sm-cine-menu{ display: none; }
+/* en el celular (donde el menú ☰ tiene la sección de abajo) */
+@media (max-width: 640px){
+  /* «Noche de cine» vive en el menú (☰); el botón flotante solo aparece cuando está encendida,
+     para poder «Encender la luz», y nunca mientras bajas */
+  .pp-cine-btn:not([aria-pressed="true"]){ display: none !important; }
+  html.sm-bajando .pp-cine-btn{ opacity: 0 !important; pointer-events: none !important; }
+  .sm-cine-menu{ display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 8px; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid var(--line); background: transparent; color: var(--ink-0); font: 600 14px/1.2 var(--font-body); text-align: left; cursor: pointer; }
+  .sm-cine-menu svg{ width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; }
+  .sm-cine-menu[aria-pressed="true"]{ background: #e8c27a; color: #1a120a; border-color: #e8c27a; }
+}
+@media (max-width: 760px){
+  /* las herramientas (guardadas, exportar, ambiente, vista) en una sola fila que se desliza */
+  .toolbar-block{ flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; gap: 8px; padding-bottom: 4px; }
+  .toolbar-block::-webkit-scrollbar{ display: none; }
+  .toolbar-block > *{ flex: none; white-space: nowrap; }
+  .toolbar-block .view-toggle{ margin-left: 0; }
+}
+
+/* degradado en la orilla de las filas que se deslizan (salas-mejoras.js pone las clases) */
+.sm-desliza{ -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+.sm-desliza:not(.sm-al-inicio){ -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 44px), transparent); }
+.sm-desliza.sm-al-final{ -webkit-mask-image: none; mask-image: none; }
+.sm-desliza.sm-al-final:not(.sm-al-inicio){ -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px); mask-image: linear-gradient(90deg, transparent, #000 32px); }
+
+/* aviso «Este museo se ajusta a ti»: en celular va a lo ancho, justo arriba de la barra inferior */
+@media (max-width: 640px){
+  .a11y-bienvenida{ left: 12px !important; right: 12px !important; width: auto !important; bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+
+/* ==================================================================
+   PULIDO DE DISEÑO (noviembre 2026)
+   F = la sala grande (la primera abierta, en vista de cuadrícula)
+   ================================================================== */
+
+/* ---------- 1. La sala grande: función de cine de noche, a todo lo ancho ---------- */
+.salas-grid.sp-destacada:not(.list-view) > .sala-card:first-child:not(.is-pronto){
+  --sm-noche: #140d07;
+  margin: 56px 0 !important;
+  background: radial-gradient(120% 90% at 0% 0%, rgba(255,205,120,.10), transparent 55%), linear-gradient(180deg, #1f150c, #140d07) !important;
+  border-color: rgba(232,194,122,.32) !important;
+  /* la franja oscura que cruza toda la pantalla (sombra recortada arriba y abajo) */
+  box-shadow: 0 0 0 100vmax var(--sm-noche) !important;
+  clip-path: inset(-56px -100vmax);
+}
+html:not([data-mode="digital"]) .salas-grid.sp-destacada:not(.list-view) > .sala-card:first-child:not(.is-pronto){
+  --ink-0: #f7ecd6; --ink-1: #dcc9a6; --ink-2: #b8a37f; --line: rgba(255,222,160,.14); --card-border: rgba(232,194,122,.3);
+  color: var(--ink-0);
+}
+html[data-mode="digital"] .salas-grid.sp-destacada:not(.list-view) > .sala-card:first-child:not(.is-pronto){
+  --sm-noche: #01040b;
+  background: radial-gradient(120% 90% at 0% 0%, rgba(56,230,212,.08), transparent 55%), linear-gradient(180deg, #071221, #020711) !important;
+}
+.salas-grid.sp-destacada:not(.list-view) > .sala-card:first-child:not(.is-pronto).is-vitrina{ transform: translateY(-2px) !important; }
+.salas-grid.sp-destacada:not(.list-view) > .sala-card:first-child:not(.is-pronto) .sala-cover{
+  background:
+    radial-gradient(1.2px 1.2px at 12% 18%, rgba(255,240,210,.8), transparent),
+    radial-gradient(1px 1px at 34% 9%, rgba(255,240,210,.6), transparent),
+    radial-gradient(1.4px 1.4px at 58% 22%, rgba(255,240,210,.7), transparent),
+    radial-gradient(1px 1px at 81% 12%, rgba(255,240,210,.6), transparent),
+    radial-gradient(1px 1px at 92% 31%, rgba(255,240,210,.5), transparent),
+    radial-gradient(70% 55% at 62% 96%, rgba(255,190,90,.26), transparent 70%),
+    linear-gradient(180deg, #0b0704, #1c120a) !important;
+  border-color: rgba(232,194,122,.22) !important;
+}
+html[data-mode="digital"] .salas-grid.sp-destacada:not(.list-view) > .sala-card:first-child:not(.is-pronto) .sala-cover{
+  background:
+    radial-gradient(1.2px 1.2px at 12% 18%, rgba(200,250,255,.8), transparent),
+    radial-gradient(1px 1px at 34% 9%, rgba(200,250,255,.6), transparent),
+    radial-gradient(1.4px 1.4px at 58% 22%, rgba(200,250,255,.7), transparent),
+    radial-gradient(1px 1px at 81% 12%, rgba(200,250,255,.6), transparent),
+    radial-gradient(70% 55% at 62% 96%, rgba(56,230,212,.2), transparent 70%),
+    linear-gradient(180deg, #01040a, #06101e) !important;
+}
+.salas-grid.sp-destacada:not(.list-view) > .sala-card:first-child:not(.is-pronto) .sp-puerta{ opacity: .9; }
+html:not([data-mode="digital"]) .salas-grid.sp-destacada:not(.list-view) > .sala-card:first-child:not(.is-pronto) h3{ color: #f3cf86 !important; text-shadow: 0 0 30px rgba(255,190,90,.22); }
+
+html:not([data-mode="digital"]) .salas-grid.sp-destacada:not(.list-view) > .sala-card:first-child:not(.is-pronto) .preview-card-btn{
+  background: rgba(255,236,200,.04) !important; color: #e8d6b4 !important; border-color: rgba(232,194,122,.4) !important; opacity: 1 !important; }
+html:not([data-mode="digital"]) .salas-grid.sp-destacada:not(.list-view) > .sala-card:first-child:not(.is-pronto) .preview-card-btn:hover{ border-color: #e8c27a !important; color: #fff3da !important; }
+html:not([data-mode="digital"]) .salas-grid.sp-destacada:not(.list-view) > .sala-card:first-child:not(.is-pronto) .fav-card-btn{ background: rgba(20,13,7,.7) !important; border-color: rgba(232,194,122,.45) !important; color: #e8c27a !important; }
+
+/* edificio «de noche» cuando no hay foto de noche: la de día, oscurecida */
+.sala-cover.sp-con-edificio .sp-edificio.sp-noche-css, .sm-entrada__edif.sp-noche-css{
+  filter: brightness(.6) saturate(.7) contrast(1.08) drop-shadow(0 0 24px rgba(255,190,90,.28)) drop-shadow(0 18px 14px rgba(0,0,0,.65)) !important; }
+html[data-mode="digital"] .sala-cover.sp-con-edificio .sp-edificio.sp-noche-css, html[data-mode="digital"] .sm-entrada__edif.sp-noche-css{
+  filter: brightness(.55) saturate(.5) contrast(1.1) drop-shadow(0 0 16px rgba(56,230,212,.3)) drop-shadow(0 16px 12px rgba(0,0,0,.6)) !important; }
+
+/* haz del proyector (sale de la esquina de arriba a la izquierda) */
+.sm-haz{ position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; mix-blend-mode: screen; }
+.sm-haz::before{ content: ""; position: absolute; left: 0; top: 0; width: 140%; height: 160%;
+  background: conic-gradient(from 112deg at 0% 0%, transparent 0deg, rgba(255,226,160,.05) 6deg, rgba(255,226,160,.22) 16deg, rgba(255,226,160,.08) 30deg, transparent 40deg);
+  filter: blur(5px); animation: smParpadeo 4s linear infinite; }
+.sm-haz::after{ content: ""; position: absolute; left: -46px; top: -46px; width: 120px; height: 120px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,240,205,.75), rgba(255,210,140,.18) 45%, transparent 68%); animation: smParpadeo 4s linear infinite; }
+html[data-mode="digital"] .sm-haz::before{ background: conic-gradient(from 112deg at 0% 0%, transparent 0deg, rgba(120,255,240,.04) 6deg, rgba(120,255,240,.16) 16deg, rgba(120,255,240,.06) 30deg, transparent 40deg); }
+html[data-mode="digital"] .sm-haz::after{ background: radial-gradient(circle, rgba(190,255,250,.6), rgba(56,230,212,.15) 45%, transparent 68%); }
+.sm-haz i{ position: absolute; width: 3px; height: 3px; border-radius: 50%; background: rgba(255,236,190,.9); opacity: 0; animation: smMota 7s linear infinite; }
+.sm-haz i:nth-child(1){ left: 18%; top: 22%; } .sm-haz i:nth-child(2){ left: 32%; top: 38%; animation-delay: -1.2s; }
+.sm-haz i:nth-child(3){ left: 46%; top: 30%; animation-delay: -2.6s; width: 2px; height: 2px; } .sm-haz i:nth-child(4){ left: 58%; top: 52%; animation-delay: -3.8s; }
+.sm-haz i:nth-child(5){ left: 26%; top: 14%; animation-delay: -5s; width: 2px; height: 2px; } .sm-haz i:nth-child(6){ left: 66%; top: 44%; animation-delay: -6.1s; }
+@keyframes smParpadeo{ 0%, 100%{ opacity: 1; } 8%{ opacity: .82; } 9%{ opacity: 1; } 47%{ opacity: .9; } 48%{ opacity: .7; } 50%{ opacity: 1; } 76%{ opacity: .88; } }
+@keyframes smMota{ 0%{ opacity: 0; transform: translate(0,0); } 20%{ opacity: .9; } 80%{ opacity: .6; } 100%{ opacity: 0; transform: translate(26px, 18px); } }
+
+/* ---------- 2. Marquesina «Próximamente» sobre un telón rojo ---------- */
+.sala-card.is-pronto .sala-cover{ filter: none !important; opacity: 1 !important; }
+.salas-grid .sala-card.is-pronto .sala-cover.sm-con-marq{
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(0,0,0,.55), transparent 60%),
+    radial-gradient(90% 60% at 50% 115%, rgba(255,170,80,.28), transparent 70%),
+    repeating-linear-gradient(90deg, #3e0a0d 0, #6e1418 14px, #8c2024 20px, #5a0f12 30px, #3e0a0d 40px) !important; }
+html[data-mode="digital"] .salas-grid .sala-card.is-pronto .sala-cover.sm-con-marq{
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(0,0,0,.6), transparent 60%),
+    radial-gradient(90% 60% at 50% 115%, rgba(56,230,212,.2), transparent 70%),
+    repeating-linear-gradient(90deg, #0a1426 0, #12264a 14px, #183260 20px, #0e1d3a 30px, #0a1426 40px) !important; }
+.sm-con-marq .sp-dibujo{ display: none; }
+.sm-marq{ position: absolute; z-index: 2; left: 50%; top: 52%; transform: translate(-50%, -50%); width: min(76%, 290px); box-sizing: border-box;
+  padding: 22px 18px 20px; text-align: center; border-radius: 12px;
+  background: linear-gradient(180deg, #25160b, #130a04); border: 2px solid #c99a47;
+  box-shadow: 0 0 0 4px #25160b, 0 0 0 5px rgba(201,154,71,.55), 0 16px 30px -10px rgba(0,0,0,.7), 0 0 44px -8px rgba(255,190,90,.4);
+  transition: transform .5s cubic-bezier(.2,.7,.2,1), box-shadow .5s ease; }
+.sala-card.is-pronto:hover .sm-marq{ transform: translate(-50%, -52%) scale(1.03); box-shadow: 0 0 0 4px #25160b, 0 0 0 5px rgba(201,154,71,.7), 0 22px 36px -10px rgba(0,0,0,.7), 0 0 70px -6px rgba(255,190,90,.6); }
+/* focos alrededor: una fila de foquitos tenues y una luz que los recorre */
+.sm-marq__focos{ position: absolute; inset: 4px; border-radius: 9px; padding: 11px; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,214,140,.55) 0 2px, rgba(255,170,60,.18) 3px, transparent 4.5px) 0 0 / 11px 11px round;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.sm-marq__focos i{ position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(circle, #fff6d6 0 2px, rgba(255,200,100,.95) 2.8px, rgba(255,170,60,.35) 4px, transparent 5px) 0 0 / 11px 11px round;
+  -webkit-mask: linear-gradient(100deg, transparent 0 35%, #000 47% 53%, transparent 65% 100%) 0 0 / 300% 100% no-repeat;
+  mask: linear-gradient(100deg, transparent 0 35%, #000 47% 53%, transparent 65% 100%) 0 0 / 300% 100% no-repeat;
+  animation: smCorre 2.4s linear infinite; }
+@keyframes smCorre{ from{ -webkit-mask-position: 100% 0; mask-position: 100% 0; } to{ -webkit-mask-position: 0% 0; mask-position: 0% 0; } }
+.sm-marq__ico{ display: block; width: 58px; margin: 0 auto 8px; color: #e8c27a; }
+.sm-marq__ico svg{ display: block; width: 100%; height: auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(255,190,90,.45)); }
+.sm-marq__t{ display: block; font: 700 clamp(15px, 1.5vw, 21px)/1 var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: #ffe3a3;
+  text-shadow: 0 0 6px rgba(255,200,100,.85), 0 0 18px rgba(255,160,60,.5); }
+.sm-marq__s{ display: block; margin-top: 9px; font: 700 9.5px/1.2 var(--pp-mono, ui-monospace, monospace); letter-spacing: .16em; text-transform: uppercase; color: #cfae72; }
+html[data-mode="digital"] .sm-marq__t{ color: #c8fff8; text-shadow: 0 0 6px rgba(120,255,240,.8), 0 0 18px rgba(56,230,212,.5); }
+html[data-mode="digital"] .sm-marq__ico{ color: #7ff3e6; }
+@media (max-width: 560px){ .sm-marq{ padding: 18px 14px 16px; } .sm-marq__ico{ width: 46px; } }
+
+/* ---------- 3. Entrar por la puerta (toma de cine; los tiempos están en salas-mejoras.js) ---------- */
+.sm-entrada{ position: fixed; inset: 0; z-index: 2147482000; overflow: hidden; pointer-events: auto; }
+.sm-entrada > *{ position: absolute; pointer-events: none; }
+.sm-entrada__velo{ inset: 0; opacity: 0; background: radial-gradient(ellipse at center, rgba(14,9,4,.55), rgba(8,5,2,.88));
+  -webkit-backdrop-filter: blur(6px) saturate(.8); backdrop-filter: blur(6px) saturate(.8); }
+html[data-mode="digital"] .sm-entrada__velo{ background: radial-gradient(ellipse at center, rgba(2,8,18,.55), rgba(1,4,10,.9)); }
+.sm-entrada__cam{ will-change: transform; }
+.sm-entrada__edif{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; will-change: transform, filter; filter: drop-shadow(0 18px 18px rgba(0,0,0,.45)); }
+.sm-entrada__puerta{ position: absolute; }
+.sm-entrada__puerta{ width: 90px; height: 90px; border-radius: 50%; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(circle, #fff6dc 0 14%, rgba(255,214,140,.85) 30%, rgba(255,180,80,.25) 55%, transparent 72%); }
+.sm-entrada__luz{ width: 260vmax; height: 260vmax; border-radius: 50%; opacity: 0; filter: blur(12px);
+  background: radial-gradient(circle, #fff9ea 0 30%, #fbe9c4 42%, rgba(246,214,150,.9) 50%, rgba(240,190,110,0) 62%); }
+html[data-mode="digital"] .sm-entrada__puerta{ background: radial-gradient(circle, #effffd 0 14%, rgba(150,255,245,.85) 30%, rgba(56,230,212,.25) 55%, transparent 72%); }
+html[data-mode="digital"] .sm-entrada__luz{ background: radial-gradient(circle, #f3fffd 0 30%, #d6faf5 42%, rgba(140,240,230,.9) 50%, rgba(56,230,212,0) 62%); }
+/* franjas de cine arriba y abajo */
+.sm-entrada__franja{ left: 0; right: 0; height: 11vh; background: #050302; transform: scaleY(0); z-index: 3; }
+.sm-entrada__franja--a{ top: 0; transform-origin: top; } .sm-entrada__franja--b{ bottom: 0; transform-origin: bottom; }
+/* nombre de la sala sobre la luz */
+.sm-entrada__titulo{ left: 50%; top: 50%; z-index: 2; width: min(80vw, 760px); text-align: center; opacity: 0; transform: translate(-50%,-40%); color: #2a1a0b; }
+.sm-entrada__titulo small{ display: block; margin-bottom: 12px; font: 700 12px/1 var(--pp-mono, ui-monospace, monospace); letter-spacing: .32em; text-transform: uppercase; color: #9a6a22; }
+.sm-entrada__titulo b{ display: block; font: 600 clamp(26px, 3.6vw, 46px)/1.12 var(--font-display); }
+html[data-mode="digital"] .sm-entrada__titulo{ color: #04202a; } html[data-mode="digital"] .sm-entrada__titulo small{ color: #0c7d74; }
+
+/* ---------- 5. Cartelera junto al título: los tres edificios y la marquesina «3 de 7» ---------- */
+.salas-hero-grid:has(.sm-cartelera){ grid-template-columns: minmax(0, 1fr) minmax(0, 440px); align-items: center; }
+.sm-cartelera{ position: relative; display: grid; justify-items: center; align-self: center; justify-self: end; width: 100%; max-width: 440px; }
+/* la cifra como marquesina de cine con foquitos */
+.sm-cartelera .salas-stats{ position: relative; z-index: 4; margin-top: 0; width: auto; min-width: 72%; overflow: visible !important;
+  background: linear-gradient(180deg, #25160b, #130a04) !important; border: 2px solid #c99a47 !important; border-radius: 12px !important;
+  box-shadow: 0 0 0 4px #25160b, 0 0 0 5px rgba(201,154,71,.55), 0 18px 34px -12px rgba(0,0,0,.55), 0 0 60px -12px rgba(255,190,90,.5) !important; }
+.sm-cartelera .salas-stats::before{ top: 4px; right: 4px; bottom: 4px; left: 4px; height: auto; border-radius: 9px; padding: 11px;
+  background: radial-gradient(circle, #fff3cf 0 2px, rgba(255,200,100,.9) 2.8px, rgba(255,170,60,.3) 4px, transparent 5px) 0 0 / 11px 11px round !important;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: smFocos 2.6s ease-in-out infinite; }
+.sm-cartelera .salas-stats::after{ display: none; }
+@keyframes smFocos{ 50%{ opacity: .55; } }
+.sm-cartelera .salas-stats div{ padding: 26px 34px 22px !important; }
+.sm-cartelera .salas-stats div::before{ content: "En función"; display: block; margin-bottom: 9px; font: 700 9.5px/1 var(--pp-mono, ui-monospace, monospace); letter-spacing: .22em; text-transform: uppercase; color: #cfae72; }
+.sm-cartelera .salas-stats dt, .sm-cartelera .salas-stats dt *{ color: #ffe3a3 !important; }
+.sm-cartelera .salas-stats dt{ text-shadow: 0 0 8px rgba(255,200,100,.75), 0 0 24px rgba(255,160,60,.45) !important; }
+.sm-cartelera .salas-stats dd{ color: #e6c98f !important; }
+html[data-mode="digital"] .sm-cartelera .salas-stats{ background: linear-gradient(180deg, #071221, #020711) !important; border-color: #38e6d4 !important;
+  box-shadow: 0 0 0 4px #071221, 0 0 0 5px rgba(56,230,212,.5), 0 18px 34px -12px rgba(0,0,0,.6), 0 0 60px -12px rgba(56,230,212,.45) !important; }
+html[data-mode="digital"] .sm-cartelera .salas-stats::before{ background: radial-gradient(circle, #e6fffc 0 2px, rgba(120,255,240,.9) 2.8px, rgba(56,230,212,.3) 4px, transparent 5px) 0 0 / 11px 11px round !important; }
+html[data-mode="digital"] .sm-cartelera .salas-stats dt, html[data-mode="digital"] .sm-cartelera .salas-stats dt *{ color: #c8fff8 !important; }
+html[data-mode="digital"] .sm-cartelera .salas-stats dt{ text-shadow: 0 0 8px rgba(120,255,240,.7), 0 0 24px rgba(56,230,212,.4) !important; }
+html[data-mode="digital"] .sm-cartelera .salas-stats :is(dd, div::before){ color: #8fd8cf !important; }
+@media (max-width: 980px){ .salas-hero-grid:has(.sm-cartelera){ grid-template-columns: 1fr; } .sm-cartelera{ justify-self: center; max-width: 420px; margin-top: 6px; } }
+@media (max-width: 560px){ .sm-cartelera .salas-stats{ min-width: 86%; } .sm-cartelera .salas-stats div{ padding: 22px 18px 18px !important; } }
+
+/* ---------- 6. Número de sala: sello de cuenta regresiva de película (círculo con cruz, al frente) ----------
+   Antes eran números grandes en contorno detrás del edificio y casi no se veían. */
+.salas-grid:not(.list-view) .sala-card .sala-cover-num{
+  --sm-tinta: #2a1a0b; --sm-oro: #b98a3a;
+  z-index: 3 !important; top: auto !important; left: 16px !important; bottom: 22px !important;
+  width: 64px; height: 64px; box-sizing: border-box; border-radius: 50%; display: grid !important; place-items: center;
+  font-family: var(--font-display) !important; font-weight: 700 !important; font-style: normal !important;
+  font-size: 25px !important; line-height: 1 !important; letter-spacing: -.01em !important;
+  color: var(--sm-tinta) !important; -webkit-text-stroke: 0 !important; text-shadow: 0 0 6px #fbf1d8, 0 0 2px #fbf1d8 !important; opacity: 1 !important;
+  background:
+    linear-gradient(color-mix(in srgb, var(--sm-tinta) 40%, transparent), color-mix(in srgb, var(--sm-tinta) 40%, transparent)) center / 1px 100% no-repeat,
+    linear-gradient(color-mix(in srgb, var(--sm-tinta) 40%, transparent), color-mix(in srgb, var(--sm-tinta) 40%, transparent)) center / 100% 1px no-repeat,
+    radial-gradient(circle, transparent 0 60%, color-mix(in srgb, var(--sm-tinta) 50%, transparent) 61% 62.5%, transparent 63.5%),
+    radial-gradient(circle at 50% 40%, #fffaea, #ead6a6) !important;
+  -webkit-background-clip: border-box !important; background-clip: border-box !important;
+  border: 2px solid var(--sm-oro);
+  box-shadow: 0 0 0 4px rgba(255,248,230,.6), 0 0 0 5px color-mix(in srgb, var(--sm-oro) 55%, transparent), 0 10px 20px -8px rgba(40,25,8,.55);
+}
+/* al pasar el ratón, la manecilla de la cuenta regresiva gira */
+.salas-grid:not(.list-view) .sala-card .sala-cover-num::after{ content: ""; position: absolute; inset: 2px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(color-mix(in srgb, var(--sm-tinta) 24%, transparent) 0 var(--sm-giro, 0deg), transparent 0); opacity: 0; transition: opacity .3s ease; }
+.salas-grid:not(.list-view) .sala-card:is(:hover, :focus-within) .sala-cover-num::after{ opacity: 1; background: conic-gradient(from 0deg, color-mix(in srgb, var(--sm-tinta) 22%, transparent) 0 100deg, transparent 100deg); animation: smCuenta 1.2s linear infinite; }
+@keyframes smCuenta{ to{ transform: rotate(360deg); } }
+html:is(.fx-baja, .a11y-anim-nada, .a11y-anim-pocas) .salas-grid .sala-card .sala-cover-num::after{ animation: none !important; }
+@media (prefers-reduced-motion: reduce){ .salas-grid .sala-card .sala-cover-num::after{ animation: none !important; } }
+
+/* la sala grande (de noche): sello oscuro con letras doradas, más grande */
+html .salas-grid.sp-destacada:not(.list-view) > .sala-card:first-child:not(.is-pronto) .sala-cover-num{
+  --sm-tinta: #f3cf86; --sm-oro: #c99a47;
+  width: 100px; height: 100px; left: 26px !important; bottom: 30px !important; font-size: 40px !important;
+  color: #f3cf86 !important; text-shadow: 0 0 10px rgba(255,190,90,.55), 0 0 2px #140d07 !important;
+  background:
+    linear-gradient(rgba(243,207,134,.32), rgba(243,207,134,.32)) center / 1px 100% no-repeat,
+    linear-gradient(rgba(243,207,134,.32), rgba(243,207,134,.32)) center / 100% 1px no-repeat,
+    radial-gradient(circle, transparent 0 60%, rgba(243,207,134,.45) 61% 62.5%, transparent 63.5%),
+    radial-gradient(circle at 50% 40%, #2c1c0e, #120b05) !important;
+  box-shadow: 0 0 0 5px rgba(20,13,7,.85), 0 0 0 6px rgba(201,154,71,.55), 0 0 30px -4px rgba(255,190,90,.4);
+}
+/* modo Digital */
+html[data-mode="digital"] .salas-grid:not(.list-view) .sala-card .sala-cover-num{
+  --sm-tinta: #bff8f1; --sm-oro: #38e6d4;
+  color: #bff8f1 !important; text-shadow: 0 0 8px rgba(56,230,212,.6), 0 0 2px #020711 !important;
+  background:
+    linear-gradient(rgba(56,230,212,.35), rgba(56,230,212,.35)) center / 1px 100% no-repeat,
+    linear-gradient(rgba(56,230,212,.35), rgba(56,230,212,.35)) center / 100% 1px no-repeat,
+    radial-gradient(circle, transparent 0 60%, rgba(56,230,212,.5) 61% 62.5%, transparent 63.5%),
+    radial-gradient(circle at 50% 40%, #0b1a2e, #020711) !important;
+  box-shadow: 0 0 0 4px rgba(2,7,17,.85), 0 0 0 5px rgba(56,230,212,.45), 0 0 22px -4px rgba(56,230,212,.45);
+}
+/* en las salas en preparación el número ya está en la marquesina */
+.salas-grid .sala-card.is-pronto .sala-cover-num{ display: none !important; }
+@media (max-width: 640px){
+  .salas-grid:not(.list-view) .sala-card .sala-cover-num{ width: 54px; height: 54px; font-size: 21px !important; left: 14px !important; bottom: 18px !important; }
+  html .salas-grid.sp-destacada:not(.list-view) > .sala-card:first-child:not(.is-pronto) .sala-cover-num{ width: 76px; height: 76px; font-size: 30px !important; left: 16px !important; bottom: 20px !important; }
+}
+
+/* ---------- 7. Menos efectos: el metraje y el polvo solo en modo Digital ---------- */
+html:not([data-mode="digital"]) :is(.pp-metraje, .pp-polvo){ display: none !important; }
+@media (min-width: 901px){ html:not([data-mode="digital"]) body .pp-cine-btn{ top: 88px; } }
+
+/* ---------- Movimiento reducido y accesibilidad ---------- */
+html:is(.fx-baja, .a11y-anim-nada, .a11y-anim-pocas) .sm-haz::before,
+html:is(.fx-baja, .a11y-anim-nada, .a11y-anim-pocas) .sm-haz::after,
+html:is(.fx-baja, .a11y-anim-nada, .a11y-anim-pocas) .sm-cartelera .salas-stats::before,
+html:is(.fx-baja, .a11y-anim-nada, .a11y-anim-pocas) :is(.sm-marq__focos i){ animation: none !important; }
+html:is(.fx-baja, .a11y-anim-nada, .a11y-anim-pocas) .sm-haz i{ display: none; }
+@media (prefers-reduced-motion: reduce){
+  .sm-haz::before, .sm-haz::after, .sm-marq__focos i, .sm-cartelera .salas-stats::before{ animation: none !important; }
+  .sm-haz i{ display: none; }
+}
+html.a11y-sin-adornos :is(.sm-haz, .sm-marq__focos){ display: none !important; }
+html.a11y-contraste-alto .salas-grid.sp-destacada:not(.list-view) > .sala-card:first-child:not(.is-pronto){ box-shadow: none !important; clip-path: none; }
+html[data-mode="digital"] .salas-grid.sp-destacada:not(.list-view) > .sala-card:first-child:not(.is-pronto) .sala-cover-num{
+  --sm-tinta: #bff8f1; --sm-oro: #38e6d4; color: #bff8f1 !important; text-shadow: 0 0 10px rgba(56,230,212,.6), 0 0 2px #020711 !important;
+  background:
+    linear-gradient(rgba(56,230,212,.32), rgba(56,230,212,.32)) center / 1px 100% no-repeat,
+    linear-gradient(rgba(56,230,212,.32), rgba(56,230,212,.32)) center / 100% 1px no-repeat,
+    radial-gradient(circle, transparent 0 60%, rgba(56,230,212,.45) 61% 62.5%, transparent 63.5%),
+    radial-gradient(circle at 50% 40%, #0b1a2e, #020711) !important;
+  box-shadow: 0 0 0 5px rgba(2,7,17,.85), 0 0 0 6px rgba(56,230,212,.5), 0 0 30px -4px rgba(56,230,212,.45); }
+
+/* la cinta «EN PREPARACIÓN» va por encima de la marquesina (antes el letrero la tapaba) */
+.sala-cover.sm-con-marq .sp-cinta{ z-index: 5; color: #241405; font-weight: 800; box-shadow: 0 4px 10px -2px rgba(0,0,0,.5);
+  background: repeating-linear-gradient(-45deg, #e3b65e 0 10px, #cf9d43 10px 20px); }
+html[data-mode="digital"] .sala-cover.sm-con-marq .sp-cinta{ color: #04161c; background: repeating-linear-gradient(-45deg, #5ff0e0 0 10px, #38d3c3 10px 20px); }
+.sm-marq{ width: min(74%, 290px); top: 54%; padding-left: 22px; padding-right: 22px; }
+.sm-marq__t{ font-size: clamp(14px, 1.35vw, 19px) !important; }
+
+/* ==========================================================================
+   ENCABEZADO DE SALAS COMO TAQUILLA DE CINE (noviembre 2026)
+   Solo quedan la cartelera «En función» y el buscador: van juntos en un
+   mostrador de taquilla, con perforaciones de película arriba y abajo,
+   la cartelera a la izquierda y el buscador como boleto a la derecha.
+   ========================================================================== */
+.salas-hero.sp-taquilla{ padding: 128px 0 30px !important; }
+.sp-taquilla .salas-hero-grid{
+  position: relative; display: grid !important; grid-template-columns: minmax(0, 360px) minmax(0, 1fr) !important; align-items: center; gap: clamp(24px, 4vw, 56px) !important;
+  padding: clamp(30px, 3.4vw, 44px) clamp(22px, 3.4vw, 48px); border-radius: 22px; isolation: isolate; overflow: hidden;
+  background:
+    radial-gradient(80% 120% at 0% 50%, color-mix(in srgb, var(--accent-1) 20%, transparent), transparent 60%),
+    linear-gradient(160deg, color-mix(in srgb, var(--card-bg) 94%, #fff), color-mix(in srgb, var(--bg-0) 90%, var(--accent-1)));
+  border: 1px solid color-mix(in srgb, var(--accent-0) 40%, transparent);
+  box-shadow: inset 0 0 0 6px color-mix(in srgb, var(--bg-0) 50%, transparent), inset 0 0 0 7px color-mix(in srgb, var(--accent-0) 26%, transparent),
+    0 26px 50px -30px rgba(60, 35, 12, .55); }
+/* perforaciones de película arriba y abajo del mostrador */
+.sp-taquilla .salas-hero-grid::before, .sp-taquilla .salas-hero-grid::after{
+  content: ""; position: absolute; left: 18px; right: 18px; height: 6px; z-index: 0; pointer-events: none; opacity: .5;
+  background: repeating-linear-gradient(90deg, var(--accent-0) 0 9px, transparent 9px 18px); border-radius: 2px; }
+.sp-taquilla .salas-hero-grid::before{ top: 14px; } .sp-taquilla .salas-hero-grid::after{ bottom: 14px; }
+/* orden: cartelera a la izquierda, buscador a la derecha */
+.sp-taquilla .salas-hero-grid > .sm-cartelera{ order: -1; justify-self: start !important; max-width: 360px; z-index: 1; }
+.sp-taquilla .salas-hero-grid > div:first-child{ position: relative; z-index: 1; display: grid; gap: 14px; }
+/* el buscador como boleto: talón con la lupa y cuerpo con el campo */
+.sp-taquilla .search-bar{
+  position: relative; max-width: none !important; width: 100%; min-height: 74px; margin: 0 !important; padding: 0 22px 0 86px !important;
+  border-radius: 16px !important; border: 1.5px solid color-mix(in srgb, var(--accent-0) 55%, transparent) !important;
+  background: color-mix(in srgb, var(--bg-1) 92%, #fff) !important;
+  box-shadow: 0 14px 30px -18px rgba(60, 35, 12, .6), inset 0 1px 0 rgba(255,255,255,.6) !important; }
+.sp-taquilla .search-bar::before{                   /* talón dorado */
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 66px; border-radius: 14px 0 0 14px;
+  background: linear-gradient(180deg, var(--accent-1), var(--accent-0)); }
+.sp-taquilla .search-bar::after{                    /* línea perforada entre talón y boleto */
+  content: ""; position: absolute; left: 66px; top: 8px; bottom: 8px; width: 0; border-left: 2px dashed color-mix(in srgb, var(--accent-0) 45%, transparent); }
+.sp-taquilla .search-bar .search-ico{ position: absolute !important; left: 21px !important; top: 50% !important; width: 24px !important; height: 24px !important; transform: translateY(-50%);
+  color: #fff8e6 !important; z-index: 1; }
+.sp-taquilla .search-bar input{ font-size: clamp(15px, 1.35vw, 18px) !important; height: 72px; padding: 0 !important; background: transparent !important; border: 0 !important; }
+.sp-taquilla .search-bar:focus-within{ border-color: var(--accent-0) !important; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-0) 22%, transparent), 0 14px 30px -18px rgba(60,35,12,.6) !important; }
+/* la cartelera, un poco más compacta dentro del mostrador */
+.sp-taquilla .sm-cartelera .salas-stats div{ padding: 22px 30px 18px !important; }
+
+/* Digital */
+html[data-mode="digital"] .sp-taquilla .salas-hero-grid{
+  background:
+    radial-gradient(80% 120% at 0% 50%, rgba(56,230,212,.12), transparent 60%),
+    linear-gradient(rgba(56,230,212,.05) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(56,230,212,.05) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(160deg, #0b1628, #060b16);
+  border-color: rgba(56,230,212,.35);
+  box-shadow: inset 0 0 0 6px rgba(6,11,22,.5), inset 0 0 0 7px rgba(56,230,212,.18), 0 0 40px -18px rgba(56,230,212,.45); }
+html[data-mode="digital"] .sp-taquilla .salas-hero-grid::before, html[data-mode="digital"] .sp-taquilla .salas-hero-grid::after{ background: repeating-linear-gradient(90deg, #38e6d4 0 9px, transparent 9px 18px); opacity: .35; }
+html[data-mode="digital"] .sp-taquilla .search-bar{ background: rgba(6,14,28,.85) !important; border-color: rgba(56,230,212,.5) !important; box-shadow: 0 0 24px -10px rgba(56,230,212,.5) !important; }
+html[data-mode="digital"] .sp-taquilla .search-bar::before{ background: linear-gradient(180deg, #5ff0e0, #2bbfb1); }
+html[data-mode="digital"] .sp-taquilla .search-bar::after{ border-left-color: rgba(56,230,212,.45); }
+html[data-mode="digital"] .sp-taquilla .search-bar .search-ico{ color: #04161c !important; }
+html[data-mode="digital"] .sp-taquilla .search-bar input{ color: #e9f1f8 !important; }
+
+/* tableta y teléfono: la cartelera arriba y el buscador abajo */
+@media (max-width: 860px){
+  .salas-hero.sp-taquilla{ padding: 108px 0 22px !important; }
+  .sp-taquilla .salas-hero-grid{ grid-template-columns: 1fr !important; justify-items: stretch; }
+  .sp-taquilla .salas-hero-grid > .sm-cartelera{ justify-self: center !important; }
+}
+@media (max-width: 520px){
+  .sp-taquilla .search-bar{ min-height: 62px; padding-left: 70px !important; }
+  .sp-taquilla .search-bar::before{ width: 54px; } .sp-taquilla .search-bar::after{ left: 54px; }
+  .sp-taquilla .search-bar .search-ico{ left: 15px !important; }
+  .sp-taquilla .search-bar input{ height: 60px; font-size: 14.5px !important; }
+}
+/* el mostrador del mismo ancho que el panel de filtros de abajo */
+.sp-taquilla .salas-hero-grid.wrap{ box-sizing: border-box; width: calc(100% - 2 * clamp(20px, 5vw, 56px)); max-width: calc(1240px - 2 * clamp(20px, 5vw, 56px)); margin-left: auto; margin-right: auto; }
+
+/* ==========================================================================
+   HERRAMIENTAS DENTRO DE LA TAQUILLA (noviembre 2026)
+   Sin filtros de contenido ni de época: debajo del buscador quedan
+   «Mis guardadas», «Exportar guardadas», «Ambiente sonoro» y el tipo de vista.
+   ========================================================================== */
+.sp-taquilla .sp-herramientas{
+  display: flex !important; flex-wrap: wrap; align-items: center; gap: 10px !important; margin: 0 !important; padding: 0 !important;
+  border: 0 !important; background: none !important; overflow: visible !important; }
+.sp-taquilla .sp-herramientas::before, .sp-taquilla .sp-herramientas::after{ content: none !important; }
+.sp-taquilla .sp-herramientas :is(.favs-toggle-btn, .tool-btn, .audio-btn){
+  display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px !important; margin: 0 !important;
+  border-radius: 999px !important; font-size: 13.5px !important; font-weight: 600;
+  border: 1px solid color-mix(in srgb, var(--accent-0) 42%, transparent) !important;
+  background: color-mix(in srgb, var(--bg-1) 88%, #fff) !important; color: var(--ink-0) !important;
+  box-shadow: 0 6px 14px -10px rgba(60, 35, 12, .5) !important; transition: transform 200ms ease, border-color 200ms ease, background 200ms ease; }
+.sp-taquilla .sp-herramientas :is(.favs-toggle-btn, .tool-btn, .audio-btn):hover:not(:disabled){ transform: translateY(-1px); border-color: var(--accent-0) !important; }
+.sp-taquilla .sp-herramientas :is(.favs-toggle-btn, .tool-btn, .audio-btn) svg{ width: 16px; height: 16px; flex: 0 0 auto; }
+.sp-taquilla .sp-herramientas :is(.favs-toggle-btn[aria-pressed="true"], .audio-btn[aria-pressed="true"]){
+  background: linear-gradient(180deg, var(--accent-1), var(--accent-0)) !important; color: #fff8e6 !important; border-color: var(--accent-0) !important; }
+.sp-taquilla .sp-herramientas .tool-btn:disabled{ opacity: .5; box-shadow: none !important; }
+.sp-taquilla .sp-herramientas #favCount{ display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px;
+  font-size: 11.5px; background: var(--accent-0); color: #fff8e6; }
+.sp-taquilla .sp-herramientas .favs-toggle-btn[aria-pressed="true"] #favCount{ background: #fff8e6; color: var(--accent-0); }
+.sp-taquilla .sp-herramientas .view-toggle{ margin-left: auto !important; display: inline-flex; padding: 3px !important; border-radius: 999px !important;
+  border: 1px solid color-mix(in srgb, var(--accent-0) 42%, transparent) !important; background: color-mix(in srgb, var(--bg-1) 88%, #fff) !important; }
+.sp-taquilla .sp-herramientas .view-btn{ width: 38px; height: 34px; border-radius: 999px !important; }
+.sp-taquilla .export-note{ margin: 0 !important; font-size: 12.5px; color: var(--ink-2); }
+.sp-taquilla .export-note:empty{ display: none; }
+
+html[data-mode="digital"] .sp-taquilla .sp-herramientas :is(.favs-toggle-btn, .tool-btn, .audio-btn),
+html[data-mode="digital"] .sp-taquilla .sp-herramientas .view-toggle{
+  background: rgba(6,14,28,.85) !important; color: #e9f1f8 !important; border-color: rgba(56,230,212,.4) !important; box-shadow: none !important; }
+html[data-mode="digital"] .sp-taquilla .sp-herramientas :is(.favs-toggle-btn[aria-pressed="true"], .audio-btn[aria-pressed="true"]){ background: #38e6d4 !important; color: #04161c !important; }
+html[data-mode="digital"] .sp-taquilla .sp-herramientas #favCount{ background: #38e6d4; color: #04161c; }
+
+@media (max-width: 520px){
+  .sp-taquilla .sp-herramientas{ gap: 8px !important; }
+  .sp-taquilla .sp-herramientas :is(.favs-toggle-btn, .tool-btn, .audio-btn){ height: 38px; padding: 0 12px !important; font-size: 12.5px !important; }
+  .sp-taquilla .sp-herramientas .view-toggle{ margin-left: 0 !important; }
+}
+.sp-taquilla .salas-hero-grid > *{ min-width: 0; }
+.sp-taquilla .sp-herramientas{ flex-wrap: wrap !important; overflow: visible !important; }
+/* en pantallas táctiles no hay teclado: sin la pista «/» del buscador */
+@media (hover: none), (max-width: 520px){ .sp-taquilla .sp-kbd{ display: none !important; } }
+
+/* ==========================================================================
+   BUSCADOR + HERRAMIENTAS COMO UN SOLO BOLETO (noviembre 2026, renovado)
+   Arriba el buscador; abajo, unido por una línea perforada, el talón con
+   «Mis guardadas», «Ambiente sonoro» y el tipo de vista.
+   ========================================================================== */
+.sp-taquilla .salas-hero-grid > div:first-child{ gap: 0 !important; filter: drop-shadow(0 16px 22px rgba(60, 35, 12, .22)); }
+.sp-taquilla .search-bar{ border-radius: 18px 18px 0 0 !important; border-bottom: 0 !important; box-shadow: none !important; }
+.sp-taquilla .search-bar::before{ border-radius: 16px 0 0 0; }
+.sp-taquilla .search-bar:focus-within{ box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-0) 18%, transparent) !important; }
+.sp-taquilla .sp-herramientas{
+  position: relative; display: flex !important; flex-wrap: wrap !important; align-items: center; gap: 6px !important;
+  padding: 10px 10px 10px 12px !important; border-radius: 0 0 18px 18px !important;
+  border: 1.5px solid color-mix(in srgb, var(--accent-0) 55%, transparent) !important; border-top: 0 !important;
+  background: color-mix(in srgb, var(--bg-0) 70%, var(--accent-1) 12%) !important; }
+/* línea perforada con muescas a los lados, como el corte de un boleto */
+.sp-taquilla .sp-herramientas::before{ content: "" !important; position: absolute; left: 14px; right: 14px; top: 0; height: 0;
+  border-top: 2px dashed color-mix(in srgb, var(--accent-0) 45%, transparent); }
+.sp-taquilla .sp-herramientas::after{ content: "" !important; position: absolute; left: -9px; right: -9px; top: -8px; height: 16px; pointer-events: none;
+  background: radial-gradient(circle at 8px 8px, var(--bg-0) 7px, transparent 7.5px) left / 16px 16px no-repeat,
+              radial-gradient(circle at 8px 8px, var(--bg-0) 7px, transparent 7.5px) right / 16px 16px no-repeat; }
+.sp-taquilla .sp-herramientas :is(.favs-toggle-btn, .audio-btn){
+  height: 40px; padding: 0 16px !important; gap: 9px; border: 0 !important; border-radius: 12px !important;
+  background: transparent !important; box-shadow: none !important; color: var(--ink-0) !important; font-size: 14px !important; }
+.sp-taquilla .sp-herramientas :is(.favs-toggle-btn, .audio-btn):hover{ background: color-mix(in srgb, var(--accent-0) 12%, transparent) !important; transform: none; }
+.sp-taquilla .sp-herramientas .favs-toggle-btn + .audio-btn{ position: relative; margin-left: 6px !important; }
+.sp-taquilla .sp-herramientas .favs-toggle-btn + .audio-btn::before{ content: ""; position: absolute; left: -7px; top: 9px; bottom: 9px; width: 1px; background: color-mix(in srgb, var(--accent-0) 35%, transparent); }
+.sp-taquilla .sp-herramientas :is(.favs-toggle-btn[aria-pressed="true"], .audio-btn[aria-pressed="true"]){
+  background: linear-gradient(180deg, var(--accent-1), var(--accent-0)) !important; color: #fff8e6 !important; box-shadow: 0 6px 14px -8px rgba(60,35,12,.6) !important; }
+.sp-taquilla .sp-herramientas .favs-toggle-btn svg{ fill: currentColor; }
+.sp-taquilla .sp-herramientas .view-toggle{ margin-left: auto !important; padding: 3px !important; border-radius: 12px !important; gap: 2px;
+  border: 0 !important; background: color-mix(in srgb, var(--accent-0) 14%, transparent) !important; }
+.sp-taquilla .sp-herramientas .view-btn{ width: 40px; height: 34px; border-radius: 10px !important; }
+
+html[data-mode="digital"] .sp-taquilla .salas-hero-grid > div:first-child{ filter: drop-shadow(0 0 18px rgba(56,230,212,.18)); }
+html[data-mode="digital"] .sp-taquilla .sp-herramientas{ background: rgba(8,20,38,.92) !important; border-color: rgba(56,230,212,.5) !important; }
+html[data-mode="digital"] .sp-taquilla .sp-herramientas::before{ border-top-color: rgba(56,230,212,.4); }
+html[data-mode="digital"] .sp-taquilla .sp-herramientas::after{ background: radial-gradient(circle at 8px 8px, #08111f 7px, transparent 7.5px) left / 16px 16px no-repeat,
+  radial-gradient(circle at 8px 8px, #08111f 7px, transparent 7.5px) right / 16px 16px no-repeat; }
+html[data-mode="digital"] .sp-taquilla .sp-herramientas :is(.favs-toggle-btn, .audio-btn){ background: transparent !important; color: #e9f1f8 !important; border: 0 !important; }
+html[data-mode="digital"] .sp-taquilla .sp-herramientas :is(.favs-toggle-btn, .audio-btn):hover{ background: rgba(56,230,212,.12) !important; }
+html[data-mode="digital"] .sp-taquilla .sp-herramientas :is(.favs-toggle-btn[aria-pressed="true"], .audio-btn[aria-pressed="true"]){ background: #38e6d4 !important; color: #04161c !important; }
+html[data-mode="digital"] .sp-taquilla .sp-herramientas .view-toggle{ background: rgba(56,230,212,.1) !important; border: 0 !important; }
+@media (max-width: 520px){
+  .sp-taquilla .sp-herramientas :is(.favs-toggle-btn, .audio-btn){ padding: 0 10px !important; font-size: 13px !important; }
+  .sp-taquilla .sp-herramientas .view-toggle{ margin-left: auto !important; }
+}
+@media (max-width: 520px){ .sp-taquilla .sp-herramientas .favs-toggle-btn + .audio-btn::before{ display: none; } }
+
+/* «Continúa / Te falta la Sala…» dentro de la taquilla, debajo del boleto (ya no queda sola) */
+.sp-taquilla .sp-sigue.sp-sigue--taquilla{
+  margin: 14px 0 0 !important; padding: 10px 10px 10px 12px; gap: 14px; border-radius: 14px;
+  background: color-mix(in srgb, var(--bg-1) 70%, transparent); border: 1px dashed color-mix(in srgb, var(--accent-0) 45%, transparent); filter: none; }
+.sp-sigue--taquilla .sp-sigue__edif{ width: 74px; height: 44px; }
+.sp-sigue--taquilla .sp-sigue__txt b{ font-size: 1rem; }
+.sp-sigue--taquilla .sp-sigue__txt > span{ font-size: 12.5px; }
+.sp-sigue--taquilla .sp-sigue__b{ flex-basis: 160px; height: 6px; }
+.sp-sigue--taquilla .sp-sigue__ir{ padding: 10px 18px !important; font-size: 13.5px !important; }
+html[data-mode="digital"] .sp-taquilla .sp-sigue.sp-sigue--taquilla{ background: rgba(6,14,28,.6); border-color: rgba(56,230,212,.35); }
+@media (max-width: 640px){ .sp-sigue--taquilla .sp-sigue__ir{ width: 100%; justify-content: center; } }
+
+/* ==========================================================================
+   SALAS COMO CARTELES DEL CINE MEXICANO DE LA ÉPOCA DE ORO (noviembre 2026)
+   Papel de cartel con trama de imprenta, marco de litografía (negro, rojo y
+   oro), rayos de sol detrás del edificio, título en mayúsculas con sombra
+   corrida de impresión y franja inferior de créditos con los botones.
+   Antiguo: rojos, amarillos y negro de litografía. Digital: el mismo cartel
+   en una función de noche (azul, turquesa y oro).
+   ========================================================================== */
+html body #salas-container:not(.list-view) > .sala-card{
+  --cartel-papel: #f3e4bf; --cartel-papel2: #e8d09c; --cartel-rojo: #b3261e; --cartel-oro: #e2a92b; --cartel-tinta: #1d140c; --cartel-crema: #fff4d6;
+  position: relative; overflow: hidden; border-radius: 4px !important; border: 0 !important;
+  background:
+    radial-gradient(circle, rgba(29,20,12,.07) 1px, transparent 1.6px) 0 0 / 7px 7px,
+    radial-gradient(120% 90% at 50% 0%, var(--cartel-papel), var(--cartel-papel2)) !important;
+  box-shadow:
+    inset 0 0 0 6px var(--cartel-papel), inset 0 0 0 8px var(--cartel-tinta),
+    inset 0 0 0 11px var(--cartel-oro), inset 0 0 0 13px var(--cartel-rojo),
+    0 22px 36px -22px rgba(40, 20, 6, .7), 0 2px 0 rgba(40,20,6,.15) !important;
+  padding: 13px !important; transform: rotate(-.6deg); transition: transform 400ms cubic-bezier(.2,.7,.2,1), box-shadow 400ms ease !important; }
+html body #salas-container:not(.list-view) > .sala-card:nth-child(even){ transform: rotate(.6deg); }
+html body #salas-container:not(.list-view) > .sala-card:hover{ transform: rotate(0) translateY(-6px) !important;
+  box-shadow: inset 0 0 0 6px var(--cartel-papel), inset 0 0 0 8px var(--cartel-tinta), inset 0 0 0 11px var(--cartel-oro), inset 0 0 0 13px var(--cartel-rojo),
+    0 32px 50px -24px rgba(40, 20, 6, .8) !important; }
+/* papel envejecido en las orillas */
+html body #salas-container:not(.list-view) > .sala-card::after{ content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 6;
+  background: radial-gradient(130% 100% at 50% 50%, transparent 60%, rgba(120, 70, 20, .22)); }
+
+/* ---- la imagen: edificio delante de rayos de sol, como en los carteles ---- */
+html body #salas-container:not(.list-view) > .sala-card .sala-cover{
+  margin: 0 !important; border-radius: 0 !important; border: 0 !important; aspect-ratio: 4 / 3.1;
+  background:
+    radial-gradient(circle at 50% 78%, rgba(255, 238, 190, .95) 0 14%, transparent 15%),
+    repeating-conic-gradient(from 0deg at 50% 78%, var(--cartel-oro) 0 7.5deg, #f0c45a 7.5deg 15deg) !important;
+  box-shadow: inset 0 -3px 0 var(--cartel-tinta); }
+html body #salas-container:not(.list-view) > .sala-card .sala-cover::after{ background: linear-gradient(180deg, transparent 55%, rgba(120, 30, 10, .35)) !important; }
+html body #salas-container:not(.list-view) > .sala-card .sp-perfo{ display: none !important; }
+html body #salas-container:not(.list-view) > .sala-card .sala-cover .sp-edificio{ filter: drop-shadow(0 10px 8px rgba(60, 20, 0, .45)) !important; }
+/* número de sala: sello redondo de clasificación */
+html body #salas-container:not(.list-view) > .sala-card .sala-cover-num{
+  width: 64px !important; height: 64px !important; display: grid !important; place-items: center; left: 14px !important; bottom: 14px !important;
+  border-radius: 50%; background: var(--cartel-tinta) !important; color: var(--cartel-oro) !important; -webkit-text-stroke: 0 !important;
+  font: 800 26px/1 var(--font-display) !important; font-style: normal !important; letter-spacing: 0;
+  box-shadow: 0 0 0 3px var(--cartel-oro), 0 0 0 5px var(--cartel-tinta), 0 8px 14px -6px rgba(0,0,0,.6) !important; text-shadow: none !important; }
+html body #salas-container:not(.list-view) > .sala-card .sala-cover-num::before,
+html body #salas-container:not(.list-view) > .sala-card .sala-cover-num::after{ display: none !important; }
+/* sello «Abierta» como letrero de «¡Hoy!» */
+html body #salas-container:not(.list-view) > .sala-card .sp-sello{
+  left: auto !important; right: 14px !important; top: 14px !important; width: 66px !important; height: 66px !important;
+  background: var(--cartel-rojo) !important; color: var(--cartel-crema) !important; border: 2px dashed var(--cartel-crema) !important;
+  box-shadow: 0 0 0 3px var(--cartel-rojo), 0 8px 14px -6px rgba(0,0,0,.5) !important; font-size: 10px !important; transform: rotate(12deg); }
+/* la estrella de guardar, a la izquierda, sobre el papel */
+html body #salas-container:not(.list-view) > .sala-card .fav-card-btn{ left: 26px !important; right: auto !important; top: 26px !important;
+  background: var(--cartel-crema) !important; border: 2px solid var(--cartel-tinta) !important; color: var(--cartel-tinta) !important; z-index: 7; }
+html body #salas-container:not(.list-view) > .sala-card .fav-card-btn.is-fav{ background: var(--cartel-oro) !important; }
+
+/* ---- textos del cartel ---- */
+html body #salas-container:not(.list-view) > .sala-card .sala-body{ padding: 16px 14px 10px !important; text-align: center; background: none !important; }
+html body #salas-container:not(.list-view) > .sala-card .sala-tags{ justify-content: center; gap: 8px; }
+html body #salas-container:not(.list-view) > .sala-card .sala-tags::before{ display: none !important; }
+html body #salas-container:not(.list-view) > .sala-card .badge-sala{
+  border: 0 !important; border-radius: 0 !important; padding: 3px 12px !important; background: var(--cartel-tinta) !important; color: var(--cartel-oro) !important;
+  font: 800 11px/1.2 var(--font-body) !important; letter-spacing: .22em; text-transform: uppercase; }
+html body #salas-container:not(.list-view) > .sala-card .sala-years{ font: italic 600 12.5px/1.2 var(--font-display) !important; color: var(--cartel-rojo) !important; letter-spacing: .04em; }
+html body #salas-container:not(.list-view) > .sala-card .badge-explored{ background: var(--cartel-oro) !important; color: var(--cartel-tinta) !important; border: 0 !important; border-radius: 0 !important; font-weight: 800; }
+html body #salas-container:not(.list-view) > .sala-card h3{
+  margin: 12px 0 8px !important; font: 900 clamp(19px, 1.7vw, 23px)/1.05 var(--font-display) !important; text-transform: uppercase; letter-spacing: .015em;
+  color: var(--cartel-rojo) !important; text-shadow: 2px 2px 0 var(--cartel-tinta), 3px 3px 0 rgba(226, 169, 43, .55) !important; text-wrap: balance; }
+html body #salas-container:not(.list-view) > .sala-card .sala-body > p{ font: italic 500 14px/1.5 var(--font-display) !important; color: #4a3220 !important; }
+html body #salas-container:not(.list-view) > .sala-card .sala-body > p::before,
+html body #salas-container:not(.list-view) > .sala-card .sala-body > p::after{ content: " — "; color: var(--cartel-rojo); font-style: normal; }
+html body #salas-container:not(.list-view) > .sala-card :is(.sala-chips, .sp-chips) { justify-content: center; }
+html body #salas-container:not(.list-view) > .sala-card :is(.sala-chip, .sp-chip){
+  border-radius: 0 !important; border: 1.5px solid var(--cartel-tinta) !important; background: transparent !important; color: var(--cartel-tinta) !important;
+  font-weight: 800 !important; text-transform: uppercase; letter-spacing: .08em; font-size: 10.5px !important; }
+
+/* ---- franja inferior de créditos con los botones ---- */
+html body #salas-container:not(.list-view) > .sala-card .sala-actions{
+  margin: 6px 0 0 !important; padding: 12px 12px 12px !important; border: 0 !important; border-radius: 0 !important;
+  background: var(--cartel-tinta) !important; display: flex; gap: 10px; justify-content: space-between; align-items: center; }
+html body #salas-container:not(.list-view) > .sala-card .preview-card-btn{
+  border-radius: 0 !important; border: 1.5px solid var(--cartel-oro) !important; background: transparent !important; color: var(--cartel-oro) !important;
+  font-weight: 800 !important; text-transform: uppercase; letter-spacing: .1em; font-size: 11px !important; }
+html body #salas-container:not(.list-view) > .sala-card .btn-sala{
+  border-radius: 0 !important; background: var(--cartel-rojo) !important; color: var(--cartel-crema) !important; border: 2px solid var(--cartel-oro) !important;
+  box-shadow: 3px 3px 0 var(--cartel-oro) !important; font-weight: 900 !important; text-transform: uppercase; letter-spacing: .12em; font-size: 11.5px !important; }
+html body #salas-container:not(.list-view) > .sala-card .btn-sala:hover{ transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--cartel-oro) !important; }
+/* el avance de la sala, como letrero de función */
+html body #salas-container:not(.list-view) > .sala-card :is(.sp-avance, .sala-avance) { color: var(--cartel-tinta) !important; }
+
+/* ---- Digital: el mismo cartel en función de noche ---- */
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card{
+  --cartel-papel: #12213a; --cartel-papel2: #0a1426; --cartel-rojo: #38e6d4; --cartel-oro: #d9b24c; --cartel-tinta: #040a15; --cartel-crema: #e9f1f8; }
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card .sala-cover{
+  background:
+    radial-gradient(circle at 50% 78%, rgba(120, 255, 240, .35) 0 14%, transparent 15%),
+    repeating-conic-gradient(from 0deg at 50% 78%, #0d2440 0 7.5deg, #11305a 7.5deg 15deg) !important; }
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card h3{ color: #c8fff8 !important; text-shadow: 2px 2px 0 #040a15, 0 0 14px rgba(56,230,212,.45) !important; }
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card .sala-body > p{ color: #b7c9d8 !important; }
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card :is(.sala-chip, .sp-chip){ border-color: #38e6d4 !important; color: #c8fff8 !important; }
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card .sp-sello{ color: #04161c !important; border-color: #04161c !important; }
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card .btn-sala{ color: #04161c !important; }
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card::after{ background: radial-gradient(130% 100% at 50% 50%, transparent 60%, rgba(0, 0, 0, .35)); }
+
+/* menos movimiento: carteles derechos */
+@media (prefers-reduced-motion: reduce){ html body #salas-container:not(.list-view) > .sala-card{ transform: none !important; } }
+html:is(.a11y-anim-nada, .a11y-anim-pocas) body #salas-container:not(.list-view) > .sala-card{ transform: none !important; }
+
+/* ==========================================================================
+   CARTELES · MISMO TAMAÑO DE ANTES Y CON LOS COLORES DEL MUSEO (noviembre 2026)
+   El cartel usa la paleta del sitio (--bg, --ink, --accent) en lugar de rojos y
+   amarillos propios, y el marco va encima (sin relleno extra), así cada tarjeta
+   mide lo mismo que antes.
+   ========================================================================== */
+html body #salas-container:not(.list-view) > .sala-card{
+  --cartel-papel: var(--bg-1); --cartel-papel2: var(--bg-2); --cartel-rojo: var(--accent-0); --cartel-oro: var(--accent-1);
+  --cartel-tinta: var(--ink-0); --cartel-crema: var(--bg-1);
+  padding: 0 !important; border-radius: 18px !important;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--ink-0) 7%, transparent) 1px, transparent 1.6px) 0 0 / 7px 7px,
+    linear-gradient(180deg, var(--cartel-papel), var(--cartel-papel2)) !important;
+  box-shadow: 0 22px 36px -24px var(--shadow-color, rgba(40,20,6,.6)) !important; }
+html body #salas-container:not(.list-view) > .sala-card:hover{ box-shadow: 0 30px 46px -24px var(--shadow-color, rgba(40,20,6,.7)) !important; }
+/* marco de litografía encima de todo: tinta, oro y acento */
+html body #salas-container:not(.list-view) > .sala-card::before{
+  content: "" !important; position: absolute; inset: 0; z-index: 8; pointer-events: none; border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--cartel-tinta), inset 0 0 0 5px var(--cartel-papel), inset 0 0 0 6.5px var(--cartel-oro), inset 0 0 0 8px var(--cartel-rojo) !important; }
+html body #salas-container:not(.list-view) > .sala-card::after{ border-radius: inherit;
+  background: radial-gradient(130% 100% at 50% 50%, transparent 62%, color-mix(in srgb, var(--accent-0) 22%, transparent)) !important; }
+html body #salas-container:not(.list-view) > .sala-card .sala-cover{ aspect-ratio: 16 / 10 !important; border-radius: 18px 18px 0 0 !important;
+  background:
+    radial-gradient(circle at 50% 80%, color-mix(in srgb, var(--bg-1) 85%, #fff) 0 13%, transparent 14%),
+    repeating-conic-gradient(from 0deg at 50% 80%, var(--accent-1) 0 7.5deg, color-mix(in srgb, var(--accent-1) 45%, var(--bg-1)) 7.5deg 15deg) !important;
+  box-shadow: inset 0 -2px 0 var(--cartel-tinta); }
+html body #salas-container:not(.list-view) > .sala-card .sala-cover::after{ background: linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--accent-0) 30%, transparent)) !important; }
+html body #salas-container:not(.list-view) > .sala-card .sala-body > p{ color: var(--ink-1) !important; }
+html body #salas-container:not(.list-view) > .sala-card .sala-actions{ border-radius: 0 0 18px 18px !important; }
+html body #salas-container:not(.list-view) > .sala-card h3{ text-shadow: 2px 2px 0 color-mix(in srgb, var(--cartel-tinta) 85%, transparent) !important; }
+
+/* Digital: con los colores del modo Digital (azul de fondo, turquesa y oro) */
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card{
+  --cartel-papel: var(--bg-1); --cartel-papel2: var(--bg-2); --cartel-rojo: var(--accent-0); --cartel-oro: var(--accent-1);
+  --cartel-tinta: var(--bg-0); --cartel-crema: var(--ink-0); }
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card::before{
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent-0) 55%, transparent), inset 0 0 0 5px var(--bg-1), inset 0 0 0 6.5px var(--accent-1), inset 0 0 0 8px var(--accent-0) !important; }
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card .sala-cover{
+  background:
+    radial-gradient(circle at 50% 80%, color-mix(in srgb, var(--accent-0) 30%, transparent) 0 13%, transparent 14%),
+    repeating-conic-gradient(from 0deg at 50% 80%, var(--bg-2) 0 7.5deg, color-mix(in srgb, var(--accent-0) 16%, var(--bg-2)) 7.5deg 15deg) !important; }
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card h3{ color: var(--accent-0) !important; text-shadow: 2px 2px 0 var(--bg-0), 0 0 14px color-mix(in srgb, var(--accent-0) 40%, transparent) !important; }
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card :is(.sala-chip, .sp-chip){ border-color: var(--accent-0) !important; color: var(--ink-0) !important; }
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card .badge-sala{ background: var(--bg-0) !important; color: var(--accent-1) !important; }
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card .sp-sello{ background: var(--accent-0) !important; color: var(--bg-0) !important; border-color: var(--bg-0) !important; box-shadow: 0 0 0 3px var(--accent-0) !important; }
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card .btn-sala{ background: var(--accent-0) !important; color: var(--bg-0) !important; }
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card .sala-actions{ background: var(--bg-0) !important; }
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card .sala-cover-num{ background: var(--bg-0) !important; color: var(--accent-1) !important; }
+
+/* ==========================================================================
+   CARTELES · VERSIÓN SOBRIA (noviembre 2026)
+   Mismo espíritu de cartel de la época de oro, pero más limpio: rayos suaves,
+   un solo marco fino, título en tinta sin sombras, sin trama ni inclinación,
+   y el edificio de la Sala I del mismo tamaño visual que los de la II y la III.
+   ========================================================================== */
+html body #salas-container:not(.list-view) > .sala-card,
+html body #salas-container:not(.list-view) > .sala-card:nth-child(even){ transform: none !important;
+  background: linear-gradient(180deg, var(--bg-1), color-mix(in srgb, var(--bg-1) 60%, var(--bg-2))) !important; }
+html body #salas-container:not(.list-view) > .sala-card:hover{ transform: translateY(-4px) !important; }
+html body #salas-container:not(.list-view) > .sala-card::after{ display: none !important; }
+html body #salas-container:not(.list-view) > .sala-card::before{
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink-0) 55%, transparent), inset 0 0 0 5px var(--bg-1), inset 0 0 0 6px color-mix(in srgb, var(--accent-0) 70%, transparent) !important; }
+/* rayos de sol suaves detrás del edificio */
+html body #salas-container:not(.list-view) > .sala-card .sala-cover{
+  background:
+    radial-gradient(70% 60% at 50% 85%, color-mix(in srgb, var(--bg-1) 70%, #fff) 0%, transparent 70%),
+    repeating-conic-gradient(from 0deg at 50% 85%, color-mix(in srgb, var(--accent-1) 30%, var(--bg-1)) 0 6deg, color-mix(in srgb, var(--accent-1) 14%, var(--bg-1)) 6deg 12deg) !important;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--ink-0) 30%, transparent); }
+html body #salas-container:not(.list-view) > .sala-card .sala-cover::after{ background: none !important; }
+/* el edificio: todos con el mismo peso visual (la Sala I es muy alargada, se le da más ancho) */
+html body #salas-container:not(.list-view) > .sala-card[data-id="1"] .sala-cover.sp-con-edificio .sp-edificio{ width: 82% !important; height: 80% !important; right: 3% !important; bottom: 10% !important; }
+html body #salas-container:not(.list-view) > .sala-card .sala-cover .sp-edificio{ filter: drop-shadow(0 10px 8px color-mix(in srgb, var(--ink-0) 30%, transparent)) !important; }
+/* sellos más discretos */
+html body #salas-container:not(.list-view) > .sala-card .sp-sello{ border-style: solid !important; border-width: 1.5px !important; width: 60px !important; height: 60px !important;
+  background: var(--bg-1) !important; color: var(--accent-0) !important; border-color: var(--accent-0) !important; box-shadow: 0 6px 12px -8px rgba(0,0,0,.4) !important; transform: rotate(8deg); }
+html body #salas-container:not(.list-view) > .sala-card .sala-cover-num{ width: 56px !important; height: 56px !important; font-size: 22px !important;
+  box-shadow: 0 0 0 2px var(--bg-1), 0 0 0 3px var(--accent-0), 0 8px 14px -8px rgba(0,0,0,.5) !important; }
+/* textos limpios */
+html body #salas-container:not(.list-view) > .sala-card h3{
+  color: var(--ink-0) !important; text-shadow: none !important; font-weight: 800 !important; font-size: clamp(17px, 1.5vw, 20px) !important; letter-spacing: .03em; line-height: 1.15 !important; }
+html body #salas-container:not(.list-view) > .sala-card h3::after{ content: ""; display: block; width: 44px; height: 2px; margin: 10px auto 0; background: var(--accent-0); }
+html body #salas-container:not(.list-view) > .sala-card .sala-body > p{ font-size: 13.5px !important; }
+html body #salas-container:not(.list-view) > .sala-card .sala-body > p::before,
+html body #salas-container:not(.list-view) > .sala-card .sala-body > p::after{ content: none !important; }
+html body #salas-container:not(.list-view) > .sala-card .badge-sala{ font-size: 10px !important; letter-spacing: .2em; }
+html body #salas-container:not(.list-view) > .sala-card :is(.sala-chip, .sp-chip){ border-width: 1px !important; border-color: color-mix(in srgb, var(--ink-0) 35%, transparent) !important; border-radius: 999px !important; text-transform: none; letter-spacing: 0; font-weight: 600 !important; font-size: 12px !important; }
+/* franja de botones */
+html body #salas-container:not(.list-view) > .sala-card .sala-actions{ background: color-mix(in srgb, var(--ink-0) 92%, var(--accent-0)) !important; }
+html body #salas-container:not(.list-view) > .sala-card .preview-card-btn{ border-width: 1px !important; border-color: color-mix(in srgb, var(--accent-1) 70%, transparent) !important; border-radius: 999px !important; letter-spacing: .06em; }
+html body #salas-container:not(.list-view) > .sala-card .btn-sala{ border: 0 !important; border-radius: 999px !important; box-shadow: none !important;
+  background: linear-gradient(180deg, var(--accent-1), var(--accent-0)) !important; color: var(--bg-1) !important; letter-spacing: .08em; }
+html body #salas-container:not(.list-view) > .sala-card .btn-sala:hover{ transform: translateY(-1px); box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--accent-0) 70%, transparent) !important; }
+
+/* Digital sobrio */
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card::before{
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-0) 45%, transparent), inset 0 0 0 5px var(--bg-1), inset 0 0 0 6px color-mix(in srgb, var(--accent-1) 55%, transparent) !important; }
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card .sala-cover{
+  background:
+    radial-gradient(70% 60% at 50% 85%, color-mix(in srgb, var(--accent-0) 14%, transparent) 0%, transparent 70%),
+    repeating-conic-gradient(from 0deg at 50% 85%, color-mix(in srgb, var(--accent-0) 9%, var(--bg-2)) 0 6deg, var(--bg-2) 6deg 12deg) !important; }
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card h3{ color: var(--ink-0) !important; text-shadow: none !important; }
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card .sp-sello{ background: var(--bg-1) !important; color: var(--accent-0) !important; border-color: var(--accent-0) !important; box-shadow: 0 0 12px -4px color-mix(in srgb, var(--accent-0) 60%, transparent) !important; }
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card .sala-actions{ background: var(--bg-0) !important; }
+html[data-mode="digital"] body #salas-container:not(.list-view) > .sala-card .btn-sala{ background: var(--accent-0) !important; color: var(--bg-0) !important; }
+
+/* ==========================================================================
+   LAS TRES SALAS DEL MISMO TAMAÑO (aunque el navegador tenga guardada una hoja
+   de estilos anterior con la Sala I «destacada») y CARRETE NEGRO DE VUELTA
+   ========================================================================== */
+html body #salas-container:not(.list-view) > .sala-card:first-child{
+  grid-column: auto !important; display: flex !important; flex-direction: column !important; grid-template-columns: none !important; grid-template-rows: none !important; }
+html body #salas-container:not(.list-view) > .sala-card:first-child .sala-cover{
+  grid-row: auto !important; grid-column: auto !important; aspect-ratio: 16 / 10 !important; min-height: 0 !important; height: auto !important; border-right: 0 !important; }
+html body #salas-container:not(.list-view) > .sala-card:first-child .sala-body{ grid-column: auto !important; padding: 16px 14px 10px !important; align-self: stretch !important; }
+html body #salas-container:not(.list-view) > .sala-card:first-child .sala-actions{ grid-column: auto !important; padding: 12px !important; margin-top: auto !important; }
+html body #salas-container:not(.list-view) > .sala-card:first-child h3{ font-size: clamp(17px, 1.5vw, 20px) !important; }
+html body #salas-container:not(.list-view) > .sala-card:first-child .sala-tags::before{ content: none !important; display: none !important; }
+html body #salas-container:not(.list-view) > .sala-card:first-child .sala-cover-num{ width: 56px !important; height: 56px !important; font-size: 22px !important; }
+html body #salas-container:not(.list-view) > .sala-card:first-child .sm-haz{ display: none !important; }
+/* el resto del cartel ocupa lo que queda: botones siempre al pie */
+html body #salas-container:not(.list-view) > .sala-card .sala-body{ flex: 1 1 auto; }
+
+/* carrete negro arriba y abajo de la imagen (como antes) */
+html body #salas-container:not(.list-view) > .sala-card .sp-perfo{ display: block !important; z-index: 4; }
+html body #salas-container:not(.list-view) > .sala-card .sala-cover .sp-sello{ top: 22px !important; }
+html body #salas-container:not(.list-view) > .sala-card .fav-card-btn{ top: 28px !important; }
+html body #salas-container:not(.list-view) > .sala-card .sala-cover-num{ bottom: 20px !important; }
+html body #salas-container:not(.list-view) > .sala-card{ align-self: stretch !important; }
+html body #salas-container:not(.list-view) > .sala-card:first-child .sala-body > p{ font-size: 13.5px !important; line-height: 1.5 !important; }
+html body #salas-container:not(.list-view) > .sala-card:first-child .sp-sello{ width: 60px !important; height: 60px !important; }
+html body #salas-container:not(.list-view) > .sala-card:first-child.is-vitrina{ transform: translateY(-4px) !important; }

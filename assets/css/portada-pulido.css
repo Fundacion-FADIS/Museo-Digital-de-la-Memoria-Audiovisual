@@ -1,0 +1,144 @@
+/* ============================================================
+   PORTADA · PULIDO DE DISEÑO (noviembre 2026)
+   Solo estilo: no agrega textos ni secciones. Va al final de las hojas del index.
+   1. Un solo hilo de cine en las cabeceras (rollo, título con palabra en cursiva dorada, filete con rombo)
+   2. Luz del día al bajar (amanecer → mediodía → atardecer) y grano de película muy tenue
+   3. Entradas: revelado de foto y barrido de obturador
+   4. Tipografía: jerarquía, renglones cómodos, capitular de libro antiguo
+   5. Tarjeta del sello: papel y lacre
+   6. Etiquetas como boletitos troquelados
+   7. Botones: luz de proyector
+   8. Modo Digital (todo con las variables del tema)
+   9. Celular
+   Respeta «reducir movimiento» (data-animaciones ≠ max, a11y-sin-animaciones o el ajuste del sistema).
+   ============================================================ */
+
+/* ---------- 1. HILO DE CINE: cabeceras iguales en todas las secciones ---------- */
+html body .section-head h2{
+  font-size: clamp(2.2rem, 4.1vw, 3.45rem);
+  line-height: 1.04;
+  letter-spacing: -.022em;
+  text-wrap: balance;
+}
+html body .section-head h2 em{
+  font-style: italic;
+  color: var(--accent-0);
+  font-weight: inherit;
+  letter-spacing: -.01em;
+}
+html[data-mode="digital"] body .section-head h2 em{ text-shadow: 0 0 22px color-mix(in srgb, var(--accent-0) 35%, transparent); }
+/* el filete corto se vuelve filete con rombo (el mismo del título de la portada) */
+html body .section-head h2::after{
+  width: 168px !important; height: 11px !important; border-radius: 0 !important; margin-top: 20px !important;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 168 11'%3E%3Cpath d='M0 5h74M94 5h74' stroke='%23000' stroke-width='1.4'/%3E%3Cpath d='M84 .5l5 5-5 5-5-5z'/%3E%3Ccircle cx='70' cy='5.5' r='1.3'/%3E%3Ccircle cx='98' cy='5.5' r='1.3'/%3E%3C/svg%3E") left center / 168px 11px no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 168 11'%3E%3Cpath d='M0 5h74M94 5h74' stroke='%23000' stroke-width='1.4'/%3E%3Cpath d='M84 .5l5 5-5 5-5-5z'/%3E%3Ccircle cx='70' cy='5.5' r='1.3'/%3E%3Ccircle cx='98' cy='5.5' r='1.3'/%3E%3C/svg%3E") left center / 168px 11px no-repeat;
+}
+#territorios .section-head h2::after{ -webkit-mask-position: center; mask-position: center; }
+/* la etiqueta (eyebrow) con el mismo aire en todas */
+html body .section-head .eyebrow{ letter-spacing: .2em; }
+
+/* ---------- 2. LUZ DEL DÍA Y GRANO ---------- */
+.pz-tono{ position: fixed; inset: 0; z-index: 59; pointer-events: none; mix-blend-mode: multiply; transition: background-color .5s linear; contain: strict; }
+html[data-mode="digital"] .pz-tono{ mix-blend-mode: screen; }
+.pz-grano{
+  position: fixed; inset: -60px; z-index: 61; pointer-events: none; opacity: .05; mix-blend-mode: multiply; contain: strict;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  animation: pz-grano 1s steps(4) infinite;
+}
+html[data-mode="digital"] .pz-grano{ mix-blend-mode: screen; opacity: .035; filter: invert(1); }
+@keyframes pz-grano{ 0%{ transform: translate(0,0) } 25%{ transform: translate(-22px,14px) } 50%{ transform: translate(16px,-20px) } 75%{ transform: translate(-10px,-8px) } 100%{ transform: translate(0,0) } }
+html.pz-quieto .pz-grano{ animation: none; }
+html.a11y-contraste-alto .pz-grano, html.a11y-contraste-alto .pz-tono{ display: none; }
+@media print{ .pz-grano, .pz-tono{ display: none !important; } }
+
+/* ---------- 3. ENTRADAS: revelado de foto y barrido de obturador ---------- */
+.pz-revela{ filter: sepia(.85) brightness(1.12) contrast(.82) blur(1.6px); transition: filter 1.4s cubic-bezier(.2,.7,.2,1); }
+.pz-revela.pz-dentro{ filter: none; }
+.pz-obtura{ clip-path: inset(0 0 100% 0 round 14px); }
+.pz-obtura.pz-dentro{ animation: pz-obtura .9s cubic-bezier(.65,0,.25,1) both; animation-delay: var(--pz-d, 0ms); }
+@keyframes pz-obtura{ from{ clip-path: inset(0 0 100% 0 round 14px); } to{ clip-path: inset(0 0 0 0 round 14px); } }
+.pz-obtura.pz-listo{ clip-path: none; animation: none; }
+html.pz-quieto .pz-revela, html.pz-quieto .pz-obtura{ filter: none !important; clip-path: none !important; animation: none !important; transition: none !important; }
+
+/* ---------- 4. TIPOGRAFÍA ---------- */
+html body .section-head > p{ max-width: 62ch; text-wrap: pretty; }
+html body .fundacion-ficha p, html body .fundacion-texto p{ max-width: 64ch; text-wrap: pretty; }
+html body .hero .hero-copy h1{ text-wrap: balance; }
+/* capitular de libro antiguo */
+#fundacion .section-head p::first-letter{
+  border: 3px double color-mix(in srgb, var(--accent-0) 70%, transparent) !important;
+  background:
+    radial-gradient(circle at 0 0, color-mix(in srgb, var(--accent-0) 30%, transparent) 0 3px, transparent 4px),
+    radial-gradient(circle at 100% 0, color-mix(in srgb, var(--accent-0) 30%, transparent) 0 3px, transparent 4px),
+    radial-gradient(circle at 0 100%, color-mix(in srgb, var(--accent-0) 30%, transparent) 0 3px, transparent 4px),
+    radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--accent-0) 30%, transparent) 0 3px, transparent 4px),
+    linear-gradient(160deg, color-mix(in srgb, var(--accent-0) 16%, var(--bg-1)), var(--bg-1)) !important;
+  color: var(--accent-0) !important;
+  font-style: italic;
+}
+
+/* ---------- 5. TARJETA DEL SELLO: papel y lacre ---------- */
+html body .fundacion-emblema::before{
+  background:
+    radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--accent-0) 16%, transparent), transparent 70%),
+    radial-gradient(120% 90% at 50% 120%, color-mix(in srgb, var(--ink-0, #2c2013) 10%, transparent), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .6' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .15  0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23p)'/%3E%3C/svg%3E"),
+    var(--card-bg) !important;
+  background-size: auto, auto, 220px 220px, auto !important;
+}
+html body .fundacion-emblema{ box-shadow: inset 0 0 0 6px color-mix(in srgb, var(--bg-1) 60%, transparent), inset 0 0 0 7px color-mix(in srgb, var(--accent-0) 28%, transparent), 0 22px 50px -30px var(--shadow-color); }
+/* el sello en relieve, como lacre */
+html body .fundacion-logo{
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, #fff 55%, var(--bg-1)), var(--bg-1) 48%, color-mix(in srgb, var(--accent-0) 14%, var(--bg-1)) 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255,255,255,.55), inset 0 -6px 12px -4px color-mix(in srgb, var(--accent-0) 38%, transparent),
+    0 0 0 5px color-mix(in srgb, var(--accent-0) 16%, transparent),
+    0 0 0 6px color-mix(in srgb, var(--accent-0) 40%, transparent),
+    0 16px 34px -16px var(--shadow-color);
+}
+html[data-mode="digital"] body .fundacion-logo{ background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--accent-0) 22%, var(--bg-1)), var(--bg-1) 60%); }
+
+/* ---------- 6. ETIQUETAS COMO BOLETITOS ---------- */
+html body .fundacion-pilares li, html body .timeline-tags .tag{
+  position: relative;
+  border-radius: 5px !important;
+  border: 1px solid color-mix(in srgb, var(--accent-0) 42%, transparent) !important;
+  background:
+    linear-gradient(90deg, transparent 13px, color-mix(in srgb, var(--accent-0) 38%, transparent) 13px 14px, transparent 14px) ,
+    color-mix(in srgb, var(--accent-0) 11%, var(--bg-1)) !important;
+  background-size: 100% 100%, auto !important;
+  padding: 6px 15px 6px 22px !important;
+  font-size: 11.5px !important; letter-spacing: .05em; font-weight: 600;
+  -webkit-mask: radial-gradient(circle 5px at 0 50%, #0000 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle 5px at 0 50%, #0000 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat;
+}
+html body .fundacion-pilares li:hover{ background-color: color-mix(in srgb, var(--accent-0) 22%, var(--bg-1)) !important; }
+html.a11y-contraste-alto body .fundacion-pilares li, html.a11y-contraste-alto body .timeline-tags .tag{ -webkit-mask: none; mask: none; }
+
+/* ---------- 7. BOTONES: luz de proyector ---------- */
+html body .cta-btn{ --pz-mx: 50%; --pz-my: 50%; }
+html body .cta-btn::after{
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(120px circle at var(--pz-mx) var(--pz-my), rgba(255,246,214,.55), rgba(255,236,170,.18) 40%, transparent 70%);
+  transition: opacity .3s ease;
+}
+html body .cta-btn:hover::after, html body .cta-btn:focus-visible::after{ opacity: 1; }
+html body .cta-btn:active{ transform: translateY(0) scale(.97); transition-duration: 80ms; }
+html[data-mode="digital"] body .cta-btn::after{ background: radial-gradient(120px circle at var(--pz-mx) var(--pz-my), rgba(220,255,255,.5), rgba(120,240,255,.16) 40%, transparent 70%); }
+html body .ghost-btn:active{ transform: scale(.97); }
+
+/* ---------- 9. CELULAR ---------- */
+@media (max-width: 640px){
+  html body .section-head h2{ font-size: clamp(1.85rem, 8.4vw, 2.4rem); line-height: 1.08; }
+  html body .section-head h2::after{ width: 132px !important; -webkit-mask-size: 132px 9px; mask-size: 132px 9px; height: 9px !important; margin-top: 14px !important; }
+  html body .section-head > p{ font-size: 15.5px; line-height: 1.62; }
+  html body .fundacion-pilares li, html body .timeline-tags .tag{ font-size: 11px !important; padding: 5px 12px 5px 20px !important; }
+  .pz-grano{ opacity: .035; }
+  html body .hero .hero-grid > .hero-copy::after{ width: 130px !important; height: 130px !important; right: -10px; bottom: -14px; opacity: .8; }
+}
+
+/* la columna de Fiestas es angosta (va junto al calendario): título un poco menor para que no se encime */
+@media (min-width: 641px){
+  html body #fiestas .section-head h2{ font-size: clamp(2rem, 3vw, 2.7rem); }
+}
