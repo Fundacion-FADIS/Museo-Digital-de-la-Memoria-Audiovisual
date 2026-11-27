@@ -15,12 +15,9 @@ En cualquier caso, sube las imágenes **ya reducidas y con marca de agua**: nunc
 
 ## 2. La dirección del sitio
 
-Busca y reemplaza en todo el proyecto `https://TU-USUARIO.github.io/Museo_p/` por la dirección real
-(por ejemplo `https://fundacionxiluxahui.github.io/Museo_p/` o tu dominio propio). Aparece en:
-
-- `index.html` y `salas.html` (dirección oficial e imagen al compartir en WhatsApp o Facebook)
-- `sitemap.xml` y `robots.txt`
-- `README.md`
+Ya está puesta: **https://fundacion-fadis.github.io/Museo-Digital-de-la-Memoria-Audiovisual/**
+(en `index.html`, `salas.html`, `sitemap.xml`, `robots.txt` y `README.md`).
+Si un día cambian a un dominio propio, reemplázala en esos archivos.
 
 ## 3. Publicar con GitHub Pages
 

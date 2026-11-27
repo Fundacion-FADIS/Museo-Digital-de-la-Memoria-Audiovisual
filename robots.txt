@@ -10,4 +10,4 @@ Disallow: /assets/images/imagenes/
 Disallow: /assets/images/salas/
 Allow: /assets/images/compartir.jpg
 
-Sitemap: https://TU-USUARIO.github.io/Museo_p/sitemap.xml
+Sitemap: https://fundacion-fadis.github.io/Museo-Digital-de-la-Memoria-Audiovisual/sitemap.xml
