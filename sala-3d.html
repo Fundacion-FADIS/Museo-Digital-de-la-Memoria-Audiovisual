@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <title>Sala 3D · Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán</title>
+    <meta name="description" content="Recorre en 3D una sala del Museo Digital de la Memoria Audiovisual: fotografías, videos, cartas y testimonios de Tecámac, Temascalapa y el Valle de Teotihuacán.">
+
+    <!-- Rendimiento: abre antes la conexión con los servidores del motor 3D y de las fuentes -->
+    <link rel="preconnect" href="https://aframe.io" crossorigin>
+    <link rel="stylesheet" href="assets/css/cookies.css">
+    <!-- El edificio 3D empieza a descargarse al mismo tiempo que el motor.
+         Qué archivo .glb usa cada sala (Museo.glb, Museo2.glb…) se elige en assets/js/sala-3d-modelo.js -->
+    <script src="assets/js/sala-3d-modelo.js" data-parte="precarga"></script>
+
+    <!-- Solo hace falta A-Frame: ya no usamos aframe-extras ni el motor de físicas -->
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+
+
+    <!-- ======================================================================
+         PLANTILLAS DE LA SALA 3D
+         Partes fijas de la interfaz. los archivos de assets/js/sala-3d/ las copian de aquí
+         (por su id) y les pone los textos y datos de cada sala.
+         ====================================================================== -->
+    <!-- Encabezado de la sala (número y nombre) -->
+    <template id="tpl-hud"><div class="mm-hud__num"><small>Sala</small><b></b></div><p class="mm-hud__sala"></p><h1 class="mm-hud__nombre"></h1><p class="mm-hud__desc"></p><ul class="mm-hud__stats"></ul></template>
+    <!-- Barra de obras vistas -->
+    <template id="tpl-hud-avance"><div class="mm-hud__avance-txt"><span>Obras vistas</span><b class="mm-vistas-n">0 / 0</b></div><div class="mm-hud__barra" aria-hidden="true"><i></i></div></template>
+    <!-- Obra en la mira (aviso con miniatura) -->
+    <template id="tpl-objetivo"><span class="mm-objetivo__mini" aria-hidden="true"></span><span class="mm-objetivo__textos"><span class="mm-objetivo__fila"><span class="mm-objetivo__tipo"></span><span class="mm-objetivo__anio"></span><span class="mm-objetivo__visto" hidden>✓ Vista</span></span><span class="mm-objetivo__titulo"></span></span><span class="mm-objetivo__accion"><kbd>E</kbd>o clic</span></template>
+    <!-- Ayuda de controles en celular -->
+    <template id="tpl-ayuda-tactil"><span><strong>Joystick</strong> caminar (al tope corre)</span><span><strong>Arrastra</strong> para mirar</span><span><strong>Ver obra</strong> o toca una obra cercana</span></template>
+    <!-- Ayuda de controles con teclado -->
+    <template id="tpl-ayuda-teclado"><span class="mm-ayuda__bloqueo"><strong>Clic</strong> mirar</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> caminar</span><span><kbd>Shift</kbd> correr</span><span><kbd>E</kbd> ver obra cercana</span><span><kbd>Tab</kbd> o <kbd>Esc</kbd> soltar mouse</span></template>
+    <!-- Botón de volver -->
+    <template id="tpl-boton-volver"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Volver</span></template>
+    <!-- Barra del recorrido guiado -->
+    <template id="tpl-guia"><div class="mm-guia__info"><span class="mm-guia__paso"></span><span class="mm-guia__titulo"></span><span class="mm-guia__secciones"></span></div><div class="mm-guia__botones"><button type="button" data-g="prev" aria-label="Obra anterior">←</button><button type="button" data-g="ficha" class="is-principal">Ver ficha</button><button type="button" data-g="next" aria-label="Obra siguiente">→</button><button type="button" data-g="auto" class="mm-guia__auto" aria-pressed="false" aria-label="Avance automático: pasa sola a la siguiente obra cada 10 segundos"><svg class="mm-auto__play" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16l9-8zM16 5h3v14h-3z" fill="currentColor"/></svg><svg class="mm-auto__pausa" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></svg><span>Auto</span></button><button type="button" data-g="salir" class="mm-guia__salir" aria-label="Salir del recorrido guiado">Salir</button></div></template>
+    <!-- Referente en la ficha (red de personajes) -->
+    <template id="tpl-red-chip"><span class="mm-red__mini" aria-hidden="true"></span><span class="mm-red__txt"><b></b><small></small></span><svg class="mm-red__ir" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></template>
+    <!-- Fila de la línea del tiempo -->
+    <template id="tpl-tiempo-fila"><span class="mm-tiempo__anio" aria-hidden="true"></span><button type="button" class="mm-ind__ir"><span class="mm-ind__mini"></span><span class="mm-ind__txt"><b></b><small><span class="mm-ind__meta"></span><em class="mm-ind__estado"></em></small></span></button><button type="button" class="mm-ind__ficha">Ficha</button></template>
+    <!-- Tarjeta de un recorrido temático -->
+    <template id="tpl-ruta"><span class="mm-ruta__minis" aria-hidden="true"></span><span class="mm-ruta__txt"><b></b><span class="mm-ruta__desc"></span><small></small></span><span class="mm-ruta__ir" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Empezar</span></template>
+    <!-- Ventana de juegos -->
+    <template id="tpl-juegos"><header class="mm-juego__cab"><div><p></p><h2 id="mm-juego-t">Juegos de la sala</h2></div><button type="button" class="mm-juego__cerrar" aria-label="Cerrar los juegos"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header><div class="mm-juego__cuerpo"></div><p class="visually-hidden mm-juego__vivo" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"></p></template>
+    <!-- Joystick del celular -->
+    <template id="tpl-joystick"><span class="mt-joy__flecha mt-joy__flecha--n"></span><span class="mt-joy__flecha mt-joy__flecha--s"></span><span class="mt-joy__flecha mt-joy__flecha--o"></span><span class="mt-joy__flecha mt-joy__flecha--e"></span><div class="mt-joy__bola"></div></template>
+    <!-- Botón "Ver obra" del celular -->
+    <template id="tpl-boton-ver"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span>Ver obra</span><small hidden></small></template>
+    <!-- Ficha de la obra -->
+    <template id="tpl-ficha">
+      <article class="mm-card">
+        <button class="mm-cerrar" type="button" aria-label="Cerrar ficha">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <figure class="mm-media">
+          <button class="mm-img-btn" type="button" aria-label="Ver imagen en pantalla completa">
+            <img class="mm-img is-cargando" alt="">
+          </button>
+          <video class="mm-video" controls playsinline preload="metadata" hidden></video>
+          <div class="mm-yt" hidden></div>
+          <span class="mm-contador"></span>
+          <button class="mm-zoom-btn" type="button">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+              <path d="M1 5V1h4M13 5V1H9M1 9v4h4M13 9v4H9" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+            Ampliar
+          </button>
+        </figure>
+        <div class="mm-info">
+          <header class="mm-cabecera">
+            <p class="mm-ficha-cat" aria-hidden="false"><span>N.º de inventario</span> <b class="mm-inv"></b></p>
+            <p class="mm-sala"></p>
+            <div class="mm-etiquetas"><span class="mm-tipo"></span><span class="mm-lectura" hidden></span></div>
+            <h2 class="mm-titulo" id="mm-titulo"></h2>
+            <p class="mm-rol" hidden></p>
+            <div class="mm-anio"><span class="mm-anio__num"></span><span class="mm-anio__txt">Año de registro</span></div>
+          </header>
+          <div class="mm-progreso" aria-hidden="true"><span></span></div>
+          <div class="mm-cuerpo" tabindex="0" aria-label="Texto de la ficha">
+          <h3 class="mm-desc-titulo" hidden>Semblanza</h3>
+          <blockquote class="mm-cita" hidden></blockquote>
+          <div class="mm-desc"></div>
+          <div class="mm-lector-ctrl" hidden>
+            <button type="button" class="mm-lector-mini mm-lector-prev" aria-label="Párrafo anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+            <button type="button" class="mm-leer" hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 10v4h3l4 4V6l-4 4H4Z" fill="currentColor"/>
+                <path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <span>Escuchar ficha</span>
+            </button>
+            <button type="button" class="mm-lector-mini mm-lector-next" aria-label="Párrafo siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+            <select class="mm-lector-vel" aria-label="Velocidad de lectura">
+              <option value="0.8">0.8×</option><option value="0.9">0.9×</option><option value="1">Normal</option>
+              <option value="1.15">1.15×</option><option value="1.3">1.3×</option><option value="1.5">1.5×</option>
+            </select>
+            <span class="mm-lector-estado" aria-live="polite"></span>
+          </div>
+          <dl class="mm-datos"></dl>
+          <div class="mm-audio">
+            <p>Escucha el testimonio</p>
+            <audio controls preload="none"></audio>
+          </div>
+          <p class="mm-fin" aria-hidden="true">✦</p>
+          </div>
+          <button type="button" class="mm-seguir" tabindex="-1" aria-hidden="true">
+            Sigue leyendo
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="mm-pie">
+            <p class="mm-institucion"></p>
+            <div class="mm-nav">
+              <button type="button" class="mm-prev">Anterior</button>
+              <button type="button" class="mm-next">Siguiente</button>
+            </div>
+          </div>
+        </div>
+      </article></template>
+    <!-- Minimapa -->
+    <template id="tpl-mapa"><canvas aria-hidden="true"></canvas><span class="mm-mapa__cab" aria-hidden="true"><span class="mm-mapa__n"><svg viewBox="0 0 16 16" width="11" height="11"><path d="M1.5 3.5 5.5 2l5 1.5 4-1.5v10.5l-4 1.5-5-1.5-4 1.5z M5.5 2v10.5 M10.5 3.5V14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Mapa</span><span class="mm-mapa__ley"><i class="es-vista"></i>Vista<i class="es-pend"></i>Pendiente<i class="es-tu"></i>Tú<i class="es-ruta"></i>Huellas</span></span><span class="mm-mapa__esq" aria-hidden="true"></span><span class="mm-mapa__pie" aria-hidden="true"><span>Obras vistas</span><b>0 / 0</b></span></template>
+    <!-- Flecha guía (rumbo) -->
+    <template id="tpl-rumbo"><span class="mm-rumbo__flecha"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3l7 17-7-4-7 4z" fill="currentColor"/></svg></span><span class="mm-rumbo__txt"><small></small><b></b></span><span class="mm-rumbo__dist"></span></template>
+    <!-- Fila de la lista de obras -->
+    <template id="tpl-indice-fila"><button type="button" class="mm-ind__ir"><span class="mm-ind__mini"></span><span class="mm-ind__txt"><b></b><small><span class="mm-ind__meta"></span><em class="mm-ind__estado"></em></small></span></button><button type="button" class="mm-ind__fav" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button><button type="button" class="mm-ind__ficha">Ficha</button></template>
+    <!-- Barra superior de la sala -->
+    <template id="tpl-barra"><button type="button" class="mm-barra__sala" aria-expanded="false" aria-controls="mm-barra-detalle"><span class="mm-barra__num" aria-hidden="true"><small>Sala</small><b></b></span><span class="mm-barra__tit"><span class="mm-barra__nombre"></span><span class="mm-barra__avance" aria-hidden="true"><span class="mm-tira"></span><span class="mm-barra__cuenta"></span></span></span><svg class="mm-barra__mas" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></template>
+    <!-- Botones Guardar y Compartir de la ficha -->
+    <template id="tpl-ficha-acciones"><button type="button" class="mm-ficha-btn mm-ficha-fav" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Guardar</span></button><button type="button" class="mm-ficha-btn mm-ficha-comp" aria-label="Compartir el enlace de esta obra"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Compartir</span></button></template>
+    <!-- Botón "Continuar donde te quedaste" de la portada -->
+    <template id="tpl-continuar"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg><span>Continuar donde me quedé</span></template>
+    <!-- Marca de agua de las imágenes -->
+    <template id="tpl-marca-agua"><svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 100 100"><text text-anchor="middle" dominant-baseline="central" lengthAdjust="spacing"></text></svg></template>
+
+    <!-- ===== Escena viva (efectos de la sala) ===== -->
+    <!-- Telón de terciopelo que se abre al entrar -->
+    <template id="tpl-telon"><div class="pp-telon__cenefa"></div><div class="pp-telon__lado pp-telon__izq"></div><div class="pp-telon__lado pp-telon__der"></div></template>
+    <!-- Créditos de "FIN" al conocer todas las obras de la sala -->
+    <template id="tpl-creditos"><div class="pp-creditos__cuadro"><div class="pp-creditos__cuenta" aria-hidden="true"><span>3</span><span>2</span><span>1</span></div><h2 class="pp-creditos__fin">Fin</h2><div class="pp-creditos__rollo"><div class="pp-creditos__lista"></div></div><div class="pp-creditos__acciones"><button type="button" class="pp-btn-oro" data-c="boleto">Ver mi boleto completo</button><a href="#" class="pp-creditos__marquesina" data-c="siguiente" hidden><small>Próxima función</small><b></b></a><button type="button" class="pp-btn-fantasma" data-c="seguir">Seguir en la sala</button></div></div></template>
+    <!-- Marquesina "Próxima función" hacia la siguiente sala -->
+    <template id="tpl-marquesina"><button type="button" class="pp-marquesina__ir"><small>Próxima función</small><b></b></button><button type="button" class="pp-marquesina__x" aria-label="Ocultar la próxima función">×</button></template>
+    <!-- Ventana de la foto del recuerdo -->
+    <template id="tpl-recuerdo"><div class="pp-recuerdo__caja"><p class="pp-recuerdo__ojo">Foto del recuerdo</p><h2>Así se veía tu visita</h2><img alt="Foto del recuerdo de tu visita al Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán"><div class="pp-recuerdo__acciones"><a class="pp-btn-oro" data-r="bajar" href="#">Descargar foto</a><button type="button" class="pp-btn-fantasma" data-r="compartir" hidden>Compartir</button><button type="button" class="pp-btn-fantasma" data-r="cerrar">Seguir en la sala</button></div></div></template>
+
+
+    <!-- ======================================================================
+         MÁS PLANTILLAS (antes estaban escritas dentro de assets/js/sala-3d.js)
+         ====================================================================== -->
+    <!-- Pista "Tab soltar el mouse" -->
+    <template id="tpl-soltar"><kbd>Tab</kbd>soltar el mouse <span>· para usar el menú y los botones</span></template>
+    <!-- Corte de escena -->
+    <template id="tpl-corte"><div class="mm-corte__caja"><span class="mm-corte__eyebrow"></span><span class="mm-corte__num"></span><span class="mm-corte__detalle"></span></div></template>
+    <!-- Tarjeta de sección completa (sello, nombre, avance) -->
+    <template id="tpl-cumple"><div class="mm-cumple__sello"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="rgba(22,15,9,.9)"/><circle class="mm-cumple__aro" cx="60" cy="60" r="54" fill="none" stroke="var(--cumple,#d4a72c)" stroke-width="5" stroke-linecap="round" transform="rotate(-90 60 60)"/><path class="mm-cumple__palomita" d="M36 62l16 16 32-36" fill="none" stroke="var(--cumple,#d4a72c)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="mm-cumple__t"></div><div class="mm-cumple__n"></div><div class="mm-cumple__m"></div><p class="mm-cumple__sig"></p><div class="mm-cumple__barra"><i></i></div></template>
+    <!-- Entrada de cine de la sala -->
+    <template id="tpl-cine"><i></i><i></i><div class="mm-cine__t"><small></small><strong></strong><em></em></div></template>
+    <!-- Encabezado de sección/década en el índice y la línea del tiempo -->
+    <template id="tpl-ind-seccion"><span class="mm-ind__sec-n"></span><span class="mm-ind__sec-t"></span><span class="mm-ind__sec-a"></span></template>
+    <!-- Capa de película (grano, rayas, luz, viñeta) -->
+    <template id="tpl-pelicula-capa"><i class="mm-pelicula__grano"></i><i class="mm-pelicula__rayas"></i><i class="mm-pelicula__luz"></i><i class="mm-pelicula__vineta"></i></template>
+    <!-- Juego: mientras se prepara la foto -->
+    <template id="tpl-juego-cargando"><p class="mm-juego__cargando">Preparando la foto…</p></template>
+    <!-- Pista del plano (teléfono) -->
+    <template id="tpl-plano-pista-tactil"><kbd>☝</kbd><span>Toca para ver el plano en grande</span></template>
+    <!-- Pista del plano (computadora) -->
+    <template id="tpl-plano-pista-teclado"><kbd>E</kbd><span>o clic · Ver el plano en grande</span></template>
+    <!-- Detalle de la sala en la barra -->
+    <template id="tpl-barra-detalle"><h2></h2><p class="mm-barra__desc"></p><p class="mm-barra__hay"></p><p class="mm-barra__vas"></p></template>
+    <!-- Portada: botón "Ir a la obra" (enlace compartido) -->
+    <template id="tpl-portada-ir-obra"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3l7 17-7-4-7 4z" fill="currentColor"/></svg><span></span></template>
+    <!-- Rótulo (claqueta) al entrar a una sección -->
+    <template id="tpl-rotulo"><small></small><strong></strong><span class="mm-rotulo__miembros"></span><em></em></template>
+    <!-- Panel de accesibilidad (botón y menú) -->
+    <template id="tpl-a11y-panel">
+<button class="a11y-launcher" id="a11yLauncher" aria-haspopup="true" aria-expanded="false" aria-controls="a11yPanel"
+    aria-label="Abrir herramientas de accesibilidad">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="12" cy="5" r="2.1" fill="#D4A017" />
+      <path d="M12 8.2c-3.2 0-5.8.9-5.8 2v1.1c0 .5.4.9.9.9h2.2l.6 8.3c.05.6.55 1 1.1 1s1.05-.4 1.1-1l.4-5.6h.6l.4 5.6c.05.6.55 1 1.1 1s1.05-.4 1.1-1l.6-8.3h2.2c.5 0 .9-.4.9-.9V10.2c0-1.1-2.6-2-5.8-2Z" fill="#BDBDBD" />
+    </svg>
+  </button>
+  <div class="a11y-panel" id="a11yPanel" role="dialog" aria-modal="true" aria-label="Menú de accesibilidad">
+    <div class="a11y-header">
+      <h2>Menú de accesibilidad</h2>
+      <button class="a11y-close" id="a11yClose" aria-label="Cerrar menú de accesibilidad">&times;</button>
+    </div>
+    <div class="a11y-body">
+      <div class="a11y-status" id="a11yStatus">
+        <span class="a11y-status-dot" aria-hidden="true"></span>
+        <span id="a11yStatusText">Ningún perfil activado</span>
+      </div>
+      <div class="a11y-section-label">Perfiles rápidos</div>
+      <div class="a11y-profiles" role="group" aria-label="Perfiles rápidos de accesibilidad">
+        <button type="button" class="profile-chip" id="profileMotora" data-profile="motora">
+          <span class="profile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="4.5" r="2" fill="currentColor" /><path d="M12 8c-2.6 0-5 .7-5 1.7v1c0 .4.3.7.7.7h1.9l.5 7.3c0 .5.5.9 1 .9s.9-.4.9-.9l.3-5h.4l.3 5c0 .5.5.9 1 .9s.9-.4.9-.9l.5-7.3H16c.4 0 .7-.3.7-.7v-1C16.7 8.7 14.6 8 12 8Z" fill="currentColor" /></svg></span>
+          <span class="profile-label">Discapacidad motora</span>
+          <span class="profile-check" aria-hidden="true">&check;</span>
+        </button>
+        <button type="button" class="profile-chip" id="profileCeguera" data-profile="ceguera">
+          <span class="profile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 12c1.8-3.6 5.2-6 9-6s7.2 2.4 9 6c-1.8 3.6-5.2 6-9 6s-7.2-2.4-9-6Z" stroke="currentColor" stroke-width="1.6" /><circle cx="12" cy="12" r="2.4" fill="currentColor" /></svg></span>
+          <span class="profile-label">Ceguera</span>
+          <span class="profile-check" aria-hidden="true">&check;</span>
+        </button>
+        <button type="button" class="profile-chip" id="profileDaltonismo" data-profile="daltonismo">
+          <span class="profile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3c3 4 6 7.2 6 10.5A6 6 0 0 1 6 13.5C6 10.2 9 7 12 3Z" stroke="currentColor" stroke-width="1.6" /></svg></span>
+          <span class="profile-label">Daltonismo</span>
+          <span class="profile-check" aria-hidden="true">&check;</span>
+        </button>
+        <button type="button" class="profile-chip" id="profileDislexia" data-profile="dislexia">
+          <span class="profile-icon" aria-hidden="true">Df</span>
+          <span class="profile-label">Dislexia</span>
+          <span class="profile-check" aria-hidden="true">&check;</span>
+        </button>
+      </div>
+      <hr class="a11y-divider">
+      <div class="a11y-section-label">Ajustes individuales</div>
+      <div class="a11y-grid">
+        <button type="button" class="a11y-card" id="cardAudio" data-toggle="audio" aria-pressed="false">
+          <span class="card-badge" aria-hidden="true">i</span><span class="card-check" aria-hidden="true">&check;</span>
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 10v4h3l4 4V6l-4 4H4Z" fill="currentColor" /><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /><path d="M18 6.5a8.5 8.5 0 0 1 0 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".6" /></svg></span>
+          <span class="card-label">Lector de pantalla</span>
+        </button>
+        <button type="button" class="a11y-card" id="cardContrasteAlto" data-contrast-option="alto" aria-pressed="false">
+          <span class="card-check" aria-hidden="true">&check;</span>
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" /><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" /></svg></span>
+          <span class="card-label">Contraste +</span>
+        </button>
+        <button type="button" class="a11y-card" id="cardContrasteOscuro" data-contrast-option="oscuro" aria-pressed="false">
+          <span class="card-check" aria-hidden="true">&check;</span>
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="currentColor" /></svg></span>
+          <span class="card-label">Modo oscuro</span>
+        </button>
+        <button type="button" class="a11y-card" id="cardSaturacion" data-toggle="saturacion" aria-pressed="false">
+          <span class="card-check" aria-hidden="true">&check;</span>
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3c2.8 3.8 5.5 6.9 5.5 10a5.5 5.5 0 1 1-11 0C6.5 9.9 9.2 6.8 12 3Z" stroke="currentColor" stroke-width="1.6" /></svg></span>
+          <span class="card-label">Saturación</span>
+        </button>
+        <button type="button" class="a11y-card" id="cardTipografia" data-expand="tipografia" aria-expanded="false">
+          <span class="card-check" aria-hidden="true">&check;</span>
+          <span class="card-icon" aria-hidden="true">T T</span>
+          <span class="card-label">Tipografía</span>
+        </button>
+        <button type="button" class="a11y-card" id="cardZoom" data-toggle="zoom" aria-pressed="false">
+          <span class="card-check" aria-hidden="true">&check;</span>
+          <span class="card-icon" aria-hidden="true">A+</span>
+          <span class="card-label">Texto más grande</span>
+        </button>
+        <button type="button" class="a11y-card" id="cardEspaciado" data-toggle="espaciado" aria-pressed="false">
+          <span class="card-check" aria-hidden="true">&check;</span>
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12h16M4 12l3-3M4 12l3 3M20 12l-3-3M20 12l-3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+          <span class="card-label">Espaciado de texto</span>
+        </button>
+        <button type="button" class="a11y-card" id="cardCursor" data-expand="cursor" aria-expanded="false">
+          <span class="card-check" aria-hidden="true">&check;</span>
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 8.5-6.2.9L16 19l-2.6 1.1-3.2-6.6L5 17V3Z" /></svg></span>
+          <span class="card-label">Cursor</span>
+        </button>
+        <button type="button" class="a11y-card" id="cardResaltado" data-toggle="resaltado" aria-pressed="false">
+          <span class="card-check" aria-hidden="true">&check;</span>
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="14" width="16" height="6" rx="1" fill="currentColor" opacity=".35" /><path d="M8 14l6-9 3 2-6 9-4 1 1-3Z" fill="currentColor" /></svg></span>
+          <span class="card-label">Resaltado de texto</span>
+        </button>
+      </div>
+      <div class="a11y-subpanel" id="subpanelDaltonismo" data-subpanel="daltonismo" hidden>
+        <span class="a11y-subpanel-label">Tipo de daltonismo</span>
+        <div class="a11y-chip-row" role="group" aria-label="Tipo de ajuste de color">
+          <button type="button" class="a11y-chip" data-color-blind="none">Estándar</button>
+          <button type="button" class="a11y-chip" data-color-blind="protanopia">Protanopia</button>
+          <button type="button" class="a11y-chip" data-color-blind="deuteranopia">Deuteranopia</button>
+          <button type="button" class="a11y-chip" data-color-blind="tritanopia">Tritanopia</button>
+          <button type="button" class="a11y-chip" data-color-blind="achromatopsia">Monocromía</button>
+        </div>
+      </div>
+      <div class="a11y-subpanel" id="subpanelTipografia" data-subpanel="tipografia" hidden>
+        <span class="a11y-subpanel-label">Familia tipográfica</span>
+        <div class="a11y-chip-row" role="group" aria-label="Familia tipográfica">
+          <button type="button" class="a11y-chip" data-font="default">Estándar</button>
+          <button type="button" class="a11y-chip" data-font="opendyslexic">OpenDyslexic</button>
+          <button type="button" class="a11y-chip" data-font="sans">Sans-serif</button>
+          <button type="button" class="a11y-chip" data-font="serif">Serif clásica</button>
+        </div>
+      </div>
+      <div class="a11y-subpanel" id="subpanelCursor" data-subpanel="cursor" hidden>
+        <span class="a11y-subpanel-label">Tamaño de la flecha</span>
+        <div class="a11y-chip-row" role="group" aria-label="Tamaño del cursor">
+          <button type="button" class="a11y-chip" data-cursor="normal">Normal</button>
+          <button type="button" class="a11y-chip" data-cursor="grande">Grande</button>
+          <button type="button" class="a11y-chip" data-cursor="extragrande">Extragrande</button>
+        </div>
+      </div>
+      <button type="button" class="a11y-reset" id="a11yReset">Restablecer todos los ajustes</button>
+    </div>
+  </div>
+    </template>
+    <!-- Contenido protegido -->
+    <template id="tpl-bloqueo"><div><b>Contenido protegido</b>Cierra las herramientas de desarrollo para continuar el recorrido.</div></template>
+    <!-- Créditos: cuenta regresiva 3-2-1 -->
+    <template id="tpl-cr-cuenta"><div><i></i><b>3</b><b>2</b><b>1</b></div></template>
+    <!-- Créditos: botón cerrar -->
+    <template id="tpl-cr-cerrar"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></template>
+    <!-- Teléfono sin memoria: ofrecer la versión ligera -->
+    <template id="tpl-sin-memoria"><div class="mm-sin-memoria__caja"><p class="mm-sin-memoria__ojo">MUSEO DIGITAL DE LA MEMORIA AUDIOVISUAL</p><h2 class="mm-sin-memoria__titulo">Tu teléfono necesita una versión más ligera de la sala</h2><p class="mm-sin-memoria__txt">La cargamos con imágenes del edificio más pequeñas. Tus obras vistas se conservan.</p><button type="button" class="mm-sin-memoria__btn">Cargar versión ligera</button></div></template>
+
+    <!-- Tus datos y lógica de cuadros -->
+    <script src="assets/js/data.js"></script>
+    <!-- Sonido: un solo motor con canales, primer plano y tope de voces (antes de la sala) -->
+    <script src="assets/js/audio.js"></script>
+    <!-- ======================================================================
+         SALA 3D (antes un solo archivo: assets/js/sala-3d.js)
+         Repartida por tema en assets/js/sala-3d/<carpeta>/. Van en el MISMO orden en
+         que corría el archivo original: registro.js primero y ejecutar.js al final
+         (ejecutar.js es el que las pone a andar, todas juntas y en este orden).
+         ====================================================================== -->
+    <script src="assets/js/sala-3d/registro.js"></script>
+    <script src="assets/js/sala-3d/carga/tren-de-carga.js"></script>
+    <script src="assets/js/sala-3d/nucleo/configuracion.js"></script>
+    <script src="assets/js/sala-3d/nucleo/terminal-rendimiento.js"></script>
+    <script src="assets/js/sala-3d/accesibilidad/ajustes-accesibilidad.js"></script>
+    <script src="assets/js/sala-3d/nucleo/estado-y-utilidades.js"></script>
+    <script src="assets/js/sala-3d/nucleo/en-vista.js"></script>
+    <script src="assets/js/sala-3d/interfaz/avisos-accesibles.js"></script>
+    <script src="assets/js/sala-3d/interfaz/hud-y-portada.js"></script>
+    <script src="assets/js/sala-3d/audio/sonido-ambiental.js"></script>
+    <script src="assets/js/sala-3d/recorrido/recorrido-guiado.js"></script>
+    <script src="assets/js/sala-3d/interfaz/notificaciones.js"></script>
+    <script src="assets/js/sala-3d/obras/recursos-3d-y-placas.js"></script>
+    <script src="assets/js/sala-3d/interfaz/cambio-de-modo.js"></script>
+    <script src="assets/js/sala-3d/obras/cuadros.js"></script>
+    <script src="assets/js/sala-3d/escena/atmosfera.js"></script>
+    <script src="assets/js/sala-3d/escena/vida-de-la-sala.js"></script>
+    <script src="assets/js/sala-3d/obras/conexiones.js"></script>
+    <script src="assets/js/sala-3d/nucleo/visitas.js"></script>
+    <script src="assets/js/sala-3d/navegacion/fluidez-al-caminar.js"></script>
+    <script src="assets/js/sala-3d/juegos/juegos-de-la-sala.js"></script>
+    <script src="assets/js/sala-3d/navegacion/entrada-teclado-y-mouse.js"></script>
+    <script src="assets/js/sala-3d/navegacion/controles-tactiles.js"></script>
+    <script src="assets/js/sala-3d/obras/colocacion-en-puntos.js"></script>
+    <script src="assets/js/sala-3d/obras/secciones-por-vitrina.js"></script>
+    <script src="assets/js/sala-3d/carga/miniaturas-y-texturas.js"></script>
+    <script src="assets/js/sala-3d/carga/carga-por-zonas.js"></script>
+    <script src="assets/js/sala-3d/escena/edificio-y-rayos.js"></script>
+    <script src="assets/js/sala-3d/ficha/modal.js"></script>
+    <script src="assets/js/sala-3d/obras/placas-creditos-y-nombre.js"></script>
+    <script src="assets/js/sala-3d/interfaz/interfaz-limpia.js"></script>
+    <script src="assets/js/sala-3d/navegacion/minimapa.js"></script>
+    <script src="assets/js/sala-3d/progreso/progreso-y-favoritas.js"></script>
+    <script src="assets/js/sala-3d/recorrido/guia-por-secciones.js"></script>
+    <script src="assets/js/sala-3d/accesibilidad/movimiento.js"></script>
+    <script src="assets/js/sala-3d/navegacion/brujula.js"></script>
+    <script src="assets/js/sala-3d/recorrido/huellas-guia.js"></script>
+    <script src="assets/js/sala-3d/interfaz/indice-de-obras.js"></script>
+    <script src="assets/js/sala-3d/interfaz/encabezado.js"></script>
+    <script src="assets/js/sala-3d/interfaz/barra.js"></script>
+    <script src="assets/js/sala-3d/interfaz/menu.js"></script>
+    <script src="assets/js/sala-3d/ficha/extras-favorita-y-compartir.js"></script>
+    <script src="assets/js/sala-3d/accesibilidad/cargar-menu-accesibilidad.js"></script>
+    <script src="assets/js/sala-3d/interfaz/dinamica.js"></script>
+    <script src="assets/js/sala-3d/audio/voz-lector.js"></script>
+    <script src="assets/js/sala-3d/audio/avisos-en-voz.js"></script>
+    <script src="assets/js/sala-3d/accesibilidad/panel-accesibilidad.js"></script>
+    <script src="assets/js/sala-3d/obras/proteccion.js"></script>
+    <script src="assets/js/sala-3d/ficha/abrir-y-cerrar-ficha.js"></script>
+    <script src="assets/js/sala-3d/nucleo/medidor-rendimiento.js"></script>
+    <script src="assets/js/sala-3d/escena/sala-habitada.js"></script>
+    <script src="assets/js/sala-3d/escena/sala-viva.js"></script>
+    <script src="assets/js/sala-3d/nucleo/gama-fluidez.js"></script>
+    <script src="assets/js/sala-3d/escena/entorno-vivo.js"></script>
+    <script src="assets/js/sala-3d/escena/escena-efectos.js"></script>
+    <script src="assets/js/sala-3d/obras/vitrina-de-las-cartas.js"></script>
+    <script src="assets/js/sala-3d/escena/sala-de-despedida.js"></script>
+    <script src="assets/js/sala-3d/escena/sala-de-bienvenida.js"></script>
+    <script src="assets/js/sala-3d/escena/vestibulo-galeria.js"></script>
+    <script src="assets/js/sala-3d/escena/muro-de-nombres.js"></script>
+    <script src="assets/js/sala-3d/escena/retablos-de-creditos.js"></script>
+    <script src="assets/js/sala-3d/obras/prologo-y-epilogo.js"></script>
+    <script src="assets/js/sala-3d/interfaz/telon.js"></script>
+    <script src="assets/js/sala-3d/arranque/punto-de-aparicion.js"></script>
+    <script src="assets/js/sala-3d/obras/maqueta.js"></script>
+    <script src="assets/js/sala-3d/arranque/inicio-de-la-sala.js"></script>
+    <script src="assets/js/sala-3d/interfaz/diseno-del-index.js"></script>
+    <script src="assets/js/sala-3d/interfaz/avisos-sin-tapar-el-mapa.js"></script>
+    <!-- Adornos de las secciones: un rincón decorado por sección, con su cartel (como la bienvenida y la despedida) -->
+    <script src="assets/js/sala-3d/escena/adornos-de-secciones.js"></script>
+    <script src="assets/js/sala-3d/escena/puerta-recompensa.js"></script>
+    <!-- Tutorial interactivo estilo videojuego (se activa tras telón y líneas de cine al explorar libremente) -->
+    <script src="assets/js/sala-3d/interfaz/tutorial-videojuego.js"></script>
+    <script src="assets/js/sala-3d/ejecutar.js"></script>
+    <script src="assets/js/app.js"></script>
+
+    <!-- Motor de la sala: colisiones, caminante, rendimiento, modelo e iluminación -->
+    <script src="assets/js/sala-3d-motor.js"></script>
+    <!-- Ventanas decoradas: encuentra los huecos de las paredes exteriores (y de la cúpula) y les pone
+         vitral floral, abanico con celosía o puerta tallada. Se engancha solo en #museo-modelo.
+         Ajustes opcionales: ventanas-decoradas="estilo: celosia; brillo: 0.7; puertas: false" -->
+    <script src="assets/js/sala-3d-ventanas.js"></script>
+    <!-- Pantalla de carga y encabezado del sitio -->
+    <link rel="stylesheet" href="assets/css/sala-3d-carga.css">
+
+    <!-- ======================================================================
+         ESTILOS DE LA SALA 3D (antes estaban dentro de assets/js/sala-3d.js)
+         Van al final del <head> para que manden sobre los de arriba, igual que antes.
+         La protección de imágenes (assets/css/sala-3d-proteccion.css) la carga
+         assets/js/sala-3d/obras/proteccion.js solo si CONFIG.proteger es true.
+         ====================================================================== -->
+    <link rel="stylesheet" href="assets/css/fuentes.css">
+    <link rel="stylesheet" href="assets/css/sala-3d.css">
+    <!-- Interfaz de la sala (avisos, teléfono, plano, créditos…). Antes estaba dentro de sala-3d.js; va al final para que mande -->
+    <link rel="stylesheet" href="assets/css/sala-3d-interfaz.css">
+    <link rel="stylesheet" href="assets/css/apoyo-institucional.css">
+    <!-- Letra OpenDyslexic del menú de accesibilidad: la misma hoja que usan index y salas -->
+    <link rel="stylesheet" href="assets/css/opendyslexic.css">
+      <!-- Buscadores: «noimageindex» = las fotos del archivo (de uso con permiso) no aparecen en Google Imágenes -->
+    <meta name="robots" content="index, follow, noimageindex">
+    <!-- Rendimiento: esqueletos de carga, carga diferida de imágenes y resguardo de las fotos del archivo -->
+    <script src="assets/js/rendimiento.js" defer></script>
+</head>
+
+  <body>
+    <!-- Encabezado del sitio (el mismo de salas.html) -->
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="index.html" aria-label="Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán, ir al inicio">
+                <span class="brand-mark" aria-hidden="true">F</span>
+                <span class="brand-text">
+                    <span class="fundacion"><span class="fundacion-largo">Fundación </span>Xilu Xahui y <span class="fundacion-largo">Fundación </span>FADIS presentan</span>
+                    <span class="titulo"><span class="titulo-a">Museo Digital de la Memoria Audiovisual</span> <span class="titulo-b">del Valle de Teotihuacán</span></span>
+                </span>
+            </a>
+
+            <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
+                <a href="index.html">Inicio</a>
+                <a href="index.html#fundacion">Las fundaciones</a>
+                <a href="index.html#territorios">Territorio e Identidad</a>
+                <a href="index.html#historia">Historia (1905–1990)</a>
+                <a href="index.html#archivo">El Archivo (Rescate)</a>
+                <a href="salas.html" class="current" aria-current="page">Salas</a>
+            </nav>
+
+            <div class="header-actions">
+                <button type="button" class="mode-switch" id="modeSwitch" aria-pressed="false"
+                    aria-label="Cambiar entre modo Antiguo y modo Digital">
+                    <span class="mode-switch-track">
+                        <span class="mode-switch-labels"
+                            aria-hidden="true"><span>Antiguo</span><span>Digital</span></span>
+                        <span class="mode-switch-thumb"></span>
+                    </span>
+                </button>
+                <a href="index.html" class="cta-btn">
+                    <span aria-hidden="true">←</span><span class="long">Volver al inicio</span>
+                </a>
+                <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav"
+                    aria-label="Abrir menú de navegación">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M3 6h18M3 12h18M3 18h18" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- maxCanvas limita la resolución interna en pantallas 2K/4K (gran ahorro de GPU) -->
+    <!-- Pantalla de carga -->
+    <div id="carga" role="status" aria-live="polite">
+      <div class="carga__caja">
+        <!-- Horizonte del valle: el tren avanza y el sol sube con el progreso de la descarga -->
+        <svg class="carga__escena" viewBox="0 0 480 220" aria-hidden="true">
+          <g id="carga-sol" transform="translate(150 150)"><circle r="30" class="sol-h"/><circle r="16" class="sol-n"/></g>
+          <line x1="0" y1="150" x2="480" y2="150" class="ln"/>
+          <polygon points="80,150 170,40 260,150" class="pir"/>
+          <polygon points="250,150 310,80 370,150" class="pir"/>
+          <line x1="116" y1="106" x2="224" y2="106" class="esc"/><line x1="140" y1="76" x2="200" y2="76" class="esc"/>
+          <line x1="280" y1="115" x2="340" y2="115" class="esc"/>
+          <g class="igl"><line x1="60" y1="150" x2="60" y2="112"/><polygon points="46,112 74,112 60,90"/><line x1="60" y1="90" x2="60" y2="76"/></g>
+          <path class="mag" d="M410 150 L410 108 M410 120 L396 98 M410 120 L424 98 M410 134 L392 118 M410 134 L428 118 M410 144 L390 132 M410 144 L430 132"/>
+          <line x1="0" y1="180" x2="480" y2="180" class="via"/>
+          <g class="dur">
+            <line x1="20" y1="176" x2="20" y2="184"/><line x1="60" y1="176" x2="60" y2="184"/><line x1="100" y1="176" x2="100" y2="184"/>
+            <line x1="140" y1="176" x2="140" y2="184"/><line x1="180" y1="176" x2="180" y2="184"/><line x1="220" y1="176" x2="220" y2="184"/>
+            <line x1="260" y1="176" x2="260" y2="184"/><line x1="300" y1="176" x2="300" y2="184"/><line x1="340" y1="176" x2="340" y2="184"/>
+            <line x1="380" y1="176" x2="380" y2="184"/><line x1="420" y1="176" x2="420" y2="184"/><line x1="460" y1="176" x2="460" y2="184"/>
+          </g>
+          <g id="carga-tren" transform="translate(-40 0)">
+            <rect x="-62" y="160" width="36" height="12" rx="2" class="vag"/>
+            <circle cx="-54" cy="175" r="4" class="tren"/><circle cx="-34" cy="175" r="4" class="tren"/>
+            <line x1="-26" y1="168" x2="-18" y2="168" stroke="currentColor" stroke-width="2" class="via"/>
+            <rect x="-18" y="156" width="40" height="16" rx="2" class="tren"/>
+            <rect x="-18" y="146" width="14" height="12" rx="1.5" class="tren"/>
+            <rect x="11" y="146" width="7" height="10" class="tren"/>
+            <polygon points="22,163 30,172 22,172" class="tren"/>
+            <circle cx="-10" cy="175" r="4" class="tren"/><circle cx="3" cy="175" r="4" class="tren"/><circle cx="16" cy="175" r="4" class="tren"/>
+            <circle cx="14" cy="140" r="4" class="humo"/><circle cx="14" cy="140" r="4" class="humo"/>
+          </g>
+        </svg>
+
+        <p class="carga__eyebrow" id="carga-institucion">Museo virtual</p>
+        <span class="carga__sala" id="carga-num"></span>
+        <p class="carga__titulo" id="carga-titulo">Preparando la sala</p>
+        <p class="carga__desc" id="carga-desc"></p>
+        <div class="carga__fila">
+          <div class="carga__barra"><span id="carga-progreso"></span></div>
+          <span class="carga__pct" id="carga-pct" aria-hidden="true">0%</span>
+        </div>
+        <p class="carga__estado" id="carga-estado">Descargando el edificio…</p>
+        <p class="carga__consejo" id="carga-consejo"></p>
+      </div>
+    </div>
+
+    <a-scene renderer="antialias: auto; maxCanvasWidth: 1920; maxCanvasHeight: 1080; powerPreference: high-performance"
+             loading-screen="enabled: false"
+             vr-mode-ui="enabled: false"
+             xr-mode-ui="enabled: false"
+             rendimiento="adaptable: true; fpsMinimo: 52; fpsHolgado: 58"
+             colisiones="tamCelda: 1.5; presupuestoMs: 4; log: false">
+
+      <a-assets timeout="120000">
+        <!-- El modelo del edificio (id="modelo-museo") lo pone este archivo según la sala: ?sala=2 → Museo2.glb -->
+        <script src="assets/js/sala-3d-modelo.js" data-parte="modelo"></script>
+      </a-assets>
+
+      <!-- JUGADOR -->
+      <!-- alturaOjos: altura de la cámara. Tu museo mide ~7 m de alto y la vitrina ~6 m,
+           así que 3.2 da una vista proporcionada. Ajústalo en vivo con RePág / AvPág. -->
+      <a-entity id="player"
+                position="0 3.2 4"
+                caminante="velocidad: 5; correr: 10; radio: 0.7; alturaOjos: 3.2; alturaSuelo: 0">
+        <a-camera position="0 0 0"
+                  wasd-controls-enabled="false"
+                  look-controls="pointerLockEnabled: true; magicWindowTrackingEnabled: false">
+          <a-cursor fuse="false"
+                    raycaster="objects: .interactuable"
+                    position="0 0 -1"
+                    geometry="primitive: ring; radiusInner: 0.01; radiusOuter: 0.015"
+                    material="color: #FFF; shader: flat">
+          </a-cursor>
+        </a-camera>
+      </a-entity>
+
+      <!-- MODELO DEL MUSEO: colisiona TODO (Museo, vitrina y lo que agregues en Blender)
+           excepto objetos cuyo nombre contenga "nocol" o "sincol" -->
+      <a-entity id="museo-modelo"
+                gltf-model="#modelo-museo"
+                position="0 0 0"
+                scale="1 1 1"
+                colisionable="debug: false; excluir: nocol, sincol; alturaMax: 4"
+                optimizar-modelo="caraUnica: false"
+                auto-iluminar="buscar: luz_; color: #ffaa55; intensidad: 2.2; distancia: 13">
+      </a-entity>
+
+      <!-- CONTENEDOR DONDE SE CARGARÁN LOS CUADROS AUTOMÁTICAMENTE -->
+      <a-entity id="elementos-exhibicion"></a-entity>
+
+      <!-- OBJETOS NUEVOS: todo lo que pongas aquí (HTML o JS) colisiona solo -->
+      <a-entity id="objetos-solidos" auto-colision>
+        <!-- Ejemplos:
+        <a-box position="2 0.5 0" width="1" height="1" depth="1" color="#886644"></a-box>
+        <a-entity gltf-model="assets/otra_vitrina.glb" position="-3 0 2"></a-entity>
+        <a-cylinder sin-colision position="0 0.5 -2" radius="0.3"></a-cylinder>
+        -->
+      </a-entity>
+
+      <a-sky color="#111111"></a-sky>
+
+    </a-scene>
+
+    <script src="assets/js/sala-3d-carga.js"></script>
+    <!-- Aviso y preferencias de cookies (solo pregunta si hay herramientas de medición configuradas en cookies.js) -->
+    <script src="assets/js/cookies.js"></script>
+  </body>
+</html>

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="antiguo">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Fluidez: ajusta la calidad al equipo (igual que la sala 3D). Va antes que todo lo demás. -->
+    <script src="assets/js/fluidez.js"></script>
+    <title>Créditos y licencias · Museo Digital de la Memoria Audiovisual · Fundaciones Xilu Xahui y FADIS</title>
+    <meta name="description" content="Créditos del acervo y licencias de las tipografías, programas, música y modelo 3D del Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán.">
+    <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/fuentes.css">
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/lector.css">
+    <link rel="stylesheet" href="assets/css/legal.css">
+    <link rel="stylesheet" href="assets/css/cookies.css">
+    <link rel="stylesheet" href="assets/css/accesibilidad-plus.css">
+    <link rel="stylesheet" href="assets/css/opendyslexic.css">
+    <link rel="stylesheet" href="assets/css/apoyo-institucional.css">
+    <link rel="stylesheet" href="assets/css/valle-arte.css">
+    <!-- Buscadores: «noimageindex» = las fotos del archivo (de uso con permiso) no aparecen en Google Imágenes -->
+    <meta name="robots" content="index, follow, noimageindex">
+    <!-- Rendimiento: esqueletos de carga, carga diferida de imágenes y resguardo de las fotos del archivo -->
+    <script src="assets/js/rendimiento.js" defer></script>
+</head>
+
+<body>
+
+    <a href="#contenido" class="skip-link">Saltar al contenido principal</a>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <filter id="cb-protanopia">
+                <feColorMatrix type="matrix"
+                    values="0.567,0.433,0,0,0  0.558,0.442,0,0,0  0,0.242,0.758,0,0  0,0,0,1,0" />
+            </filter>
+            <filter id="cb-deuteranopia">
+                <feColorMatrix type="matrix" values="0.625,0.375,0,0,0  0.7,0.3,0,0,0  0,0.3,0.7,0,0  0,0,0,1,0" />
+            </filter>
+            <filter id="cb-tritanopia">
+                <feColorMatrix type="matrix"
+                    values="0.95,0.05,0,0,0  0,0.433,0.567,0,0  0,0.475,0.525,0,0  0,0,0,1,0" />
+            </filter>
+            <filter id="cb-achromatopsia">
+                <feColorMatrix type="matrix"
+                    values="0.299,0.587,0.114,0,0  0.299,0.587,0.114,0,0  0.299,0.587,0.114,0,0  0,0,0,1,0" />
+            </filter>
+        </defs>
+    </svg>
+
+    <canvas id="meshCanvas" aria-hidden="true"></canvas>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="index.html" aria-label="Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán, ir al inicio">
+                <span class="brand-mark" aria-hidden="true">
+                    <!-- logotipo de la fundación; si la imagen no está, se muestra la "F" -->
+                    <img src="assets/images/Logo/logo_xilu.png" alt="" class="brand-mark-img"
+                      onerror="this.parentNode.classList.add('sin-logo'); this.remove();">
+          <img src="assets/images/Logo/logo_fadis.png" alt="" class="brand-mark-img brand-mark-par" onerror="this.remove();">
+                    <span class="brand-mark-f">F</span>
+                </span>
+                <span class="brand-text">
+                    <span class="fundacion"><span class="fundacion-largo">Fundación </span>Xilu Xahui y <span class="fundacion-largo">Fundación </span>FADIS presentan</span>
+                    <span class="titulo"><span class="titulo-a">Museo Digital de la Memoria Audiovisual</span> <span class="titulo-b">del Valle de Teotihuacán</span></span>
+                </span>
+            </a>
+
+            <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
+                <a href="index.html">Inicio</a>
+                <a href="index.html#fundacion">Las fundaciones</a>
+                <a href="index.html#territorios">Territorio e Identidad</a>
+                <a href="index.html#fiestas">Fiestas</a>
+                <a href="index.html#archivo">El Archivo (Rescate)</a>
+                <a href="salas.html">Salas</a>
+            </nav>
+
+            <div class="header-actions">
+                <button type="button" class="mode-switch" id="modeSwitch" aria-pressed="false"
+                    aria-label="Cambiar entre modo Antiguo y modo Digital">
+                    <span class="mode-switch-track">
+                        <span class="mode-switch-labels"
+                            aria-hidden="true"><span>Antiguo</span><span>Digital</span></span>
+                        <span class="mode-switch-thumb"></span>
+                    </span>
+                </button>
+                <a href="index.html" class="cta-btn">
+                    <span aria-hidden="true">←</span><span class="long">Volver al inicio</span>
+                </a>
+                <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav"
+                    aria-label="Abrir menú de navegación">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M3 6h18M3 12h18M3 18h18" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="contenido" class="legal">
+
+        <section class="legal-hero">
+            <div class="salas-hero-glow" aria-hidden="true"></div>
+            <div class="wrap">
+                <nav class="breadcrumb" aria-label="Ruta de navegación">
+                    <a href="index.html">Inicio</a> <span aria-hidden="true">/</span> <span aria-current="page">Créditos y licencias</span>
+                </nav>
+                <span class="eyebrow"><span class="dot" aria-hidden="true"></span>Legal</span>
+                <h1>Créditos y licencias</h1>
+                <p class="lede">De dónde viene cada cosa que ves y escuchas en el archivo, y bajo qué condiciones se usa.</p>
+                <p class="legal-proyecto"><em>Preservación de la Memoria Cinematográfica y Audiovisual del Valle de Teotihuacán · Fundación Xilu Xahui y Fundación de Aprendizaje, Desarrollo e Innovación Social, Fundación FADIS A.C.</em></p>
+                <p class="legal-fecha">Última actualización: 27 de noviembre de 2026</p>
+            </div>
+        </section>
+
+        <div class="wrap legal-grid">
+            <nav class="legal-indice" aria-label="Contenido de esta página" data-lector="omitir">
+                <span class="legal-indice-t">En esta página</span>
+                <ol>
+                            <li><a href="#acervo">Fotografías, videos y documentos del acervo</a></li>
+                            <li><a href="#videos">Videos</a></li>
+                            <li><a href="#musica">Música y sonido</a></li>
+                            <li><a href="#modelo">Edificio 3D de las salas</a></li>
+                            <li><a href="#tipografias">Tipografías</a></li>
+                            <li><a href="#programas">Programas de código abierto</a></li>
+                            <li><a href="#marcas">Nombres y logotipos</a></li>
+                            <li><a href="#avisar">¿Falta un crédito o hay un error?</a></li>
+                </ol>
+                <span class="legal-indice-t">Otros documentos</span>
+                <ul>
+                            <li><a href="aviso-privacidad.html">Aviso de privacidad</a></li>
+                            <li><a href="terminos-condiciones.html">Términos y condiciones</a></li>
+                            <li><a href="politica-de-cookies.html">Política de cookies</a></li>
+                </ul>
+            </nav>
+
+            <div class="legal-cuerpo">
+
+                    <section class="legal-sec" id="acervo">
+                        <h2><span class="legal-num" aria-hidden="true">1</span>Fotografías, videos y documentos del acervo</h2>
+                        <p>Las imágenes y los videos de Preservación de la Memoria Cinematográfica y Audiovisual del Valle de Teotihuacán proceden de las personas, familias y colectivos que los aportaron, y se exhiben con su autorización, con fines culturales y educativos, sin fines de lucro. Cuando se conoce, la ficha de cada obra indica su autoría o procedencia.</p>
+                        <p>Todos los derechos sobre este material están reservados a sus titulares. No se permite descargarlo ni reutilizarlo sin autorización (consulta los <a href="terminos-condiciones.html">Términos y condiciones</a>).</p>
+                        <div class="legal-tabla-caja" tabindex="0" role="region" aria-label="Créditos del acervo"><table class="legal-tabla"><thead><tr><th scope="col">Colección o sala</th><th scope="col">Procedencia / autoría</th></tr></thead><tbody><tr><td>Sala 1 · Referentes culturales</td><td>Daniel Humberto Vargas Serna.<br>David Cabral Ávila.<br>Enrique Benjamín Durán Cruz.<br>Héctor Romo Quezada.<br>Iván Enrique Martínez Huerta.<br>Jorge Ramírez Lara.<br>José Cirilo Morales Ramírez.<br>José Ovando Ramírez.<br>Marco Romo Quezada.<br>Néstor Granillo Bojorges.</td></tr><tr><td>Sala 2 · Elementos culturales en peligro de desaparecer</td><td>Grupo «Buscando Nuestras Raíces»; fotografías propiedad de Teodoro Arredondo y de Miguel Ramos, vecinos de Santa Ana.</td></tr><tr><td>Sala 3 · Participación histórica de las mujeres</td><td>Esta sala se construyó a partir de los testimonios, relatos y saberes compartidos por aproximadamente 250 habitantes, cronistas y agrupaciones comunitarias de la región. El reconocimiento nominal a cada una de las personas que hicieron posible esta investigación se encuentra detallado en el apartado de créditos generales de la sala.<br><br>Nota: para esta exposición no se emplearon materiales audiovisuales pertenecientes a acervos particulares.</td></tr></tbody></table></div>
+                        <p>En algunos casos no ha sido posible identificar a la autora o al autor de una fotografía. Si reconoces una imagen y puedes ayudarnos a acreditarla correctamente, o si eres titular de sus derechos, escríbenos a <span data-legal="correo"><a href="mailto:XiluXahui@gmail.com">XiluXahui@gmail.com</a></span>.</p>
+                    </section>
+
+                    <section class="legal-sec" id="videos">
+                        <h2><span class="legal-num" aria-hidden="true">2</span>Videos</h2>
+                        <p>Los videos de las salas se reproducen desde YouTube mediante su reproductor incrustado (primero en modo de privacidad mejorada): el sitio no los copia ni los aloja. Pertenecen a sus respectivos titulares. Si un video es tuyo y quieres que se acredite de otra forma o que se retire, escríbenos desde la sección «¿Falta un crédito o hay un error?».</p>
+                    </section>
+
+                    <section class="legal-sec" id="musica">
+                        <h2><span class="legal-num" aria-hidden="true">3</span>Música y sonido</h2>
+                        <p>Sonido ambiental de la portada y de la página de salas (archivo «fondo.mp3», titulado «ambiente pueblo otoño-estorninos»): <span class="legal-pendiente" data-legal="audioFondo">[AUTORÍA, FUENTE Y LICENCIA DE ESTE AUDIO. Atención: el archivo trae las etiquetas «Efectos / efectes» y parece sacado de una colección de efectos de sonido; confirma que puedes publicarlo o reemplázalo por uno propio o con licencia libre]</span>.</p>
+                        <p>Los efectos de sonido y el ambiente de la sala 3D (pájaros, grillos, viento, pasos) se generan en el propio navegador y no usan grabaciones de terceros.</p>
+                    </section>
+
+                    <section class="legal-sec" id="modelo">
+                        <h2><span class="legal-num" aria-hidden="true">4</span>Edificio 3D de las salas</h2>
+                        <p>Los edificios 3D de las salas se modelaron para este proyecto con Blender (software libre) y se publican en formato glTF/GLB. El mapa 3D del Valle de Teotihuacán se genera con el código propio del sitio.</p>
+                        <p>Texturas y piezas de terceros: <span class="legal-pendiente" data-legal="texturas">[Di si todas las texturas y piezas son propias o dónde se descargaron y con qué licencia (por ejemplo: «Las texturas se generaron para el proyecto»)]</span></p>
+                    </section>
+
+                    <section class="legal-sec" id="tipografias">
+                        <h2><span class="legal-num" aria-hidden="true">5</span>Tipografías</h2>
+                        <p>Las tipografías del sitio son de uso libre, también para proyectos públicos, bajo la licencia abierta de fuentes. No requieren pago ni permiso adicional.</p>
+                        <div class="legal-tabla-caja" tabindex="0" role="region" aria-label="Tipografías"><table class="legal-tabla"><thead><tr><th scope="col">Tipografía</th><th scope="col">Dónde se usa</th><th scope="col">Licencia</th></tr></thead><tbody><tr><td>Fraunces</td><td>Títulos</td><td><a href="https://openfontlicense.org/" target="_blank" rel="noopener noreferrer">SIL Open Font License 1.1</a></td></tr><tr><td>Inter</td><td>Textos</td><td><a href="https://openfontlicense.org/" target="_blank" rel="noopener noreferrer">SIL Open Font License 1.1</a></td></tr><tr><td>OpenDyslexic (Abbie Gonzalez)</td><td>Perfil «Dislexia» y opción «OpenDyslexic» del menú de accesibilidad</td><td><a href="https://openfontlicense.org/" target="_blank" rel="noopener noreferrer">SIL Open Font License 1.1</a></td></tr><tr><td>Atkinson Hyperlegible (Braille Institute)</td><td>Respaldo de la anterior</td><td><a href="https://openfontlicense.org/" target="_blank" rel="noopener noreferrer">SIL Open Font License 1.1</a></td></tr></tbody></table></div>
+                        <p>Todas las tipografías están alojadas en el propio sitio (no se descargan de Google Fonts) y cada una trae su archivo de licencia: <a href="assets/fonts/OFL-Fraunces.txt">Fraunces</a>, <a href="assets/fonts/OFL-Inter.txt">Inter</a>, <a href="assets/fonts/OFL-Atkinson.txt">Atkinson Hyperlegible</a> y <a href="assets/fonts/opendyslexic/OFL.txt">OpenDyslexic</a>.</p>
+                    </section>
+
+                    <section class="legal-sec" id="programas">
+                        <h2><span class="legal-num" aria-hidden="true">6</span>Programas de código abierto y datos externos</h2>
+                        <div class="legal-tabla-caja" tabindex="0" role="region" aria-label="Programas y datos de terceros"><table class="legal-tabla"><thead><tr><th scope="col">Programa o dato</th><th scope="col">Para qué se usa</th><th scope="col">Licencia</th></tr></thead><tbody><tr><td><a href="https://aframe.io/" target="_blank" rel="noopener noreferrer">A-Frame 1.5</a></td><td>Motor de las salas 3D</td><td><a href="https://opensource.org/license/mit" target="_blank" rel="noopener noreferrer">Licencia MIT</a></td></tr><tr><td><a href="https://threejs.org/" target="_blank" rel="noopener noreferrer">three.js</a></td><td>Gráficos 3D (incluido en A-Frame)</td><td><a href="https://opensource.org/license/mit" target="_blank" rel="noopener noreferrer">Licencia MIT</a></td></tr><tr><td>QRCode for JavaScript (Kazuhiko Arase)</td><td>Generador de códigos QR de los carteles</td><td><a href="https://opensource.org/license/mit" target="_blank" rel="noopener noreferrer">Licencia MIT</a></td></tr><tr><td><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Datos meteorológicos de Open-Meteo.com</a></td><td>Clima de la sala 3D</td><td><a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></td></tr></tbody></table></div>
+                        <p>El resto del código del sitio fue desarrollado para la Fundación Xilu Xahui y la Fundación de Aprendizaje, Desarrollo e Innovación Social, Fundación FADIS A.C.</p>
+                    </section>
+
+                    <section class="legal-sec" id="marcas">
+                        <h2><span class="legal-num" aria-hidden="true">7</span>Nombres y logotipos</h2>
+                        <p>Los nombres y logotipos de la Fundación Xilu Xahui y de la Fundación de Aprendizaje, Desarrollo e Innovación Social, Fundación FADIS A.C. pertenecen a cada fundación. «FOCINE» es el nombre del programa Fomento al Cine Mexicano y, junto con los logotipos institucionales que aparezcan en el sitio, pertenece a sus titulares; se usa conforme a las reglas del programa. Google, YouTube, Google Drive, Facebook, Instagram, WhatsApp, Meta, A-Frame, Open-Meteo y «QR Code» (marca registrada de DENSO WAVE INCORPORATED) son marcas de sus respectivos titulares y se mencionan solo para informar de los servicios y programas que usa el sitio.</p>
+                        <!-- Apoyo institucional (estilo en assets/css/apoyo-institucional.css) -->
+                        <div class="apoyo apoyo--texto" role="group" aria-label="Agradecimiento">
+                          <div class="apoyo__texto">
+                            <p class="apoyo__leyenda">Proyecto realizado con el apoyo del <strong>Instituto Mexicano de Cinematografía (Imcine)</strong>, a través del <strong>Programa de Fomento al Cine Mexicano (Focine)</strong>.</p>
+                          </div>
+                          <span class="apoyo__placa"><img src="assets/images/Logo/logos-cultura-imcine-focine.png" width="497" height="107" loading="lazy" decoding="async"
+                              alt="Secretaría de Cultura, Instituto Mexicano de Cinematografía (IMCINE) y Programa de Fomento al Cine Mexicano (FOCINE)"></span>
+                        </div>
+                    </section>
+
+                    <section class="legal-sec" id="avisar">
+                        <h2><span class="legal-num" aria-hidden="true">8</span>¿Falta un crédito o hay un error?</h2>
+                        <p>Si falta tu nombre, el de tu familia o el de una institución, o si una imagen no debería estar aquí, escríbenos a <span data-legal="correo"><a href="mailto:XiluXahui@gmail.com">XiluXahui@gmail.com</a></span>. Lo corregiremos lo antes posible.</p>
+                    </section>
+
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <span class="titulo"><span class="titulo-a">Museo Digital de la Memoria Audiovisual</span> <span class="titulo-b">del Valle de Teotihuacán</span></span>
+                    <!-- quiénes presentan el museo: primero Xilu Xahui y luego FADIS (igual que en el inicio) -->
+                    <div class="pie-presentan">
+                        <span class="pie-presentan__eti">Presentan</span>
+                        <span class="pie-presentan__logos">
+                            <img src="assets/images/Logo/logo_xilu.png" alt="Fundación Xilu Xahui" width="56" height="56" loading="lazy" decoding="async" onerror="this.remove()">
+                            <img src="assets/images/Logo/logo_fadis.png" alt="Fundación FADIS" width="56" height="56" loading="lazy" decoding="async" onerror="this.remove()">
+                        </span>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>Explorar</h4>
+                    <ul>
+                        <li><a href="index.html">Inicio</a></li>
+                        <li><a href="index.html#fundacion">Las fundaciones</a></li>
+                        <li><a href="index.html#territorios">Territorio e identidad</a></li>
+                        <li><a href="index.html#fiestas">Fiestas y ferias</a></li>
+                        <li><a href="index.html#archivo">El archivo</a></li>
+                        <li><a href="salas.html">Salas interactivas</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Institucional</h4>
+                    <ul>
+                        <li><a href="index.html#fundacion">Fundaciones Xilu Xahui y FADIS</a></li>
+                        <li><a href="index.html#archivo">Sobre el museo</a></li>
+                        <li><a href="aviso-privacidad.html">Aviso de privacidad</a></li>
+                        <li><a href="terminos-condiciones.html">Términos y condiciones</a></li>
+                        <li><a href="politica-de-cookies.html">Política de cookies</a></li>
+                        <li><a href="creditos.html">Créditos y licencias</a></li>
+                        <li><button type="button" class="footer-cookies" data-cookies-abrir>Preferencias de cookies</button></li>
+                    </ul>
+                </div>
+            </div>
+            <!-- Apoyo institucional (estilo en assets/css/apoyo-institucional.css) -->
+            <div class="apoyo" role="group" aria-label="Agradecimiento">
+              <div class="apoyo__texto">
+                <p class="apoyo__leyenda">Proyecto realizado con el apoyo del <strong>Instituto Mexicano de Cinematografía (Imcine)</strong>, a través del <strong>Programa de Fomento al Cine Mexicano (Focine)</strong>.</p>
+              </div>
+              <span class="apoyo__placa"><img src="assets/images/Logo/logos-cultura-imcine-focine.png" width="497" height="107" loading="lazy" decoding="async"
+                  alt="Secretaría de Cultura, Instituto Mexicano de Cinematografía (IMCINE) y Programa de Fomento al Cine Mexicano (FOCINE)"></span>
+            </div>
+
+            <div class="footer-bottom">
+                <span>© 2026 Fundación Xilu Xahui y Fundación FADIS · Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán.</span>
+                <span>Sitio con enfoque de accesibilidad — panel de ajustes disponible en todo momento.</span>
+            </div>
+        </div>
+    </footer>
+
+    <button class="a11y-launcher" id="a11yLauncher" aria-haspopup="true" aria-expanded="false" aria-controls="a11yPanel"
+        aria-label="Abrir herramientas de accesibilidad">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="12" cy="5" r="2.1" fill="#D4A017" />
+            <path
+                d="M12 8.2c-3.2 0-5.8.9-5.8 2v1.1c0 .5.4.9.9.9h2.2l.6 8.3c.05.6.55 1 1.1 1s1.05-.4 1.1-1l.4-5.6h.6l.4 5.6c.05.6.55 1 1.1 1s1.05-.4 1.1-1l.6-8.3h2.2c.5 0 .9-.4.9-.9V10.2c0-1.1-2.6-2-5.8-2Z"
+                fill="#BDBDBD" />
+        </svg>
+    </button>
+
+    <div class="a11y-panel" id="a11yPanel" role="dialog" aria-modal="true" aria-label="Menú de accesibilidad">
+
+        <div class="a11y-header">
+            <h2>Menú de accesibilidad</h2>
+            <button class="a11y-close" id="a11yClose" aria-label="Cerrar menú de accesibilidad">&times;</button>
+        </div>
+
+        <div class="a11y-body">
+
+            <div class="a11y-status" id="a11yStatus">
+                <span class="a11y-status-dot" aria-hidden="true"></span>
+                <span id="a11yStatusText">Ningún perfil activado</span>
+            </div>
+
+            <div class="a11y-section-label">Perfiles rápidos</div>
+            <div class="a11y-profiles" role="group" aria-label="Perfiles rápidos de accesibilidad">
+                <button type="button" class="profile-chip" id="profileMotora" data-profile="motora">
+                    <span class="profile-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="4.5" r="2" fill="currentColor" />
+                            <path
+                                d="M12 8c-2.6 0-5 .7-5 1.7v1c0 .4.3.7.7.7h1.9l.5 7.3c0 .5.5.9 1 .9s.9-.4.9-.9l.3-5h.4l.3 5c0 .5.5.9 1 .9s.9-.4.9-.9l.5-7.3H16c.4 0 .7-.3.7-.7v-1C16.7 8.7 14.6 8 12 8Z"
+                                fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="profile-label">Discapacidad motora</span>
+                    <span class="profile-check" aria-hidden="true">&check;</span>
+                </button>
+
+                <button type="button" class="profile-chip" id="profileCeguera" data-profile="ceguera">
+                    <span class="profile-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M3 12c1.8-3.6 5.2-6 9-6s7.2 2.4 9 6c-1.8 3.6-5.2 6-9 6s-7.2-2.4-9-6Z"
+                                stroke="currentColor" stroke-width="1.6" />
+                            <circle cx="12" cy="12" r="2.4" fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="profile-label">Ceguera</span>
+                    <span class="profile-check" aria-hidden="true">&check;</span>
+                </button>
+
+                <button type="button" class="profile-chip" id="profileDaltonismo" data-profile="daltonismo">
+                    <span class="profile-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 3c3 4 6 7.2 6 10.5A6 6 0 0 1 6 13.5C6 10.2 9 7 12 3Z" stroke="currentColor"
+                                stroke-width="1.6" />
+                        </svg>
+                    </span>
+                    <span class="profile-label">Daltonismo</span>
+                    <span class="profile-check" aria-hidden="true">&check;</span>
+                </button>
+
+                <button type="button" class="profile-chip" id="profileDislexia" data-profile="dislexia">
+                    <span class="profile-icon" aria-hidden="true">Df</span>
+                    <span class="profile-label">Dislexia</span>
+                    <span class="profile-check" aria-hidden="true">&check;</span>
+                </button>
+            </div>
+
+            <hr class="a11y-divider">
+
+            <div class="a11y-section-label">Ajustes individuales</div>
+
+            <div class="a11y-grid">
+
+                <button type="button" class="a11y-card" id="cardAudio" data-toggle="audio" aria-pressed="false">
+                    <span class="card-badge" aria-hidden="true">i</span>
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M4 10v4h3l4 4V6l-4 4H4Z" fill="currentColor" />
+                            <path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="1.6"
+                                stroke-linecap="round" />
+                            <path d="M18 6.5a8.5 8.5 0 0 1 0 11" stroke="currentColor" stroke-width="1.6"
+                                stroke-linecap="round" opacity=".6" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Lector de pantalla</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardContrasteAlto" data-contrast-option="alto"
+                    aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                            <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Contraste +</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardContrasteOscuro" data-contrast-option="oscuro"
+                    aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Modo oscuro</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardSaturacion" data-toggle="saturacion"
+                    aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 3c2.8 3.8 5.5 6.9 5.5 10a5.5 5.5 0 1 1-11 0C6.5 9.9 9.2 6.8 12 3Z"
+                                stroke="currentColor" stroke-width="1.6" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Saturación</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardTipografia" data-expand="tipografia"
+                    aria-expanded="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">T T</span>
+                    <span class="card-label">Tipografía</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardZoom" data-toggle="zoom" aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">A+</span>
+                    <span class="card-label">Texto más grande</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardEspaciado" data-toggle="espaciado" aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M4 12h16M4 12l3-3M4 12l3 3M20 12l-3-3M20 12l-3 3" stroke="currentColor"
+                                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Espaciado de texto</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardCursor" data-expand="cursor" aria-expanded="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M5 3l14 8.5-6.2.9L16 19l-2.6 1.1-3.2-6.6L5 17V3Z" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Cursor</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardResaltado" data-toggle="resaltado" aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <rect x="4" y="14" width="16" height="6" rx="1" fill="currentColor" opacity=".35" />
+                            <path d="M8 14l6-9 3 2-6 9-4 1 1-3Z" fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Resaltado de texto</span>
+                </button>
+
+            </div>
+
+            <div class="a11y-subpanel" id="subpanelDaltonismo" data-subpanel="daltonismo" hidden>
+                <span class="a11y-subpanel-label">Tipo de daltonismo</span>
+                <div class="a11y-chip-row" role="group" aria-label="Tipo de ajuste de color">
+                    <button type="button" class="a11y-chip" data-color-blind="none">Estándar</button>
+                    <button type="button" class="a11y-chip" data-color-blind="protanopia">Protanopia</button>
+                    <button type="button" class="a11y-chip" data-color-blind="deuteranopia">Deuteranopia</button>
+                    <button type="button" class="a11y-chip" data-color-blind="tritanopia">Tritanopia</button>
+                    <button type="button" class="a11y-chip" data-color-blind="achromatopsia">Monocromía</button>
+                </div>
+            </div>
+
+            <div class="a11y-subpanel" id="subpanelTipografia" data-subpanel="tipografia" hidden>
+                <span class="a11y-subpanel-label">Familia tipográfica</span>
+                <div class="a11y-chip-row" role="group" aria-label="Familia tipográfica">
+                    <button type="button" class="a11y-chip" data-font="default">Estándar</button>
+                    <button type="button" class="a11y-chip" data-font="opendyslexic">OpenDyslexic</button>
+                    <button type="button" class="a11y-chip" data-font="sans">Sans-serif</button>
+                    <button type="button" class="a11y-chip" data-font="serif">Serif clásica</button>
+                </div>
+            </div>
+
+            <div class="a11y-subpanel" id="subpanelCursor" data-subpanel="cursor" hidden>
+                <span class="a11y-subpanel-label">Tamaño de la flecha</span>
+                <div class="a11y-chip-row" role="group" aria-label="Tamaño del cursor">
+                    <button type="button" class="a11y-chip" data-cursor="normal">Normal</button>
+                    <button type="button" class="a11y-chip" data-cursor="grande">Grande</button>
+                    <button type="button" class="a11y-chip" data-cursor="extragrande">Extragrande</button>
+                </div>
+            </div>
+
+            <button type="button" class="a11y-reset" id="a11yReset">Restablecer todos los ajustes</button>
+
+        </div>
+    </div>
+    <script src="assets/js/datos-legales.js"></script>
+    <script src="assets/js/legal.js"></script>
+    <script src="assets/js/lector.js"></script>
+    <script src="assets/js/cookies.js"></script>
+    <!-- horizonte del valle con el tren, luz de época y noche de cine (compartido con el inicio y las salas) -->
+    <script src="assets/js/valle-arte.js"></script>
+    <script src="assets/js/celebraciones.js"></script>
+
+</body>
+
+</html>

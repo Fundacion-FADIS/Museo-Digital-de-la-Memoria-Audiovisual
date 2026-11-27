@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="antiguo">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Fluidez: ajusta la calidad al equipo (igual que la sala 3D). Va antes que todo lo demás. -->
+    <script src="assets/js/fluidez.js"></script>
+    <!-- Sonido: un solo motor con canales, primer plano y tope de voces (antes de los scripts que suenan) -->
+    <script src="assets/js/audio.js"></script>
+    <title>Salas · Museo Digital de la Memoria Audiovisual · Fundaciones Xilu Xahui y FADIS</title>
+    <link rel="canonical" href="https://TU-USUARIO.github.io/Museo_p/salas.html">
+    <meta name="keywords" content="museo digital, museo virtual, Valle de Teotihuacán, Tecámac, Temascalapa, memoria audiovisual, fotografías antiguas, historia de Tecámac, Santa Ana Tlachiahualpa, Danza del Torito Pinto, Día de Muertos, mujeres de Tecámac, patrimonio cultural, archivo comunitario, Fundación Xilu Xahui, Fundación FADIS, Imcine, Focine, museo accesible">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_MX">
+    <meta property="og:url" content="https://TU-USUARIO.github.io/Museo_p/salas.html">
+    <meta property="og:title" content="Salas · Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán">
+    <meta property="og:description" content="Recorre en 3D las salas del museo: fotografías, videos y testimonios de las familias del Valle de Teotihuacán (1905–1990).">
+    <meta property="og:image" content="https://TU-USUARIO.github.io/Museo_p/assets/images/compartir.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="description"
+        content="Explora las salas temáticas del Museo Digital de la Memoria Audiovisual: memoria histórica del Valle de Teotihuacán entre 1905 y 1990.">
+    <meta name="theme-color" content="#ece0c4">
+    <link rel="icon" href="assets/images/icono.svg" type="image/svg+xml">
+    <link rel="icon" href="assets/images/icono-192.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="assets/images/icono-180.png">
+    <!-- Letras guardadas en el sitio (las mismas del index): cargan más rápido y funcionan sin internet -->
+    <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/fuentes.css">
+    <link rel="stylesheet" href="assets/css/main.css">
+    <!-- NUEVO: mejoras de la página de salas (usa tus mismas variables de color) -->
+    <!-- Vista rápida en movimiento: carrusel por personaje -->
+    <link rel="stylesheet" href="assets/css/vista-rapida.css">
+    <!-- Lector en voz alta -->
+    <link rel="stylesheet" href="assets/css/lector.css">
+    <!-- NUEVO: diseño y animaciones como en el index, y los modos de fechas especiales -->
+    <link rel="stylesheet" href="assets/css/salas-pro.css">
+    <link rel="stylesheet" href="assets/css/valle-arte.css">
+    <!-- Hace que todos los modos de accesibilidad se apliquen a todo el sitio (va al final) -->
+    <link rel="stylesheet" href="assets/css/cookies.css">
+    <link rel="stylesheet" href="assets/css/accesibilidad-plus.css">
+    <!-- Tipografía OpenDyslexic para el perfil de dislexia (va después de accesibilidad-plus.css) -->
+    <link rel="stylesheet" href="assets/css/opendyslexic.css">
+    <link rel="stylesheet" href="assets/css/apoyo-institucional.css">
+    <!-- Mejoras de noviembre 2026 (va al final para ganar a lo anterior) -->
+    <link rel="stylesheet" href="assets/css/salas-mejoras.css">
+    <!-- Buscadores: «noimageindex» = las fotos del archivo (de uso con permiso) no aparecen en Google Imágenes -->
+    <meta name="robots" content="index, follow, noimageindex">
+    <!-- Rendimiento: esqueletos de carga, carga diferida de imágenes y resguardo de las fotos del archivo -->
+    <script src="assets/js/rendimiento.js" defer></script>
+</head>
+
+<body>
+
+    <a href="#salas-top" class="skip-link">Saltar al contenido principal</a>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <filter id="cb-protanopia">
+                <feColorMatrix type="matrix"
+                    values="0.567,0.433,0,0,0  0.558,0.442,0,0,0  0,0.242,0.758,0,0  0,0,0,1,0" />
+            </filter>
+            <filter id="cb-deuteranopia">
+                <feColorMatrix type="matrix" values="0.625,0.375,0,0,0  0.7,0.3,0,0,0  0,0.3,0.7,0,0  0,0,0,1,0" />
+            </filter>
+            <filter id="cb-tritanopia">
+                <feColorMatrix type="matrix"
+                    values="0.95,0.05,0,0,0  0,0.433,0.567,0,0  0,0.475,0.525,0,0  0,0,0,1,0" />
+            </filter>
+            <filter id="cb-achromatopsia">
+                <feColorMatrix type="matrix"
+                    values="0.299,0.587,0.114,0,0  0.299,0.587,0.114,0,0  0.299,0.587,0.114,0,0  0,0,0,1,0" />
+            </filter>
+        </defs>
+    </svg>
+
+    <canvas id="meshCanvas" aria-hidden="true"></canvas>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="index.html" aria-label="Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán, ir al inicio">
+                <span class="brand-mark" aria-hidden="true">
+                    <!-- logotipo de la fundación; si la imagen no está, se muestra la "F" -->
+                    <img src="assets/images/Logo/logo_xilu.png" alt="" class="brand-mark-img"
+                      onerror="this.parentNode.classList.add('sin-logo'); this.remove();">
+          <img src="assets/images/Logo/logo_fadis.png" alt="" class="brand-mark-img brand-mark-par" onerror="this.remove();">
+                    <span class="brand-mark-f">F</span>
+                </span>
+                <span class="brand-text">
+                    <span class="fundacion"><span class="fundacion-largo">Fundación </span>Xilu Xahui y <span class="fundacion-largo">Fundación </span>FADIS presentan</span>
+                    <span class="titulo"><span class="titulo-a">Museo Digital de la Memoria Audiovisual</span> <span class="titulo-b">del Valle de Teotihuacán</span></span>
+                </span>
+            </a>
+
+            <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
+                <a href="index.html">Inicio</a>
+                <a href="index.html#fundacion">Las fundaciones</a>
+                <a href="index.html#territorios">Territorio e Identidad</a>
+                <a href="index.html#fiestas">Fiestas</a>
+                <a href="index.html#archivo">El Archivo (Rescate)</a>
+                <a href="salas.html" class="current" aria-current="page">Salas</a>
+            </nav>
+
+            <div class="header-actions">
+                <button type="button" class="mode-switch" id="modeSwitch" aria-pressed="false"
+                    aria-label="Cambiar entre modo Antiguo y modo Digital">
+                    <span class="mode-switch-track">
+                        <span class="mode-switch-labels"
+                            aria-hidden="true"><span>Antiguo</span><span>Digital</span></span>
+                        <span class="mode-switch-thumb"></span>
+                    </span>
+                </button>
+                <!-- Antes decía «Volver al inicio» (repetía el enlace «Inicio» del menú).
+                     Ahora lleva a la sala 3D; salas-mejoras.js cambia la sala si ya empezaste otra. -->
+                <a href="sala-3d.html?sala=1" class="cta-btn cta-sala3d" id="ctaSala3d">
+                    <svg class="cta-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span class="long">Entrar a la sala 3D</span>
+                </a>
+                <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav"
+                    aria-label="Abrir menú de navegación">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M3 6h18M3 12h18M3 18h18" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="salas-top">
+
+        <section class="salas-hero sp-taquilla">
+            <div class="salas-hero-glow" aria-hidden="true"></div>
+            <div class="wrap salas-hero-grid">
+                <div>
+                    <!-- el título queda solo para lectores de pantalla (noviembre 2026) -->
+                    <h1 class="visually-hidden">Salas del museo</h1>
+
+                    <div class="search-bar" role="search">
+                        <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            aria-hidden="true">
+                            <circle cx="11" cy="11" r="6.5" />
+                            <path d="M20 20l-4.3-4.3" />
+                        </svg>
+                        <input type="search" id="searchSalas" placeholder="Busca una sala, obra o año (ej. serenata)"
+                            aria-label="Buscar salas, obras o años" autocomplete="off">
+                        <button type="button" class="clear-search-btn" id="clearSearch"
+                            aria-label="Limpiar búsqueda">&times;</button>
+                    </div>
+
+                    <!-- herramientas: guardadas, exportar, ambiente sonoro y tipo de vista (noviembre 2026) -->
+                    <div class="toolbar-block sp-herramientas" role="group" aria-label="Herramientas">
+                        <button type="button" class="favs-toggle-btn" id="favsToggleBtn" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8-4.3-4.1 5.9-.9z" /></svg>
+                            Mis guardadas <span id="favCount">0</span>
+                        </button>
+                        <button type="button" class="audio-btn" id="audioAmbientBtn" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10v4h3l4 4V6l-4 4H4Z" fill="currentColor" stroke="none" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6.5a8.5 8.5 0 0 1 0 11" stroke-linecap="round" /></svg>
+                            <span id="audioLabel">Ambiente sonoro</span>
+                        </button>
+                        <div class="view-toggle" role="group" aria-label="Tipo de vista">
+                            <button type="button" class="view-btn active" id="gridViewBtn" aria-pressed="true" aria-label="Vista de cuadrícula">
+                                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></svg>
+                            </button>
+                            <button type="button" class="view-btn" id="listViewBtn" aria-pressed="false" aria-label="Vista de lista">
+                                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="5" width="16" height="3" rx="1.5" /><rect x="4" y="10.5" width="16" height="3" rx="1.5" /><rect x="4" y="16" width="16" height="3" rx="1.5" /></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <dl class="salas-stats" aria-label="Resumen del museo">
+                    <div><dt id="statSalas">–</dt><dd id="statSalasDe">salas abiertas</dd></div>
+                </dl>
+            </div>
+        </section>
+        <section class="salas-listing" aria-label="Listado de salas">
+            <div class="wrap">
+                <div class="salas-metrics-row">
+                    <p class="salas-metrics" id="salasMetrics" aria-live="polite"></p>
+                    <button type="button" class="reset-filters" id="resetFilters" hidden>Quitar filtros</button>
+                </div>
+                <div class="salas-grid" id="salas-container"></div>
+                <div class="no-results" id="noResults" style="display:none;">
+                    <p><strong>No encontramos salas con esa búsqueda.</strong></p>
+                    <p>Prueba con otra palabra, como un pueblo, un año o el nombre de una obra, o quita algún filtro.</p>
+                </div>
+            </div>
+        </section>
+
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <span class="titulo"><span class="titulo-a">Museo Digital de la Memoria Audiovisual</span> <span class="titulo-b">del Valle de Teotihuacán</span></span>
+                    <!-- quiénes presentan el museo: primero Xilu Xahui y luego FADIS (igual que en el inicio) -->
+                    <div class="pie-presentan">
+                        <span class="pie-presentan__eti">Presentan</span>
+                        <span class="pie-presentan__logos">
+                            <img src="assets/images/Logo/logo_xilu.png" alt="Fundación Xilu Xahui" width="56" height="56" loading="lazy" decoding="async" onerror="this.remove()">
+                            <img src="assets/images/Logo/logo_fadis.png" alt="Fundación FADIS" width="56" height="56" loading="lazy" decoding="async" onerror="this.remove()">
+                        </span>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>Explorar</h4>
+                    <ul>
+                        <li><a href="index.html">Inicio</a></li>
+                        <li><a href="index.html#fundacion">Las fundaciones</a></li>
+                        <li><a href="index.html#territorios">Territorio e identidad</a></li>
+                        <li><a href="index.html#fiestas">Fiestas y ferias</a></li>
+                        <li><a href="index.html#archivo">El archivo</a></li>
+                        <li><a href="salas.html" aria-current="page">Salas interactivas</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Institucional</h4>
+                    <ul>
+                        <li><a href="index.html#fundacion">Fundaciones Xilu Xahui y FADIS</a></li>
+                        <li><a href="index.html#archivo">Sobre el museo</a></li>
+                        <li><a href="aviso-privacidad.html">Aviso de privacidad</a></li>
+                        <li><a href="terminos-condiciones.html">Términos y condiciones</a></li>
+                        <li><a href="politica-de-cookies.html">Política de cookies</a></li>
+                        <li><a href="creditos.html">Créditos y licencias</a></li>
+                        <li><button type="button" class="footer-cookies" data-cookies-abrir>Preferencias de cookies</button></li>
+                    </ul>
+                </div>
+            </div>
+            <!-- Apoyo institucional (estilo en assets/css/apoyo-institucional.css) -->
+            <div class="apoyo" role="group" aria-label="Agradecimiento">
+              <div class="apoyo__texto">
+                <p class="apoyo__leyenda">Proyecto realizado con el apoyo del <strong>Instituto Mexicano de Cinematografía (Imcine)</strong>, a través del <strong>Programa de Fomento al Cine Mexicano (Focine)</strong>.</p>
+              </div>
+              <span class="apoyo__placa"><img src="assets/images/Logo/logos-cultura-imcine-focine.png" width="497" height="107" loading="lazy" decoding="async"
+                  alt="Secretaría de Cultura, Instituto Mexicano de Cinematografía (IMCINE) y Programa de Fomento al Cine Mexicano (FOCINE)"></span>
+            </div>
+
+            <div class="footer-bottom">
+                <span>© 2026 Fundación Xilu Xahui y Fundación FADIS · Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán.</span>
+                <span>Sitio con enfoque de accesibilidad — panel de ajustes disponible en todo momento.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ============================================================
+     MODAL DE VISTA RÁPIDA
+     ============================================================ -->
+    <div class="modal-overlay" id="previewModal" aria-hidden="true">
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDesc">
+            <button type="button" class="modal-close" id="closeModal" aria-label="Cerrar vista rápida">&times;</button>
+            <!-- Vista del museo de la sala (misma imagen que la tarjeta) -->
+            <div class="modal-cover" id="modalCover" hidden></div>
+            <span class="modal-badge" id="modalBadge"></span>
+            <h3 id="modalTitle"></h3>
+            <p id="modalDesc"></p>
+            <div class="modal-gallery" id="modalGallery"></div>
+            <a href="#" class="cta-btn" id="modalVisitBtn">Explorar sala <span aria-hidden="true">→</span></a>
+        </div>
+    </div>
+
+    <!-- Audio ambiental -->
+    <audio id="ambientAudio" loop preload="none">
+        <source src="assets/audio/fondo/fondo.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- ============================================================
+     BOTÓN Y PANEL DE ACCESIBILIDAD (lo controla app.js)
+     ============================================================ -->
+    <button class="a11y-launcher" id="a11yLauncher" aria-haspopup="true" aria-expanded="false" aria-controls="a11yPanel"
+        aria-label="Abrir herramientas de accesibilidad">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="12" cy="5" r="2.1" fill="#D4A017" />
+            <path
+                d="M12 8.2c-3.2 0-5.8.9-5.8 2v1.1c0 .5.4.9.9.9h2.2l.6 8.3c.05.6.55 1 1.1 1s1.05-.4 1.1-1l.4-5.6h.6l.4 5.6c.05.6.55 1 1.1 1s1.05-.4 1.1-1l.6-8.3h2.2c.5 0 .9-.4.9-.9V10.2c0-1.1-2.6-2-5.8-2Z"
+                fill="#BDBDBD" />
+        </svg>
+    </button>
+
+    <div class="a11y-panel" id="a11yPanel" role="dialog" aria-modal="true" aria-label="Menú de accesibilidad">
+
+        <div class="a11y-header">
+            <h2>Menú de accesibilidad</h2>
+            <button class="a11y-close" id="a11yClose" aria-label="Cerrar menú de accesibilidad">&times;</button>
+        </div>
+
+        <div class="a11y-body">
+
+            <div class="a11y-status" id="a11yStatus">
+                <span class="a11y-status-dot" aria-hidden="true"></span>
+                <span id="a11yStatusText">Ningún perfil activado</span>
+            </div>
+
+            <div class="a11y-section-label">Perfiles rápidos</div>
+            <div class="a11y-profiles" role="group" aria-label="Perfiles rápidos de accesibilidad">
+                <button type="button" class="profile-chip" id="profileMotora" data-profile="motora">
+                    <span class="profile-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="4.5" r="2" fill="currentColor" />
+                            <path
+                                d="M12 8c-2.6 0-5 .7-5 1.7v1c0 .4.3.7.7.7h1.9l.5 7.3c0 .5.5.9 1 .9s.9-.4.9-.9l.3-5h.4l.3 5c0 .5.5.9 1 .9s.9-.4.9-.9l.5-7.3H16c.4 0 .7-.3.7-.7v-1C16.7 8.7 14.6 8 12 8Z"
+                                fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="profile-label">Discapacidad motora</span>
+                    <span class="profile-check" aria-hidden="true">&check;</span>
+                </button>
+
+                <button type="button" class="profile-chip" id="profileCeguera" data-profile="ceguera">
+                    <span class="profile-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M3 12c1.8-3.6 5.2-6 9-6s7.2 2.4 9 6c-1.8 3.6-5.2 6-9 6s-7.2-2.4-9-6Z"
+                                stroke="currentColor" stroke-width="1.6" />
+                            <circle cx="12" cy="12" r="2.4" fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="profile-label">Ceguera</span>
+                    <span class="profile-check" aria-hidden="true">&check;</span>
+                </button>
+
+                <button type="button" class="profile-chip" id="profileDaltonismo" data-profile="daltonismo">
+                    <span class="profile-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 3c3 4 6 7.2 6 10.5A6 6 0 0 1 6 13.5C6 10.2 9 7 12 3Z" stroke="currentColor"
+                                stroke-width="1.6" />
+                        </svg>
+                    </span>
+                    <span class="profile-label">Daltonismo</span>
+                    <span class="profile-check" aria-hidden="true">&check;</span>
+                </button>
+
+                <button type="button" class="profile-chip" id="profileDislexia" data-profile="dislexia">
+                    <span class="profile-icon" aria-hidden="true">Df</span>
+                    <span class="profile-label">Dislexia</span>
+                    <span class="profile-check" aria-hidden="true">&check;</span>
+                </button>
+            </div>
+
+            <hr class="a11y-divider">
+
+            <div class="a11y-section-label">Ajustes individuales</div>
+
+            <div class="a11y-grid">
+
+                <button type="button" class="a11y-card" id="cardAudio" data-toggle="audio" aria-pressed="false">
+                    <span class="card-badge" aria-hidden="true">i</span>
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M4 10v4h3l4 4V6l-4 4H4Z" fill="currentColor" />
+                            <path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="1.6"
+                                stroke-linecap="round" />
+                            <path d="M18 6.5a8.5 8.5 0 0 1 0 11" stroke="currentColor" stroke-width="1.6"
+                                stroke-linecap="round" opacity=".6" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Lector de pantalla</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardContrasteAlto" data-contrast-option="alto"
+                    aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                            <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Contraste +</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardContrasteOscuro" data-contrast-option="oscuro"
+                    aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Modo oscuro</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardSaturacion" data-toggle="saturacion"
+                    aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 3c2.8 3.8 5.5 6.9 5.5 10a5.5 5.5 0 1 1-11 0C6.5 9.9 9.2 6.8 12 3Z"
+                                stroke="currentColor" stroke-width="1.6" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Saturación</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardTipografia" data-expand="tipografia"
+                    aria-expanded="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">T T</span>
+                    <span class="card-label">Tipografía</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardZoom" data-toggle="zoom" aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">A+</span>
+                    <span class="card-label">Texto más grande</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardEspaciado" data-toggle="espaciado" aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M4 12h16M4 12l3-3M4 12l3 3M20 12l-3-3M20 12l-3 3" stroke="currentColor"
+                                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Espaciado de texto</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardCursor" data-expand="cursor" aria-expanded="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M5 3l14 8.5-6.2.9L16 19l-2.6 1.1-3.2-6.6L5 17V3Z" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Cursor</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardResaltado" data-toggle="resaltado" aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <rect x="4" y="14" width="16" height="6" rx="1" fill="currentColor" opacity=".35" />
+                            <path d="M8 14l6-9 3 2-6 9-4 1 1-3Z" fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Resaltado de texto</span>
+                </button>
+
+            </div>
+
+            <div class="a11y-subpanel" id="subpanelDaltonismo" data-subpanel="daltonismo" hidden>
+                <span class="a11y-subpanel-label">Tipo de daltonismo</span>
+                <div class="a11y-chip-row" role="group" aria-label="Tipo de ajuste de color">
+                    <button type="button" class="a11y-chip" data-color-blind="none">Estándar</button>
+                    <button type="button" class="a11y-chip" data-color-blind="protanopia">Protanopia</button>
+                    <button type="button" class="a11y-chip" data-color-blind="deuteranopia">Deuteranopia</button>
+                    <button type="button" class="a11y-chip" data-color-blind="tritanopia">Tritanopia</button>
+                    <button type="button" class="a11y-chip" data-color-blind="achromatopsia">Monocromía</button>
+                </div>
+            </div>
+
+            <div class="a11y-subpanel" id="subpanelTipografia" data-subpanel="tipografia" hidden>
+                <span class="a11y-subpanel-label">Familia tipográfica</span>
+                <div class="a11y-chip-row" role="group" aria-label="Familia tipográfica">
+                    <button type="button" class="a11y-chip" data-font="default">Estándar</button>
+                    <button type="button" class="a11y-chip" data-font="opendyslexic">OpenDyslexic</button>
+                    <button type="button" class="a11y-chip" data-font="sans">Sans-serif</button>
+                    <button type="button" class="a11y-chip" data-font="serif">Serif clásica</button>
+                </div>
+            </div>
+
+            <div class="a11y-subpanel" id="subpanelCursor" data-subpanel="cursor" hidden>
+                <span class="a11y-subpanel-label">Tamaño de la flecha</span>
+                <div class="a11y-chip-row" role="group" aria-label="Tamaño del cursor">
+                    <button type="button" class="a11y-chip" data-cursor="normal">Normal</button>
+                    <button type="button" class="a11y-chip" data-cursor="grande">Grande</button>
+                    <button type="button" class="a11y-chip" data-cursor="extragrande">Extragrande</button>
+                </div>
+            </div>
+
+            <button type="button" class="a11y-reset" id="a11yReset">Restablecer todos los ajustes</button>
+
+        </div>
+    </div>
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/app.js"></script>
+    <!-- Lector en voz alta: se activa con "Lector de pantalla" del panel de accesibilidad -->
+    <script src="assets/js/lector.js"></script>
+    <script src="assets/js/salas.js"></script>
+    <!-- NUEVO: diseño, animaciones y fechas especiales (va después de salas.js) -->
+    <!-- escenas del valle, luz de época y noche de cine (compartido con index.html) -->
+    <script src="assets/js/valle-arte.js"></script>
+    <script src="assets/js/salas-pro.js"></script>
+    <!-- Pantalla de carga del tren (la misma del index): pasa al abrir una sala 3D -->
+    <script src="assets/js/transicion.js"></script>
+    <!-- Mar, la mariposa guía (sin tutorial: preguntas, accesibilidad y llevar a las salas) -->
+    <script src="assets/js/sala-3d/interfaz/tutorial-videojuego.js" defer></script>
+    <!-- Mejoras de noviembre 2026: portadas de salas en preparación, botón de la sala 3D y botones flotantes en celular -->
+    <script src="assets/js/salas-mejoras.js"></script>
+    <!-- Aviso de cookies: carga Google Analytics y Meta Pixel solo si la persona acepta -->
+    <script src="assets/js/cookies.js"></script>
+
+</body>
+
+</html>

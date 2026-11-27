@@ -1,0 +1,13 @@
+# Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán
+# Las páginas se pueden encontrar en los buscadores; las fotografías del archivo (de uso con permiso) no.
+User-agent: *
+Allow: /
+Disallow: /carteles-qr.html
+
+User-agent: Googlebot-Image
+Disallow: /assets/images/Imagenes/
+Disallow: /assets/images/imagenes/
+Disallow: /assets/images/salas/
+Allow: /assets/images/compartir.jpg
+
+Sitemap: https://TU-USUARIO.github.io/Museo_p/sitemap.xml

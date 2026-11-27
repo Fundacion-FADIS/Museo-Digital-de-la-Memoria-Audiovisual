@@ -1,0 +1,17 @@
+{
+  "name": "Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán",
+  "short_name": "Museo Digital",
+  "description": "Museo virtual comunitario de la memoria del Valle de Teotihuacán, 1905–1990.",
+  "lang": "es-MX",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ece0c4",
+  "theme_color": "#2c2013",
+  "icons": [
+    { "src": "assets/images/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/images/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/images/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/images/icono.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

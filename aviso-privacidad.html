@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="antiguo">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Fluidez: ajusta la calidad al equipo (igual que la sala 3D). Va antes que todo lo demás. -->
+    <script src="assets/js/fluidez.js"></script>
+    <title>Aviso de privacidad · Museo Digital de la Memoria Audiovisual · Fundaciones Xilu Xahui y FADIS</title>
+    <meta name="description" content="Aviso de privacidad del Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán de la Fundación Xilu Xahui y la Fundación FADIS: qué datos se tratan, qué se guarda en tu dispositivo, cookies y cómo ejercer tus derechos.">
+    <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/fuentes.css">
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/lector.css">
+    <link rel="stylesheet" href="assets/css/legal.css">
+    <link rel="stylesheet" href="assets/css/cookies.css">
+    <link rel="stylesheet" href="assets/css/accesibilidad-plus.css">
+    <link rel="stylesheet" href="assets/css/opendyslexic.css">
+    <link rel="stylesheet" href="assets/css/apoyo-institucional.css">
+    <link rel="stylesheet" href="assets/css/valle-arte.css">
+    <!-- Buscadores: «noimageindex» = las fotos del archivo (de uso con permiso) no aparecen en Google Imágenes -->
+    <meta name="robots" content="index, follow, noimageindex">
+    <!-- Rendimiento: esqueletos de carga, carga diferida de imágenes y resguardo de las fotos del archivo -->
+    <script src="assets/js/rendimiento.js" defer></script>
+</head>
+
+<body>
+
+    <a href="#contenido" class="skip-link">Saltar al contenido principal</a>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <filter id="cb-protanopia">
+                <feColorMatrix type="matrix"
+                    values="0.567,0.433,0,0,0  0.558,0.442,0,0,0  0,0.242,0.758,0,0  0,0,0,1,0" />
+            </filter>
+            <filter id="cb-deuteranopia">
+                <feColorMatrix type="matrix" values="0.625,0.375,0,0,0  0.7,0.3,0,0,0  0,0.3,0.7,0,0  0,0,0,1,0" />
+            </filter>
+            <filter id="cb-tritanopia">
+                <feColorMatrix type="matrix"
+                    values="0.95,0.05,0,0,0  0,0.433,0.567,0,0  0,0.475,0.525,0,0  0,0,0,1,0" />
+            </filter>
+            <filter id="cb-achromatopsia">
+                <feColorMatrix type="matrix"
+                    values="0.299,0.587,0.114,0,0  0.299,0.587,0.114,0,0  0.299,0.587,0.114,0,0  0,0,0,1,0" />
+            </filter>
+        </defs>
+    </svg>
+
+    <canvas id="meshCanvas" aria-hidden="true"></canvas>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="index.html" aria-label="Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán, ir al inicio">
+                <span class="brand-mark" aria-hidden="true">
+                    <!-- logotipo de la fundación; si la imagen no está, se muestra la "F" -->
+                    <img src="assets/images/Logo/logo_xilu.png" alt="" class="brand-mark-img"
+                      onerror="this.parentNode.classList.add('sin-logo'); this.remove();">
+          <img src="assets/images/Logo/logo_fadis.png" alt="" class="brand-mark-img brand-mark-par" onerror="this.remove();">
+                    <span class="brand-mark-f">F</span>
+                </span>
+                <span class="brand-text">
+                    <span class="fundacion"><span class="fundacion-largo">Fundación </span>Xilu Xahui y <span class="fundacion-largo">Fundación </span>FADIS presentan</span>
+                    <span class="titulo"><span class="titulo-a">Museo Digital de la Memoria Audiovisual</span> <span class="titulo-b">del Valle de Teotihuacán</span></span>
+                </span>
+            </a>
+
+            <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
+                <a href="index.html">Inicio</a>
+                <a href="index.html#fundacion">Las fundaciones</a>
+                <a href="index.html#territorios">Territorio e Identidad</a>
+                <a href="index.html#fiestas">Fiestas</a>
+                <a href="index.html#archivo">El Archivo (Rescate)</a>
+                <a href="salas.html">Salas</a>
+            </nav>
+
+            <div class="header-actions">
+                <button type="button" class="mode-switch" id="modeSwitch" aria-pressed="false"
+                    aria-label="Cambiar entre modo Antiguo y modo Digital">
+                    <span class="mode-switch-track">
+                        <span class="mode-switch-labels"
+                            aria-hidden="true"><span>Antiguo</span><span>Digital</span></span>
+                        <span class="mode-switch-thumb"></span>
+                    </span>
+                </button>
+                <a href="index.html" class="cta-btn">
+                    <span aria-hidden="true">←</span><span class="long">Volver al inicio</span>
+                </a>
+                <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav"
+                    aria-label="Abrir menú de navegación">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M3 6h18M3 12h18M3 18h18" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="contenido" class="legal">
+
+        <section class="legal-hero">
+            <div class="salas-hero-glow" aria-hidden="true"></div>
+            <div class="wrap">
+                <nav class="breadcrumb" aria-label="Ruta de navegación">
+                    <a href="index.html">Inicio</a> <span aria-hidden="true">/</span> <span aria-current="page">Aviso de privacidad</span>
+                </nav>
+                <span class="eyebrow"><span class="dot" aria-hidden="true"></span>Legal</span>
+                <h1>Aviso de privacidad</h1>
+                <p class="lede">Te explicamos con claridad qué información se usa cuando visitas el sitio Preservación de la Memoria Cinematográfica y Audiovisual del Valle de Teotihuacán, qué se guarda en tu dispositivo y qué puedes decidir tú.</p>
+                <p class="legal-proyecto"><em>Preservación de la Memoria Cinematográfica y Audiovisual del Valle de Teotihuacán · Fundación Xilu Xahui, Apoyo al desarrollo integral sustentable A.C. y Fundación de Aprendizaje, Desarrollo e Innovación Social, Fundación FADIS A.C.</em></p>
+                <p class="legal-fecha">Última actualización: 27 de noviembre de 2026</p>
+            </div>
+        </section>
+
+        <div class="wrap legal-grid">
+            <nav class="legal-indice" aria-label="Contenido de esta página" data-lector="omitir">
+                <span class="legal-indice-t">En esta página</span>
+                <ol>
+                            <li><a href="#responsable">Quién es responsable de tus datos</a></li>
+                            <li><a href="#resumen">En pocas palabras</a></li>
+                            <li><a href="#datos">Qué datos tratamos</a></li>
+                            <li><a href="#dispositivo">Lo que se guarda en tu dispositivo</a></li>
+                            <li><a href="#mar">Mar, la guía del museo</a></li>
+                            <li><a href="#finalidades">Para qué usamos tus datos</a></li>
+                            <li><a href="#terceros">Servicios de otras empresas que usa el sitio</a></li>
+                            <li><a href="#fotografias">Fotografías y personas que aparecen en el archivo</a></li>
+                            <li><a href="#arco">Tus derechos y cómo ejercerlos</a></li>
+                            <li><a href="#conservacion">Cuánto tiempo conservamos los datos</a></li>
+                            <li><a href="#menores">Niñas, niños y adolescentes</a></li>
+                            <li><a href="#seguridad">Cómo cuidamos la información</a></li>
+                            <li><a href="#autoridad">Autoridad en materia de datos personales</a></li>
+                            <li><a href="#cambios">Cambios a este aviso</a></li>
+                </ol>
+                <span class="legal-indice-t">Otros documentos</span>
+                <ul>
+                            <li><a href="terminos-condiciones.html">Términos y condiciones</a></li>
+                            <li><a href="politica-de-cookies.html">Política de cookies</a></li>
+                            <li><a href="creditos.html">Créditos y licencias</a></li>
+                </ul>
+            </nav>
+
+            <div class="legal-cuerpo">
+
+                    <section class="legal-sec" id="responsable">
+                        <h2><span class="legal-num" aria-hidden="true">1</span>Quién es responsable de tus datos</h2>
+                        <p><span data-legal="razonSocial">Fundación Xilu Xahui, Apoyo al desarrollo integral sustentable A.C.</span> (en adelante, «la Fundación»), con domicilio en <span data-legal="domicilio">Rayón 11, Tecámac Centro, Tecámac de Felipe Villanueva, Estado de México, 55740</span>, es la responsable del sitio «Fundación Xilu Xahui presenta: Preservación de la Memoria Cinematográfica y Audiovisual del Valle de Teotihuacán» y del tratamiento de los datos personales que se describen en este aviso. El sitio se presenta en conjunto con la Fundación de Aprendizaje, Desarrollo e Innovación Social, Fundación FADIS A.C. («Fundación FADIS»).</p>
+                        <p>Para cualquier asunto relacionado con tus datos personales puedes escribirnos a <span data-legal="correo"><a href="mailto:XiluXahui@gmail.com">XiluXahui@gmail.com</a></span>.</p>
+                        <p>Preservación de la Memoria Cinematográfica y Audiovisual del Valle de Teotihuacán se realiza con apoyo del Instituto Mexicano de Cinematografía (Imcine), a través del Programa de Fomento al Cine Mexicano (Focine). Esa institución impulsa el proyecto, pero <strong>no recibe ni trata datos personales</strong> de quienes visitan el sitio: la única responsable es la Fundación.</p>
+                        <p>Este es el aviso de privacidad integral del sitio. Se emite conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares vigente en México (publicada en el Diario Oficial de la Federación el 20 de marzo de 2025).</p>
+                    </section>
+
+                    <section class="legal-sec" id="resumen">
+                        <h2><span class="legal-num" aria-hidden="true">2</span>En pocas palabras</h2>
+                        <div class="legal-nota">
+                            <p><strong>Preservación de la Memoria Cinematográfica y Audiovisual del Valle de Teotihuacán es un museo virtual de consulta libre.</strong> No necesitas crear una cuenta, no te pedimos tu nombre ni tu correo para recorrerlo y no vendemos datos de nadie.</p>
+                        </div>
+                        <ul>
+                            <li>Lo que eliges en el sitio (accesibilidad, modo Antiguo o Digital, obras vistas y favoritas) se guarda <strong>solo en tu dispositivo</strong>. La Fundación no lo recibe.</li>
+                            <li>Las respuestas del cuestionario de bienvenida (cómo ves la pantalla, colores, edad…) son opcionales, <strong>no se guardan y no se envían a ningún lado</strong>: solo ajustan el sitio para ti. De la edad solo recordamos en tu dispositivo tu grupo (niñez, adolescencia, adultez o 60 y más), para que Mar te hable mejor.</li>
+                            <li data-sin-herramientas hidden>Hoy el sitio <strong>no usa herramientas de medición ni de publicidad</strong> (ni Google Analytics ni el Pixel de Meta). Si algún día las usamos, solo será con tu permiso y actualizaremos este aviso.</li>
+                            <li data-herramienta="alguna">Las herramientas de medición y de difusión que usa el sitio <strong>solo se activan si tú lo aceptas</strong> en el aviso de cookies, y puedes cambiar de opinión cuando quieras.</li>
+                            <li>Para mostrar las salas 3D, los videos y el clima, tu navegador se conecta con servicios de otras empresas, que reciben tu dirección IP (sección 6).</li>
+                            <li>Solo conocemos tu nombre o tu correo si tú decides escribirnos.</li>
+                        </ul>
+                    </section>
+
+                    <section class="legal-sec" id="datos">
+                        <h2><span class="legal-num" aria-hidden="true">3</span>Qué datos tratamos</h2>
+                        <h3>Datos que tú nos das</h3>
+                        <p>Si nos escribes por correo o por redes sociales (por ejemplo, para aportar una fotografía, corregir un dato histórico o pedir que se retire una imagen), recibimos tu nombre, tu medio de contacto y lo que nos cuentes en tu mensaje.</p>
+                        <h3>Datos técnicos de la visita</h3>
+                        <p>Como cualquier página de internet, el servicio donde está alojado el sitio (<span data-legal="hosting">GitHub Pages (GitHub, Inc.)</span>) registra de forma automática datos técnicos como la dirección IP, la fecha y la hora de la visita y el tipo de navegador. Se usan para que la página funcione y para protegerla de ataques. Además, cuando tu navegador se conecta con los servicios de la sección 6, esas empresas reciben también tu dirección IP.</p>
+                        <div data-herramienta="alguna">
+                        <h3>Datos de medición, solo con tu permiso</h3>
+                        <p>Si aceptas las cookies de medición o de difusión, las herramientas que estén activadas (Google Analytics o el Pixel de Meta) recogen identificadores guardados en cookies, las páginas y salas que visitas, el tipo de dispositivo y tu ubicación aproximada (ciudad o región, nunca tu domicilio).</p>
+                        </div>
+                        <h3>Lo que el sitio no hace</h3>
+                        <p>El sitio no te pide cuenta ni contraseña y no usa tu cámara ni tu ubicación. Tu micrófono solo se usa si tú decides <strong>dictarle una pregunta a Mar</strong> (con el botón del micrófono y tu permiso): el dictado lo hace tu navegador (en Chrome y Edge, con el servicio de voz de Google o Microsoft) y el museo no guarda el audio. El clima de la sala 3D se consulta para el Valle de Teotihuacán (coordenadas fijas), no para el lugar donde estás.</p>
+                        <h3>Datos sensibles</h3>
+                        <p>No solicitamos ni tratamos datos personales sensibles (como salud, creencias, origen étnico u orientación sexual). Para ajustar el sitio a ti, el cuestionario de bienvenida y el menú de accesibilidad te preguntan, de forma opcional, cosas como cómo ves la pantalla, si distingues colores, cómo te mueves o cuántos años tienes. Tus respuestas se convierten en ajustes (letra más grande, contraste, menos movimiento…) que se guardan <strong>solo en tu dispositivo</strong>; de la edad no se guardan los años, solo el grupo (niñez, adolescencia, adultez o 60 y más) para que Mar, la guía, te hable de forma adecuada. La Fundación no recibe esa información y no puede saber nada sobre tu salud ni sobre ti.</p>
+                    </section>
+
+                    <section class="legal-sec" id="dispositivo">
+                        <h2><span class="legal-num" aria-hidden="true">4</span>Lo que se guarda en tu dispositivo</h2>
+                        <p>Para que el museo recuerde tus preferencias usamos el almacenamiento local y de sesión de tu navegador (el sitio no instala cookies propias). Esta información <strong>no se envía a la Fundación ni a nadie más</strong>, y puedes borrarla en cualquier momento desde la configuración de tu navegador.</p>
+                        <div class="legal-tabla-caja" tabindex="0" role="region" aria-label="Datos guardados en tu dispositivo"><table class="legal-tabla"><thead><tr><th scope="col">Nombre</th><th scope="col">Para qué sirve</th><th scope="col">Cuánto dura</th></tr></thead><tbody><tr><td><code>focine-consentimiento</code></td><td>Tu decisión sobre las cookies, para no preguntarte en cada visita.</td><td>12 meses</td></tr><tr><td><code>focine-a11y</code><br><code>focine-a11y-pintado</code><br><code>focine-a11y-guardados</code><br><code>focine-a11y-bienvenida</code><br><code>focine-animaciones</code><br><code>focine-museo-animaciones</code></td><td>Tus ajustes del menú de accesibilidad y de movimiento (tamaño de letra, contraste, perfiles guardados…) y si ya viste el aviso de bienvenida del menú.</td><td>Hasta que los borres</td></tr><tr><td><code>focine-cuestionario</code></td><td>Solo que ya contestaste el cuestionario de bienvenida. Tus respuestas y tus años <strong>no se guardan</strong>: se convierten en ajustes y se olvidan.</td><td>Hasta que los borres</td></tr><tr><td><code>focine-etapa</code></td><td>Si nos diste tu edad, solo tu <strong>grupo</strong> (niñez, adolescencia, adultez o 60 y más), nunca los años, para que Mar, la guía, te hable de la forma más adecuada. Puedes pedirle a Mar «olvida mi edad».</td><td>Hasta que los borres</td></tr><tr><td><code>focine-mona</code><br><code>mar-cortas</code><br><code>mar-leer</code></td><td>Tu avance en el recorrido de Mar y cómo prefieres que te conteste (respuestas cortas, leer en voz alta).</td><td>Hasta que los borres</td></tr><tr><td><code>mar-sin-respuesta</code></td><td>Las preguntas que Mar no supo contestar en este dispositivo (con las groserías tapadas), para mejorar sus respuestas. No se envían a ningún lado; puedes verlas o borrarlas escribiéndole a Mar «preguntas sin respuesta».</td><td>Hasta que los borres (máximo 150)</td></tr><tr><td><code>mar-historial</code></td><td>La plática con Mar, para que siga al cambiar de página.</td><td>Hasta que cierres la pestaña</td></tr><tr><td><code>focine-mode</code></td><td>Si prefieres el modo Antiguo o el modo Digital.</td><td>Hasta que los borres</td></tr><tr><td><code>focine-lector</code><br><code>focine-lector-sigue</code></td><td>Tus preferencias del lector en voz alta (voz, velocidad, volumen).</td><td>Hasta que los borres</td></tr><tr><td><code>focine-sonido-portada</code><br><code>focine-museo-sonido</code><br><code>focine-museo-sonido-rev</code></td><td>Si tienes encendido el sonido de la portada y de la sala.</td><td>Hasta que los borres</td></tr><tr><td><code>museo_favs</code><br><code>museo_explored</code><br><code>museo_view</code></td><td>Las salas que guardaste, las que ya visitaste y si prefieres verlas en cuadrícula o en lista.</td><td>Hasta que los borres</td></tr><tr><td><code>focine-vistas-sala-…</code><br><code>focine-favs-sala-…</code><br><code>focine-pos-sala-…</code><br><code>focine-total-sala-…</code><br><code>focine-carta-leida-…</code><br><code>focine-cedula-leida-…</code><br><code>focine-prologo-visto-…</code></td><td>Tu avance dentro de cada sala 3D: obras vistas y favoritas, el punto donde te quedaste y los textos y cartas que ya leíste.</td><td>Hasta que los borres</td></tr><tr><td><code>focine-rumbo</code><br><code>focine-museo-mapa</code><br><code>focine-pelicula</code></td><td>Si tienes encendidos la flecha guía, el mapa y la película antigua de la sala.</td><td>Hasta que los borres</td></tr><tr><td><code>focine-logros</code><br><code>focine-recuerdo</code><br><code>focine-maquina</code><br><code>focine-fotogramas</code><br><code>focine-mona</code></td><td>Lo que el sitio ya te mostró (sello de sala completa, animación del título, fotogramas, tutorial) y dónde te quedaste en la línea del tiempo.</td><td>Hasta que los borres</td></tr><tr><td><code>focine-gama</code><br><code>focine-gama-equipo-v2</code><br><code>focine-fx-hojas</code><br><code>focine-sala-ligera</code><br><code>focine-escala-sala</code><br><code>focine-medicion-telefono</code></td><td>La calidad gráfica que mejor le va a tu equipo, para que la sala 3D se mueva con fluidez. Se calcula en tu dispositivo.</td><td>Hasta que los borres (algunos, hasta cerrar la pestaña)</td></tr><tr><td><code>focine-clima</code></td><td>El último clima consultado para la sala 3D, para no repetir la consulta.</td><td>20 minutos</td></tr><tr><td><code>focine-carteles-dir</code></td><td>Solo en el generador de carteles QR: la dirección web que escribiste.</td><td>Hasta que los borres</td></tr><tr><td><code>focine-continuar</code><br><code>focine-intro</code><br><code>focine-transicion</code></td><td>Cosas de una sola visita: volver a la sala al cambiar de modo y no repetir la introducción ni las transiciones.</td><td>Hasta que cierras la pestaña</td></tr></tbody></table></div>
+                        <p><strong>Copia para usar sin internet.</strong> Para que las salas abran más rápido y también funcionen sin conexión, el navegador guarda una copia de las páginas, las imágenes y el modelo 3D que ya descargaste (almacenamiento «Cache Storage» de tu navegador). Se actualiza sola cuando hay cambios y desaparece cuando borras los datos del sitio. Los videos y los audios no se guardan.</p>
+                        <div data-herramienta="alguna">
+                        <h3>Cookies de terceros, solo si aceptas</h3>
+                        <div class="legal-tabla-caja" tabindex="0" role="region" aria-label="Cookies de terceros"><table class="legal-tabla"><thead><tr><th scope="col">Cookie</th><th scope="col">De quién es</th><th scope="col">Para qué sirve</th><th scope="col">Cuánto dura</th></tr></thead><tbody><tr data-herramienta="ga"><td><code>_ga</code>, <code>_ga_…</code></td><td>Google Analytics</td><td>Contar visitas y saber qué salas se recorren más.</td><td>Hasta 2 años</td></tr><tr data-herramienta="pixel"><td><code>_fbp</code>, <code>_fbc</code></td><td>Pixel de Meta</td><td>Saber si nuestras publicaciones en Facebook e Instagram acercan visitantes al archivo.</td><td>Hasta 3 meses</td></tr></tbody></table></div>
+                        </div>
+                        <p>El detalle completo está en la <a href="politica-de-cookies.html">Política de cookies</a>.</p>
+                        <p><button type="button" class="legal-boton" data-cookies-abrir>Abrir mis preferencias de cookies</button></p>
+                        <h3 id="mar">Mar, la guía del museo</h3>
+                        <p>Mar es la mariposa que te acompaña en la portada, en Salas y dentro de cada sala. <strong>No es una persona ni una inteligencia artificial conectada a internet</strong>: es un programa que funciona dentro de tu navegador y contesta con la información del propio museo. Lo que le escribes o le dictas <strong>no se envía a la Fundación ni a nadie más</strong>.</p>
+                        <ul>
+                            <li><strong>Edad.</strong> Si en el cuestionario de bienvenida nos dices tu edad, o se la dices a Mar («tengo 10 años»), solo recordamos en tu dispositivo tu <strong>grupo</strong> (niñez, adolescencia, adultez o 60 y más), nunca los años, para que Mar te hable de la forma más adecuada: con palabras sencillas para niñas y niños, o con letra más grande y voz más pausada para personas de 60 años o más. Puedes pedirle a Mar «olvida mi edad» en cualquier momento.</li>
+                            <li><strong>Micrófono.</strong> Solo se usa si tú tocas el botón del micrófono para dictarle una pregunta a Mar y le das permiso a tu navegador. El dictado lo hace tu propio navegador (en Chrome y Edge, con el servicio de voz de Google o Microsoft, según sus propias políticas); el museo no graba ni guarda el audio.</li>
+                            <li><strong>La plática.</strong> Para que la conversación siga al cambiar de página, se guarda en tu navegador hasta que cierras la pestaña.</li>
+                            <li><strong>Preguntas sin respuesta.</strong> Las preguntas que Mar no supo contestar se guardan solo en tu dispositivo (con las groserías tapadas) para poder mejorar sus respuestas. No se envían a ningún lado y puedes verlas o borrarlas escribiéndole a Mar «preguntas sin respuesta».</li>
+                            <li><strong>Lenguaje respetuoso.</strong> Mar no repite, no lee en voz alta ni guarda groserías u ofensas.</li>
+                            <li><strong>Niñas y niños.</strong> Con las personas que nos dicen que son menores de 13 años, Mar usa un lenguaje sencillo y, ante temas delicados (como la violencia), recomienda verlos en compañía de una persona adulta de confianza.</li>
+                        </ul>
+                        <p>Si en el futuro Mar se conectara a un servicio externo para contestar preguntas, lo diremos en este aviso antes de activarlo.</p>
+                    </section>
+
+                    <section class="legal-sec" id="finalidades">
+                        <h2><span class="legal-num" aria-hidden="true">5</span>Para qué usamos tus datos</h2>
+                        <h3>Finalidades necesarias (no requieren tu consentimiento)</h3>
+                        <ul>
+                            <li>Mostrarte el sitio y las salas 3D, y recordar tus preferencias y tu avance.</li>
+                            <li>Ajustar el sitio a tus necesidades de accesibilidad (todo ocurre en tu dispositivo).</li>
+                            <li>Responder los mensajes, aportaciones y solicitudes que nos envíes.</li>
+                            <li>Atender solicitudes sobre datos personales y sobre retiro o corrección de contenidos.</li>
+                            <li>Mantener la seguridad del sitio.</li>
+                        </ul>
+                        <div data-herramienta="alguna">
+                        <h3>Finalidades adicionales (solo con tu consentimiento)</h3>
+                        <ul>
+                            <li data-herramienta="ga"><strong>Medición de visitas:</strong> elaborar estadísticas sobre el uso del archivo con Google Analytics.</li>
+                            <li data-herramienta="pixel"><strong>Difusión:</strong> medir el alcance de nuestras publicaciones y campañas en Facebook e Instagram con el Pixel de Meta.</li>
+                        </ul>
+                        <p>Puedes negarte a estas finalidades adicionales eligiendo «Solo lo necesario» en el aviso de cookies. Negarte no cambia en nada lo que puedes ver y hacer en el museo.</p>
+                        </div>
+                        <p>No usamos tus datos para tomar decisiones automatizadas sobre ti ni para crear perfiles.</p>
+                    </section>
+
+                    <section class="legal-sec" id="terceros">
+                        <h2><span class="legal-num" aria-hidden="true">6</span>Servicios de otras empresas que usa el sitio</h2>
+                        <p>Para funcionar, el sitio se apoya en servicios de terceros. Al usarlos, tu navegador se conecta directamente con ellos y reciben tu dirección IP. Algunos tienen sus servidores fuera de México. Las tipografías y el resto de los archivos del sitio se sirven desde el propio sitio, sin conectarse con terceros.</p>
+                        <div class="legal-tabla-caja" tabindex="0" role="region" aria-label="Servicios de terceros"><table class="legal-tabla"><thead><tr><th scope="col">Servicio</th><th scope="col">Para qué se usa</th><th scope="col">Cuándo se conecta</th></tr></thead><tbody><tr><td>A-Frame (aframe.io)</td><td>El motor que dibuja las salas en 3D.</td><td>Al entrar a una sala 3D</td></tr><tr><td>YouTube (Google): reproductor en modo de privacidad mejorada y portadas de los videos</td><td>Mostrar la imagen de portada de los videos y reproducirlos. Si un video no permite ese modo, se usa el reproductor normal de YouTube.</td><td>Al abrir una sala o un listado con videos y al reproducirlos</td></tr><tr><td>Google Drive (Google)</td><td>Miniaturas y vista previa de las fotografías y documentos que estén alojados en Drive.</td><td>Al abrir una obra alojada en Drive</td></tr><tr><td>Open-Meteo (open-meteo.com)</td><td>Consultar el clima del Valle de Teotihuacán para que la sala 3D tenga el mismo cielo que afuera. No recibe tu ubicación, tu nombre ni la página desde donde se consulta.</td><td>Al entrar a una sala 3D (como máximo cada 20 minutos)</td></tr><tr><td>WhatsApp (Meta Platforms)</td><td>Compartir un enlace de una sala o de una obra.</td><td>Solo si tú pulsas «Compartir por WhatsApp»</td></tr><tr data-herramienta="ga"><td>Google Analytics (Google)</td><td>Estadísticas de visitas.</td><td>Solo si aceptas la medición</td></tr><tr data-herramienta="pixel"><td>Pixel de Meta (Meta Platforms)</td><td>Medir la difusión en redes sociales.</td><td>Solo si aceptas la difusión</td></tr><tr><td><span data-legal="hosting">GitHub Pages (GitHub, Inc.)</span></td><td>Alojar el sitio.</td><td>Al abrir cualquier página</td></tr></tbody></table></div>
+                        <p>Cada uno de estos servicios tiene su propia política de privacidad: <a href="https://policies.google.com/privacy?hl=es" target="_blank" rel="noopener noreferrer">Google</a>, <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener noreferrer">Meta</a> y <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.</p>
+                        <p><strong>Lector en voz alta.</strong> El lector usa las voces de tu navegador o de tu dispositivo. Algunas voces (por ejemplo, las «en línea» o «naturales» de ciertos navegadores) envían el texto que se lee al servidor de su proveedor; el sitio no controla eso. Si prefieres evitarlo, elige una voz instalada en tu equipo.</p>
+                        <p>Fuera de lo anterior, la Fundación no vende, renta ni transfiere tus datos personales a terceros, salvo que una autoridad competente lo requiera conforme a la ley.</p>
+                    </section>
+
+                    <section class="legal-sec" id="fotografias">
+                        <h2><span class="legal-num" aria-hidden="true">7</span>Fotografías y personas que aparecen en el archivo</h2>
+                        <p>Preservación de la Memoria Cinematográfica y Audiovisual del Valle de Teotihuacán reúne fotografías, videos y semblanzas de la vida comunitaria del Valle de Teotihuacán entre 1905 y 1990, con fines culturales, educativos y de preservación de la memoria histórica, sin fines de lucro.</p>
+                        <p>Si tú o alguien de tu familia aparece en una imagen, si eres titular de los derechos de una fotografía, o si encuentras un dato equivocado, escríbenos a <span data-legal="correo"><a href="mailto:XiluXahui@gmail.com">XiluXahui@gmail.com</a></span> indicando la sala y la obra. Revisaremos tu solicitud y, cuando proceda, corregiremos la información, agregaremos el crédito o retiraremos el material.</p>
+                    </section>
+
+                    <section class="legal-sec" id="arco">
+                        <h2><span class="legal-num" aria-hidden="true">8</span>Tus derechos y cómo ejercerlos</h2>
+                        <p>Tienes derecho a <strong>acceder</strong> a los datos personales que tengamos de ti, a <strong>rectificarlos</strong> si son inexactos o están desactualizados, a pedir que los <strong>cancelemos</strong> y a <strong>oponerte</strong> a su uso (derechos ARCO). También puedes <strong>revocar tu consentimiento</strong> y limitar el uso o la divulgación de tus datos.</p>
+                        <p>Para ejercerlos envía un correo a <span data-legal="correo"><a href="mailto:XiluXahui@gmail.com">XiluXahui@gmail.com</a></span> con:</p>
+                        <ol>
+                            <li>Tu nombre y un medio para comunicarte la respuesta.</li>
+                            <li>Un documento que acredite tu identidad o, en su caso, la de tu representante.</li>
+                            <li>Una descripción clara de los datos y del derecho que quieres ejercer.</li>
+                            <li>Cualquier dato o documento que nos ayude a localizar la información.</li>
+                        </ol>
+                        <p>Te responderemos en un plazo máximo de veinte días hábiles y, si tu solicitud procede, la haremos efectiva dentro de los quince días hábiles siguientes. El trámite es gratuito.</p>
+                        <p><strong>Para las cookies no necesitas escribirnos:</strong> puedes retirar tu consentimiento al instante desde las preferencias de cookies.</p>
+                        <p><button type="button" class="legal-boton" data-cookies-abrir>Abrir mis preferencias de cookies</button></p>
+                    </section>
+
+                    <section class="legal-sec" id="conservacion">
+                        <h2><span class="legal-num" aria-hidden="true">9</span>Cuánto tiempo conservamos los datos</h2>
+                        <ul>
+                            <li><strong>Mensajes y solicitudes:</strong> el tiempo necesario para atenderlos y hasta un año después, para dar seguimiento.</li>
+                            <li><strong>Registros técnicos del alojamiento:</strong> el plazo que fija el proveedor de alojamiento.</li>
+                            <li data-herramienta="ga"><strong>Datos de medición:</strong> 14 meses en Google Analytics, que es el plazo configurado.</li>
+                            <li><strong>Lo guardado en tu dispositivo:</strong> hasta que tú lo borres (o hasta que cierres la pestaña, en lo que se guarda por sesión).</li>
+                        </ul>
+                        <p>Cuando los datos dejan de ser necesarios se bloquean y después se eliminan.</p>
+                    </section>
+
+                    <section class="legal-sec" id="menores">
+                        <h2><span class="legal-num" aria-hidden="true">10</span>Niñas, niños y adolescentes</h2>
+                        <p>El archivo es apto para todo público y puede usarse en la escuela y en familia. No recabamos a propósito datos personales de menores de edad. Si eres madre, padre o tutor y crees que una persona menor nos envió sus datos, escríbenos y los eliminaremos.</p>
+                    </section>
+
+                    <section class="legal-sec" id="seguridad">
+                        <h2><span class="legal-num" aria-hidden="true">11</span>Cómo cuidamos la información</h2>
+                        <p>Aplicamos medidas administrativas y técnicas razonables para proteger los datos personales contra daño, pérdida, alteración o uso no autorizado: el sitio se sirve por conexión cifrada (HTTPS), no contiene contraseñas ni claves privadas en su código y solo las personas autorizadas de la Fundación tienen acceso al correo de contacto y a las cuentas de medición, con deber de confidencialidad.</p>
+                    </section>
+
+                    <section class="legal-sec" id="autoridad">
+                        <h2><span class="legal-num" aria-hidden="true">12</span>Autoridad en materia de datos personales</h2>
+                        <p>Si consideras que tu derecho a la protección de datos personales ha sido vulnerado, puedes acudir a la Secretaría Anticorrupción y Buen Gobierno, autoridad federal encargada de la protección de datos personales en posesión de los particulares.</p>
+                    </section>
+
+                    <section class="legal-sec" id="cambios">
+                        <h2><span class="legal-num" aria-hidden="true">13</span>Cambios a este aviso</h2>
+                        <p>Podemos actualizar este aviso cuando cambie el sitio, las herramientas que usamos o la ley. La versión vigente estará siempre en esta página, con su fecha de última actualización. Si el cambio afecta al uso de cookies, volveremos a pedirte tu consentimiento.</p>
+                    </section>
+
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <span class="titulo"><span class="titulo-a">Museo Digital de la Memoria Audiovisual</span> <span class="titulo-b">del Valle de Teotihuacán</span></span>
+                    <!-- quiénes presentan el museo: primero Xilu Xahui y luego FADIS (igual que en el inicio) -->
+                    <div class="pie-presentan">
+                        <span class="pie-presentan__eti">Presentan</span>
+                        <span class="pie-presentan__logos">
+                            <img src="assets/images/Logo/logo_xilu.png" alt="Fundación Xilu Xahui" width="56" height="56" loading="lazy" decoding="async" onerror="this.remove()">
+                            <img src="assets/images/Logo/logo_fadis.png" alt="Fundación FADIS" width="56" height="56" loading="lazy" decoding="async" onerror="this.remove()">
+                        </span>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>Explorar</h4>
+                    <ul>
+                        <li><a href="index.html">Inicio</a></li>
+                        <li><a href="index.html#fundacion">Las fundaciones</a></li>
+                        <li><a href="index.html#territorios">Territorio e identidad</a></li>
+                        <li><a href="index.html#fiestas">Fiestas y ferias</a></li>
+                        <li><a href="index.html#archivo">El archivo</a></li>
+                        <li><a href="salas.html">Salas interactivas</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Institucional</h4>
+                    <ul>
+                        <li><a href="index.html#fundacion">Fundaciones Xilu Xahui y FADIS</a></li>
+                        <li><a href="index.html#archivo">Sobre el museo</a></li>
+                        <li><a href="aviso-privacidad.html">Aviso de privacidad</a></li>
+                        <li><a href="terminos-condiciones.html">Términos y condiciones</a></li>
+                        <li><a href="politica-de-cookies.html">Política de cookies</a></li>
+                        <li><a href="creditos.html">Créditos y licencias</a></li>
+                        <li><button type="button" class="footer-cookies" data-cookies-abrir>Preferencias de cookies</button></li>
+                    </ul>
+                </div>
+            </div>
+            <!-- Apoyo institucional (estilo en assets/css/apoyo-institucional.css) -->
+            <div class="apoyo" role="group" aria-label="Agradecimiento">
+              <div class="apoyo__texto">
+                <p class="apoyo__leyenda">Proyecto realizado con el apoyo del <strong>Instituto Mexicano de Cinematografía (Imcine)</strong>, a través del <strong>Programa de Fomento al Cine Mexicano (Focine)</strong>.</p>
+              </div>
+              <span class="apoyo__placa"><img src="assets/images/Logo/logos-cultura-imcine-focine.png" width="497" height="107" loading="lazy" decoding="async"
+                  alt="Secretaría de Cultura, Instituto Mexicano de Cinematografía (IMCINE) y Programa de Fomento al Cine Mexicano (FOCINE)"></span>
+            </div>
+
+            <div class="footer-bottom">
+                <span>© 2026 Fundación Xilu Xahui y Fundación FADIS · Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán.</span>
+                <span>Sitio con enfoque de accesibilidad — panel de ajustes disponible en todo momento.</span>
+            </div>
+        </div>
+    </footer>
+
+    <button class="a11y-launcher" id="a11yLauncher" aria-haspopup="true" aria-expanded="false" aria-controls="a11yPanel"
+        aria-label="Abrir herramientas de accesibilidad">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="12" cy="5" r="2.1" fill="#D4A017" />
+            <path
+                d="M12 8.2c-3.2 0-5.8.9-5.8 2v1.1c0 .5.4.9.9.9h2.2l.6 8.3c.05.6.55 1 1.1 1s1.05-.4 1.1-1l.4-5.6h.6l.4 5.6c.05.6.55 1 1.1 1s1.05-.4 1.1-1l.6-8.3h2.2c.5 0 .9-.4.9-.9V10.2c0-1.1-2.6-2-5.8-2Z"
+                fill="#BDBDBD" />
+        </svg>
+    </button>
+
+    <div class="a11y-panel" id="a11yPanel" role="dialog" aria-modal="true" aria-label="Menú de accesibilidad">
+
+        <div class="a11y-header">
+            <h2>Menú de accesibilidad</h2>
+            <button class="a11y-close" id="a11yClose" aria-label="Cerrar menú de accesibilidad">&times;</button>
+        </div>
+
+        <div class="a11y-body">
+
+            <div class="a11y-status" id="a11yStatus">
+                <span class="a11y-status-dot" aria-hidden="true"></span>
+                <span id="a11yStatusText">Ningún perfil activado</span>
+            </div>
+
+            <div class="a11y-section-label">Perfiles rápidos</div>
+            <div class="a11y-profiles" role="group" aria-label="Perfiles rápidos de accesibilidad">
+                <button type="button" class="profile-chip" id="profileMotora" data-profile="motora">
+                    <span class="profile-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="4.5" r="2" fill="currentColor" />
+                            <path
+                                d="M12 8c-2.6 0-5 .7-5 1.7v1c0 .4.3.7.7.7h1.9l.5 7.3c0 .5.5.9 1 .9s.9-.4.9-.9l.3-5h.4l.3 5c0 .5.5.9 1 .9s.9-.4.9-.9l.5-7.3H16c.4 0 .7-.3.7-.7v-1C16.7 8.7 14.6 8 12 8Z"
+                                fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="profile-label">Discapacidad motora</span>
+                    <span class="profile-check" aria-hidden="true">&check;</span>
+                </button>
+
+                <button type="button" class="profile-chip" id="profileCeguera" data-profile="ceguera">
+                    <span class="profile-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M3 12c1.8-3.6 5.2-6 9-6s7.2 2.4 9 6c-1.8 3.6-5.2 6-9 6s-7.2-2.4-9-6Z"
+                                stroke="currentColor" stroke-width="1.6" />
+                            <circle cx="12" cy="12" r="2.4" fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="profile-label">Ceguera</span>
+                    <span class="profile-check" aria-hidden="true">&check;</span>
+                </button>
+
+                <button type="button" class="profile-chip" id="profileDaltonismo" data-profile="daltonismo">
+                    <span class="profile-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 3c3 4 6 7.2 6 10.5A6 6 0 0 1 6 13.5C6 10.2 9 7 12 3Z" stroke="currentColor"
+                                stroke-width="1.6" />
+                        </svg>
+                    </span>
+                    <span class="profile-label">Daltonismo</span>
+                    <span class="profile-check" aria-hidden="true">&check;</span>
+                </button>
+
+                <button type="button" class="profile-chip" id="profileDislexia" data-profile="dislexia">
+                    <span class="profile-icon" aria-hidden="true">Df</span>
+                    <span class="profile-label">Dislexia</span>
+                    <span class="profile-check" aria-hidden="true">&check;</span>
+                </button>
+            </div>
+
+            <hr class="a11y-divider">
+
+            <div class="a11y-section-label">Ajustes individuales</div>
+
+            <div class="a11y-grid">
+
+                <button type="button" class="a11y-card" id="cardAudio" data-toggle="audio" aria-pressed="false">
+                    <span class="card-badge" aria-hidden="true">i</span>
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M4 10v4h3l4 4V6l-4 4H4Z" fill="currentColor" />
+                            <path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="1.6"
+                                stroke-linecap="round" />
+                            <path d="M18 6.5a8.5 8.5 0 0 1 0 11" stroke="currentColor" stroke-width="1.6"
+                                stroke-linecap="round" opacity=".6" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Lector de pantalla</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardContrasteAlto" data-contrast-option="alto"
+                    aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                            <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Contraste +</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardContrasteOscuro" data-contrast-option="oscuro"
+                    aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Modo oscuro</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardSaturacion" data-toggle="saturacion"
+                    aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 3c2.8 3.8 5.5 6.9 5.5 10a5.5 5.5 0 1 1-11 0C6.5 9.9 9.2 6.8 12 3Z"
+                                stroke="currentColor" stroke-width="1.6" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Saturación</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardTipografia" data-expand="tipografia"
+                    aria-expanded="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">T T</span>
+                    <span class="card-label">Tipografía</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardZoom" data-toggle="zoom" aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">A+</span>
+                    <span class="card-label">Texto más grande</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardEspaciado" data-toggle="espaciado" aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M4 12h16M4 12l3-3M4 12l3 3M20 12l-3-3M20 12l-3 3" stroke="currentColor"
+                                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Espaciado de texto</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardCursor" data-expand="cursor" aria-expanded="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M5 3l14 8.5-6.2.9L16 19l-2.6 1.1-3.2-6.6L5 17V3Z" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Cursor</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardResaltado" data-toggle="resaltado" aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <rect x="4" y="14" width="16" height="6" rx="1" fill="currentColor" opacity=".35" />
+                            <path d="M8 14l6-9 3 2-6 9-4 1 1-3Z" fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Resaltado de texto</span>
+                </button>
+
+            </div>
+
+            <div class="a11y-subpanel" id="subpanelDaltonismo" data-subpanel="daltonismo" hidden>
+                <span class="a11y-subpanel-label">Tipo de daltonismo</span>
+                <div class="a11y-chip-row" role="group" aria-label="Tipo de ajuste de color">
+                    <button type="button" class="a11y-chip" data-color-blind="none">Estándar</button>
+                    <button type="button" class="a11y-chip" data-color-blind="protanopia">Protanopia</button>
+                    <button type="button" class="a11y-chip" data-color-blind="deuteranopia">Deuteranopia</button>
+                    <button type="button" class="a11y-chip" data-color-blind="tritanopia">Tritanopia</button>
+                    <button type="button" class="a11y-chip" data-color-blind="achromatopsia">Monocromía</button>
+                </div>
+            </div>
+
+            <div class="a11y-subpanel" id="subpanelTipografia" data-subpanel="tipografia" hidden>
+                <span class="a11y-subpanel-label">Familia tipográfica</span>
+                <div class="a11y-chip-row" role="group" aria-label="Familia tipográfica">
+                    <button type="button" class="a11y-chip" data-font="default">Estándar</button>
+                    <button type="button" class="a11y-chip" data-font="opendyslexic">OpenDyslexic</button>
+                    <button type="button" class="a11y-chip" data-font="sans">Sans-serif</button>
+                    <button type="button" class="a11y-chip" data-font="serif">Serif clásica</button>
+                </div>
+            </div>
+
+            <div class="a11y-subpanel" id="subpanelCursor" data-subpanel="cursor" hidden>
+                <span class="a11y-subpanel-label">Tamaño de la flecha</span>
+                <div class="a11y-chip-row" role="group" aria-label="Tamaño del cursor">
+                    <button type="button" class="a11y-chip" data-cursor="normal">Normal</button>
+                    <button type="button" class="a11y-chip" data-cursor="grande">Grande</button>
+                    <button type="button" class="a11y-chip" data-cursor="extragrande">Extragrande</button>
+                </div>
+            </div>
+
+            <button type="button" class="a11y-reset" id="a11yReset">Restablecer todos los ajustes</button>
+
+        </div>
+    </div>
+    <script src="assets/js/datos-legales.js"></script>
+    <script src="assets/js/legal.js"></script>
+    <script src="assets/js/lector.js"></script>
+    <script src="assets/js/cookies.js"></script>
+    <!-- horizonte del valle con el tren, luz de época y noche de cine (compartido con el inicio y las salas) -->
+    <script src="assets/js/valle-arte.js"></script>
+    <script src="assets/js/celebraciones.js"></script>
+
+</body>
+
+</html>

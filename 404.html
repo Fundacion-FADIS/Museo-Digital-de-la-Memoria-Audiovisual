@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="antiguo">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Página no encontrada · Museo Digital de la Memoria Audiovisual</title>
+  <meta name="robots" content="noindex">
+  <!--
+    PÁGINA 404 del Archivo FOCINE. Va junto a index.html.
+    Muchos servicios de alojamiento (GitHub Pages, Netlify…) la muestran solos cuando
+    alguien abre una dirección que no existe. Si tu sitio vive dentro de una carpeta
+    (por ejemplo usuario.github.io/museo/), escribe esa carpeta en CARPETA, más abajo.
+  -->
+  <style>
+    :root { --bg-0: #ece0c4; --bg-1: #f4ead0; --ink-0: #2c2013; --ink-1: #4a3823; --ink-2: #6b5539; --accent-0: #a9762f; --accent-1: #c9932f; --borde: rgba(74,56,35,.28); }
+    html[data-mode="digital"] { --bg-0: #060a14; --bg-1: #0a1120; --ink-0: #e9f1f8; --ink-1: #b6c6d8; --ink-2: #7e93aa; --accent-0: #38e6d4; --accent-1: #d9b24c; --borde: rgba(56,230,212,.22); }
+    @font-face { font-family: "Fraunces"; src: url("assets/fonts/fraunces.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+    @font-face { font-family: "Inter"; src: url("assets/fonts/inter.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; display: grid; place-items: center; padding: 24px 16px; background: radial-gradient(90% 70% at 50% 35%, var(--bg-1), var(--bg-0)); color: var(--ink-0); font: 16px/1.6 Inter, system-ui, sans-serif; }
+    main { max-width: 620px; text-align: center; }
+    .rollo { width: min(240px, 60vw); height: auto; color: var(--ink-1); }
+    .rollo .gira { transform-origin: 70px 70px; animation: gira 9s linear infinite; }
+    @keyframes gira { to { transform: rotate(360deg); } }
+    p.pre { margin: 18px auto 6px; font: 700 12px/1 Inter, sans-serif; letter-spacing: .26em; text-transform: uppercase; color: var(--accent-0); }
+    h1 { margin: 0 0 12px; font: 600 clamp(2rem, 6vw, 3rem)/1.1 Fraunces, Georgia, serif; text-wrap: balance; }
+    p { margin: 0 auto 26px; max-width: 46ch; color: var(--ink-1); }
+    .acciones { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    a { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 999px; font-weight: 600; text-decoration: none; border: 1px solid var(--accent-0); }
+    a.principal { background: var(--accent-0); color: var(--bg-1); }
+    html[data-mode="digital"] a.principal { color: #06121a; }
+    a.sec { color: var(--ink-0); border-color: var(--borde); }
+    a:focus-visible { outline: 3px solid var(--accent-0); outline-offset: 3px; }
+    small { display: block; margin-top: 28px; color: var(--ink-2); font-size: 13px; }
+    @media (prefers-reduced-motion: reduce) { .rollo .gira { animation: none; } }
+    /* las tres salas abiertas, como puertas */
+    body { display: block; padding: 0; min-height: 100%; }
+    html { background: var(--bg-0); }
+    body { background-attachment: fixed; }
+    main { margin: 0 auto; padding: 56px 16px 40px; width: min(900px, 100%); max-width: none; }
+    .salas404 { list-style: none; margin: 8px auto 30px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+    .salas404 a { display: grid; justify-items: center; gap: 4px; padding: 16px 12px 18px; border-radius: 16px; border: 1px solid var(--borde); background: color-mix(in srgb, var(--bg-1) 70%, transparent); color: var(--ink-0); transition: transform .35s cubic-bezier(.2,.7,.2,1), border-color .3s; }
+    .salas404 a:hover, .salas404 a:focus-visible { transform: translateY(-4px); border-color: var(--accent-0); }
+    .salas404 img { width: 100%; max-width: 200px; height: 92px; object-fit: contain; filter: drop-shadow(0 10px 10px rgba(40,25,8,.3)); transition: transform .45s cubic-bezier(.2,.7,.2,1); }
+    .salas404 a:hover img, .salas404 a:focus-visible img { transform: scale(1.08); }
+    .salas404 b { font: 700 11px/1 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-0); }
+    .salas404 span { font: 500 15px/1.3 Fraunces, Georgia, serif; text-align: center; }
+    .elige { margin: 0 auto 12px; font-weight: 600; color: var(--ink-0); }
+    .site-footer { padding: 0 0 22px; text-align: center; }
+    .site-footer small { margin-top: 6px; }
+    @media (prefers-reduced-motion: reduce) { .salas404 a, .salas404 img { transition: none; transform: none !important; } }
+  </style>
+    <!-- Rendimiento: esqueletos de carga, carga diferida de imágenes y resguardo de las fotos del archivo -->
+    <script src="assets/js/rendimiento.js" defer></script>
+</head>
+<body>
+  <main>
+    <svg class="rollo" viewBox="0 0 220 150" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g class="gira">
+        <circle cx="70" cy="70" r="56"/><circle cx="70" cy="70" r="9"/>
+        <circle cx="70" cy="34" r="12"/><circle cx="101" cy="52" r="12"/><circle cx="101" cy="88" r="12"/>
+        <circle cx="70" cy="106" r="12"/><circle cx="39" cy="88" r="12"/><circle cx="39" cy="52" r="12"/>
+      </g>
+      <path d="M126 70c30 0 30 30 58 30 14 0 20-8 26-16"/>
+      <path d="M150 88v14M164 96v14M178 100v12" stroke-width="2" opacity=".55"/>
+    </svg>
+    <p class="pre">Error 404</p>
+    <h1>Esta sala no existe</h1>
+    <p>La página que buscas no está en el archivo: quizá cambió de lugar o la dirección tiene un error. Pero la memoria del
+      valle sigue aquí, y estas salas sí están abiertas.</p>
+    <p class="elige">Entra a una de verdad:</p>
+    <ul class="salas404">
+      <li><a data-ir="sala-3d.html?sala=1" href="sala-3d.html?sala=1"><img data-img="assets/images/salas/exterior-sala-1" alt="" width="200" height="92" onerror="this.remove()"><b>Sala I</b><span>Referentes Culturales del Valle de Teotihuacán</span></a></li>
+      <li><a data-ir="sala-3d.html?sala=2" href="sala-3d.html?sala=2"><img data-img="assets/images/salas/exterior-sala-2" alt="" width="200" height="92" onerror="this.remove()"><b>Sala II</b><span>Elementos culturales en peligro de desaparecer</span></a></li>
+      <li><a data-ir="sala-3d.html?sala=3" href="sala-3d.html?sala=3"><img data-img="assets/images/salas/exterior-sala-3" alt="" width="200" height="92" onerror="this.remove()"><b>Sala III</b><span>Participación histórica de las mujeres</span></a></li>
+    </ul>
+    <div class="acciones">
+      <a class="principal" data-ir="index.html" href="index.html">Volver al inicio</a>
+      <a class="sec" data-ir="salas.html" href="salas.html">Ver todas las salas</a>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <small>Fundación Xilu Xahui y Fundación FADIS · Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán</small>
+  </footer>
+  <script>
+    (function () {
+      /* Si el sitio está dentro de una carpeta, escríbela aquí, por ejemplo: var CARPETA = '/museo/'; */
+      var CARPETA = '/';
+      try { var m = localStorage.getItem('focine-mode'); if (m === 'digital') document.documentElement.setAttribute('data-mode', 'digital'); } catch (e) {}
+      Array.prototype.forEach.call(document.querySelectorAll('[data-ir]'), function (a) {
+        if (location.protocol === 'file:') return;           /* abierta desde la computadora: enlaces tal cual */
+        a.href = CARPETA.replace(/\/?$/, '/') + a.getAttribute('data-ir');
+      });
+      var base = location.protocol === 'file:' ? '' : CARPETA.replace(/\/?$/, '/');
+      var noche = document.documentElement.getAttribute('data-mode') === 'digital';
+      Array.prototype.forEach.call(document.querySelectorAll('img[data-img]'), function (im) { im.src = base + im.getAttribute('data-img') + (noche ? '-noche' : '') + '.webp'; });
+      /* el horizonte del valle con el tren (el mismo del resto del sitio) */
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'assets/css/valle-arte.css'; document.head.appendChild(l);
+      var sc = document.createElement('script'); sc.src = base + 'assets/js/valle-arte.js'; document.body.appendChild(sc);
+      var sc2 = document.createElement('script'); sc2.src = base + 'assets/js/celebraciones.js'; document.body.appendChild(sc2);   /* adornos de las celebraciones */
+    })();
+  </script>
+</body>
+</html>

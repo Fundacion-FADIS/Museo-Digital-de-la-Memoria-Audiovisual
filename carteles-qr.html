@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Fluidez: ajusta la calidad al equipo (igual que la sala 3D). Va antes que todo lo demás. -->
+  <script src="assets/js/fluidez.js"></script>
+  <title>Carteles QR · Museo Digital de la Memoria Audiovisual</title>
+  <meta name="robots" content="noindex">
+  <!--
+    CARTELES CON CÓDIGO QR para la caravana itinerante (Anexo 6, punto 11).
+    Va junto a index.html y salas.html. Ábrelo desde el sitio ya publicado:
+    la dirección se toma sola. Si lo abres desde tu computadora, escribe la
+    dirección pública del museo en el recuadro de arriba.
+    Los códigos se hacen aquí mismo, sin internet (assets/js/qr.js).
+  -->
+  <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fuentes.css">
+  <style>
+    :root { --bg-0: #ece0c4; --bg-1: #f4ead0; --ink-0: #2c2013; --ink-2: #6b5539; --accent-0: #a9762f; --linea: rgba(44, 32, 19, .22); }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg-0); color: var(--ink-0); font: 16px/1.5 Inter, system-ui, sans-serif; }
+    .control { max-width: 980px; margin: 0 auto; padding: 28px 16px 8px; }
+    .control h1 { font: 600 clamp(1.6rem, 4vw, 2.2rem)/1.15 Fraunces, Georgia, serif; margin: 0 0 6px; }
+    .control > p { margin: 0 0 18px; color: var(--ink-2); max-width: 70ch; }
+    .campo { display: grid; gap: 6px; margin-bottom: 14px; }
+    .campo label { font-weight: 600; font-size: .92rem; }
+    .campo input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--linea); background: var(--bg-1); color: var(--ink-0); font: inherit; }
+    .campo input:focus-visible, button:focus-visible, .elegir input:focus-visible { outline: 3px solid var(--accent-0); outline-offset: 2px; }
+    .aviso { margin: -4px 0 14px; padding: 10px 14px; border-radius: 12px; background: #f6dfb8; border: 1px solid #d9a85a; font-size: .92rem; }
+    .aviso[hidden] { display: none; }
+    .elegir { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; border: 0; }
+    .elegir legend { font-weight: 600; font-size: .92rem; margin-bottom: 6px; }
+    .elegir label { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--linea); background: var(--bg-1); cursor: pointer; font-size: .9rem; }
+    .acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    button { font: 600 1rem/1 Inter, system-ui, sans-serif; padding: 14px 20px; border-radius: 999px; border: 1px solid var(--accent-0); background: var(--accent-0); color: #fff; cursor: pointer; }
+    button.sec { background: transparent; color: var(--ink-0); border-color: var(--linea); }
+
+    /* ---------- cartel: una hoja carta ---------- */
+    .hojas { display: grid; gap: 24px; justify-items: center; padding: 0 16px 48px; }
+    .cartel { width: min(100%, 816px); aspect-ratio: 8.5 / 11; background: var(--bg-1); color: var(--ink-0); position: relative; overflow: hidden;
+      display: grid; grid-template-rows: auto auto 1fr auto; justify-items: center; text-align: center; padding: 6% 8% 5%; box-shadow: 0 20px 50px -20px rgba(44, 32, 19, .45); border-radius: 6px; }
+    .cartel::before, .cartel::after { content: ""; position: absolute; left: 0; right: 0; height: 18px;
+      background: repeating-linear-gradient(90deg, var(--ink-0) 0 22px, transparent 22px 40px); opacity: .85; }
+    .cartel::before { top: 14px; } .cartel::after { bottom: 14px; }
+    .c-pre { margin: 18px 0 0; font: 700 clamp(10px, 1.6vw, 14px)/1.2 Inter, sans-serif; letter-spacing: .26em; text-transform: uppercase; color: var(--accent-0); }
+    .c-museo { margin: 10px 0 0; font: 600 clamp(20px, 4.4vw, 40px)/1.08 Fraunces, Georgia, serif; max-width: 18ch; }
+    .c-centro { align-self: center; display: grid; justify-items: center; gap: 14px; width: 100%; }
+    .c-sala { margin: 0; font: italic 500 clamp(15px, 2.8vw, 26px)/1.25 Fraunces, Georgia, serif; color: var(--ink-2); max-width: 30ch; }
+    .c-sala b { display: block; font: 700 clamp(10px, 1.5vw, 13px)/1 Inter, sans-serif; font-style: normal; letter-spacing: .2em; text-transform: uppercase; color: var(--accent-0); margin-bottom: 6px; }
+    .c-qr { width: 52%; aspect-ratio: 1; padding: 2.4%; background: #fff; border-radius: 14px; border: 3px solid var(--ink-0); }
+    .c-qr svg { display: block; width: 100%; height: 100%; }
+    .c-instr { margin: 0; font: 700 clamp(14px, 2.6vw, 24px)/1.25 Inter, sans-serif; }
+    .c-url { margin: 0; font: 400 clamp(9px, 1.5vw, 13px)/1.3 ui-monospace, Menlo, monospace; color: var(--ink-2); word-break: break-all; max-width: 90%; }
+    .c-pie { margin: 0 0 14px; font-size: clamp(9px, 1.4vw, 12.5px); color: var(--ink-2); line-height: 1.4; }
+    .c-pie strong { color: var(--ink-0); }
+
+    @media print {
+      @page { size: letter; margin: 0; }
+      body { background: #fff; }
+      .control { display: none; }
+      .hojas { display: block; padding: 0; }
+      .cartel { width: 8.5in; height: 11in; aspect-ratio: auto; box-shadow: none; border-radius: 0; page-break-after: always; break-after: page;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .cartel:last-child { page-break-after: auto; break-after: auto; }
+      .c-pre { font-size: 13px; } .c-museo { font-size: 38px; } .c-sala { font-size: 24px; } .c-sala b { font-size: 12px; }
+      .c-instr { font-size: 22px; } .c-url { font-size: 12px; } .c-pie { font-size: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="control" aria-labelledby="titulo">
+      <h1 id="titulo">Carteles con código QR</h1>
+      <p>Para la caravana itinerante: cada cartel lleva a la gente, desde su celular, al museo digital o directo a una sala.
+        Elige los carteles, revisa la dirección y pulsa <strong>Imprimir</strong> (tamaño carta, uno por hoja).</p>
+      <div class="campo">
+        <label for="dir">Dirección pública del museo (donde están index.html y salas.html)</label>
+        <input id="dir" type="url" inputmode="url" autocomplete="url" placeholder="https://tusitio.org/">
+      </div>
+      <p class="aviso" id="aviso" hidden>Abriste este archivo desde tu computadora. Escribe arriba la dirección con la que el museo está
+        publicado en internet; si no, los códigos llevarían a tu computadora y no funcionarían en los celulares.</p>
+      <fieldset class="elegir" id="elegir"><legend>¿Qué carteles quieres?</legend></fieldset>
+      <div class="acciones">
+        <button type="button" id="imprimir">Imprimir</button>
+        <button type="button" class="sec" id="todos">Marcar todos</button>
+      </div>
+    </section>
+    <section class="hojas" id="hojas" aria-label="Vista previa de los carteles"></section>
+  </main>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/qr.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var datos = (typeof museoData !== 'undefined' && museoData) || window.museoData || { salas: [] };
+    var NOMBRE = datos.nombreMuseo || 'Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán';
+    var ACERVO = datos.acervo || 'Acervo Audiovisual Regional del Valle de Teotihuacán';
+    var ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+    var dir = document.getElementById('dir'), aviso = document.getElementById('aviso');
+    var elegir = document.getElementById('elegir'), hojas = document.getElementById('hojas');
+
+    function limpio(t) { return String(t || '').replace(/\s+/g, ' ').trim().replace(/\.$/, ''); }
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+
+    /* la dirección: la guardada, o la de esta página si ya está publicada */
+    var guardada = '';
+    try { guardada = localStorage.getItem('focine-carteles-dir') || ''; } catch (e) {}
+    var publicada = /^https?:$/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname);
+    var aqui = location.href.replace(/[#?].*$/, '').replace(/[^\/]*$/, '');
+    dir.value = guardada || (publicada ? aqui : '');
+    function base() {
+      var v = dir.value.trim();
+      if (!v) v = aqui;
+      if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+      return v.replace(/[^\/]*\.html?$/i, '').replace(/\/?$/, '/');
+    }
+
+    /* los carteles posibles: el general y uno por sala */
+    var opciones = [{ id: 'general', etiqueta: 'General (todas las salas)', ruta: 'salas.html', sala: null }];
+    (datos.salas || []).forEach(function (s, i) {
+      var n = parseInt(s.id, 10) || i + 1;
+      opciones.push({ id: 'sala' + n, etiqueta: 'Sala ' + (ROMANOS[n - 1] || n), ruta: 'sala-3d.html?sala=' + encodeURIComponent(s.id), sala: s, n: n });
+    });
+    opciones.forEach(function (o, k) {
+      var l = document.createElement('label');
+      l.innerHTML = '<input type="checkbox" value="' + o.id + '"' + (k === 0 ? ' checked' : '') + '> ' + esc(o.etiqueta);
+      elegir.appendChild(l);
+    });
+
+    function pintar() {
+      var b = base();
+      aviso.hidden = !!dir.value.trim() || publicada;
+      var marcadas = Array.prototype.filter.call(elegir.querySelectorAll('input'), function (i) { return i.checked; }).map(function (i) { return i.value; });
+      hojas.innerHTML = opciones.filter(function (o) { return marcadas.indexOf(o.id) >= 0; }).map(function (o) {
+        var url = b + o.ruta;
+        var sala = o.sala ? '<p class="c-sala"><b>Sala ' + (ROMANOS[o.n - 1] || o.n) + '</b>' + esc(limpio(o.sala.nombre)) + '</p>'
+                          : '<p class="c-sala"><b>Siete salas virtuales</b>Recorre el museo desde tu celular</p>';
+        return '<article class="cartel" aria-label="Cartel ' + esc(o.etiqueta) + '">' +
+          '<p class="c-pre">Fundación Xilu Xahui y Fundación FADIS presentan</p>' +
+          '<h2 class="c-museo">' + esc(NOMBRE) + '</h2>' +
+          '<div class="c-centro">' + sala +
+            '<div class="c-qr">' + FocineQR.svg(url, { margen: 2, nivel: 'M', color: '#2c2013', titulo: 'Código QR que abre ' + url }) + '</div>' +
+            '<p class="c-instr">Abre la cámara de tu celular y apunta aquí</p>' +
+            '<p class="c-url">' + esc(url) + '</p>' +
+          '</div>' +
+          '<p class="c-pie"><strong>Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán</strong> · ' + esc(ACERVO) + '<br>Gratis, sin descargar nada, desde cualquier celular, tableta o computadora.</p>' +
+        '</article>';
+      }).join('');
+    }
+    dir.addEventListener('input', function () {
+      try { localStorage.setItem('focine-carteles-dir', dir.value.trim()); } catch (e) {}
+      pintar();
+    });
+    elegir.addEventListener('change', pintar);
+    document.getElementById('todos').addEventListener('click', function () {
+      Array.prototype.forEach.call(elegir.querySelectorAll('input'), function (i) { i.checked = true; });
+      pintar();
+    });
+    document.getElementById('imprimir').addEventListener('click', function () { window.print(); });
+    pintar();
+  })();
+  </script>
+</body>
+</html>

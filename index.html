@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="antiguo">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Fluidez: ajusta la calidad al equipo (igual que la sala 3D). Va antes que todo lo demás. -->
+  <script src="assets/js/fluidez.js"></script>
+  <!-- Sonido: un solo motor con canales, primer plano y tope de voces (antes de los scripts que suenan) -->
+  <script src="assets/js/audio.js"></script>
+  <title>Fundación Xilu Xahui y Fundación FADIS presentan: Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán</title>
+  <meta name="description"
+    content="Museo virtual comunitario que reúne la memoria histórica de Tecámac y Temascalapa, en el Valle de Teotihuacán, entre 1905 y 1990.">
+  <!-- Al compartir el enlace (WhatsApp, Facebook, X): título, descripción e imagen.
+       Cuando tengas el dominio, cambia "assets/images/compartir.jpg" por la dirección completa,
+       por ejemplo https://tusitio.org/assets/images/compartir.jpg (WhatsApp la necesita completa). -->
+  <!-- DIRECCIÓN DEL SITIO: al publicar, cambia «https://TU-USUARIO.github.io/Museo_p/» por la dirección real
+       en todo el proyecto (index.html, salas.html, sitemap.xml y robots.txt). Ver PUBLICAR-EN-GITHUB.md -->
+  <link rel="canonical" href="https://TU-USUARIO.github.io/Museo_p/">
+  <meta property="og:url" content="https://TU-USUARIO.github.io/Museo_p/">
+  <!-- Palabras con las que queremos aparecer en los buscadores (también están en el texto de la página) -->
+  <meta name="keywords" content="museo digital, museo virtual, Valle de Teotihuacán, Tecámac, Temascalapa, memoria audiovisual, fotografías antiguas, historia de Tecámac, Santa Ana Tlachiahualpa, Danza del Torito Pinto, Día de Muertos, mujeres de Tecámac, patrimonio cultural, archivo comunitario, Fundación Xilu Xahui, Fundación FADIS, Imcine, Focine, museo accesible">
+  <!-- Google Search Console: pega aquí el código que te da Google al verificar el sitio (quita los guiones del comentario)
+  <meta name="google-site-verification" content="PEGA-AQUI-EL-CODIGO"> -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:site_name" content="Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán · Fundación Xilu Xahui y Fundación FADIS">
+  <meta property="og:title" content="Fundación Xilu Xahui y Fundación FADIS presentan: Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán">
+  <meta property="og:description"
+    content="Museo virtual comunitario de la memoria de Tecámac y Temascalapa, Valle de Teotihuacán, 1905–1990.">
+  <meta property="og:image" content="https://TU-USUARIO.github.io/Museo_p/assets/images/compartir.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt"
+    content="Museo Digital de la Memoria Audiovisual: maqueta del Valle de Teotihuacán con las pirámides del Sol y de la Luna, globos aerostáticos y el tren de vapor">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Fundación Xilu Xahui y Fundación FADIS presentan: Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán">
+  <meta name="twitter:description"
+    content="Museo virtual comunitario de la memoria de Tecámac y Temascalapa, Valle de Teotihuacán, 1905–1990.">
+  <meta name="twitter:image" content="https://TU-USUARIO.github.io/Museo_p/assets/images/compartir.jpg">
+  <!-- Ícono del sitio, color de la barra del navegador y "instalar como app" -->
+  <link rel="icon" href="assets/images/icono.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/images/icono-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/images/icono-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#ece0c4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#060a14" media="(prefers-color-scheme: dark)">
+  <!-- Ficha para buscadores (Google): qué es el sitio y quién lo hace -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Museum",
+    "name": "Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán",
+    "alternateName": ["Museo Digital de la Memoria Audiovisual", "Fundación Xilu Xahui y Fundación FADIS presentan: Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán"],
+    "description": "Museo virtual comunitario que reúne la memoria histórica de Tecámac y Temascalapa, en el Valle de Teotihuacán, entre 1905 y 1990.",
+    "inLanguage": "es-MX",
+    "isAccessibleForFree": true,
+    "parentOrganization": [
+      { "@type": "Organization", "name": "Fundación Xilu Xahui", "alternateName": "Xilu Xahui Apoyo al Desarrollo Integral Sustentable, A.C." },
+      { "@type": "Organization", "name": "Fundación FADIS", "alternateName": "Fundación de Aprendizaje, Desarrollo e Innovación Social" }
+    ],
+    "areaServed": ["Tecámac", "Temascalapa", "Valle de Teotihuacán"],
+    "url": "https://TU-USUARIO.github.io/Museo_p/",
+    "image": "https://TU-USUARIO.github.io/Museo_p/assets/images/compartir.jpg",
+    "logo": "https://TU-USUARIO.github.io/Museo_p/assets/images/icono-192.png",
+    "keywords": "museo digital, museo virtual, Valle de Teotihuacán, Tecámac, Temascalapa, memoria audiovisual, fotografías antiguas, historia de Tecámac, Santa Ana Tlachiahualpa, Danza del Torito Pinto, Día de Muertos, mujeres de Tecámac, patrimonio cultural, archivo comunitario, Fundación Xilu Xahui, Fundación FADIS, Imcine, Focine, museo accesible",
+    "address": { "@type": "PostalAddress", "streetAddress": "Rayón 11, Tecámac Centro", "addressLocality": "Tecámac de Felipe Villanueva", "addressRegion": "Estado de México", "postalCode": "55740", "addressCountry": "MX" },
+    "email": "XiluXahui@gmail.com",
+    "sponsor": { "@type": "GovernmentOrganization", "name": "Instituto Mexicano de Cinematografía (Imcine)" }
+  }
+  </script>
+  <!-- Fuentes guardadas en el propio sitio (Fraunces, Inter y Atkinson Hyperlegible), recortadas a los
+       caracteres del español: cargan más rápido, no dependen de Google y funcionan sin internet. -->
+  <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fuentes.css">
+  <link rel="stylesheet" href="assets/css/inicio.css">
+  <!-- NUEVO: estilos de lo rescatado del segundo HTML (usa tus mismas variables) -->
+  <!-- Lector en voz alta -->
+  <link rel="stylesheet" href="assets/css/lector.css">
+  <!-- Hace que todos los modos de accesibilidad se apliquen a todo el sitio (va al final) -->
+  <link rel="stylesheet" href="assets/css/cookies.css">
+  <!-- Cuestionario de bienvenida (ventana de preguntas al entrar por primera vez) -->
+  <link rel="stylesheet" href="assets/css/bienvenida.css">
+  <link rel="stylesheet" href="assets/css/accesibilidad-plus.css">
+  <!-- Tipografía OpenDyslexic para el perfil de dislexia (va después de accesibilidad-plus.css) -->
+  <link rel="stylesheet" href="assets/css/opendyslexic.css">
+  <!-- Diseño de la portada: cine de archivo (va al final de los estilos) -->
+  <link rel="stylesheet" href="assets/css/portada-pro.css">
+  <!-- Efectos especiales: valle en 3D, tablero de estación, papel picado, secretos… -->
+  <link rel="stylesheet" href="assets/css/portada-wow.css">
+  <link rel="stylesheet" href="assets/css/valle-arte.css">
+  <link rel="stylesheet" href="assets/css/apoyo-institucional.css">
+  <!-- Pulido de diseño de la portada (solo estilo) -->
+  <link rel="stylesheet" href="assets/css/portada-pulido.css">
+  <!-- Entrada de cine: solo la primera vez de cada visita (y nunca si se pidió menos movimiento) -->
+  <script>(function () { try { var d = document.documentElement, a = localStorage.getItem('focine-animaciones'), m = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; if (a === 'pocas' || a === 'nada' || a === 'media' || (m && a !== 'max') || sessionStorage.getItem('focine-intro')) return; d.classList.add('pp-intro'); setTimeout(function () { d.classList.remove('pp-intro') }, 6000) } catch (e) { } })();</script>
+    <!-- Buscadores: «noimageindex» = las fotos del archivo (de uso con permiso) no aparecen en Google Imágenes -->
+    <meta name="robots" content="index, follow, noimageindex">
+    <!-- Rendimiento: esqueletos de carga, carga diferida de imágenes y resguardo de las fotos del archivo -->
+    <script src="assets/js/rendimiento.js" defer></script>
+</head>
+
+<body>
+
+  <a href="#inicio" class="skip-link">Saltar al contenido principal</a>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="cb-protanopia">
+        <feColorMatrix type="matrix" values="0.567,0.433,0,0,0  0.558,0.442,0,0,0  0,0.242,0.758,0,0  0,0,0,1,0" />
+      </filter>
+      <filter id="cb-deuteranopia">
+        <feColorMatrix type="matrix" values="0.625,0.375,0,0,0  0.7,0.3,0,0,0  0,0.3,0.7,0,0  0,0,0,1,0" />
+      </filter>
+      <filter id="cb-tritanopia">
+        <feColorMatrix type="matrix" values="0.95,0.05,0,0,0  0,0.433,0.567,0,0  0,0.475,0.525,0,0  0,0,0,1,0" />
+      </filter>
+      <filter id="cb-achromatopsia">
+        <feColorMatrix type="matrix"
+          values="0.299,0.587,0.114,0,0  0.299,0.587,0.114,0,0  0.299,0.587,0.114,0,0  0,0,0,1,0" />
+      </filter>
+    </defs>
+  </svg>
+
+  <canvas id="meshCanvas" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <!-- tu logotipo; si la imagen no está, se muestra la "F" -->
+          <img src="assets/images/Logo/logo_xilu.png" alt="" class="brand-mark-img"
+            onerror="this.parentNode.classList.add('sin-logo'); this.remove();">
+          <img src="assets/images/Logo/logo_fadis.png" alt="" class="brand-mark-img brand-mark-par" onerror="this.remove();">
+          <span class="brand-mark-f">F</span>
+        </span>
+        <span class="brand-text">
+          <span class="fundacion"><span class="fundacion-largo">Fundación </span>Xilu Xahui y <span class="fundacion-largo">Fundación </span>FADIS presentan</span>
+          <span class="titulo"><span class="titulo-a">Museo Digital de la Memoria Audiovisual</span> <span class="titulo-b">del Valle de Teotihuacán</span></span>
+        </span>
+      </div>
+
+      <!-- Orden del menú ajustado al orden real de las secciones en la página -->
+      <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
+        <a href="#inicio">Inicio</a>
+        <a href="#fundacion">Las fundaciones</a>
+        <a href="#territorios">Territorio e Identidad</a>
+        <a href="#historia">Historia (1905–1990)</a>
+        <a href="#fiestas">Fiestas</a>
+        <a href="#archivo">El Archivo (Rescate)</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="mode-switch" id="modeSwitch" aria-pressed="false"
+          aria-label="Cambiar entre modo Antiguo y modo Digital">
+          <span class="mode-switch-track">
+            <span class="mode-switch-labels" aria-hidden="true"><span>Antiguo</span><span>Digital</span></span>
+            <span class="mode-switch-thumb"></span>
+          </span>
+        </button>
+        <a href="salas.html" class="cta-btn">
+          <span class="long">Entrar a las salas</span><span aria-hidden="true">→</span>
+        </a>
+        <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav"
+          aria-label="Abrir menú de navegación">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M3 6h18M3 12h18M3 18h18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="inicio">
+
+    <section class="hero">
+      <div class="hero-bg-glow" aria-hidden="true"></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="hero-eyebrow"><span class="dot" aria-hidden="true"></span>Valle de Teotihuacán <span class="hero-eyebrow__sep" aria-hidden="true">·</span> 1905 – 1990</p>
+          <h1>Una misma región con <em>diversas historias</em>.</h1>
+          <p class="lede">Fotografías, videos y relatos de las familias del valle, reunidos en un museo que se recorre
+            sala por sala, como una función de cine.</p>
+          <div class="hero-cta-row">
+            <a href="salas.html" class="cta-btn">Entrar a las salas <span class="hero-cta-flecha" aria-hidden="true">→</span></a>
+            <a href="#territorios" class="ghost-btn">Conoce los municipios del valle de Teotihuacán <span aria-hidden="true">↓</span></a>
+          </div>
+          <dl class="hero-meta">
+            <div><dt>85</dt><dd>años de memoria</dd></div>
+            <div><dt>7</dt><dd>salas</dd></div>
+            <div><dt>12</dt><dd>pueblos originarios</dd></div>
+          </dl>
+        </div>
+
+        <div class="hero-panel" data-reveal>
+          <div class="hero-panel-texture" aria-hidden="true"></div>
+
+          <!-- RESCATADO del segundo HTML: horizonte dibujado (pirámides, maguey, templo, vía del tren) -->
+          <svg class="hero-scene" viewBox="0 0 480 360" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- sol / luna: se mueve con el scroll -->
+            <g id="scSun" class="sc-sun" transform="translate(140 190)">
+              <circle r="30" class="sc-sun-halo" />
+              <circle r="17" class="sc-sun-core" />
+            </g>
+            <line x1="0" y1="270" x2="480" y2="270" class="sc-line-soft" />
+            <polygon points="60,270 150,120 240,270" class="sc-pyramid" />
+            <polygon points="240,270 300,190 360,270" class="sc-pyramid" />
+            <g class="sc-steps">
+              <line x1="96" y1="210" x2="204" y2="210" />
+              <line x1="120" y1="170" x2="180" y2="170" />
+              <line x1="270" y1="230" x2="330" y2="230" />
+            </g>
+            <!-- maguey: crece con el scroll -->
+            <g id="scMaguey" class="sc-maguey">
+              <path
+                d="M400 270 L400 220 M400 235 L385 210 M400 235 L415 210 M400 250 L382 232 M400 250 L418 232 M400 262 L380 248 M400 262 L420 248" />
+            </g>
+            <g class="sc-church">
+              <line x1="60" y1="270" x2="60" y2="230" />
+              <polygon points="45,230 75,230 60,205" />
+              <line x1="60" y1="205" x2="60" y2="190" />
+            </g>
+            <line x1="0" y1="300" x2="480" y2="300" class="sc-rail" />
+            <g class="sc-sleepers">
+              <line x1="20" y1="296" x2="20" y2="304" />
+              <line x1="55" y1="296" x2="55" y2="304" />
+              <line x1="90" y1="296" x2="90" y2="304" />
+              <line x1="125" y1="296" x2="125" y2="304" />
+              <line x1="160" y1="296" x2="160" y2="304" />
+              <line x1="195" y1="296" x2="195" y2="304" />
+              <line x1="230" y1="296" x2="230" y2="304" />
+              <line x1="265" y1="296" x2="265" y2="304" />
+              <line x1="300" y1="296" x2="300" y2="304" />
+              <line x1="335" y1="296" x2="335" y2="304" />
+              <line x1="370" y1="296" x2="370" y2="304" />
+              <line x1="405" y1="296" x2="405" y2="304" />
+              <line x1="440" y1="296" x2="440" y2="304" />
+            </g>
+            <!-- tren: avanza con el scroll -->
+            <g id="scTrain" class="sc-train" transform="translate(10 0)">
+              <rect x="-62" y="280" width="36" height="12" rx="2" class="sc-wagon" />
+              <circle cx="-54" cy="295" r="4" />
+              <circle cx="-34" cy="295" r="4" />
+              <line x1="-26" y1="288" x2="-18" y2="288" class="sc-coupler" />
+              <rect x="-18" y="276" width="40" height="16" rx="2" class="sc-loco" />
+              <!-- cabina atrás (izquierda), chimenea adelante (derecha): el tren avanza hacia la derecha -->
+              <rect x="-18" y="266" width="14" height="12" rx="1.5" class="sc-loco" />
+              <rect x="11" y="266" width="7" height="10" class="sc-loco" />
+              <polygon points="22,283 30,292 22,292" class="sc-loco" />
+              <circle cx="-10" cy="295" r="4" />
+              <circle cx="3" cy="295" r="4" />
+              <circle cx="16" cy="295" r="4" />
+              <circle cx="12" cy="258" r="4" class="sc-smoke" />
+              <circle cx="4" cy="250" r="5.5" class="sc-smoke" />
+            </g>
+          </svg>
+          <!-- vista previa de la maqueta: se ve al instante mientras se dibuja la de verdad (portada-wow.js) -->
+          <div class="pp-valle-previa" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="scroll-cue" aria-hidden="true">
+        <span>Desplázate</span>
+        <span class="stick"></span>
+      </div>
+    </section>
+
+    <!-- Apartado de las fundaciones que presentan el museo: Xilu Xahui y FADIS -->
+    <section class="fadis-sec" id="fundacion">
+      <div class="wrap fundacion-grid">
+
+        <div class="fundacion-emblema" data-reveal>
+          <!-- Sello doble: al frente el logo de Xilu Xahui; al girar (o tocarlo) aparece el de FADIS.
+               El reverso lo arma assets/js/portada-wow.js -->
+          <div class="fundacion-logo">
+            <img src="assets/images/Logo/logo_xilu.png" alt="Logotipo de la Fundación Xilu Xahui" class="fundacion-logo-img"
+              onerror="this.parentNode.classList.add('sin-logo'); this.remove();">
+            <span class="fundacion-logo-f" aria-hidden="true">F</span>
+            <span class="fundacion-logo-txt" aria-hidden="true">FADIS · XILU XAHUI</span>
+          </div>
+          <p class="fundacion-sello-pista" aria-hidden="true">Toca el sello: tiene dos caras</p>
+          <dl class="fundacion-datos fundacion-datos--tres">
+            <div>
+              <dt>2</dt>
+              <dd>fundaciones</dd>
+            </div>
+            <div>
+              <dt>7</dt>
+              <dd>salas proyectadas</dd>
+            </div>
+            <div>
+              <dt>1</dt>
+              <dd>un museo</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="fundacion-texto">
+          <div class="section-head" data-reveal>
+            <span class="eyebrow">Quiénes presentan</span>
+            <h2>Dos fundaciones, <em>tejiendo diversas memorias</em></h2>
+            <p>El Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán es un trabajo conjunto: una fundación aporta la
+              inclusión y la difusión artística, y la otra el aprendizaje-servicio con las comunidades, para que la memoria del
+              valle llegue a todas las personas.</p>
+          </div>
+
+          <div class="fundacion-dos">
+            <article class="fundacion-ficha" data-reveal>
+              <h3>Fundación Xilu Xahui <small>Apoyo al Desarrollo Integral Sustentable, A.C.</small></h3>
+              <!-- texto oficial de la Fundación Xilu Xahui -->
+              <p>Fundación Xilu Xahui, Apoyo al Desarrollo Integral Sustentable, A.C., es una organización de la sociedad civil
+                dedicada a impulsar procesos de desarrollo comunitario, sustentabilidad, promoción de los derechos humanos,
+                igualdad y participación social.</p>
+              <p>Su labor articula el cine y la creación audiovisual, la educación popular, la participación política y
+                comunitaria, el rescate de archivos fotográficos y audiovisuales, así como la recuperación de historias, saberes
+                y memorias de los pueblos, entendiendo la cultura, el conocimiento y la organización comunitaria como
+                herramientas para la transformación social, el ejercicio de derechos y la construcción de comunidades más
+                justas, participativas e incluyentes.</p>
+              <ul class="fundacion-pilares">
+                <li>Inclusión</li>
+                <li>Difusión artística</li>
+                <li>Personas con discapacidad</li>
+                <li>Desarrollo integral sustentable</li>
+              </ul>
+              <a class="fundacion-sitio" href="https://www.artediscamexa.com/" target="_blank" rel="noopener">Conoce
+                Arte Disca Mexa <span class="visually-hidden">(se abre en otra pestaña)</span><span aria-hidden="true">↗</span></a>
+            </article>
+
+            <article class="fundacion-ficha" data-reveal>
+              <h3>Fundación FADIS <small>Fundación de Aprendizaje, Desarrollo e Innovación Social, A.C.</small></h3>
+              <!-- texto oficial de la Fundación FADIS -->
+              <p>Fundación de Aprendizaje, Desarrollo e Innovación Social, Fundación FADIS A.C. es una organización de la
+                sociedad civil integrada principalmente por personas jóvenes, que trabaja por la inclusión, la justicia social y
+                la defensa y promoción de los derechos humanos.</p>
+              <p>A través de iniciativas de formación, participación social, acción comunitaria y creación cultural, impulsa
+                procesos orientados al fortalecimiento de capacidades, la construcción de ciudadanía y la generación de
+                oportunidades para que todas las personas puedan ejercer plenamente sus derechos.</p>
+              <p>Su trabajo articula la cultura y el arte como herramientas de expresión, reflexión, encuentro y transformación
+                social, reconociendo su capacidad para fortalecer el tejido comunitario, visibilizar problemáticas sociales y
+                generar espacios de participación. Desde una perspectiva de derechos humanos, busca que las personas y
+                comunidades sean protagonistas de sus propios procesos de organización, creación y transformación,
+                contribuyendo a la construcción de una sociedad más justa, igualitaria e incluyente.</p>
+              <ul class="fundacion-pilares">
+                <li>Aprendizaje-servicio</li>
+                <li>Calidad de vida</li>
+                <li>Individuos, familias y comunidades</li>
+                <li>Acciones solidarias</li>
+              </ul>
+              <!-- cuando la Fundación FADIS tenga sitio, quita los comentarios y pon su dirección:
+              <a class="fundacion-sitio" href="https://…" target="_blank" rel="noopener">Visita su sitio
+                <span class="visually-hidden">(se abre en otra pestaña)</span><span aria-hidden="true">↗</span></a> -->
+            </article>
+          </div>
+
+          <div class="fundacion-acciones" data-reveal>
+            <a href="#archivo" class="cta-btn">Conoce el museo <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================== TERRITORIOS (del segundo HTML, con tus colores) =================== -->
+    <section class="pulso" id="territorios">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <span class="eyebrow">Un solo territorio</span>
+          <h2>¿Qué municipios integran el Valle de Teotihuacán?</h2>
+          <p>Ocho municipios vecinos comparten una misma raíz agrícola y pulquera alrededor de las pirámides.
+            Tecámac y Temascalapa son el punto de partida de este museo. Toca el mapa o el nombre de un municipio
+            para ubicarlo en el valle.</p>
+        </div>
+
+        <div class="territories" id="territoriesGrid">
+          <!-- 1. TEOTIHUACÁN Y SUS ALREDEDORES -->
+          <article class="territory" data-territory="teotihuacan" data-reveal>
+            <div class="territory__top">
+              <span class="territory__badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M4 20l6-12 3 6 2-4 5 10z" />
+                </svg>
+              </span>
+              <button type="button" class="territory__toggle" aria-expanded="false" aria-controls="terr-teotihuacan"
+                aria-label="Ver pueblos de Teotihuacán y sus alrededores"><svg class="territory__chev"
+                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" />
+                </svg></button>
+            </div>
+            <h3>Teotihuacán y sus Alrededores</h3>
+            <p class="territory__lead">El corazón ceremonial del valle, sus comunidades tradicionales y los municipios
+              colindantes que comparten historia y cultura.</p>
+            <div class="territory__more" id="terr-teotihuacan" hidden>
+              <p>Seis municipios guardan los <strong>30 pueblos originarios del Valle de Teotihuacán</strong>, marcados
+                con una estrella. También aparecen las demás comunidades de cada municipio.</p>
+              <p class="pp-leyenda"><span class="pp-leyenda__e" aria-hidden="true">★</span> Pueblo originario del Valle
+                de Teotihuacán&nbsp;·&nbsp;<strong>30 en total</strong></p>
+              <div class="pp-mun" data-mun="teotihuacan">
+                <h4 class="pp-mun__t">Municipio de Teotihuacán <span class="pp-mun__cuenta"
+                    title="Pueblos originarios del valle"><span aria-hidden="true">★</span> 10<span
+                      class="visually-hidden"> pueblos originarios del valle</span></span></h4>
+                <p class="pp-mun__nota">Resguarda la mayor porción de la Zona Arqueológica. Su cabecera es San Juan
+                  Teotihuacán de Arista (Pueblo Mágico).</p>
+                <ul class="pueblos pueblos--mun">
+                  <li class="es-originario es-cabecera">San Juan Teotihuacán<span class="visually-hidden"> (pueblo
+                      originario del valle)</span> <small>Cabecera</small></li>
+                  <li class="es-originario">San Francisco Mazapa<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                  <li class="es-originario">San Sebastián Xolalpan<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                  <li class="es-originario">Santa María Coatlán<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                  <li class="es-originario">San Lorenzo Tlamimilolpa<span class="visually-hidden"> (pueblo originario
+                      del valle)</span></li>
+                  <li class="es-originario">Santiago Tepetitlán<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                  <li class="es-originario">San Agustín Actipac<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                  <li class="es-originario">San Jerónimo Zacualpan<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                  <li class="es-originario">San Pedro Potzintlani<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                  <li class="es-originario">San José Atlatongo<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                </ul>
+              </div>
+              <div class="pp-mun" data-mun="sanmartin">
+                <h4 class="pp-mun__t">Municipio de San Martín de las Pirámides <span class="pp-mun__cuenta"
+                    title="Pueblos originarios del valle"><span aria-hidden="true">★</span> 5<span
+                      class="visually-hidden"> pueblos originarios del valle</span></span></h4>
+                <p class="pp-mun__nota">Cabecera (Pueblo Mágico) custodiada por el Cerro Gordo (Tenan).</p>
+                <ul class="pueblos pueblos--mun">
+                  <li class="es-originario es-cabecera">San Martín Obispo<span class="visually-hidden"> (pueblo
+                      originario del valle)</span> <small>Cabecera</small></li>
+                  <li class="es-originario">San Pablo Izquitlan<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                  <li class="es-originario">Santa María Palapa<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                  <li class="es-originario">San Francisco Coatlacingo<span class="visually-hidden"> (pueblo originario
+                      del valle)</span></li>
+                  <li class="es-originario">Santiago Tlachinolpan<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                </ul>
+              </div>
+              <div class="pp-mun" data-mun="acolman">
+                <h4 class="pp-mun__t">Municipio de Acolman <span class="pp-mun__cuenta"
+                    title="Pueblos originarios del valle"><span aria-hidden="true">★</span> 7<span
+                      class="visually-hidden"> pueblos originarios del valle</span></span></h4>
+                <p class="pp-mun__nota">Cuna de las posadas y la piñata de siete picos en su Exconvento de San Agustín;
+                  Tepexpan es famoso por el hombre prehistórico.</p>
+                <ul class="pueblos pueblos--mun">
+                  <li class="es-originario es-cabecera">San Agustín Acolman<span class="visually-hidden"> (pueblo
+                      originario del valle)</span> <small>Cabecera</small></li>
+                  <li class="es-originario">San Mateo Cuanalán<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                  <li class="es-originario">San Miguel Tepexpan<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                  <li class="es-originario">San Bartolo Cuautlalpan<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                  <li class="es-originario">San Pedro Tepetitlán<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                  <li class="es-originario">San Lucas Tepemaxalco<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                  <li class="es-originario">San Marcos Nepantla<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                  <li>San Miguel Xometla</li>
+                  <li>San Miguel Totolcingo</li>
+                  <li>Santa Catarina</li>
+                  <li>San Juanico</li>
+                </ul>
+              </div>
+              <div class="pp-mun" data-mun="otumba">
+                <h4 class="pp-mun__t">Municipio de Otumba <span class="pp-mun__cuenta"
+                    title="Pueblos originarios del valle"><span aria-hidden="true">★</span> 4<span
+                      class="visually-hidden"> pueblos originarios del valle</span></span></h4>
+                <p class="pp-mun__nota">Escenario de la Batalla de Otumba en 1520 y del santuario de los burros.</p>
+                <ul class="pueblos pueblos--mun">
+                  <li class="es-originario es-cabecera">Otumba de Gómez Farías<span class="visually-hidden"> (pueblo
+                      originario del valle)</span> <small>Cabecera</small></li>
+                  <li class="es-originario">San Martín Ahuatepec<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                  <li class="es-originario">Santiago Belén<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                  <li class="es-originario">San José de las Palmas<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                  <li>San Marcos Tlaxuchilco</li>
+                  <li>Santiago Tolman</li>
+                  <li>Cuautlacingo</li>
+                  <li>San Francisco Tlaltica</li>
+                  <li>Oxtotipac</li>
+                  <li>Tlaltehuacan</li>
+                </ul>
+              </div>
+              <div class="pp-mun" data-mun="axapusco">
+                <h4 class="pp-mun__t">Municipio de Axapusco <span class="pp-mun__cuenta"
+                    title="Pueblos originarios del valle"><span aria-hidden="true">★</span> 2<span
+                      class="visually-hidden"> pueblos originarios del valle</span></span></h4>
+                <p class="pp-mun__nota">Tierra de haciendas pulqueras como Metepec y Jalpan.</p>
+                <ul class="pueblos pueblos--mun">
+                  <li class="es-originario es-cabecera">Axapusco<span class="visually-hidden"> (pueblo originario del
+                      valle)</span> <small>Cabecera</small></li>
+                  <li class="es-originario">San Bernardino Jatenco<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                  <li>Santo Domingo Aztacameca</li>
+                  <li>Guadalupe Relinas</li>
+                  <li>Xala</li>
+                  <li>Santa María Actipac</li>
+                </ul>
+              </div>
+              <div class="pp-mun" data-mun="nopaltepec">
+                <h4 class="pp-mun__t">Municipio de Nopaltepec <span class="pp-mun__cuenta"
+                    title="Pueblos originarios del valle"><span aria-hidden="true">★</span> 2<span
+                      class="visually-hidden"> pueblos originarios del valle</span></span></h4>
+                <ul class="pueblos pueblos--mun">
+                  <li class="es-originario es-cabecera">Nopaltepec<span class="visually-hidden"> (pueblo originario del
+                      valle)</span> <small>Cabecera</small></li>
+                  <li class="es-originario">San Felipe Teotitlán<span class="visually-hidden"> (pueblo originario del
+                      valle)</span></li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. TECÁMAC — 12 PUEBLOS ORIGINARIOS -->
+          <article class="territory" data-territory="tecamac" data-reveal>
+            <div class="territory__top">
+              <span class="territory__badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <circle cx="12" cy="12" r="8" />
+                  <path d="M12 4v16M4 12h16" />
+                </svg>
+              </span>
+              <button type="button" class="territory__toggle" aria-expanded="false" aria-controls="terr-tecamac"
+                aria-label="Ver los 12 pueblos originarios de Tecámac"><svg class="territory__chev" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" />
+                </svg></button>
+            </div>
+            <h3>Tecámac — 12 pueblos originarios</h3>
+            <p class="territory__lead">"En la boca de piedra": doce comunidades que conservan tradiciones, capillas
+              históricas y organización de mayordomías.</p>
+            <div class="territory__more" id="terr-tecamac" hidden>
+              <p>Cada uno de los doce pueblos conserva su propia mayordomía, sus danzas y su relación particular con la
+                tierra.</p>
+              <div class="pp-mun" data-mun="tecamac">
+                <ul class="pueblos pueblos--mun">
+                  <li class="es-cabecera">Tecámac de Felipe Villanueva <small>Cabecera</small></li>
+                  <li>Los Reyes Acozac</li>
+                  <li>San Francisco Cuautliquixca</li>
+                  <li>San Jerónimo Xonacahuacan</li>
+                  <li>San Juan Pueblo Nuevo</li>
+                  <li>San Lucas Xolox</li>
+                  <li>San Pablo Tecalco</li>
+                  <li>San Pedro Atzompa</li>
+                  <li>San Pedro Pozohuacán</li>
+                  <li>Santa María Ajoloapan</li>
+                  <li>Santa María Ozumbilla</li>
+                  <li>Santo Domingo Ajoloapan</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. TEMASCALAPA -->
+          <article class="territory" data-territory="temascalapa" data-reveal>
+            <div class="territory__top">
+              <span class="territory__badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M3 18c3-6 6-3 9-9 3 6 6 3 9 9" />
+                </svg>
+              </span>
+              <button type="button" class="territory__toggle" aria-expanded="false" aria-controls="terr-temascalapa"
+                aria-label="Ver pueblos de Temascalapa"><svg class="territory__chev" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" />
+                </svg></button>
+            </div>
+            <h3>Temascalapa</h3>
+            <p class="territory__lead">Un municipio de profunda tradición rural, magueyera y pulquera colindante con
+              Teotihuacán y Tecámac.</p>
+            <div class="territory__more" id="terr-temascalapa" hidden>
+              <p>Colindante directamente con la zona norte de Teotihuacán y Tecámac, Temascalapa forma parte de la misma
+                región agrícola y ferroviaria. Sus pueblos y comunidades principales son:</p>
+              <div class="pp-mun" data-mun="temascalapa">
+                <ul class="pueblos pueblos--mun">
+                  <li class="es-cabecera">Temascalapa <small>Cabecera</small></li>
+                  <li>San Luis Tecuautitlán</li>
+                  <li>Santa María Maquixco</li>
+                  <li>San Juan Teacalco</li>
+                  <li>San Miguel Atlamajac</li>
+                  <li>San Bartolomé Actopan</li>
+                  <li>San Mateo Teopancala</li>
+                  <li>Santa Ana Tlachiahualpa</li>
+                  <li>Ixtlahuaca de Cuauhtémoc</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================== HISTORIA: tu carrusel + etiquetas temáticas (rescatadas) =================== -->
+    <section id="historia">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <span class="eyebrow">Historia · 1905–1990</span>
+          <h2>Ocho décadas contadas en fragmentos</h2>
+          <p>Un recorrido no lineal por los hitos que transformaron al valle, pensado para explorarse deslizando, década
+            a década.</p>
+        </div>
+
+        <div class="timeline-rail" aria-hidden="true">
+          <div class="timeline-rail-fill" id="timelineFill"></div>
+        </div>
+
+        <div class="timeline-scroller" id="timelineScroller" tabindex="0" role="region"
+          aria-label="Línea de tiempo histórica, desplazable horizontalmente">
+          <article class="timeline-card" data-reveal>
+            <span class="years">1905</span>
+            <h3>El valle de las haciendas pulqueras</h3>
+            <p>Llanuras de maguey, caminos de tierra y pueblos organizados en torno a la parroquia y la plaza. El
+              ferrocarril conectaba el valle con la Ciudad de México y marcaba el ritmo de las jornadas.</p>
+            <div class="timeline-tags"><span class="tag">Pulque</span><span class="tag">Haciendas</span><span
+                class="tag">Ferrocarril</span></div>
+          </article>
+          <article class="timeline-card" data-reveal>
+            <span class="years">1917</span>
+            <h3>Reparto agrario y nuevos pueblos</h3>
+            <p>La reforma agraria redibuja el mapa: nacen ejidos y se consolidan identidades locales, entre ellas San
+              Martín de las Pirámides. Las fiestas patronales se vuelven eje de la memoria colectiva.</p>
+            <div class="timeline-tags"><span class="tag">Reparto agrario</span><span class="tag">Ejidos</span><span
+                class="tag">Fiestas patronales</span></div>
+          </article>
+          <article class="timeline-card" data-reveal>
+            <span class="years">1933</span>
+            <h3>Las pirámides se abren al mundo</h3>
+            <p>Las primeras oleadas de visitantes llegan a Teotihuacán, y con ellas, las primeras cámaras.</p>
+            <div class="timeline-tags"><span class="tag">Turismo</span><span class="tag">Fotografía</span></div>
+          </article>
+          <article class="timeline-card" data-reveal>
+            <span class="years">1948</span>
+            <h3>Caminos, ferias y radio</h3>
+            <p>La carretera acerca al valle con la capital y abre paso a nuevos oficios. Otumba y Acolman viven el auge
+              de sus ferias regionales.</p>
+            <div class="timeline-tags"><span class="tag">Carreteras</span><span class="tag">Nuevos oficios</span><span
+                class="tag">Ferias</span></div>
+          </article>
+          <article class="timeline-card" data-reveal>
+            <span class="years">1962</span>
+            <h3>Escuelas y electrificación</h3>
+            <p>La llegada de la luz eléctrica y las primeras escuelas rurales cambian el ritmo cotidiano de los doce
+              pueblos de Tecámac.</p>
+            <div class="timeline-tags"><span class="tag">Escuela rural</span><span class="tag">Vida comunitaria</span>
+            </div>
+          </article>
+          <article class="timeline-card" data-reveal>
+            <span class="years">1975</span>
+            <h3>Crecimiento urbano</h3>
+            <p>Las primeras zonas habitacionales llegan a la región y rodean a los pueblos originarios, poniendo a
+              prueba sus tierras, festividades y formas de organización.</p>
+            <div class="timeline-tags"><span class="tag">Urbanización</span><span class="tag">Tierras comunales</span>
+            </div>
+          </article>
+          <article class="timeline-card" data-reveal>
+            <span class="years">1990</span>
+            <h3>El umbral del presente</h3>
+            <p>El valle cierra un siglo de transformaciones y abre la puerta a la memoria que el Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán busca
+              rescatar.</p>
+            <div class="timeline-tags"><span class="tag">Identidad comunitaria</span><span class="tag">Memoria
+                colectiva</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- NUEVO: calendario de fiestas y ferias (fechas de referencia: confirmar con cada comunidad) -->
+    <section class="fiestas" id="fiestas">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <span class="eyebrow">La memoria sigue viva</span>
+          <h2>Celebraciones que nos unen</h2>
+          <p>Fechas que se viven en todo el valle y en todo México, de la rosca de Reyes al Día de Muertos.
+            Elige un mes y marca en tu calendario la próxima.</p>
+        </div>
+
+        <ol class="fiestas-list">
+          <!-- celebraciones que se comparten en toda la región (y en todo México) -->
+          <li class="fiesta" data-kind="fixed" data-mun="" data-m="1" data-d="1" data-reveal>
+            <div class="fiesta-date"><strong>1</strong><span>ene</span></div>
+            <div class="fiesta-body">
+              <h3>Año Nuevo</h3>
+              <p>Todo México</p>
+              <span class="fiesta-desc">El valle despide el año viejo y recibe el nuevo en familia.</span>
+            </div>
+          </li>
+          <li class="fiesta" data-kind="fixed" data-mun="" data-m="1" data-d="6" data-reveal>
+            <div class="fiesta-date"><strong>6</strong><span>ene</span></div>
+            <div class="fiesta-body">
+              <h3>Día de Reyes</h3>
+              <p>Todo México</p>
+              <span class="fiesta-desc">Rosca, juguetes y reuniones familiares que se comparten en cada pueblo.</span>
+            </div>
+          </li>
+          <li class="fiesta" data-kind="fixed" data-mun="" data-m="3" data-d="8" data-reveal>
+            <div class="fiesta-date"><strong>8</strong><span>mar</span></div>
+            <div class="fiesta-body">
+              <h3>Día Internacional de la Mujer</h3>
+              <p>Celebración internacional</p>
+              <span class="fiesta-desc">Memoria y reconocimiento de las mujeres que sostienen la vida de las comunidades.</span>
+            </div>
+          </li>
+          <li class="fiesta" data-kind="fixed" data-mun="" data-m="7" data-d="2" data-reveal>
+            <div class="fiesta-date"><strong>2</strong><span>jul</span></div>
+            <div class="fiesta-body">
+              <h3>Día de la Agricultura Nacional</h3>
+              <p>Todo México</p>
+              <span class="fiesta-desc">Homenaje al trabajo del campo: la raíz agrícola y pulquera del valle.</span>
+            </div>
+          </li>
+          <li class="fiesta" data-kind="fixed" data-mun="" data-m="8" data-d="15" data-reveal>
+            <div class="fiesta-date"><strong>15</strong><span>ago</span></div>
+            <div class="fiesta-body">
+              <h3>Día del Cine Mexicano</h3>
+              <p>Todo México</p>
+              <span class="fiesta-desc">La fecha que da sentido a este museo: la memoria contada en imágenes.</span>
+            </div>
+          </li>
+          <li class="fiesta" data-kind="fixed" data-mun="" data-m="9" data-d="15" data-m2="9" data-d2="16" data-reveal>
+            <div class="fiesta-date"><strong>15–16</strong><span>sep</span></div>
+            <div class="fiesta-body">
+              <h3>Día de la Independencia</h3>
+              <p>Todo México</p>
+              <span class="fiesta-desc">El Grito y el desfile reúnen a cada pueblo en su plaza.</span>
+            </div>
+          </li>
+          <li class="fiesta" data-kind="fixed" data-mun="" data-m="10" data-d="22" data-reveal>
+            <div class="fiesta-date"><strong>22</strong><span>oct</span></div>
+            <div class="fiesta-body">
+              <h3>Día del Gestor Cultural</h3>
+              <p>Todo México</p>
+              <span class="fiesta-desc">Reconoce a quienes organizan y sostienen la vida cultural de las comunidades.</span>
+            </div>
+          </li>
+          <li class="fiesta" data-kind="fixed" data-mun="" data-m="11" data-d="1" data-m2="11" data-d2="2" data-reveal>
+            <div class="fiesta-date"><strong>1–2</strong><span>nov</span></div>
+            <div class="fiesta-body">
+              <h3>Día de Muertos</h3>
+              <p>Todo México</p>
+              <span class="fiesta-desc">Ofrendas, cempasúchil y visitas al panteón para recordar a quienes se fueron.</span>
+            </div>
+          </li>
+          <li class="fiesta" data-kind="fixed" data-mun="" data-m="11" data-d="16" data-reveal>
+            <div class="fiesta-date"><strong>16</strong><span>nov</span></div>
+            <div class="fiesta-body">
+              <h3>Día Internacional del Patrimonio Mundial</h3>
+              <p>Celebración internacional</p>
+              <span class="fiesta-desc">Una invitación a cuidar el patrimonio, como la Zona Arqueológica de Teotihuacán.</span>
+            </div>
+          </li>
+          <li class="fiesta" data-kind="fixed" data-mun="" data-m="11" data-d="20" data-reveal>
+            <div class="fiesta-date"><strong>20</strong><span>nov</span></div>
+            <div class="fiesta-body">
+              <h3>Día de la Revolución Mexicana</h3>
+              <p>Todo México</p>
+              <span class="fiesta-desc">Desfiles y memoria de la lucha por la tierra.</span>
+            </div>
+          </li>
+          <li class="fiesta" data-kind="fixed" data-mun="" data-m="12" data-d="12" data-reveal>
+            <div class="fiesta-date"><strong>12</strong><span>dic</span></div>
+            <div class="fiesta-body">
+              <h3>Día de la Virgen de Guadalupe</h3>
+              <p>Todo México</p>
+              <span class="fiesta-desc">Peregrinaciones, mañanitas y danzas en las parroquias del valle.</span>
+            </div>
+          </li>
+          <li class="fiesta" data-kind="fixed" data-mun="" data-m="12" data-d="25" data-reveal>
+            <div class="fiesta-date"><strong>25</strong><span>dic</span></div>
+            <div class="fiesta-body">
+              <h3>Navidad</h3>
+              <p>Todo México</p>
+              <span class="fiesta-desc">Posadas, nacimientos y cena en familia para cerrar el año.</span>
+            </div>
+          </li>
+        </ol>
+        <p class="fiestas-nota" data-reveal>Cada pueblo las vive a su manera: consulta la agenda de tu comunidad para
+          conocer sus actividades.</p>
+      </div>
+    </section>
+
+    <section class="acervo" id="archivo">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <span class="eyebrow">El archivo · Rescate</span>
+          <h2>Lo que se rescata, y por qué importa</h2>
+          <p>Rescatar, preservar y difundir el acervo audiovisual de cada sala es fundamental para mantener viva la
+            historia de nuestras comunidades. Estos registros son ventanas directas a distintas épocas que nos permiten
+            reconectar con nuestras raíces, comprender nuestras transformaciones sociales y culturales, y asegurar que las
+            futuras generaciones reconozcan el valor de su propia cultura.</p>
+        </div>
+
+        <div class="acervo-grid">
+          <article class="acervo-card" data-reveal>
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <circle cx="9" cy="11" r="2" />
+                <path d="M21 16l-5-4-4 3-3-2-6 5" />
+              </svg>
+            </span>
+            <h3>Fotografías de época</h3>
+            <p>Cada retrato familiar, cada plaza congelada en blanco y negro, es un testimonio de cómo se vivió, se
+              vistió y se trabajó en el valle.</p>
+            <!-- el número sale solo de data.js -->
+            <p class="acervo-card__hay" data-hay="imagen" hidden></p>
+          </article>
+
+          <article class="acervo-card" data-reveal>
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="3" y="5" width="14" height="14" rx="2" />
+                <path d="M17 10l4-2.5v9L17 14" />
+              </svg>
+            </span>
+            <h3>Memoria en movimiento</h3>
+            <p>Los videos de archivo capturan fiestas, cosechas y procesiones en su propio tiempo.</p>
+            <p class="acervo-card__hay" data-hay="video" hidden></p>
+          </article>
+
+          <article class="acervo-card" data-reveal>
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="3" y="8" width="18" height="12" rx="2" />
+                <path d="M7 8l9-4" />
+                <circle cx="15.5" cy="14" r="2.8" />
+                <path d="M6.5 12h4M6.5 15h4M6.5 18h4" />
+              </svg>
+            </span>
+            <h3>Audios de época</h3>
+            <p>La radio, la música de las fiestas, los anuncios y las grabaciones que se escuchaban en esos años
+              forman parte de la memoria del valle.</p>
+            <p class="acervo-card__hay" data-hay="audio" hidden></p>
+          </article>
+        </div>
+
+        <!-- FOTOGRAMA DEL ARCHIVO: una foto real del acervo (ya está en la Sala I).
+             Para cambiarla, cambia la imagen, el pie y el enlace de la sala. -->
+        <figure class="pp-fotograma" data-reveal>
+          <div class="pp-fotograma__marco">
+            <img src="assets/images/Imagenes/Seccion 2/Foto7.webp" width="1195" height="896" loading="lazy" decoding="async"
+              alt="Avenida 5 de Mayo de Tecámac hacia 1960: calle ancha sin pavimentar, casas bajas de adobe, árboles, postes de luz, gente caminando y la torre de la parroquia al fondo">
+            <span class="pp-fotograma__anio" aria-hidden="true">1960</span>
+          </div>
+          <figcaption class="pp-fotograma__pie">
+            <span class="pp-fotograma__tag">Del archivo · Sala I</span>
+            <strong class="pp-fotograma__t">Avenida 5 de Mayo, Tecámac</strong>
+            <span class="pp-fotograma__d">La calle principal de Tecámac a inicios de los años sesenta, antes de las grandes
+              transformaciones urbanas. Así se ve una pieza del acervo; en las salas, cada una trae su historia.</span>
+            <span class="pp-fotograma__ir">
+              <a href="sala-3d.html?sala=1" class="cta-btn">Verla en la Sala I <span aria-hidden="true">→</span></a>
+              <a href="salas.html" class="acervo-note__ir">Todas las salas <span aria-hidden="true">→</span></a>
+            </span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- CÓMO RECORRER EL MUSEO: tres pasos para quien nunca ha usado algo en 3D -->
+    <section class="pp-recorrer" id="recorrer">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <span class="eyebrow">Antes de entrar</span>
+          <h2>Cómo recorrer el museo</h2>
+          <p>No hay que instalar nada: funciona en celular, tableta y computadora.</p>
+        </div>
+        <ol class="pp-pasos">
+          <li class="pp-paso" data-reveal>
+            <span class="pp-paso__ico" aria-hidden="true"><svg viewBox="0 0 48 48">
+                <rect x="7" y="11" width="34" height="26" rx="3" />
+                <path d="M7 19h34M15 11v26M33 11v26" />
+                <circle cx="24" cy="28" r="4" />
+              </svg></span>
+            <h3>Elige una sala</h3>
+            <p>Cada sala reúne una línea de investigación del archivo. Ábrela desde la lista de salas.</p>
+          </li>
+          <li class="pp-paso" data-reveal>
+            <span class="pp-paso__ico" aria-hidden="true"><svg viewBox="0 0 48 48">
+                <circle cx="24" cy="10" r="4" />
+                <path d="M24 15v12l-7 13M24 27l7 13M15 22l9-4 9 4" />
+                <path d="M36 33l4 4-4 4" />
+              </svg></span>
+            <h3>Camina y mira</h3>
+            <p>Muévete con las flechas del teclado o con el control en pantalla. Acércate a una obra y tócala para abrir
+              su
+              ficha con fotos, videos, audios y su historia.</p>
+          </li>
+          <li class="pp-paso" data-reveal>
+            <span class="pp-paso__ico" aria-hidden="true"><svg viewBox="0 0 48 48">
+                <path d="M18 6h6a4 4 0 1 1 8 0h6v10a4 4 0 1 0 0 8v10H28a4 4 0 1 1-8 0H10V24a4 4 0 1 0 0-8V6z" />
+              </svg></span>
+            <h3>Juega y descubre</h3>
+            <p>Arma rompecabezas, adivina el año de una foto, sigue rutas por tema y perfora tu boleto de la visita.</p>
+          </li>
+        </ol>
+        <div class="pp-recorrer__extra">
+          <!-- Así se recorre: una sala vista desde arriba; el punto camina hasta una obra y se abre su ficha.
+               Es un dibujo (sin video): con menos animaciones o calidad baja se queda quieto en la ficha abierta. -->
+          <figure class="pp-demo" data-reveal aria-label="Ejemplo de recorrido: caminas por la sala, te acercas a una obra y al tocarla se abre su ficha">
+            <svg viewBox="0 0 320 180" aria-hidden="true" focusable="false">
+              <rect class="pp-demo__sala" x="10" y="10" width="300" height="160" rx="10"/>
+              <path class="pp-demo__muro" d="M10 70h80M230 70h80M160 120v50"/>
+              <rect class="pp-demo__obra pp-demo__obra--1" x="40" y="16" width="38" height="8" rx="2"/>
+              <rect class="pp-demo__obra pp-demo__obra--2" x="140" y="16" width="38" height="8" rx="2"/>
+              <rect class="pp-demo__obra pp-demo__obra--3" x="244" y="16" width="38" height="8" rx="2"/>
+              <rect class="pp-demo__obra" x="16" y="100" width="8" height="38" rx="2"/>
+              <rect class="pp-demo__obra" x="296" y="100" width="8" height="38" rx="2"/>
+              <path class="pp-demo__ruta" d="M80 150 C 110 130, 130 110, 159 44"/>
+              <g class="pp-demo__yo"><circle r="7"/><path d="M0 -12l5 6h-10z"/></g>
+              <g class="pp-demo__ficha">
+                <rect x="186" y="78" width="112" height="78" rx="8"/>
+                <rect class="pp-demo__foto" x="194" y="86" width="40" height="30" rx="3"/>
+                <rect class="pp-demo__linea" x="240" y="88" width="50" height="5" rx="2.5"/>
+                <rect class="pp-demo__linea" x="240" y="99" width="40" height="5" rx="2.5"/>
+                <rect class="pp-demo__linea pp-demo__linea--suave" x="194" y="124" width="96" height="4" rx="2"/>
+                <rect class="pp-demo__linea pp-demo__linea--suave" x="194" y="134" width="80" height="4" rx="2"/>
+                <rect class="pp-demo__linea pp-demo__linea--suave" x="194" y="144" width="88" height="4" rx="2"/>
+              </g>
+            </svg>
+            <figcaption>Camina, acércate a una obra y tócala: se abre su ficha.</figcaption>
+          </figure>
+          <p class="pp-recorrer__nota" data-reveal>¿Prefieres no caminar? En el menú de accesibilidad, la opción
+            <strong>Moverme con menos esfuerzo</strong> te deja recorrer la sala obra por obra, sin moverte.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- NUEVO: adelanto de las salas. Si museoData está cargado en la página, app.js
+         reconstruye estas tarjetas con tus salas reales (incluidas las nuevas que agregues). -->
+    <section class="salas-preview" id="salas">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <span class="eyebrow">Dentro del museo</span>
+          <h2>Las salas del museo</h2>
+          <!-- los números se cuentan solos con data.js (portada-wow.js) -->
+          <p>Siete salas, una por cada línea de investigación del proyecto, con fotografías, videos y personajes de
+            nuestra historia. <span id="ppSalasEstado">Tres ya están abiertas y cuatro se están preparando.</span></p>
+        </div>
+        <div class="pp-salas-avance" id="ppSalasAvance" data-reveal hidden>
+          <span class="pp-salas-avance__barra" aria-hidden="true"><i></i></span>
+          <span class="pp-salas-avance__t"></span>
+        </div>
+        <!-- ADELANTO EN VIDEO DE LA SALA 3D. Graba unos 10 segundos recorriendo la sala (por ejemplo con la
+             grabación de pantalla del celular o con OBS en la computadora) y guárdalo como
+             assets/video/recorrido-sala.mp4, con una imagen fija assets/video/recorrido-sala.jpg.
+             Mientras ese video no exista, este bloque no aparece. -->
+        <figure class="pp-adelanto" id="ppAdelanto" hidden data-video="assets/video/recorrido-sala.mp4"
+          data-poster="assets/video/recorrido-sala.jpg">
+          <figcaption><span class="eyebrow">Así se ve por dentro</span> Un recorrido de diez segundos por la Sala I.
+          </figcaption>
+        </figure>
+        <div class="salas-grid" id="salasGrid">
+          <article class="sala-card" data-reveal>
+            <span class="sala-n">Sala I</span>
+            <h3>Referentes Culturales del Valle de Teotihuacán</h3>
+          </article>
+          <article class="sala-card" data-reveal>
+            <span class="sala-n">Sala II</span>
+            <h3>Elementos culturales en peligro de desaparecer</h3>
+            <span class="sala-meta sala-meta--pronto">Apertura en 2027</span>
+          </article>
+          <article class="sala-card" data-reveal>
+            <span class="sala-n">Sala III</span>
+            <h3>Participación histórica de las mujeres</h3>
+            <span class="sala-meta sala-meta--pronto">Apertura en 2027</span>
+          </article>
+        </div>
+        <!-- un solo enlace a la página de salas (las tarjetas no son enlace) -->
+        <p class="pp-salas-todas" data-reveal><a href="salas.html" class="cta-btn">Ver todas las salas <span aria-hidden="true">→</span></a></p>
+      </div>
+    </section>
+
+    <!-- UN MUSEO PARA TODAS LAS PERSONAS: los perfiles del menú de accesibilidad (accesibilidad.js) -->
+    <section class="pp-acceso" id="accesibilidad">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <span class="eyebrow">Hecho para ti</span>
+          <h2>Un museo para todas las personas</h2>
+          <p>Cada quien vive el museo a su manera. Elige lo que te acomode y todo el sitio, incluida la sala 3D, se
+            ajusta
+            a ti. Toca una opción y se enciende en ese momento; si
+            quieres, también puedes cambiar cada detalle: el tamaño y el espacio de las letras, los colores, la voz que
+            lee y cuánto movimiento ver.</p>
+        </div>
+        <!-- Toca una opción y se enciende en ese momento en todo el sitio (puedes deshacerla).
+             En teléfono, cada grupo se abre y se cierra. -->
+        <div class="pp-perfiles-grupos" id="ppPerfiles">
+          <details class="pp-perfil-grupo" data-grupo="ver" open>
+            <summary><span class="pp-perfil-grupo__t">Ver y leer</span><span class="pp-perfil-grupo__n">4 opciones</span></summary>
+            <ul class="pp-perfiles">
+              <li data-reveal data-perfil="vision"><button type="button" class="pp-perfil-btn" aria-pressed="false"><b>Ver todo más grande</b><span>Letras muy grandes, más contraste y una flecha fácil de encontrar.</span><em class="pp-perfil-btn__estado" aria-hidden="true"></em></button></li>
+              <li data-reveal data-perfil="dislexia"><button type="button" class="pp-perfil-btn" aria-pressed="false"><b>Leer con más comodidad</b><span>Una letra pensada para leer con facilidad, más espacio entre letras y fondo crema.</span><em class="pp-perfil-btn__estado" aria-hidden="true"></em></button></li>
+              <li data-reveal data-perfil="daltonismo"><button type="button" class="pp-perfil-btn" aria-pressed="false"><b>Ajustar los colores</b><span>Elige el filtro con el que distingues mejor los colores.</span><em class="pp-perfil-btn__estado" aria-hidden="true"></em></button></li>
+              <li data-reveal data-perfil="mayores"><button type="button" class="pp-perfil-btn" aria-pressed="false"><b>Todo más claro y sencillo</b><span>Letras y botones más grandes, y enlaces fáciles de ver.</span><em class="pp-perfil-btn__estado" aria-hidden="true"></em></button></li>
+            </ul>
+          </details>
+          <details class="pp-perfil-grupo" data-grupo="oir" open>
+            <summary><span class="pp-perfil-grupo__t">Oír y escuchar</span><span class="pp-perfil-grupo__n">2 opciones</span></summary>
+            <ul class="pp-perfiles">
+              <li data-reveal data-perfil="ceguera"><button type="button" class="pp-perfil-btn" aria-pressed="false"><b>Escuchar el museo</b><span>Una voz te lee cada página. En la sala 3D, un recorrido narrado te acompaña.</span><em class="pp-perfil-btn__estado" aria-hidden="true"></em></button></li>
+              <li data-reveal data-perfil="sordera"><button type="button" class="pp-perfil-btn" aria-pressed="false"><b>Leer en lugar de escuchar</b><span>Subtítulos y textos de lo que se dice, sin sonido de fondo y con avisos que duran más.</span><em class="pp-perfil-btn__estado" aria-hidden="true"></em></button></li>
+            </ul>
+          </details>
+          <details class="pp-perfil-grupo" data-grupo="mover" open>
+            <summary><span class="pp-perfil-grupo__t">Moverse y concentrarse</span><span class="pp-perfil-grupo__n">3 opciones</span></summary>
+            <ul class="pp-perfiles">
+              <li data-reveal data-perfil="motora"><button type="button" class="pp-perfil-btn" aria-pressed="false"><b>Moverme con menos esfuerzo</b><span>Botones y flecha más grandes. En la sala 3D recorres obra por obra, sin caminar.</span><em class="pp-perfil-btn__estado" aria-hidden="true"></em></button></li>
+              <li data-reveal data-perfil="movimiento"><button type="button" class="pp-perfil-btn" aria-pressed="false"><b>Menos movimiento</b><span>Sin animaciones, colores tranquilos y una cámara suave en la sala 3D.</span><em class="pp-perfil-btn__estado" aria-hidden="true"></em></button></li>
+              <li data-reveal data-perfil="concentracion"><button type="button" class="pp-perfil-btn" aria-pressed="false"><b>Enfocarme mejor</b><span>Una guía para no perder el renglón, sin adornos ni sonidos y con muy poco movimiento.</span><em class="pp-perfil-btn__estado" aria-hidden="true"></em></button></li>
+            </ul>
+          </details>
+        </div>
+        <p class="pp-acceso__accion" data-reveal><button type="button" class="cta-btn" id="ppAbrirAcceso">Más ajustes
+            a mi medida</button></p>
+      </div>
+    </section>
+
+    <!-- RESCATADO del segundo HTML: banda de llamada final -->
+    <div class="cta-band">
+      <div class="wrap cta-band-inner" data-reveal>
+        <div>
+          <h2>Recorre las salas del museo</h2>
+          <p>Un espacio dedicado a cada periodo y a cada territorio, con imagen, testimonio y contexto histórico.</p>
+        </div>
+        <a href="salas.html" class="cta-btn">Entrar a las salas <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <span class="titulo"><span class="titulo-a">Museo Digital de la Memoria Audiovisual</span> <span class="titulo-b">del Valle de Teotihuacán</span></span>
+          <!-- quiénes presentan el museo: primero Xilu Xahui y luego FADIS -->
+          <div class="pie-presentan">
+            <span class="pie-presentan__eti">Presentan</span>
+            <span class="pie-presentan__logos">
+              <img src="assets/images/Logo/logo_xilu.png" alt="Fundación Xilu Xahui" width="56" height="56" loading="lazy" decoding="async" onerror="this.remove()">
+              <img src="assets/images/Logo/logo_fadis.png" alt="Fundación FADIS" width="56" height="56" loading="lazy" decoding="async" onerror="this.remove()">
+            </span>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h2 class="footer-titulo">Explorar</h2>
+          <ul>
+            <li><a href="#inicio">Inicio</a></li>
+            <li><a href="#fundacion">Las fundaciones</a></li>
+            <li><a href="#territorios">Territorio e identidad</a></li>
+            <li><a href="#historia">Historia 1905–1990</a></li>
+            <li><a href="#fiestas">Fiestas y ferias</a></li>
+            <li><a href="#archivo">El archivo</a></li>
+            <li><a href="salas.html">Salas interactivas</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h2 class="footer-titulo">Institucional</h2>
+          <ul>
+            <li><a href="#fundacion">Fundaciones Xilu Xahui y FADIS</a></li>
+            <li><a href="#archivo">Sobre el museo</a></li>
+            <li><a href="aviso-privacidad.html">Aviso de privacidad</a></li>
+            <li><a href="terminos-condiciones.html">Términos y condiciones</a></li>
+            <li><a href="politica-de-cookies.html">Política de cookies</a></li>
+            <li><a href="creditos.html">Créditos y licencias</a></li>
+            <li><button type="button" class="footer-cookies" data-cookies-abrir>Preferencias de cookies</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Apoyo institucional (estilo en assets/css/apoyo-institucional.css) -->
+      <div class="apoyo" role="group" aria-label="Agradecimiento">
+        <div class="apoyo__texto">
+          <p class="apoyo__leyenda">Proyecto realizado con el apoyo del <strong>Instituto Mexicano de Cinematografía
+              (Imcine)</strong>, a través del <strong>Programa de Fomento al Cine Mexicano (Focine)</strong>.</p>
+        </div>
+        <span class="apoyo__placa"><img src="assets/images/Logo/logos-cultura-imcine-focine.png" width="497"
+            height="107" loading="lazy" decoding="async"
+            alt="Secretaría de Cultura, Instituto Mexicano de Cinematografía (IMCINE) y Programa de Fomento al Cine Mexicano (FOCINE)"></span>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Fundación Xilu Xahui y Fundación FADIS · Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán.</span>
+        <span>Sitio con enfoque de accesibilidad — panel de ajustes disponible en todo momento.</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="a11y-launcher" id="a11yLauncher" aria-haspopup="true" aria-expanded="false" aria-controls="a11yPanel"
+    aria-label="Abrir herramientas de accesibilidad">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="12" cy="5" r="2.1" fill="#D4A017" />
+      <path
+        d="M12 8.2c-3.2 0-5.8.9-5.8 2v1.1c0 .5.4.9.9.9h2.2l.6 8.3c.05.6.55 1 1.1 1s1.05-.4 1.1-1l.4-5.6h.6l.4 5.6c.05.6.55 1 1.1 1s1.05-.4 1.1-1l.6-8.3h2.2c.5 0 .9-.4.9-.9V10.2c0-1.1-2.6-2-5.8-2Z"
+        fill="#BDBDBD" />
+    </svg>
+  </button>
+
+  <div class="a11y-panel" id="a11yPanel" role="dialog" aria-modal="true" aria-label="Menú de accesibilidad">
+
+    <div class="a11y-header">
+      <h2>Menú de accesibilidad</h2>
+      <button class="a11y-close" id="a11yClose" aria-label="Cerrar menú de accesibilidad">&times;</button>
+    </div>
+
+    <div class="a11y-body">
+
+      <div class="a11y-status" id="a11yStatus">
+        <span class="a11y-status-dot" aria-hidden="true"></span>
+        <span id="a11yStatusText">Ningún perfil activado</span>
+      </div>
+
+      <div class="a11y-section-label">Perfiles rápidos</div>
+      <div class="a11y-profiles" role="group" aria-label="Perfiles rápidos de accesibilidad">
+        <button type="button" class="profile-chip" id="profileMotora" data-profile="motora">
+          <span class="profile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="4.5" r="2" fill="currentColor" />
+              <path
+                d="M12 8c-2.6 0-5 .7-5 1.7v1c0 .4.3.7.7.7h1.9l.5 7.3c0 .5.5.9 1 .9s.9-.4.9-.9l.3-5h.4l.3 5c0 .5.5.9 1 .9s.9-.4.9-.9l.5-7.3H16c.4 0 .7-.3.7-.7v-1C16.7 8.7 14.6 8 12 8Z"
+                fill="currentColor" />
+            </svg>
+          </span>
+          <span class="profile-label">Discapacidad motora</span>
+          <span class="profile-check" aria-hidden="true">&check;</span>
+        </button>
+
+        <button type="button" class="profile-chip" id="profileCeguera" data-profile="ceguera">
+          <span class="profile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M3 12c1.8-3.6 5.2-6 9-6s7.2 2.4 9 6c-1.8 3.6-5.2 6-9 6s-7.2-2.4-9-6Z" stroke="currentColor"
+                stroke-width="1.6" />
+              <circle cx="12" cy="12" r="2.4" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="profile-label">Ceguera</span>
+          <span class="profile-check" aria-hidden="true">&check;</span>
+        </button>
+
+        <button type="button" class="profile-chip" id="profileDaltonismo" data-profile="daltonismo">
+          <span class="profile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 3c3 4 6 7.2 6 10.5A6 6 0 0 1 6 13.5C6 10.2 9 7 12 3Z" stroke="currentColor"
+                stroke-width="1.6" />
+            </svg>
+          </span>
+          <span class="profile-label">Daltonismo</span>
+          <span class="profile-check" aria-hidden="true">&check;</span>
+        </button>
+
+        <button type="button" class="profile-chip" id="profileDislexia" data-profile="dislexia">
+          <span class="profile-icon" aria-hidden="true">Df</span>
+          <span class="profile-label">Dislexia</span>
+          <span class="profile-check" aria-hidden="true">&check;</span>
+        </button>
+      </div>
+
+      <hr class="a11y-divider">
+
+      <div class="a11y-section-label">Ajustes individuales</div>
+
+      <div class="a11y-grid">
+
+        <button type="button" class="a11y-card" id="cardAudio" data-toggle="audio" aria-pressed="false">
+          <span class="card-badge" aria-hidden="true">i</span>
+          <span class="card-check" aria-hidden="true">&check;</span>
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 10v4h3l4 4V6l-4 4H4Z" fill="currentColor" />
+              <path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M18 6.5a8.5 8.5 0 0 1 0 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                opacity=".6" />
+            </svg>
+          </span>
+          <span class="card-label">Lector de pantalla</span>
+        </button>
+
+        <button type="button" class="a11y-card" id="cardContrasteAlto" data-contrast-option="alto" aria-pressed="false">
+          <span class="card-check" aria-hidden="true">&check;</span>
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+              <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="card-label">Contraste +</span>
+        </button>
+
+        <button type="button" class="a11y-card" id="cardContrasteOscuro" data-contrast-option="oscuro"
+          aria-pressed="false">
+          <span class="card-check" aria-hidden="true">&check;</span>
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="card-label">Modo oscuro</span>
+        </button>
+
+        <button type="button" class="a11y-card" id="cardSaturacion" data-toggle="saturacion" aria-pressed="false">
+          <span class="card-check" aria-hidden="true">&check;</span>
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 3c2.8 3.8 5.5 6.9 5.5 10a5.5 5.5 0 1 1-11 0C6.5 9.9 9.2 6.8 12 3Z" stroke="currentColor"
+                stroke-width="1.6" />
+            </svg>
+          </span>
+          <span class="card-label">Saturación</span>
+        </button>
+
+        <button type="button" class="a11y-card" id="cardTipografia" data-expand="tipografia" aria-expanded="false">
+          <span class="card-check" aria-hidden="true">&check;</span>
+          <span class="card-icon" aria-hidden="true">T T</span>
+          <span class="card-label">Tipografía</span>
+        </button>
+
+        <button type="button" class="a11y-card" id="cardZoom" data-toggle="zoom" aria-pressed="false">
+          <span class="card-check" aria-hidden="true">&check;</span>
+          <span class="card-icon" aria-hidden="true">A+</span>
+          <span class="card-label">Texto más grande</span>
+        </button>
+
+        <button type="button" class="a11y-card" id="cardEspaciado" data-toggle="espaciado" aria-pressed="false">
+          <span class="card-check" aria-hidden="true">&check;</span>
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 12h16M4 12l3-3M4 12l3 3M20 12l-3-3M20 12l-3 3" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="card-label">Espaciado de texto</span>
+        </button>
+
+        <button type="button" class="a11y-card" id="cardCursor" data-expand="cursor" aria-expanded="false">
+          <span class="card-check" aria-hidden="true">&check;</span>
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M5 3l14 8.5-6.2.9L16 19l-2.6 1.1-3.2-6.6L5 17V3Z" />
+            </svg>
+          </span>
+          <span class="card-label">Cursor</span>
+        </button>
+
+        <button type="button" class="a11y-card" id="cardResaltado" data-toggle="resaltado" aria-pressed="false">
+          <span class="card-check" aria-hidden="true">&check;</span>
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect x="4" y="14" width="16" height="6" rx="1" fill="currentColor" opacity=".35" />
+              <path d="M8 14l6-9 3 2-6 9-4 1 1-3Z" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="card-label">Resaltado de texto</span>
+        </button>
+
+      </div>
+
+      <div class="a11y-subpanel" id="subpanelDaltonismo" data-subpanel="daltonismo" hidden>
+        <span class="a11y-subpanel-label">Tipo de daltonismo</span>
+        <div class="a11y-chip-row" role="group" aria-label="Tipo de ajuste de color">
+          <button type="button" class="a11y-chip" data-color-blind="none">Estándar</button>
+          <button type="button" class="a11y-chip" data-color-blind="protanopia">Protanopia</button>
+          <button type="button" class="a11y-chip" data-color-blind="deuteranopia">Deuteranopia</button>
+          <button type="button" class="a11y-chip" data-color-blind="tritanopia">Tritanopia</button>
+          <button type="button" class="a11y-chip" data-color-blind="achromatopsia">Monocromía</button>
+        </div>
+      </div>
+
+      <div class="a11y-subpanel" id="subpanelTipografia" data-subpanel="tipografia" hidden>
+        <span class="a11y-subpanel-label">Familia tipográfica</span>
+        <div class="a11y-chip-row" role="group" aria-label="Familia tipográfica">
+          <button type="button" class="a11y-chip" data-font="default">Estándar</button>
+          <!-- mismo data-font para no romper app.js; ahora usa Atkinson Hyperlegible -->
+          <button type="button" class="a11y-chip" data-font="opendyslexic">OpenDyslexic</button>
+          <button type="button" class="a11y-chip" data-font="sans">Sans-serif</button>
+          <button type="button" class="a11y-chip" data-font="serif">Serif clásica</button>
+        </div>
+      </div>
+
+      <div class="a11y-subpanel" id="subpanelCursor" data-subpanel="cursor" hidden>
+        <span class="a11y-subpanel-label">Tamaño de la flecha</span>
+        <div class="a11y-chip-row" role="group" aria-label="Tamaño del cursor">
+          <button type="button" class="a11y-chip" data-cursor="normal">Normal</button>
+          <button type="button" class="a11y-chip" data-cursor="grande">Grande</button>
+          <button type="button" class="a11y-chip" data-cursor="extragrande">Extragrande</button>
+        </div>
+      </div>
+
+      <button type="button" class="a11y-reset" id="a11yReset">Restablecer todos los ajustes</button>
+
+    </div>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+  <!-- Lector en voz alta: se activa con "Lector de pantalla" del panel de accesibilidad -->
+  <script src="assets/js/lector.js"></script>
+
+  <!-- Datos del museo: con esto las tarjetas de las salas cuentan solas sus fotos, personajes y videos -->
+  <script src="assets/js/data.js"></script>
+  <!-- Aviso de cookies: carga Google Analytics y Meta Pixel solo si la persona acepta -->
+  <script src="assets/js/cookies.js"></script>
+  <!-- Cuestionario de bienvenida: ajusta el sitio con los perfiles de accesibilidad. Para probarlo: index.html?cuestionario=1 -->
+  <script src="assets/js/bienvenida.js"></script>
+  <!-- Movimiento y detalles de la portada -->
+  <script src="assets/js/portada-pro.js"></script>
+  <!-- Efectos especiales (va después de portada-pro.js) -->
+  <!-- escenas del valle, luz de época y noche de cine (compartido con salas.html) -->
+  <script src="assets/js/valle-arte.js"></script>
+  <script src="assets/js/portada-wow.js"></script>
+  <!-- Transición de obturador al entrar a las salas (también va en salas.html) -->
+  <script src="assets/js/transicion.js"></script>
+  <script src="assets/js/portada-pulido.js" defer></script>
+  <!-- Mar, la mariposa guía (sin tutorial: preguntas, accesibilidad y llevar a las salas) -->
+  <script src="assets/js/sala-3d/interfaz/tutorial-videojuego.js" defer></script>
+</body>
+
+</html>

@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="antiguo">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Fluidez: ajusta la calidad al equipo (igual que la sala 3D). Va antes que todo lo demás. -->
+    <script src="assets/js/fluidez.js"></script>
+    <title>Política de cookies · Museo Digital de la Memoria Audiovisual · Fundaciones Xilu Xahui y FADIS</title>
+    <meta name="description" content="Política de cookies del Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán: qué se guarda en tu dispositivo, qué cookies usan Google Analytics y el Pixel de Meta y cómo decidir.">
+    <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/fuentes.css">
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/lector.css">
+    <link rel="stylesheet" href="assets/css/legal.css">
+    <link rel="stylesheet" href="assets/css/cookies.css">
+    <link rel="stylesheet" href="assets/css/accesibilidad-plus.css">
+    <link rel="stylesheet" href="assets/css/opendyslexic.css">
+    <link rel="stylesheet" href="assets/css/apoyo-institucional.css">
+    <link rel="stylesheet" href="assets/css/valle-arte.css">
+    <!-- Buscadores: «noimageindex» = las fotos del archivo (de uso con permiso) no aparecen en Google Imágenes -->
+    <meta name="robots" content="index, follow, noimageindex">
+    <!-- Rendimiento: esqueletos de carga, carga diferida de imágenes y resguardo de las fotos del archivo -->
+    <script src="assets/js/rendimiento.js" defer></script>
+</head>
+
+<body>
+
+    <a href="#contenido" class="skip-link">Saltar al contenido principal</a>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <filter id="cb-protanopia">
+                <feColorMatrix type="matrix"
+                    values="0.567,0.433,0,0,0  0.558,0.442,0,0,0  0,0.242,0.758,0,0  0,0,0,1,0" />
+            </filter>
+            <filter id="cb-deuteranopia">
+                <feColorMatrix type="matrix" values="0.625,0.375,0,0,0  0.7,0.3,0,0,0  0,0.3,0.7,0,0  0,0,0,1,0" />
+            </filter>
+            <filter id="cb-tritanopia">
+                <feColorMatrix type="matrix"
+                    values="0.95,0.05,0,0,0  0,0.433,0.567,0,0  0,0.475,0.525,0,0  0,0,0,1,0" />
+            </filter>
+            <filter id="cb-achromatopsia">
+                <feColorMatrix type="matrix"
+                    values="0.299,0.587,0.114,0,0  0.299,0.587,0.114,0,0  0.299,0.587,0.114,0,0  0,0,0,1,0" />
+            </filter>
+        </defs>
+    </svg>
+
+    <canvas id="meshCanvas" aria-hidden="true"></canvas>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="index.html" aria-label="Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán, ir al inicio">
+                <span class="brand-mark" aria-hidden="true">
+                    <!-- logotipo de la fundación; si la imagen no está, se muestra la "F" -->
+                    <img src="assets/images/Logo/logo_xilu.png" alt="" class="brand-mark-img"
+                      onerror="this.parentNode.classList.add('sin-logo'); this.remove();">
+          <img src="assets/images/Logo/logo_fadis.png" alt="" class="brand-mark-img brand-mark-par" onerror="this.remove();">
+                    <span class="brand-mark-f">F</span>
+                </span>
+                <span class="brand-text">
+                    <span class="fundacion"><span class="fundacion-largo">Fundación </span>Xilu Xahui y <span class="fundacion-largo">Fundación </span>FADIS presentan</span>
+                    <span class="titulo"><span class="titulo-a">Museo Digital de la Memoria Audiovisual</span> <span class="titulo-b">del Valle de Teotihuacán</span></span>
+                </span>
+            </a>
+
+            <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
+                <a href="index.html">Inicio</a>
+                <a href="index.html#fundacion">Las fundaciones</a>
+                <a href="index.html#territorios">Territorio e Identidad</a>
+                <a href="index.html#fiestas">Fiestas</a>
+                <a href="index.html#archivo">El Archivo (Rescate)</a>
+                <a href="salas.html">Salas</a>
+            </nav>
+
+            <div class="header-actions">
+                <button type="button" class="mode-switch" id="modeSwitch" aria-pressed="false"
+                    aria-label="Cambiar entre modo Antiguo y modo Digital">
+                    <span class="mode-switch-track">
+                        <span class="mode-switch-labels"
+                            aria-hidden="true"><span>Antiguo</span><span>Digital</span></span>
+                        <span class="mode-switch-thumb"></span>
+                    </span>
+                </button>
+                <a href="index.html" class="cta-btn">
+                    <span aria-hidden="true">←</span><span class="long">Volver al inicio</span>
+                </a>
+                <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav"
+                    aria-label="Abrir menú de navegación">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M3 6h18M3 12h18M3 18h18" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="contenido" class="legal">
+
+        <section class="legal-hero">
+            <div class="salas-hero-glow" aria-hidden="true"></div>
+            <div class="wrap">
+                <nav class="breadcrumb" aria-label="Ruta de navegación">
+                    <a href="index.html">Inicio</a> <span aria-hidden="true">/</span> <span aria-current="page">Política de cookies</span>
+                </nav>
+                <span class="eyebrow"><span class="dot" aria-hidden="true"></span>Legal</span>
+                <h1>Política de cookies</h1>
+                <p class="lede">Qué se guarda en tu navegador cuando visitas el archivo, para qué sirve y cómo decides tú.</p>
+                <p class="legal-proyecto"><em>Preservación de la Memoria Cinematográfica y Audiovisual del Valle de Teotihuacán · Fundación Xilu Xahui y Fundación de Aprendizaje, Desarrollo e Innovación Social, Fundación FADIS A.C.</em></p>
+                <p class="legal-fecha">Última actualización: 27 de noviembre de 2026</p>
+            </div>
+        </section>
+
+        <div class="wrap legal-grid">
+            <nav class="legal-indice" aria-label="Contenido de esta página" data-lector="omitir">
+                <span class="legal-indice-t">En esta página</span>
+                <ol>
+                            <li><a href="#que-son">Qué son las cookies</a></li>
+                            <li><a href="#decision">Tú decides</a></li>
+                            <li><a href="#necesarias">Lo necesario para que el sitio funcione</a></li>
+                            <li data-herramienta="ga"><a href="#medicion">Cookies de medición: Google Analytics</a></li>
+                            <li data-herramienta="pixel"><a href="#difusion">Cookies de difusión: Pixel de Meta</a></li>
+                            <li><a href="#terceros">Servicios de terceros que se conectan sin cookies nuestras</a></li>
+                            <li><a href="#navegador">Cómo borrar o bloquear cookies desde tu navegador</a></li>
+                            <li><a href="#cambios">Cambios a esta política</a></li>
+                </ol>
+                <span class="legal-indice-t">Otros documentos</span>
+                <ul>
+                            <li><a href="aviso-privacidad.html">Aviso de privacidad</a></li>
+                            <li><a href="terminos-condiciones.html">Términos y condiciones</a></li>
+                            <li><a href="creditos.html">Créditos y licencias</a></li>
+                </ul>
+            </nav>
+
+            <div class="legal-cuerpo">
+
+                    <section class="legal-sec" id="que-son">
+                        <h2><span class="legal-num" aria-hidden="true">1</span>Qué son las cookies</h2>
+                        <p>Una cookie es un archivo pequeño que una página guarda en tu navegador para reconocerlo después. Además de las cookies existe el «almacenamiento local» y el «almacenamiento de sesión», que funcionan de forma parecida. En esta política llamamos «cookies» a todo eso.</p>
+                        <p>Este sitio es operado por <span data-legal="razonSocial">Fundación Xilu Xahui, Apoyo al desarrollo integral sustentable A.C.</span> <strong>El sitio no instala cookies propias</strong>: lo que recuerda (tus ajustes, tu avance) lo guarda en el almacenamiento local de tu navegador. Aquí te decimos qué se guarda, quién lo guarda, para qué y cómo decidir.</p>
+                    </section>
+
+                    <section class="legal-sec" id="decision">
+                        <h2><span class="legal-num" aria-hidden="true">2</span>Tú decides</h2>
+                        <div data-herramienta="alguna">
+                        <p>Las cookies de medición y de difusión están apagadas hasta que tú las aceptes. Si eliges «Solo lo necesario», no se carga ninguna herramienta de medición ni de difusión y el museo funciona exactamente igual.</p>
+                        <p>Puedes cambiar tu decisión las veces que quieras. Guardamos tu elección durante 12 meses y después volvemos a preguntarte.</p>
+                        </div>
+                        <div data-sin-herramientas hidden>
+                        <p><strong>Hoy este sitio no usa cookies de medición ni de difusión</strong> (no usa Google Analytics ni el Pixel de Meta), así que no hay nada que aceptar. Si algún día las agregamos, estarán apagadas hasta que tú las aceptes, te lo preguntaremos con un aviso y actualizaremos esta política.</p>
+                        </div>
+                        <p><button type="button" class="legal-boton" data-cookies-abrir>Abrir mis preferencias de cookies</button></p>
+                    </section>
+
+                    <section class="legal-sec" id="necesarias">
+                        <h2><span class="legal-num" aria-hidden="true">3</span>Lo necesario para que el sitio funcione</h2>
+                        <p>Se guarda en el almacenamiento local o de sesión de tu navegador. No sale de tu dispositivo: ni la Fundación ni nadie más lo recibe. No requiere consentimiento porque sin ello el sitio no puede recordar lo que eliges.</p>
+                        <div class="legal-tabla-caja" tabindex="0" role="region" aria-label="Datos guardados en tu dispositivo"><table class="legal-tabla"><thead><tr><th scope="col">Nombre</th><th scope="col">Para qué sirve</th><th scope="col">Cuánto dura</th></tr></thead><tbody><tr><td><code>focine-consentimiento</code></td><td>Tu decisión sobre las cookies, para no preguntarte en cada visita.</td><td>12 meses</td></tr><tr><td><code>focine-a11y</code><br><code>focine-a11y-pintado</code><br><code>focine-a11y-guardados</code><br><code>focine-a11y-bienvenida</code><br><code>focine-animaciones</code><br><code>focine-museo-animaciones</code></td><td>Tus ajustes del menú de accesibilidad y de movimiento (tamaño de letra, contraste, perfiles guardados…) y si ya viste el aviso de bienvenida del menú.</td><td>Hasta que los borres</td></tr><tr><td><code>focine-cuestionario</code></td><td>Solo que ya contestaste el cuestionario de bienvenida. Tus respuestas y tus años <strong>no se guardan</strong>: se convierten en ajustes y se olvidan.</td><td>Hasta que los borres</td></tr><tr><td><code>focine-etapa</code></td><td>Si nos diste tu edad, solo tu <strong>grupo</strong> (niñez, adolescencia, adultez o 60 y más), nunca los años, para que Mar, la guía, te hable de la forma más adecuada. Puedes pedirle a Mar «olvida mi edad».</td><td>Hasta que los borres</td></tr><tr><td><code>focine-mona</code><br><code>mar-cortas</code><br><code>mar-leer</code></td><td>Tu avance en el recorrido de Mar y cómo prefieres que te conteste (respuestas cortas, leer en voz alta).</td><td>Hasta que los borres</td></tr><tr><td><code>mar-sin-respuesta</code></td><td>Las preguntas que Mar no supo contestar en este dispositivo (con las groserías tapadas), para mejorar sus respuestas. No se envían a ningún lado; puedes verlas o borrarlas escribiéndole a Mar «preguntas sin respuesta».</td><td>Hasta que los borres (máximo 150)</td></tr><tr><td><code>mar-historial</code></td><td>La plática con Mar, para que siga al cambiar de página.</td><td>Hasta que cierres la pestaña</td></tr><tr><td><code>focine-mode</code></td><td>Si prefieres el modo Antiguo o el modo Digital.</td><td>Hasta que los borres</td></tr><tr><td><code>focine-lector</code><br><code>focine-lector-sigue</code></td><td>Tus preferencias del lector en voz alta (voz, velocidad, volumen).</td><td>Hasta que los borres</td></tr><tr><td><code>focine-sonido-portada</code><br><code>focine-museo-sonido</code><br><code>focine-museo-sonido-rev</code></td><td>Si tienes encendido el sonido de la portada y de la sala.</td><td>Hasta que los borres</td></tr><tr><td><code>museo_favs</code><br><code>museo_explored</code><br><code>museo_view</code></td><td>Las salas que guardaste, las que ya visitaste y si prefieres verlas en cuadrícula o en lista.</td><td>Hasta que los borres</td></tr><tr><td><code>focine-vistas-sala-…</code><br><code>focine-favs-sala-…</code><br><code>focine-pos-sala-…</code><br><code>focine-total-sala-…</code><br><code>focine-carta-leida-…</code><br><code>focine-cedula-leida-…</code><br><code>focine-prologo-visto-…</code></td><td>Tu avance dentro de cada sala 3D: obras vistas y favoritas, el punto donde te quedaste y los textos y cartas que ya leíste.</td><td>Hasta que los borres</td></tr><tr><td><code>focine-rumbo</code><br><code>focine-museo-mapa</code><br><code>focine-pelicula</code></td><td>Si tienes encendidos la flecha guía, el mapa y la película antigua de la sala.</td><td>Hasta que los borres</td></tr><tr><td><code>focine-logros</code><br><code>focine-recuerdo</code><br><code>focine-maquina</code><br><code>focine-fotogramas</code><br><code>focine-mona</code></td><td>Lo que el sitio ya te mostró (sello de sala completa, animación del título, fotogramas, tutorial) y dónde te quedaste en la línea del tiempo.</td><td>Hasta que los borres</td></tr><tr><td><code>focine-gama</code><br><code>focine-gama-equipo-v2</code><br><code>focine-fx-hojas</code><br><code>focine-sala-ligera</code><br><code>focine-escala-sala</code><br><code>focine-medicion-telefono</code></td><td>La calidad gráfica que mejor le va a tu equipo, para que la sala 3D se mueva con fluidez. Se calcula en tu dispositivo.</td><td>Hasta que los borres (algunos, hasta cerrar la pestaña)</td></tr><tr><td><code>focine-clima</code></td><td>El último clima consultado para la sala 3D, para no repetir la consulta.</td><td>20 minutos</td></tr><tr><td><code>focine-carteles-dir</code></td><td>Solo en el generador de carteles QR: la dirección web que escribiste.</td><td>Hasta que los borres</td></tr><tr><td><code>focine-continuar</code><br><code>focine-intro</code><br><code>focine-transicion</code></td><td>Cosas de una sola visita: volver a la sala al cambiar de modo y no repetir la introducción ni las transiciones.</td><td>Hasta que cierras la pestaña</td></tr></tbody></table></div>
+                        <p><strong>Copia para usar sin internet.</strong> Para que las salas abran más rápido y también funcionen sin conexión, el navegador guarda una copia de las páginas, las imágenes y el modelo 3D que ya descargaste (almacenamiento «Cache Storage» de tu navegador). Se actualiza sola cuando hay cambios y desaparece cuando borras los datos del sitio. Los videos y los audios no se guardan.</p>
+                    </section>
+
+                    <section class="legal-sec" id="medicion" data-herramienta="ga">
+                        <h2><span class="legal-num" aria-hidden="true">4</span>Cookies de medición: Google Analytics</h2>
+                        <p>Solo se instalan si aceptas la <strong>medición</strong>. Nos permiten contar visitas y saber qué salas se recorren más, para mejorar el archivo e informar los resultados del proyecto. No nos dicen quién eres.</p>
+                        <div class="legal-tabla-caja" tabindex="0" role="region" aria-label="Cookies de Google Analytics"><table class="legal-tabla"><thead><tr><th scope="col">Cookie</th><th scope="col">Para qué sirve</th><th scope="col">Cuánto dura</th></tr></thead><tbody><tr><td><code>_ga</code></td><td>Distingue a un navegador de otro con un número al azar.</td><td>Hasta 2 años</td></tr><tr><td><code>_ga_</code> seguido del identificador del sitio</td><td>Mantiene el estado de la visita (cuándo empezó, cuántas páginas llevas).</td><td>Hasta 2 años</td></tr></tbody></table></div>
+                        <p>Proveedor: Google. Recibe además tu dirección IP (que no guarda completa), el tipo de dispositivo y las páginas que visitas. Los datos pueden tratarse fuera de México. Más información en la <a href="https://policies.google.com/technologies/partner-sites?hl=es" target="_blank" rel="noopener noreferrer">página de Google sobre el uso de datos</a>. Google ofrece también un <a href="https://tools.google.com/dlpage/gaoptout?hl=es" target="_blank" rel="noopener noreferrer">complemento para desactivar Analytics</a> en todos los sitios.</p>
+                    </section>
+
+                    <section class="legal-sec" id="difusion" data-herramienta="pixel">
+                        <h2><span class="legal-num" aria-hidden="true">5</span>Cookies de difusión: Pixel de Meta</h2>
+                        <p>Solo se instalan si aceptas la <strong>difusión</strong>. Nos permiten saber si las publicaciones de la Fundación en Facebook e Instagram acercan visitantes al archivo.</p>
+                        <div class="legal-tabla-caja" tabindex="0" role="region" aria-label="Cookies del Pixel de Meta"><table class="legal-tabla"><thead><tr><th scope="col">Cookie</th><th scope="col">Para qué sirve</th><th scope="col">Cuánto dura</th></tr></thead><tbody><tr><td><code>_fbp</code></td><td>Identifica al navegador para medir las visitas que llegan desde Facebook e Instagram.</td><td>Hasta 3 meses</td></tr><tr><td><code>_fbc</code></td><td>Solo aparece si llegas al sitio desde un anuncio o publicación: guarda el identificador de ese clic.</td><td>Hasta 3 meses</td></tr></tbody></table></div>
+                        <p>Proveedor: Meta Platforms. Si tienes una cuenta de Facebook o Instagram, Meta puede relacionar tu visita con tu cuenta y usarla para mostrarte publicidad, según su <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener noreferrer">política de privacidad</a>. Por eso esta opción está apagada mientras no la aceptes.</p>
+                    </section>
+
+                    <section class="legal-sec" id="terceros">
+                        <h2><span class="legal-num" aria-hidden="true">6</span>Servicios de terceros que se conectan sin cookies nuestras</h2>
+                        <p>Algunos servicios se cargan para que el sitio se vea y funcione. No los usamos para seguirte, pero al conectarse reciben tu dirección IP:</p>
+                        <ul>
+                            <li><strong>A-Frame (aframe.io):</strong> el motor de las salas 3D.</li>
+                            <li><strong>YouTube (Google):</strong> los videos de las salas. Se usan primero en modo de privacidad mejorada (youtube-nocookie.com); si un video no lo permite, se usa el reproductor normal de YouTube. YouTube puede guardar sus propias cookies cuando reproduces un video.</li>
+                            <li><strong>Google Drive (Google):</strong> miniaturas y vista previa de las obras alojadas en Drive. Google puede guardar sus propias cookies al mostrar la vista previa.</li>
+                            <li><strong>Open-Meteo:</strong> el clima del Valle de Teotihuacán para la sala 3D; la consulta se hace sin cookies y sin enviar la página de origen.</li>
+                            <li><strong>WhatsApp (Meta):</strong> solo si pulsas «Compartir por WhatsApp»; se abre WhatsApp con el enlace.</li>
+                        </ul>
+                        <p>Las tipografías se sirven desde el propio sitio, no desde Google Fonts. Si prefieres que tu navegador bloquee las cookies de estos servicios, puedes hacerlo como se explica más abajo.</p>
+                    </section>
+
+                    <section class="legal-sec" id="navegador">
+                        <h2><span class="legal-num" aria-hidden="true">7</span>Cómo borrar o bloquear cookies desde tu navegador</h2>
+                        <p>Además de las preferencias de este sitio, tu navegador te deja borrar o bloquear cookies en su menú de configuración, en el apartado de privacidad:</p>
+                        <ul>
+                            <li><a href="https://support.google.com/chrome/answer/95647?hl=es" target="_blank" rel="noopener noreferrer">Chrome</a></li>
+                            <li><a href="https://support.mozilla.org/es/kb/Borrar%20cookies" target="_blank" rel="noopener noreferrer">Firefox</a></li>
+                            <li><a href="https://support.apple.com/es-mx/guide/safari/sfri11471/mac" target="_blank" rel="noopener noreferrer">Safari</a></li>
+                            <li><a href="https://support.microsoft.com/es-es/microsoft-edge" target="_blank" rel="noopener noreferrer">Edge</a></li>
+                        </ul>
+                        <p>Si borras todo, el sitio olvidará también tus ajustes de accesibilidad y tu avance en las salas, y la copia para usar sin internet.</p>
+                    </section>
+
+                    <section class="legal-sec" id="cambios">
+                        <h2><span class="legal-num" aria-hidden="true">8</span>Cambios a esta política</h2>
+                        <p>Si agregamos o quitamos herramientas actualizaremos esta página y, cuando el cambio afecte a tu consentimiento, volveremos a preguntarte. Para cualquier duda escríbenos a <span data-legal="correo"><a href="mailto:XiluXahui@gmail.com">XiluXahui@gmail.com</a></span>. El resto de la información sobre tus datos está en el <a href="aviso-privacidad.html">Aviso de privacidad</a>.</p>
+                    </section>
+
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <span class="titulo"><span class="titulo-a">Museo Digital de la Memoria Audiovisual</span> <span class="titulo-b">del Valle de Teotihuacán</span></span>
+                    <!-- quiénes presentan el museo: primero Xilu Xahui y luego FADIS (igual que en el inicio) -->
+                    <div class="pie-presentan">
+                        <span class="pie-presentan__eti">Presentan</span>
+                        <span class="pie-presentan__logos">
+                            <img src="assets/images/Logo/logo_xilu.png" alt="Fundación Xilu Xahui" width="56" height="56" loading="lazy" decoding="async" onerror="this.remove()">
+                            <img src="assets/images/Logo/logo_fadis.png" alt="Fundación FADIS" width="56" height="56" loading="lazy" decoding="async" onerror="this.remove()">
+                        </span>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>Explorar</h4>
+                    <ul>
+                        <li><a href="index.html">Inicio</a></li>
+                        <li><a href="index.html#fundacion">Las fundaciones</a></li>
+                        <li><a href="index.html#territorios">Territorio e identidad</a></li>
+                        <li><a href="index.html#fiestas">Fiestas y ferias</a></li>
+                        <li><a href="index.html#archivo">El archivo</a></li>
+                        <li><a href="salas.html">Salas interactivas</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Institucional</h4>
+                    <ul>
+                        <li><a href="index.html#fundacion">Fundaciones Xilu Xahui y FADIS</a></li>
+                        <li><a href="index.html#archivo">Sobre el museo</a></li>
+                        <li><a href="aviso-privacidad.html">Aviso de privacidad</a></li>
+                        <li><a href="terminos-condiciones.html">Términos y condiciones</a></li>
+                        <li><a href="politica-de-cookies.html">Política de cookies</a></li>
+                        <li><a href="creditos.html">Créditos y licencias</a></li>
+                        <li><button type="button" class="footer-cookies" data-cookies-abrir>Preferencias de cookies</button></li>
+                    </ul>
+                </div>
+            </div>
+            <!-- Apoyo institucional (estilo en assets/css/apoyo-institucional.css) -->
+            <div class="apoyo" role="group" aria-label="Agradecimiento">
+              <div class="apoyo__texto">
+                <p class="apoyo__leyenda">Proyecto realizado con el apoyo del <strong>Instituto Mexicano de Cinematografía (Imcine)</strong>, a través del <strong>Programa de Fomento al Cine Mexicano (Focine)</strong>.</p>
+              </div>
+              <span class="apoyo__placa"><img src="assets/images/Logo/logos-cultura-imcine-focine.png" width="497" height="107" loading="lazy" decoding="async"
+                  alt="Secretaría de Cultura, Instituto Mexicano de Cinematografía (IMCINE) y Programa de Fomento al Cine Mexicano (FOCINE)"></span>
+            </div>
+
+            <div class="footer-bottom">
+                <span>© 2026 Fundación Xilu Xahui y Fundación FADIS · Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán.</span>
+                <span>Sitio con enfoque de accesibilidad — panel de ajustes disponible en todo momento.</span>
+            </div>
+        </div>
+    </footer>
+
+    <button class="a11y-launcher" id="a11yLauncher" aria-haspopup="true" aria-expanded="false" aria-controls="a11yPanel"
+        aria-label="Abrir herramientas de accesibilidad">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="12" cy="5" r="2.1" fill="#D4A017" />
+            <path
+                d="M12 8.2c-3.2 0-5.8.9-5.8 2v1.1c0 .5.4.9.9.9h2.2l.6 8.3c.05.6.55 1 1.1 1s1.05-.4 1.1-1l.4-5.6h.6l.4 5.6c.05.6.55 1 1.1 1s1.05-.4 1.1-1l.6-8.3h2.2c.5 0 .9-.4.9-.9V10.2c0-1.1-2.6-2-5.8-2Z"
+                fill="#BDBDBD" />
+        </svg>
+    </button>
+
+    <div class="a11y-panel" id="a11yPanel" role="dialog" aria-modal="true" aria-label="Menú de accesibilidad">
+
+        <div class="a11y-header">
+            <h2>Menú de accesibilidad</h2>
+            <button class="a11y-close" id="a11yClose" aria-label="Cerrar menú de accesibilidad">&times;</button>
+        </div>
+
+        <div class="a11y-body">
+
+            <div class="a11y-status" id="a11yStatus">
+                <span class="a11y-status-dot" aria-hidden="true"></span>
+                <span id="a11yStatusText">Ningún perfil activado</span>
+            </div>
+
+            <div class="a11y-section-label">Perfiles rápidos</div>
+            <div class="a11y-profiles" role="group" aria-label="Perfiles rápidos de accesibilidad">
+                <button type="button" class="profile-chip" id="profileMotora" data-profile="motora">
+                    <span class="profile-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="4.5" r="2" fill="currentColor" />
+                            <path
+                                d="M12 8c-2.6 0-5 .7-5 1.7v1c0 .4.3.7.7.7h1.9l.5 7.3c0 .5.5.9 1 .9s.9-.4.9-.9l.3-5h.4l.3 5c0 .5.5.9 1 .9s.9-.4.9-.9l.5-7.3H16c.4 0 .7-.3.7-.7v-1C16.7 8.7 14.6 8 12 8Z"
+                                fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="profile-label">Discapacidad motora</span>
+                    <span class="profile-check" aria-hidden="true">&check;</span>
+                </button>
+
+                <button type="button" class="profile-chip" id="profileCeguera" data-profile="ceguera">
+                    <span class="profile-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M3 12c1.8-3.6 5.2-6 9-6s7.2 2.4 9 6c-1.8 3.6-5.2 6-9 6s-7.2-2.4-9-6Z"
+                                stroke="currentColor" stroke-width="1.6" />
+                            <circle cx="12" cy="12" r="2.4" fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="profile-label">Ceguera</span>
+                    <span class="profile-check" aria-hidden="true">&check;</span>
+                </button>
+
+                <button type="button" class="profile-chip" id="profileDaltonismo" data-profile="daltonismo">
+                    <span class="profile-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 3c3 4 6 7.2 6 10.5A6 6 0 0 1 6 13.5C6 10.2 9 7 12 3Z" stroke="currentColor"
+                                stroke-width="1.6" />
+                        </svg>
+                    </span>
+                    <span class="profile-label">Daltonismo</span>
+                    <span class="profile-check" aria-hidden="true">&check;</span>
+                </button>
+
+                <button type="button" class="profile-chip" id="profileDislexia" data-profile="dislexia">
+                    <span class="profile-icon" aria-hidden="true">Df</span>
+                    <span class="profile-label">Dislexia</span>
+                    <span class="profile-check" aria-hidden="true">&check;</span>
+                </button>
+            </div>
+
+            <hr class="a11y-divider">
+
+            <div class="a11y-section-label">Ajustes individuales</div>
+
+            <div class="a11y-grid">
+
+                <button type="button" class="a11y-card" id="cardAudio" data-toggle="audio" aria-pressed="false">
+                    <span class="card-badge" aria-hidden="true">i</span>
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M4 10v4h3l4 4V6l-4 4H4Z" fill="currentColor" />
+                            <path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="1.6"
+                                stroke-linecap="round" />
+                            <path d="M18 6.5a8.5 8.5 0 0 1 0 11" stroke="currentColor" stroke-width="1.6"
+                                stroke-linecap="round" opacity=".6" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Lector de pantalla</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardContrasteAlto" data-contrast-option="alto"
+                    aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                            <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Contraste +</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardContrasteOscuro" data-contrast-option="oscuro"
+                    aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Modo oscuro</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardSaturacion" data-toggle="saturacion"
+                    aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 3c2.8 3.8 5.5 6.9 5.5 10a5.5 5.5 0 1 1-11 0C6.5 9.9 9.2 6.8 12 3Z"
+                                stroke="currentColor" stroke-width="1.6" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Saturación</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardTipografia" data-expand="tipografia"
+                    aria-expanded="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">T T</span>
+                    <span class="card-label">Tipografía</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardZoom" data-toggle="zoom" aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">A+</span>
+                    <span class="card-label">Texto más grande</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardEspaciado" data-toggle="espaciado" aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M4 12h16M4 12l3-3M4 12l3 3M20 12l-3-3M20 12l-3 3" stroke="currentColor"
+                                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Espaciado de texto</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardCursor" data-expand="cursor" aria-expanded="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M5 3l14 8.5-6.2.9L16 19l-2.6 1.1-3.2-6.6L5 17V3Z" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Cursor</span>
+                </button>
+
+                <button type="button" class="a11y-card" id="cardResaltado" data-toggle="resaltado" aria-pressed="false">
+                    <span class="card-check" aria-hidden="true">&check;</span>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <rect x="4" y="14" width="16" height="6" rx="1" fill="currentColor" opacity=".35" />
+                            <path d="M8 14l6-9 3 2-6 9-4 1 1-3Z" fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="card-label">Resaltado de texto</span>
+                </button>
+
+            </div>
+
+            <div class="a11y-subpanel" id="subpanelDaltonismo" data-subpanel="daltonismo" hidden>
+                <span class="a11y-subpanel-label">Tipo de daltonismo</span>
+                <div class="a11y-chip-row" role="group" aria-label="Tipo de ajuste de color">
+                    <button type="button" class="a11y-chip" data-color-blind="none">Estándar</button>
+                    <button type="button" class="a11y-chip" data-color-blind="protanopia">Protanopia</button>
+                    <button type="button" class="a11y-chip" data-color-blind="deuteranopia">Deuteranopia</button>
+                    <button type="button" class="a11y-chip" data-color-blind="tritanopia">Tritanopia</button>
+                    <button type="button" class="a11y-chip" data-color-blind="achromatopsia">Monocromía</button>
+                </div>
+            </div>
+
+            <div class="a11y-subpanel" id="subpanelTipografia" data-subpanel="tipografia" hidden>
+                <span class="a11y-subpanel-label">Familia tipográfica</span>
+                <div class="a11y-chip-row" role="group" aria-label="Familia tipográfica">
+                    <button type="button" class="a11y-chip" data-font="default">Estándar</button>
+                    <button type="button" class="a11y-chip" data-font="opendyslexic">OpenDyslexic</button>
+                    <button type="button" class="a11y-chip" data-font="sans">Sans-serif</button>
+                    <button type="button" class="a11y-chip" data-font="serif">Serif clásica</button>
+                </div>
+            </div>
+
+            <div class="a11y-subpanel" id="subpanelCursor" data-subpanel="cursor" hidden>
+                <span class="a11y-subpanel-label">Tamaño de la flecha</span>
+                <div class="a11y-chip-row" role="group" aria-label="Tamaño del cursor">
+                    <button type="button" class="a11y-chip" data-cursor="normal">Normal</button>
+                    <button type="button" class="a11y-chip" data-cursor="grande">Grande</button>
+                    <button type="button" class="a11y-chip" data-cursor="extragrande">Extragrande</button>
+                </div>
+            </div>
+
+            <button type="button" class="a11y-reset" id="a11yReset">Restablecer todos los ajustes</button>
+
+        </div>
+    </div>
+    <script src="assets/js/datos-legales.js"></script>
+    <script src="assets/js/legal.js"></script>
+    <script src="assets/js/lector.js"></script>
+    <script src="assets/js/cookies.js"></script>
+    <!-- horizonte del valle con el tren, luz de época y noche de cine (compartido con el inicio y las salas) -->
+    <script src="assets/js/valle-arte.js"></script>
+    <script src="assets/js/celebraciones.js"></script>
+
+</body>
+
+</html>
