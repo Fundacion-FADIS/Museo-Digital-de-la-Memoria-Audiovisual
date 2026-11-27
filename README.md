@@ -5,7 +5,7 @@ familias de Tecámac, Temascalapa y el Valle de Teotihuacán (1905–1990).
 
 **Fundación Xilu Xahui** y **Fundación FADIS**, con el apoyo del **Imcine** a través de **Focine**.
 
-👉 Visita el museo: https://TU-USUARIO.github.io/Museo_p/
+👉 Visita el museo: https://fundacion-fadis.github.io/Museo-Digital-de-la-Memoria-Audiovisual/index.html
 
 ## Derechos
 
