@@ -124,10 +124,13 @@ SalaPartes.parte('navegacion/controles-tactiles', function* (S3D) {
 
     // ---- ¿Cómo quieres recorrer la sala? (una vez por dispositivo) y ayuda si alguien se pierde ----
     var CLAVE_MODO = 'focine-modo-tactil';
-    function modoPasos(on) {
-      try { if (window.FocineA11y && window.FocineA11y.poner) window.FocineA11y.poner('pasos', !!on); } catch (e) {}
-      try { if (S3D.Pasos) S3D.Pasos.alDia(); } catch (e) {}
+    /* «Sí, llévame» de Mar = el MISMO recorrido guiado que se elige en la pantalla de inicio
+       («Exploración libre» o «Recorrido guiado»): barra con Anterior, Ver ficha, Siguiente, Auto y Salir */
+    function recorridoGuiado(desdeInicio) {
+      try { if (S3D.Sonido && S3D.Sonido.iniciar) S3D.Sonido.iniciar(); } catch (e) {}
+      try { if (S3D.Recorrido) { if (desdeInicio) S3D.Recorrido.iniciar(0); else S3D.Recorrido.continuar(); } } catch (e) {}
     }
+    function enGuiado() { try { return !!(S3D.Recorrido && S3D.Recorrido.activo()); } catch (e) { return html.classList.contains('mm-guiado'); } }
     function etapaEdad() { try { return localStorage.getItem('focine-etapa') || ''; } catch (e) { return ''; } }
     var estiloModo = document.createElement('style');
     estiloModo.textContent =
@@ -163,10 +166,10 @@ SalaPartes.parte('navegacion/controles-tactiles', function* (S3D) {
       return b;
     }
     function preguntarModo() {
-      if (html.classList.contains('mm-guiado') || html.classList.contains('a11y-pasos')) { try { localStorage.setItem(CLAVE_MODO, 'ya'); } catch (e) {} return; }
+      if (enGuiado() || html.classList.contains('mm-guiado') || html.classList.contains('a11y-pasos')) { try { localStorage.setItem(CLAVE_MODO, 'ya'); } catch (e) {} return; }
       var facil = etapaEdad() === 'nino' || etapaEdad() === 'mayor';
-      burbujaMar((facil ? 'Para que no te pierdas, ' : 'Si caminar con el círculo se te complica, ') + 'puedo llevarte <strong>de obra en obra</strong>, sin caminar. ¿Te llevo?', [
-        ['Sí, llévame', function () { try { localStorage.setItem(CLAVE_MODO, 'pasos'); } catch (e) {} modoPasos(true); mostrarAviso('Toca «Siguiente» para ir a la primera obra', 3600, { icono: 'pasos' }); }, true],
+      burbujaMar((facil ? 'Para que no te pierdas, ' : 'Si caminar con el círculo se te complica, ') + 'te llevo en el <strong>recorrido guiado</strong>: voy de obra en obra y tú solo tocas «Siguiente». ¿Te llevo?', [
+        ['Sí, llévame', function () { try { localStorage.setItem(CLAVE_MODO, 'guiado'); } catch (e) {} recorridoGuiado(true); }, true],
         ['Prefiero caminar', function () { try { localStorage.setItem(CLAVE_MODO, 'caminar'); } catch (e) {} mostrarAviso('Empuja poco el círculo para caminar despacio', 3200, { icono: 'mira' }); }]
       ], 20000);
       try { localStorage.setItem(CLAVE_MODO, 'preguntado'); } catch (e) {}
@@ -175,13 +178,13 @@ SalaPartes.parte('navegacion/controles-tactiles', function* (S3D) {
     /* si se pierde: mucho joystick, ninguna obra vista y no está en «obra en obra» → se le ofrece ayuda, una vez por visita */
     var tJoy = 0, ofrecido = false;
     setInterval(function () {
-      if (ofrecido || Museo.abierto || Museo.enPortada || html.classList.contains('a11y-pasos')) return;
+      if (ofrecido || Museo.abierto || Museo.enPortada || html.classList.contains('a11y-pasos') || enGuiado()) return;
       if (toqueJoy !== null) tJoy++;
       var vistas = 0; try { vistas = S3D.Progreso.cuantas(); } catch (e) {}
       if (tJoy >= 40 && vistas === 0) {
         ofrecido = true;
-        burbujaMar('¿Te ayudo? Puedo llevarte <strong>de obra en obra</strong>, sin caminar.', [
-          ['Sí, llévame', function () { modoPasos(true); try { localStorage.setItem(CLAVE_MODO, 'pasos'); } catch (er) {} }, true],
+        burbujaMar('¿Te ayudo? Te llevo en el <strong>recorrido guiado</strong>, de obra en obra y sin caminar.', [
+          ['Sí, llévame', function () { recorridoGuiado(false); try { localStorage.setItem(CLAVE_MODO, 'guiado'); } catch (er) {} }, true],
           ['No, gracias', function () {}]
         ], 15000);
       }

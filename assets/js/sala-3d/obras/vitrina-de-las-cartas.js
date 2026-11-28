@@ -242,7 +242,7 @@ SalaPartes.parte('obras/vitrina-de-las-cartas', function* (S3D) {
       var cvE = lienzo(512, 128); dibujarLetrero(cvE, tipo);
       var texE = new THREE.CanvasTexture(cvE); if ('colorSpace' in texE && THREE.SRGBColorSpace) texE.colorSpace = THREE.SRGBColorSpace;
       var letrero = new THREE.Sprite(new THREE.SpriteMaterial({ map: texE, transparent: true, depthWrite: false, toneMapped: false }));
-      letrero.scale.set(1.5, 0.375, 1); letrero.position.set(0, 3.35, 0); letrero.name = 'sincol_letrero'; g.add(letrero);
+      letrero.scale.set(1.5, 0.375, 1); letrero.position.set(0, 3.35, 0); letrero.name = 'sincol_letrero'; letrero.visible = false; g.add(letrero);
       return { grupo: g, mats: mats, cvC: cvC, texC: texC, cvL: cvL, texL: texL, cvE: cvE, texE: texE, halo: halo, letrero: letrero };
     }
     function repintar(tipo) {
@@ -598,7 +598,7 @@ SalaPartes.parte('obras/vitrina-de-las-cartas', function* (S3D) {
       halo.rotation.x = -Math.PI / 2; halo.position.set(uv, 0.035, REC.prof + 1.3); halo.name = 'sincol_halo'; g.add(halo);
       var cvE = lienzo(512, 128); dibujarLetrero(cvE, tipo);
       var letrero = new THREE.Sprite(new THREE.SpriteMaterial({ map: texDe(cvE), transparent: true, depthWrite: false, toneMapped: false }));
-      letrero.scale.set(1.5, 0.375, 1); letrero.position.set(uv, A + 1.3, REC.z1 + 0.1); letrero.name = 'sincol_letrero'; g.add(letrero);
+      letrero.scale.set(1.5, 0.375, 1); letrero.position.set(uv, A + 1.3, REC.z1 + 0.1); letrero.name = 'sincol_letrero'; letrero.visible = false; g.add(letrero);
       letrero.userData.y0 = letrero.position.y;
       /* quien atiende: una figura de la gente de la época */
       var fig = null;
@@ -1100,7 +1100,7 @@ SalaPartes.parte('obras/vitrina-de-las-cartas', function* (S3D) {
           estado();
           if (despues) { despues(); return; }
           if (tipo === 'introduccion' && primera) {
-            if (V.contextualizacion && !leida('contextualizacion')) mostrarAviso('Antes de comenzar, lee la contextualización: es la otra recepción de este mismo cuarto (la que tiene el letrero «Contextualización»).', 6000, { titulo: 'Contextualización' });
+            if (V.contextualizacion && !leida('contextualizacion')) mostrarAviso('Antes de comenzar, lee la contextualización: es la otra recepción de este mismo cuarto (la que tiene la carta «Contextualización»).', 6000, { titulo: 'Contextualización' });
             else mostrarAviso('¡Bienvenida, bienvenido! Ahora sí: la flecha de arriba te lleva a la primera estación.', 4800, { titulo: 'Comienza el recorrido' });
           }
           if (esCierre && seguir && typeof Escena !== 'undefined' && Escena.creditos) setTimeout(function () { Escena.creditos(); }, 400);
@@ -1168,7 +1168,7 @@ SalaPartes.parte('obras/vitrina-de-las-cartas', function* (S3D) {
       Object.keys(V).forEach(function (t) {
         var v = V[t]; if (!v || !v.partes) return;
         var p = pendiente(t), s = t === 'cierre' && !c;
-        v.partes.letrero.visible = p;
+        v.partes.letrero.visible = false;   /* sin letreros flotantes («Contextualización», «Empieza aquí», «Sección N», «Última parada»): el halo del piso y las huellas ya las señalan */
         v.partes.halo.visible = p || s;
         v.partes.halo.userData.pulso = p;
       });
