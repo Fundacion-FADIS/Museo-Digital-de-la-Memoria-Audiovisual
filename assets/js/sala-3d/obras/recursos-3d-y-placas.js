@@ -9,7 +9,7 @@ SalaPartes.parte('obras/recursos-3d-y-placas', function* (S3D) {
   'use strict';
   S3D.texturaCanvas = texturaCanvas; S3D.crearRecursos = crearRecursos; S3D.unirCajas = unirCajas,
       S3D.sinRaycast = sinRaycast; S3D.conViento = conViento; S3D.crearTexturaPlaca = crearTexturaPlaca,
-      S3D.pintarPlaca = pintarPlaca; S3D.crearTexturaNota = crearTexturaNota; S3D.pintarNota = pintarNota;
+      S3D.pintarPlaca = pintarPlaca; S3D.crearTexturaNota = crearTexturaNota; S3D.pintarNota = pintarNota; S3D.nitidezTexto = nitidezTexto;
   yield;   /* 1: funciones de este archivo ya disponibles para los demás */
   var limpiarTexto = S3D.limpiarTexto, esVideo = S3D.esVideo, rectRedondo = S3D.rectRedondo,
       envolverTexto = S3D.envolverTexto;
@@ -202,6 +202,22 @@ SalaPartes.parte('obras/recursos-3d-y-placas', function* (S3D) {
     var accion = ESTA_TACTIL ? 'Acércate y toca para ' : 'Acércate y haz clic para ';
     c.fillText(accion + (video ? 'verlo' : 'verla'), W - pad, y + 8);
     c.textAlign = 'left';
+  }
+
+  /* NITIDEZ SEGÚN LA DISTANCIA: de lejos la placa usa su textura ligera (escalaPlaca); al acercarte
+     (unos 7 m) se vuelve a pintar a resolución completa (1024 px) con filtrado fino, y al alejarte vuelve
+     a la ligera. Es la MISMA textura (cambia de tamaño), así que el efecto de «se escribe sola» y el cambio
+     de modo siguen funcionando. Cuesta un repintado de unos milisegundos, una sola vez por placa. */
+  function nitidezTexto(tex, item, alta) {
+    var cv = tex && tex.image; if (!cv || !cv.getContext || !item) return false;
+    var nota = cv.width / cv.height < 2, W = nota ? NOTA.W : 1024, H = nota ? NOTA.H : 340;
+    var k = alta ? 1 : CONFIG.escalaPlaca, w = Math.round(W * k);
+    if (cv.width === w) return false;
+    cv.width = w; cv.height = Math.round(H * k);
+    if (nota) pintarNota(cv, item); else pintarPlaca(cv, item, null);
+    tex.anisotropy = alta ? (S3D.RECURSOS.anisoTexto || S3D.RECURSOS.maxAniso) : S3D.RECURSOS.maxAniso;
+    tex.dispose(); tex.needsUpdate = true;        /* nuevo tamaño: la tarjeta de video la vuelve a subir */
+    return true;
   }
 
   // Nota de semblanza que va debajo del retrato de un personaje

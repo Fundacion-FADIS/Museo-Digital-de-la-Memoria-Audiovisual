@@ -760,7 +760,14 @@ AFRAME.registerSystem('rendimiento', {
        y la batería dura más. (0 en fpsTelefono = sin tope, como en computadora) */
     fpsTelefono:       { default: 30 },   // cuadros por segundo al caminar o girar en el teléfono
     fpsReposoTelefono: { default: 12 },   // cuadros por segundo en el teléfono cuando estás quieto
-    dprTelefono:       { default: 1 },    // densidad de píxeles en el teléfono (antes 1.25)
+    dprTelefono:       { default: 0.85 }, // densidad de píxeles en el teléfono AL MOVERTE (el movimiento disimula; ver el arreglo del tope abajo)
+    /* NITIDEZ AL DETENERTE (teléfono): cuando dejas de caminar y de girar (lo normal al leer), la sala se
+       dibuja con más píxeles: los textos de muros, placas y cédulas se leen a media distancia. Al moverte
+       vuelve a la resolución ligera. Quieto se dibuja a 12–20 cuadros por segundo, así que con más píxeles
+       el teléfono hace casi el mismo trabajo que caminando: no hay lag ni se calienta más. */
+    dprNitido:         { default: 1.5 },  // densidad de píxeles en el teléfono cuando estás quieto (calidad media: 1.3, baja: 1.05)
+    nitidoTras:        { default: 350 },  // (ms) quieto este tiempo → pasa a nítido
+    escalaMinTelefono: { default: 0.8 },  // el ajuste automático ya no baja el teléfono a la mitad (antes 0.6)
     /* PAUSA POR INACTIVIDAD (solo teléfono y tableta): si nadie toca la pantalla en estos segundos, la sala deja
        de dibujar y muestra «Toca para continuar». El sonido sigue. 0 = nunca se pausa */
     pausaInactividad:  { default: 60 }
@@ -796,8 +803,32 @@ AFRAME.registerSystem('rendimiento', {
   aplicar: function () {
     var r = this.el.renderer;
     if (!r) return;
-    r.setPixelRatio(this.dprBase * this.escala);
+    var pr = this.dprBase * this.escala;
+    if (this.movil && this.nitido) pr = Math.max(pr, this.dprNitidoReal());
+    if (Math.abs(r.getPixelRatio() - pr) < 0.001 && this.yaAplicado) return;
+    this.yaAplicado = true;
+    /* EL ARREGLO PRINCIPAL DEL TELÉFONO: el tope de A-Frame (maxCanvas 1920×1080) se calcula con la densidad
+       de la pantalla (×3 en muchos teléfonos), no con la que usa la sala. En vertical la sala se dibujaba a
+       ~170×360 píxeles estirados a toda la pantalla: por eso los textos se veían pixelados. En el teléfono la
+       densidad ya la limita este sistema (0.85 al moverte, hasta 1.5 quieto), así que ese tope sobra. */
+    if (this.movil && this.el.maxCanvasSize && this.el.maxCanvasSize.width !== -1) this.el.maxCanvasSize = { width: -1, height: -1 };
+    r.setPixelRatio(pr);
     if (this.el.resize) this.el.resize();   // A-Frame recalcula el tamaño respetando maxCanvas
+  },
+
+  /* densidad para leer: la del teléfono hasta dprNitido (en calidad baja, un poco menos) */
+  dprNitidoReal: function () {
+    var d = Math.min(window.devicePixelRatio || 1, +this.data.dprNitido || 1);
+    try { var gn = window.S3D_GAMA_NIVEL; if (gn === 'baja') d = Math.min(d, 1.05); else if (gn !== 'alta') d = Math.min(d, 1.3); } catch (e) {}
+    return Math.max(d, this.dprBase * this.escala);
+  },
+  /* cambia entre ligero (moviéndote) y nítido (quieto). Se llama justo ANTES de dibujar un cuadro,
+     así el lienzo nuevo se pinta en ese mismo cuadro (sin parpadeo negro). */
+  ponerNitido: function (si) {
+    if (this.nitido === si) return;
+    this.nitido = si;
+    this.aplicar();
+    this.seMovio();          /* el cambio de tamaño del lienzo no cuenta como "te moviste" */
   },
 
   pausar: function (si) {
@@ -890,6 +921,9 @@ AFRAME.registerSystem('rendimiento', {
       var tope = moviendo ? self.data.fpsTelefono : animando ? self.data.fpsAnimacionTelefono : self.data.fpsReposoTelefono;
       if (tope > 0 && ahora - ultimo < 1000 / tope - 5) { self.saltoCuadro = true; acum += dt || 0; return; }
       self.saltoCuadro = false; ultimo = ahora;
+      /* nítido si llevas un momento quieto; ligero en cuanto te mueves (este cuadro sí se dibuja) */
+      if (moviendo) self.quietoDesde = 0; else if (!self.quietoDesde) self.quietoDesde = ahora;
+      self.ponerNitido(!moviendo && ahora - self.quietoDesde >= (+self.data.nitidoTras || 0));
       var paso = Math.min(250, (dt || 0) + acum); acum = 0;
       return tickOrig.call(this, t, paso);
     };
@@ -951,7 +985,7 @@ AFRAME.registerSystem('rendimiento', {
     var fps = this.fpsNormal(this.frames * 1000 / this.acum);
     this.acum = 0; this.frames = 0;
     var antes = this.escala;
-    if (fps < this.data.fpsMinimo) this.escala = Math.max(this.data.escalaMin, this.escala - 0.15);
+    if (fps < this.data.fpsMinimo) this.escala = Math.max(this.movil ? Math.max(this.data.escalaMin, +this.data.escalaMinTelefono || 0) : this.data.escalaMin, this.escala - 0.15);
     else if (fps > this.data.fpsHolgado) this.escala = Math.min(1, this.escala + 0.1);
     if (this.escala !== antes) {
       this.aplicar();

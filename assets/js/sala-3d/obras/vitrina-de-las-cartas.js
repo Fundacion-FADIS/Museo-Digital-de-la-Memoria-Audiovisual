@@ -225,7 +225,7 @@ SalaPartes.parte('obras/vitrina-de-las-cartas', function* (S3D) {
       var inc = -0.95;                                                   /* ~54° desde la vertical */
       var atril = caja(1.08, 0.03, 1.02, 0, 2.20, -0.06, mMad2); atril.rotation.x = inc + Math.PI / 2;
       var cvC = lienzo(768, 1000); dibujarCarta(cvC, tipo, true);
-      var texC = new THREE.CanvasTexture(cvC); if ('colorSpace' in texC && THREE.SRGBColorSpace) texC.colorSpace = THREE.SRGBColorSpace; texC.anisotropy = 4;
+      var texC = new THREE.CanvasTexture(cvC); if ('colorSpace' in texC && THREE.SRGBColorSpace) texC.colorSpace = THREE.SRGBColorSpace; texC.anisotropy = (S3D.RECURSOS && S3D.RECURSOS.anisoTexto) || 4;
       var carta = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 1.15), new THREE.MeshBasicMaterial({ map: texC, toneMapped: false }));
       carta.rotation.x = inc; carta.position.set(0, 2.205, -0.04); carta.translateZ(0.025); carta.name = 'carta'; g.add(carta);
       /* pluma y tintero sobre el terciopelo */

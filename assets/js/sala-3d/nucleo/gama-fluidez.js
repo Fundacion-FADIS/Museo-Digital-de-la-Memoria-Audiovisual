@@ -148,7 +148,9 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
       var r = escena && escena.systems && escena.systems.rendimiento;
       if (r && r.dprBase) {
         if (r.__dprOriginal == null) r.__dprOriginal = r.dprBase;
-        var dpr = Math.max(0.6, r.__dprOriginal * RESOLUCION[n]);
+        /* en el teléfono la resolución ya es la mínima legible: la calidad baja quita efectos, no nitidez */
+        var dpr = r.movil ? r.__dprOriginal : Math.max(0.6, r.__dprOriginal * RESOLUCION[n]);
+        try { window.S3D_GAMA_NIVEL = n; } catch (e) {}
         if (Math.abs(dpr - r.dprBase) > 0.01) { r.dprBase = dpr; try { r.aplicar(); } catch (e) {} }
       }
       try { if (typeof Vida !== 'undefined' && Vida.verPlantas) Vida.verPlantas(!(n === 'baja' || quitar.plantas)); } catch (e) {}

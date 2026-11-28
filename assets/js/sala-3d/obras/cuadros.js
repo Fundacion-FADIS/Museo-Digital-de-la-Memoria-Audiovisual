@@ -241,6 +241,9 @@ SalaPartes.parte('obras/cuadros', function* (S3D) {
       var lim2 = CONFIG.distanciaVisible * CONFIG.distanciaVisible;
       var det2 = CONFIG.distanciaDetalle * CONFIG.distanciaDetalle, plc2 = CONFIG.distanciaPlaca * CONFIG.distanciaPlaca;
       var cerca = CONFIG.distanciaInteraccion, lejos = cerca * 2.6;
+      /* textos nítidos al acercarte: hasta NIT_MAX placas a resolución completa, máximo 2 cambios por revisión
+         (así nunca se repintan muchas de golpe: sin tirones) */
+      var NIT_CERCA = 7, NIT_LEJOS = 10, NIT_MAX = ESTA_TACTIL ? 6 : 10, cambiosNit = 0, cuentaNit = 0, prevNit = this.nitidas || 0;
       for (i = 0; i < n; i++) {
         var el = obras[i], o = el.object3D;
         var d2 = o.position.distanceToSquared(this.pos);
@@ -261,12 +264,22 @@ SalaPartes.parte('obras/cuadros', function* (S3D) {
         }
         var d = Math.sqrt(d2);
         comp.dist = d;
+        var pz = comp.partes && comp.partes.placa;
+        if (pz && pz.material && pz.material.map && el.__obra && S3D.nitidezTexto) {
+          var quiere = ver && plc && d < (comp.textoNitido ? NIT_LEJOS : NIT_CERCA);
+          if (quiere !== !!comp.textoNitido && cambiosNit < 2 && (!quiere || prevNit < NIT_MAX)) {
+            try { S3D.nitidezTexto(pz.material.map, el.__obra.item, quiere); } catch (e) {}
+            comp.textoNitido = quiere; cambiosNit++; if (quiere) prevNit++;
+          }
+          if (comp.textoNitido) cuentaNit++;
+        }
         comp.luzMeta = S3D.Vida.lampara(d, comp);     // la lámpara se enciende al acercarte
         comp.cercania = d >= lejos ? 0 : Math.max(0, Math.min(1, (lejos - d) / (lejos - cerca)));
         var alAlcance = d <= cerca;
         if (alAlcance && !comp.alAlcance) Sonido.acercarse();
         comp.alAlcance = alAlcance;
       }
+      this.nitidas = cuentaNit;
     }
   });
 

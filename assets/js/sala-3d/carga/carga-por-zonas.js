@@ -663,6 +663,8 @@ SalaPartes.parte('carga/carga-por-zonas', function* (S3D) {
     /* filtrado de las fotos: 8 en computadora; en teléfono 4 (en pantalla chica se ve igual y calienta menos) */
     var tactilA = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
     if (escena.renderer) S3D.RECURSOS.maxAniso = Math.min(tactilA ? 4 : 8, escena.renderer.capabilities.getMaxAnisotropy());
+    /* los TEXTOS siempre con filtrado fino (8), también en el teléfono: son pocos y es lo que se lee de lado */
+    if (escena.renderer) S3D.RECURSOS.anisoTexto = Math.min(8, escena.renderer.capabilities.getMaxAnisotropy());
 
     while (contenedor.firstChild) contenedor.removeChild(contenedor.firstChild);
     Museo.obras = [];

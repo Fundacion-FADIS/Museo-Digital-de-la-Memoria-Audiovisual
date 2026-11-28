@@ -111,7 +111,7 @@ SalaPartes.parte('escena/cedulas-de-muro', function* (S3D) {
     c.fillText(ESTA_TACTIL ? 'Toca la cédula para leer el texto completo' : 'Pulsa E o haz clic para leer el texto completo', W / 2, H - W * 0.09);
     if (corto) { c.fillStyle = P.acento; c.font = '700 ' + Math.round(W * 0.03) + 'px ' + FUENTES.sans; c.fillText('· · ·', W / 2, H - W * 0.15); }
   }
-  function textura(cv) { var t = new THREE.CanvasTexture(cv); if ('colorSpace' in t && THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+  function textura(cv) { var t = new THREE.CanvasTexture(cv); if ('colorSpace' in t && THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = (S3D.RECURSOS && S3D.RECURSOS.anisoTexto) || 4; return t; }
 
   /* ---------- dónde va: pegada al muro ---------- */
   function mallas(o3) { var L = []; o3.traverse(function (n) { if (n.isMesh && n.visible !== false) L.push(n); }); return L; }
