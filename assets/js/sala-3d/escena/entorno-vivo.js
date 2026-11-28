@@ -622,11 +622,21 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       LLUVIA_GRAB = { ctx: ctx, fondo: fondo, gotas: gotas };
       return LLUVIA_GRAB;
     }
+    /* EN TELÉFONOS la lluvia se mezcla para que no sature: la bocina del celular no da graves (solo gastaban
+       volumen y la hacían tronar) y el ruido de la lluvia ocupa justo las frecuencias de la música y las voces.
+       Por eso ahí: sin graves (corte a 200 Hz), un hueco suave en 2.2 kHz para que lo demás se oiga claro,
+       y más bajita. Son dos filtros nativos: no cuestan nada al procesador. */
+    var LLUVIA_MOVIL = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
     function crearSonLluvia(n) {
       var ctx = n.ctx, o = { ctx: ctx, cant: 0, fuentes: [] }, dest = n.suave || n.destino, grab = grabarLluvia(ctx);
       o.lp = ctx.createBiquadFilter(); o.lp.type = 'lowpass'; o.lp.frequency.value = 1200; o.lp.Q.value = 0.4;   /* bajo techo, apagada */
       o.g = ctx.createGain(); o.g.gain.value = 0.0001;
-      o.lp.connect(o.g); o.g.connect(dest);
+      if (LLUVIA_MOVIL) {
+        var hpL = ctx.createBiquadFilter(); hpL.type = 'highpass'; hpL.frequency.value = 200; hpL.Q.value = 0.6;
+        var hueco = ctx.createBiquadFilter(); hueco.type = 'peaking'; hueco.frequency.value = 2200; hueco.Q.value = 0.9; hueco.gain.value = -6;
+        o.lp.connect(hpL); hpL.connect(hueco); hueco.connect(o.g);
+      } else o.lp.connect(o.g);
+      o.g.connect(dest);
       var s1 = ctx.createBufferSource(); s1.buffer = grab.fondo; s1.loop = true;
       var s2 = ctx.createBufferSource(); s2.buffer = grab.gotas; s2.loop = true;
       o.gGotas = ctx.createGain(); o.gGotas.gain.value = 0.6;
@@ -665,14 +675,15 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       }
       var p = pos(), techo = p && mapa ? !abierto(p.x, p.z) : true, t = n.ctx.currentTime;
       sonLluvia.cant = clima.lluvia;
-      sonLluvia.g.gain.setTargetAtTime((0.008 + 0.019 * clima.lluvia) * volEntorno('lluvia') / 0.8, t, 1.5);   /* más bajito: arrulla, no tapa */
+      sonLluvia.g.gain.setTargetAtTime((0.008 + 0.019 * clima.lluvia) * volEntorno('lluvia') / 0.8 * (LLUVIA_MOVIL ? 0.6 : 1), t, 1.5);   /* más bajito: arrulla, no tapa (en el teléfono, aún más) */
       sonLluvia.lp.frequency.setTargetAtTime(techo ? 1200 : 3400, t, 0.8);
-      if (sonLluvia.gGotas) sonLluvia.gGotas.gain.setTargetAtTime(0.25 + 0.75 * Math.min(1, clima.lluvia), t, 1.5);   /* más lluvia, más gotas */
+      if (sonLluvia.gGotas) sonLluvia.gGotas.gain.setTargetAtTime((0.25 + 0.75 * Math.min(1, clima.lluvia)) * (LLUVIA_MOVIL ? 0.6 : 1), t, 1.5);   /* más lluvia, más gotas (los golpecitos son picos: en el teléfono, más suaves) */
     }
     function trueno(lejos) {
       var n = Sonido.nucleo && Sonido.nucleo(); if (!n) return;
       /* (antes el trueno apartaba 4–5 s a todos los demás sonidos; ahora suena encima y nadie se calla) */
       var ctx = n.ctx, t = ctx.currentTime + 0.02, pan = Math.random() * 1.2 - 0.6, g = salida(n, pan, 0.7, lejos ? 0.6 : 0.25, 'truenos'), vol = lejos ? 0.1 : 0.19;   /* eran lo más fuerte de todo */
+      if (LLUVIA_MOVIL) vol *= 0.55;                                    /* en el teléfono el retumbo grave solo saturaba la bocina */
       /* cerca: el chasquido inicial, seco */
       if (!lejos) clic(n, t, g, vol * 0.5, 900, 0.5, 0.25);
       /* el retumbo: varias oleadas graves, cada una más lenta y más baja (el eco de los cerros) */

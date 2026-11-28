@@ -99,7 +99,7 @@
          4) un último redondeo sin sobremuestreo: si algo llegara al tope, se redondea en lugar de recortarse. */
       try {
         var hpM = ctx.createBiquadFilter(); hpM.type = 'highpass'; hpM.frequency.value = 90; hpM.Q.value = 0.6;
-        var lim = ctx.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.15;
+        var lim = ctx.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.25;   /* soltar un poco más lento: sin «bombeo» con la lluvia */
         var mg = ctx.createGain(); mg.gain.value = 0.72;
         var suaveM = ctx.createWaveShaper(), NM = 1024, cM = new Float32Array(NM);
         for (var im = 0; im < NM; im++) { var xm = im / (NM - 1) * 2 - 1; cM[im] = Math.abs(xm) < 0.6 ? xm : (xm < 0 ? -1 : 1) * (0.6 + 0.35 * Math.tanh((Math.abs(xm) - 0.6) / 0.35)); }
@@ -122,6 +122,7 @@
       var nodo = entrada;
       if (k === 'ambiente') { huecoG = ctx.createGain(); entrada.connect(huecoG); nodo = huecoG; }
       nodo.connect(duck); duck.connect(vol); vol.connect(maestro);
+      if (MOVIL && k === 'ambiente') entrada.gain.value = 0.75;        /* teléfono: el ambiente (lluvia, viento, pájaros) deja aire a lo demás */
       buses[k] = { entrada: entrada, vol: vol }; duckers[k] = duck;
     });
     ctx.onstatechange = revisarEstado;
