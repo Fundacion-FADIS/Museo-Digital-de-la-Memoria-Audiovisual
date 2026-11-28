@@ -567,55 +567,83 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var s = ctx.createBufferSource(); s.buffer = buf; s.connect(ent); s.start(t);
       s.onended = function () { try { s.disconnect(); ent.disconnect(); } catch (e) {} };
     }
-    function crearSonLluvia(n) {
-      var ctx = n.ctx, o = { ctx: ctx, cant: 0, fuentes: [] }, dest = n.suave || n.destino;
-      /* el siseo de la lluvia, redondeado: sin agudos que cansen */
-      var src = ctx.createBufferSource(); src.buffer = ruidoBlanco(ctx); src.loop = true; src.start(ctx.currentTime, Math.random());
-      var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 260;
-      var rosa = ctx.createBiquadFilter(); rosa.type = 'highshelf'; rosa.frequency.value = 2500; rosa.gain.value = -10;
-      o.lp = ctx.createBiquadFilter(); o.lp.type = 'lowpass'; o.lp.frequency.value = 1200; o.lp.Q.value = 0.4;
-      o.g = ctx.createGain(); o.g.gain.value = 0.0001;
-      src.connect(hp); hp.connect(rosa); rosa.connect(o.lp); o.lp.connect(o.g); o.g.connect(dest);
-      /* el cuerpo grave: el agua sobre la teja */
-      var src2 = ctx.createBufferSource(); src2.buffer = n.ruido; src2.loop = true; src2.start(ctx.currentTime, Math.random());
-      var lp2 = ctx.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 300;
-      var g2 = ctx.createGain(); g2.gain.value = 0.7;
-      src2.connect(lp2); lp2.connect(g2); g2.connect(o.g);
-      if (n.eco) { var w = ctx.createGain(); w.gain.value = 0.18; o.g.connect(w); w.connect(n.eco); }
-      o.fuentes.push(src, src2);
-      /* SIN SATURAR EL AUDIO: antes cada gota armaba su propia cadena (volumen, filtro, paneo y eco) que nunca se
-         soltaba: ~30 por segundo llenaban el motor de sonido y TODO se entrecortaba. Ahora la lluvia tiene
-         cinco salidas fijas (de izquierda a derecha) que se reusan, y la gota gorda dos más */
-      o.salidas = [-0.9, -0.45, 0, 0.45, 0.9].map(function (pp) { return salida(n, pp, 0.25, 0.3, 'lluvia'); });
-      o.salGorda = [salida(n, -0.5, 0.4, 0.4, 'lluvia'), salida(n, 0.5, 0.4, 0.4, 'lluvia')];
-      var salidaGota = function () { return o.salidas[Math.floor(Math.random() * o.salidas.length)]; };
-      o.reloj = setInterval(function () {
-        if (!o.cant || !Sonido.nucleo()) return;
-        var t = ctx.currentTime;
-        /* gotas sobre la teja: golpecitos de ruido, distintos y repartidos alrededor (como mucho 2 por vuelta y más suaves:
-           ahora que ya no les falta lugar suenan todas, y así acompañan sin tapar la música ni los demás sonidos) */
-        var k = Math.min(2, Math.round(o.cant * 2.5 * Math.random()));
-        for (var i = 0; i < k; i++) clic(n, t + Math.random() * 0.17, salidaGota(), 0.0025 + Math.random() * 0.004, 1800 + Math.random() * 4500, 1.2, 0.012 + Math.random() * 0.02, true);
-        /* y de vez en cuando, una gota gorda que cae del alero a un charco (esa sí "suena" a agua) */
-        if (Math.random() < o.cant * 0.035) {
-          var tt = t + Math.random() * 0.1, f = 900 + Math.random() * 700, os = ctx.createOscillator(), e = ctx.createGain(); os.type = 'sine';
-          os.frequency.setValueAtTime(f, tt); os.frequency.exponentialRampToValueAtTime(f * 2.2, tt + 0.02);
-          e.gain.setValueAtTime(0.0001, tt); e.gain.exponentialRampToValueAtTime(0.006, tt + 0.003); e.gain.exponentialRampToValueAtTime(0.0001, tt + 0.05);
-          var sg = o.salGorda[Math.random() < 0.5 ? 0 : 1];
-          os.connect(e); e.connect(sg); os.start(tt); os.stop(tt + 0.07);
-          os.onended = function () { try { os.disconnect(); e.disconnect(); } catch (x) {} };
-          clic(n, tt, sg, 0.004, 1200, 1, 0.03, true);
+    /* LLUVIA SIN TRABAR NADA (sobre todo en teléfonos):
+       antes cada gota se creaba al momento (fuentes, filtros y osciladores nuevos cada 170 ms) y, cuando el
+       teléfono se ocupaba con el 3D, esas gotas llegaban a destiempo y trababan la música y los demás sonidos.
+       Ahora la lluvia se «graba» UNA vez (siseo, cuerpo grave, gotas y gotas gordas) en dos pistas que se
+       repiten sin costura: el motor de sonido solo reproduce dos grabaciones, como cualquier ambiente. */
+    var LLUVIA_GRAB = null, grabandoLluvia = false;
+    function grabarLluvia(ctx) {
+      if (LLUVIA_GRAB && LLUVIA_GRAB.ctx === ctx) return LLUVIA_GRAB;
+      var sr = ctx.sampleRate;
+      function pista(seg, llenar) {
+        var F = Math.round(0.25 * sr), N = Math.round(seg * sr), M = N + F;
+        var L = new Float32Array(M), R = new Float32Array(M);
+        llenar(L, R, M, sr);
+        /* costura: el final se funde sobre el principio */
+        for (var k = 0; k < F; k++) { var a = k / F; L[k] = L[k] * a + L[N + k] * (1 - a); R[k] = R[k] * a + R[N + k] * (1 - a); }
+        var b = ctx.createBuffer(2, N, sr); b.getChannelData(0).set(L.subarray(0, N)); b.getChannelData(1).set(R.subarray(0, N));
+        return b;
+      }
+      /* 1) siseo + cuerpo grave (el agua sobre la teja), un poco distinto en cada oído */
+      var fondo = pista(7.3, function (L, R, M, sr) {
+        var hpL = 0, hpR = 0, lpL = 0, lpR = 0, xL = 0, xR = 0, br = 0, cuerpo = 0;
+        var aHP = Math.exp(-2 * Math.PI * 260 / sr), aLP = 1 - Math.exp(-2 * Math.PI * 2600 / sr), aC = 1 - Math.exp(-2 * Math.PI * 300 / sr);
+        for (var i = 0; i < M; i++) {
+          var wL = Math.random() * 2 - 1, wR = Math.random() * 2 - 1;
+          hpL = aHP * (hpL + wL - xL); xL = wL; hpR = aHP * (hpR + wR - xR); xR = wR;           /* quita lo grave */
+          lpL += aLP * (hpL - lpL); lpR += aLP * (hpR - lpR);                                  /* sin agudos que cansen */
+          br = (br + 0.02 * (Math.random() * 2 - 1)) / 1.02; cuerpo += aC * (br * 3.2 - cuerpo);  /* ruido café, grave */
+          L[i] = lpL * 0.32 + cuerpo * 0.45; R[i] = lpR * 0.32 + cuerpo * 0.45;
         }
-      }, 170);
+      });
+      /* 2) gotas sobre la teja y, de vez en cuando, una gota gorda que cae a un charco */
+      var gotas = pista(5.1, function (L, R, M, sr) {
+        var n = Math.round(M / sr * 14);
+        for (var g = 0; g < n; g++) {
+          var i0 = Math.floor(Math.random() * (M - sr * 0.08)), dur = Math.round((0.012 + Math.random() * 0.02) * sr), vol = 0.18 + Math.random() * 0.32;
+          var f = 1800 + Math.random() * 4500, w = 2 * Math.PI * f / sr, r = Math.exp(-1 / (dur * 0.35)), y1 = 0, y2 = 0, c = 2 * r * Math.cos(w);
+          var pan = Math.random(), gl = Math.sqrt(1 - pan), gr = Math.sqrt(pan);
+          for (var k = 0; k < dur; k++) {                                                       /* golpecito: ruido que hace sonar un resonador */
+            var ex = k < sr * 0.0015 ? (Math.random() * 2 - 1) : 0, y = ex + c * y1 - r * r * y2; y2 = y1; y1 = y;
+            var v = y * vol * 0.06 * Math.exp(-k / (dur * 0.4)); L[i0 + k] += v * gl; R[i0 + k] += v * gr;
+          }
+        }
+        var gordas = Math.max(1, Math.round(M / sr * 0.25));
+        for (var q = 0; q < gordas; q++) {
+          var j0 = Math.floor(Math.random() * (M - sr * 0.1)), f0 = 900 + Math.random() * 700, ph = 0, d = Math.round(0.06 * sr), p2 = Math.random() < 0.5 ? 0.3 : 0.7;
+          for (var m = 0; m < d; m++) {
+            var tt = m / sr, fr = f0 * Math.pow(2.2, Math.min(1, tt / 0.02)); ph += 2 * Math.PI * fr / sr;
+            var env = Math.min(1, tt / 0.003) * Math.exp(-tt / 0.018), vv = Math.sin(ph) * env * 0.09;
+            L[j0 + m] += vv * Math.sqrt(1 - p2); R[j0 + m] += vv * Math.sqrt(p2);
+          }
+        }
+      });
+      LLUVIA_GRAB = { ctx: ctx, fondo: fondo, gotas: gotas };
+      return LLUVIA_GRAB;
+    }
+    function crearSonLluvia(n) {
+      var ctx = n.ctx, o = { ctx: ctx, cant: 0, fuentes: [] }, dest = n.suave || n.destino, grab = grabarLluvia(ctx);
+      o.lp = ctx.createBiquadFilter(); o.lp.type = 'lowpass'; o.lp.frequency.value = 1200; o.lp.Q.value = 0.4;   /* bajo techo, apagada */
+      o.g = ctx.createGain(); o.g.gain.value = 0.0001;
+      o.lp.connect(o.g); o.g.connect(dest);
+      var s1 = ctx.createBufferSource(); s1.buffer = grab.fondo; s1.loop = true;
+      var s2 = ctx.createBufferSource(); s2.buffer = grab.gotas; s2.loop = true;
+      o.gGotas = ctx.createGain(); o.gGotas.gain.value = 0.6;
+      s1.connect(o.lp); s2.connect(o.gGotas); o.gGotas.connect(o.lp);
+      s1.start(ctx.currentTime, Math.random() * 5); s2.start(ctx.currentTime, Math.random() * 4);
+      if (n.eco) { var w = ctx.createGain(); w.gain.value = 0.18; o.g.connect(w); w.connect(n.eco); o.eco = w; }
+      o.fuentes.push(s1, s2);
+      o.reloj = null;
       return o;
     }
     function apagarSonLluvia() {
       if (!sonLluvia) return;
       var o = sonLluvia; sonLluvia = null;
-      clearInterval(o.reloj);
+      if (o.reloj) clearInterval(o.reloj);
       try { o.g.gain.setTargetAtTime(0.0001, o.ctx.currentTime, 0.6); } catch (e) {}
       setTimeout(function () {
-        o.fuentes.forEach(function (f) { try { f.stop(); } catch (e) {} }); try { o.g.disconnect(); } catch (e) {}
+        o.fuentes.forEach(function (f) { try { f.stop(); f.disconnect(); } catch (e) {} }); try { o.g.disconnect(); if (o.eco) o.eco.disconnect(); o.lp.disconnect(); } catch (e) {}
         /* las salidas de las gotas son compartidas (se reusan): no se desconectan */
       }, 3000);
     }
@@ -623,11 +651,23 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var n = Sonido.nucleo && Sonido.nucleo();
       if (!n || clima.lluvia < 0.05 || !on('lluviaSonido')) { apagarSonLluvia(); return; }
       if (sonLluvia && sonLluvia.ctx !== n.ctx) apagarSonLluvia();
-      if (!sonLluvia) sonLluvia = crearSonLluvia(n);
+      if (!sonLluvia) {
+        /* la grabación se prepara cuando el teléfono está desocupado (una sola vez); la lluvia empieza en la siguiente revisión */
+        if (!LLUVIA_GRAB || LLUVIA_GRAB.ctx !== n.ctx) {
+          if (!grabandoLluvia) {
+            grabandoLluvia = true;
+            var hacer = function () { try { grabarLluvia(n.ctx); } catch (e) {} grabandoLluvia = false; };
+            if (window.requestIdleCallback) requestIdleCallback(hacer, { timeout: 2500 }); else setTimeout(hacer, 60);
+          }
+          return;
+        }
+        sonLluvia = crearSonLluvia(n);
+      }
       var p = pos(), techo = p && mapa ? !abierto(p.x, p.z) : true, t = n.ctx.currentTime;
       sonLluvia.cant = clima.lluvia;
       sonLluvia.g.gain.setTargetAtTime((0.008 + 0.019 * clima.lluvia) * volEntorno('lluvia') / 0.8, t, 1.5);   /* más bajito: arrulla, no tapa */
       sonLluvia.lp.frequency.setTargetAtTime(techo ? 1200 : 3400, t, 0.8);
+      if (sonLluvia.gGotas) sonLluvia.gGotas.gain.setTargetAtTime(0.25 + 0.75 * Math.min(1, clima.lluvia), t, 1.5);   /* más lluvia, más gotas */
     }
     function trueno(lejos) {
       var n = Sonido.nucleo && Sonido.nucleo(); if (!n) return;
