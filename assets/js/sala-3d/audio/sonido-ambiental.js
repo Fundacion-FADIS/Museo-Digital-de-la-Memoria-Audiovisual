@@ -137,10 +137,10 @@ SalaPartes.parte('audio/sonido-ambiental', function* (S3D) {
       var d = new Date(), h = d.getHours() + d.getMinutes() / 60;
       return h >= 5.5 && h < 8 ? 'amanecer' : h >= 8 && h < 17.5 ? 'dia' : h >= 17.5 && h < 20 ? 'atardecer' : 'noche';
     }
-    function impulsoSala(dur, caida) {       /* reverberación cálida (se calcula una vez) */
-      dur = dur || 1.6; caida = caida || 3.2;
-      var n = Math.floor(ctx.sampleRate * dur), b = ctx.createBuffer(2, n, ctx.sampleRate);
-      for (var c = 0; c < 2; c++) {
+    function impulsoSala(dur, caida, canales) {       /* reverberación cálida (se calcula una vez) */
+      dur = dur || 1.6; caida = caida || 3.2; canales = canales || 2;
+      var n = Math.floor(ctx.sampleRate * dur), b = ctx.createBuffer(canales, n, ctx.sampleRate);
+      for (var c = 0; c < canales; c++) {
         var d = b.getChannelData(c), lp = 0;
         for (var i = 0; i < n; i++) { lp = lp * 0.6 + (Math.random() * 2 - 1) * 0.4; d[i] = lp * Math.pow(1 - i / n, caida); }
       }
@@ -151,11 +151,14 @@ SalaPartes.parte('audio/sonido-ambiental', function* (S3D) {
        En equipos de gama baja solo hay una (la de sala) y cambia cuánto se oye. */
     function crearEco() {
       eco = ctx.createGain(); ecoSal = [];
-      var una = typeof S3D.Gama !== 'undefined' && S3D.Gama.nivel && S3D.Gama.nivel() === 'baja';
-      [[0.55, 2.6, 0], [1.6, 3.2, 0.55], [3.2, 2.2, 0]].forEach(function (q, i) {
+      var una = MOVIL_S || (typeof S3D.Gama !== 'undefined' && S3D.Gama.nivel && S3D.Gama.nivel() === 'baja');
+      /* TELÉFONO: tres reverberaciones de hasta 3.2 s eran lo que más trabajo le daba al audio (y el audio sin
+         tiempo truena). Ahí queda UNA, corta (0.9 s) y en mono: casi nada de trabajo, el eco se sigue oyendo. */
+      [[0.55, 2.6, 0], [MOVIL_S ? 0.9 : 1.6, 3.2, 0.55], [3.2, 2.2, 0]].forEach(function (q, i) {
         if (una && i !== 1) return;
         var cv = ctx.createConvolver(), g = ctx.createGain();
-        cv.buffer = impulsoSala(q[0], q[1]); g.gain.value = q[2];
+        if (MOVIL_S) { try { cv.channelCount = 1; cv.channelCountMode = 'explicit'; } catch (e) {} }
+        cv.buffer = impulsoSala(q[0], q[1], MOVIL_S ? 1 : 2); g.gain.value = q[2];
         eco.connect(cv); cv.connect(g); g.connect(ambiente); ecoSal[i] = g;
       });
     }
@@ -175,19 +178,25 @@ SalaPartes.parte('audio/sonido-ambiental', function* (S3D) {
       ambiente = ctx.createGain(); ambiente.gain.value = 0.0001; ambiente.connect(puertaAmb || maestro);
       try { crearEco(); } catch (e) { eco = null; ecoSal = null; }
       /* BUS SUAVE para los sonidos de la sala viva: nada pica ni sobresalta */
-      try {
+      if (MOVIL_S) {
+        /* teléfono: sin compresor aquí (la salida ya tiene su limitador); solo el redondeo de agudos */
+        var redondoM = ctx.createBiquadFilter(); redondoM.type = 'highshelf'; redondoM.frequency.value = 5000; redondoM.gain.value = -4; redondoM.connect(ambiente);
+        suave = ctx.createGain(); suave.gain.value = 0.7; suave.connect(redondoM);
+      } else try {
         var comp = ctx.createDynamicsCompressor();
         comp.threshold.value = -18; comp.knee.value = 14; comp.ratio.value = 2;   /* ligera: deja que lo lejano se oiga lejano */ comp.attack.value = 0.012; comp.release.value = 0.35;
-        var calido = ctx.createBiquadFilter(); calido.type = 'lowshelf'; calido.frequency.value = 220; calido.gain.value = MOVIL_S ? 0 : 2;   /* teléfono: sin realce de graves (la bocina no los da y golpeaba) */
+        var calido = ctx.createBiquadFilter(); calido.type = 'lowshelf'; calido.frequency.value = 220; calido.gain.value = 2;
         var redondo = ctx.createBiquadFilter(); redondo.type = 'highshelf'; redondo.frequency.value = 5000; redondo.gain.value = -4;
         comp.connect(calido); calido.connect(redondo); redondo.connect(ambiente);
         var ganancia = ctx.createGain(); ganancia.gain.value = 0.75; ganancia.connect(comp);
         suave = ganancia;
       } catch (e) { suave = null; }
       /* aire de la sala: casi imperceptible, solo da "cuerpo" al silencio */
-      var aire = lazo(ruido), fa = ctx.createBiquadFilter(), ga = ctx.createGain();
-      fa.type = 'lowpass'; fa.frequency.value = 240; ga.gain.value = 0.006;
-      aire.connect(fa); fa.connect(ga); ga.connect(ambiente); respirar(ga.gain, 0.05, 0.0025);
+      if (!MOVIL_S) {                                    /* (en el teléfono no se oiría: está bajo los 240 Hz) */
+        var aire = lazo(ruido), fa = ctx.createBiquadFilter(), ga = ctx.createGain();
+        fa.type = 'lowpass'; fa.frequency.value = 240; ga.gain.value = 0.006;
+        aire.connect(fa); fa.connect(ga); ga.connect(ambiente); respirar(ga.gain, 0.05, 0.0025);
+      }
       /* viento afuera, entrando por las ventanas */
       var vi = lazo(ruido, 0.9); vientoF = ctx.createBiquadFilter(); vientoG = ctx.createGain();
       vientoF.type = 'bandpass'; vientoF.frequency.value = 420; vientoF.Q.value = 0.6; vientoG.gain.value = 0.009;

@@ -76,7 +76,8 @@
   /* TELÉFONOS: el procesador también mueve la sala 3D. Con menos voces a la vez y una cadena de salida
      más ligera, el audio ya no se queda sin datos (eso lo hacía trabarse y callarse en celulares). */
   var MOVIL = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-  if (MOVIL) { CANALES.musica.max = 8; CANALES.ambiente.max = 14; CANALES.sfx.max = 12; CANALES.ui.max = 6; }
+  if (MOVIL) { CANALES.musica.max = 6; CANALES.ambiente.max = 10; CANALES.sfx.max = 8; CANALES.ui.max = 4; }
+  var ANDROID = /Android/i.test(navigator.userAgent || '');
 
   var ctx = null, maestro = null, silencio = false, buses = {}, duckers = {}, huecoG = null;
   var voces = [], escenas = {}, activos = {}, motivos = {}, alDesb = [], quiereSonar = false;
@@ -87,28 +88,27 @@
   function contexto() {
     if (ctx) return ctx;
     if (!CA) return null;
-    try { ctx = new CA({ latencyHint: 'playback' }); } catch (e) { try { ctx = new CA(); } catch (e2) { return null; } }
+    /* TELÉFONO ANDROID: motor a 32 kHz y con búfer amplio (0.12 s). Cada sonido cuesta un tercio menos al
+       procesador y el audio tiene más colchón mientras el 3D trabaja: cuando el audio se queda sin datos
+       es cuando las bocinas truenan (chasquidos y golpes). La bocina del teléfono no da más de 12–14 kHz,
+       así que no se pierde nada que se oiga. (En iPhone se deja la frecuencia del sistema: cambiarla allá
+       puede causar justo el ruido que se quiere evitar.) */
+    var opc = MOVIL ? (ANDROID ? [{ latencyHint: 0.12, sampleRate: 32000 }, { latencyHint: 'playback', sampleRate: 32000 }, { latencyHint: 'playback' }] : [{ latencyHint: 'playback' }]) : [{ latencyHint: 'playback' }];
+    for (var io = 0; io < opc.length && !ctx; io++) { try { ctx = new CA(opc[io]); } catch (e) { ctx = null; } }
+    if (!ctx) { try { ctx = new CA(); } catch (e2) { return null; } }
     /* bus maestro y cadena de seguridad (las bocinas nunca se saturan) */
     maestro = ctx.createGain(); maestro.gain.value = silencio || leerSilencio() ? 0 : 1;
     if (MOVIL) {
-      /* TELÉFONO, SIN SATURAR NI TRONAR (6 nodos nativos, nada en JavaScript):
-         1) corte de graves bajo 120 Hz: la bocina de un celular no los reproduce; al intentarlo «golpea»
-            y, además, esos graves que no se oyen hacían que el limitador bajara todo de golpe (tronidos);
-         2) corte suave de agudos sobre 9 kHz: los chasquidos son agudos instantáneos; aquí se redondean
-            (la bocina del teléfono casi no da esas frecuencias, no se nota en el sonido);
-         3) un poco de margen ANTES del limitador para que casi nunca tenga que actuar;
-         4) limitador con rodilla suave y ataque de 4 ms (con 1 ms deformaba la onda: eso también tronaba);
-         5) volumen final y 6) redondeo de último recurso (si algo llegara al tope, se redondea, no se recorta). */
+      /* TELÉFONO: SALIDA MÍNIMA (3 nodos nativos). Antes había 6 nodos aquí y otros compresores en el camino:
+         todo eso se calcula 30 000 veces por segundo y, junto con el 3D, el teléfono no alcanzaba (tronidos y lag).
+         1) corte de graves bajo 150 Hz: la bocina del celular no los da; solo la hacían golpear;
+         2) UN limitador con rodilla suave (ataque 3 ms, con su propia anticipación): nada pasa del tope;
+         3) volumen final con margen. */
       try {
-        var hpM = ctx.createBiquadFilter(); hpM.type = 'highpass'; hpM.frequency.value = 120; hpM.Q.value = 0.707;
-        var lpM = ctx.createBiquadFilter(); lpM.type = 'lowpass'; lpM.frequency.value = 9000; lpM.Q.value = 0.5;
-        var pre = ctx.createGain(); pre.gain.value = 0.85;
-        var lim = ctx.createDynamicsCompressor(); lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = 0.004; lim.release.value = 0.3;
-        var mg = ctx.createGain(); mg.gain.value = 0.72;
-        var suaveM = ctx.createWaveShaper(), NM = 1024, cM = new Float32Array(NM);
-        for (var im = 0; im < NM; im++) { var xm = im / (NM - 1) * 2 - 1; cM[im] = Math.abs(xm) < 0.6 ? xm : (xm < 0 ? -1 : 1) * (0.6 + 0.35 * Math.tanh((Math.abs(xm) - 0.6) / 0.35)); }
-        suaveM.curve = cM; suaveM.oversample = 'none';
-        maestro.connect(hpM); hpM.connect(lpM); lpM.connect(pre); pre.connect(lim); lim.connect(mg); mg.connect(suaveM); suaveM.connect(ctx.destination);
+        var hpM = ctx.createBiquadFilter(); hpM.type = 'highpass'; hpM.frequency.value = 150; hpM.Q.value = 0.707;
+        var lim = ctx.createDynamicsCompressor(); lim.threshold.value = -8; lim.knee.value = 4; lim.ratio.value = 10; lim.attack.value = 0.003; lim.release.value = 0.25;
+        var mg = ctx.createGain(); mg.gain.value = 0.78;
+        maestro.connect(hpM); hpM.connect(lim); lim.connect(mg); mg.connect(ctx.destination);
       } catch (e) { try { var mg2 = ctx.createGain(); mg2.gain.value = 0.6; maestro.connect(mg2); mg2.connect(ctx.destination); } catch (e2) { maestro.connect(ctx.destination); } }
     } else try {
       var tope = ctx.createDynamicsCompressor(); tope.threshold.value = -16; tope.knee.value = 10; tope.ratio.value = 4; tope.attack.value = 0.005; tope.release.value = 0.3;
@@ -409,6 +409,7 @@
   }
 
   window.FocineAudio = {
+    movil: MOVIL,                          // true en teléfonos y tabletas: los módulos usan su versión ligera
     contexto: contexto, canal: canal, maestro: function () { contexto(); return maestro; },
     desbloquear: desbloquear, alDesbloquear: alDesbloquear, puedeSonar: puedeSonar,
     reproducir: reproducir, cargar: cargar, soltarBufer: soltarBufer, ruido: ruido, golpe: golpe,

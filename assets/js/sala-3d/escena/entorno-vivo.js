@@ -632,11 +632,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var ctx = n.ctx, o = { ctx: ctx, cant: 0, fuentes: [] }, dest = n.suave || n.destino, grab = grabarLluvia(ctx);
       o.lp = ctx.createBiquadFilter(); o.lp.type = 'lowpass'; o.lp.frequency.value = 1200; o.lp.Q.value = 0.4;   /* bajo techo, apagada */
       o.g = ctx.createGain(); o.g.gain.value = 0.0001;
-      if (LLUVIA_MOVIL) {
-        var hpL = ctx.createBiquadFilter(); hpL.type = 'highpass'; hpL.frequency.value = 200; hpL.Q.value = 0.6;
-        var hueco = ctx.createBiquadFilter(); hueco.type = 'peaking'; hueco.frequency.value = 2200; hueco.Q.value = 0.9; hueco.gain.value = -6;
-        o.lp.connect(hpL); hpL.connect(hueco); hueco.connect(o.g);
-      } else o.lp.connect(o.g);
+      o.lp.connect(o.g);   /* teléfono: sin filtros extra (la salida ya corta los graves); menos trabajo = sin tronidos */
       o.g.connect(dest);
       var s1 = ctx.createBufferSource(); s1.buffer = grab.fondo; s1.loop = true;
       var s2 = ctx.createBufferSource(); s2.buffer = grab.gotas; s2.loop = true;
@@ -689,10 +685,10 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       /* cerca: el chasquido inicial, seco */
       if (!lejos) clic(n, t, g, vol * 0.5, 900, 0.5, 0.25);
       /* el retumbo: varias oleadas graves, cada una más lenta y más baja (el eco de los cerros) */
-      var olas = 3 + Math.floor(Math.random() * 3), tt = t + (lejos ? 0.1 : 0.05);
+      var olas = LLUVIA_MOVIL ? 2 : 3 + Math.floor(Math.random() * 3), tt = t + (lejos ? 0.1 : 0.05), subeF = LLUVIA_MOVIL ? 1.8 : 1;   /* teléfono: 2 oleadas y un poco más arriba (lo muy grave la bocina no lo da) */
       for (var i = 0; i < olas; i++) {
         var s = ctx.createBufferSource(); s.buffer = n.ruido;
-        var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime((lejos ? 160 : 280) / (1 + i * 0.3), tt); lp.frequency.exponentialRampToValueAtTime(60, tt + 2.5);
+        var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime((lejos ? 160 : 280) * subeF / (1 + i * 0.3), tt); lp.frequency.exponentialRampToValueAtTime(60 * subeF, tt + 2.5);
         var e = ctx.createGain(), v = vol * Math.pow(0.7, i) * (0.7 + Math.random() * 0.4), sube = 0.15 + Math.random() * 0.35, dura = 1.2 + i * 0.6 + Math.random();
         e.gain.setValueAtTime(0.0001, tt); e.gain.exponentialRampToValueAtTime(v, tt + sube); e.gain.setTargetAtTime(0.0001, tt + sube, dura / 3);
         s.connect(lp); lp.connect(e); e.connect(g); s.start(tt, Math.random()); s.stop(tt + dura + 1.5);
