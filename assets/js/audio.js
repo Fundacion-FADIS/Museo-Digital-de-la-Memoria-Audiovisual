@@ -91,12 +91,21 @@
     /* bus maestro y cadena de seguridad (las bocinas nunca se saturan) */
     maestro = ctx.createGain(); maestro.gain.value = silencio || leerSilencio() ? 0 : 1;
     if (MOVIL) {
-      /* en el teléfono: un solo limitador (las bocinas siguen protegidas) en vez de compresor + limitador + recorte con sobremuestreo */
+      /* TELÉFONO, SIN SATURAR Y LIGERO (4 nodos nativos, nada en JavaScript):
+         1) corte de graves bajo 90 Hz: la bocina de un celular no los puede reproducir y, al intentarlo, distorsiona
+            (la lluvia, los truenos y el bajo del radio la «empujaban» hasta tronar);
+         2) limitador de verdad (umbral −9 dB, proporción 20:1, ataque de 1 ms): ningún pico pasa de ahí;
+         3) un margen de volumen (los teléfonos ya suenan fuerte por sí mismos);
+         4) un último redondeo sin sobremuestreo: si algo llegara al tope, se redondea en lugar de recortarse. */
       try {
-        var lim = ctx.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.2;
-        var mg = ctx.createGain(); mg.gain.value = 0.85;
-        maestro.connect(lim); lim.connect(mg); mg.connect(ctx.destination);
-      } catch (e) { maestro.connect(ctx.destination); }
+        var hpM = ctx.createBiquadFilter(); hpM.type = 'highpass'; hpM.frequency.value = 90; hpM.Q.value = 0.6;
+        var lim = ctx.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.15;
+        var mg = ctx.createGain(); mg.gain.value = 0.72;
+        var suaveM = ctx.createWaveShaper(), NM = 1024, cM = new Float32Array(NM);
+        for (var im = 0; im < NM; im++) { var xm = im / (NM - 1) * 2 - 1; cM[im] = Math.abs(xm) < 0.6 ? xm : (xm < 0 ? -1 : 1) * (0.6 + 0.35 * Math.tanh((Math.abs(xm) - 0.6) / 0.35)); }
+        suaveM.curve = cM; suaveM.oversample = 'none';
+        maestro.connect(hpM); hpM.connect(lim); lim.connect(mg); mg.connect(suaveM); suaveM.connect(ctx.destination);
+      } catch (e) { try { var mg2 = ctx.createGain(); mg2.gain.value = 0.6; maestro.connect(mg2); mg2.connect(ctx.destination); } catch (e2) { maestro.connect(ctx.destination); } }
     } else try {
       var tope = ctx.createDynamicsCompressor(); tope.threshold.value = -16; tope.knee.value = 10; tope.ratio.value = 4; tope.attack.value = 0.005; tope.release.value = 0.3;
       var muro = ctx.createDynamicsCompressor(); muro.threshold.value = -4; muro.knee.value = 0; muro.ratio.value = 20; muro.attack.value = 0.001; muro.release.value = 0.12;
