@@ -541,9 +541,9 @@ AFRAME.registerComponent('caminante', {
       /* EN EL CELULAR, MÁS DESPACIO Y SIN SUSTOS (personas que nunca han jugado se perdían):
          · curva suave: empujar poco = caminar muy lento; el tope = caminar normal (ya no corre)
          · arranque gradual (~0.5 s) en lugar de salir disparado
-         · 60 % de la velocidad del teclado */
+         · 68 % de la velocidad del teclado (antes 60 %: se sentía lento) */
       adelante = -j.y; lado = j.x; conJoy = true;
-      fuerza = (0.18 + 0.82 * Math.pow(Math.min(1, (j.m - 0.12) / 0.88), 1.7)) * 0.6;
+      fuerza = (0.18 + 0.82 * Math.pow(Math.min(1, (j.m - 0.12) / 0.88), 1.7)) * 0.68;   /* un poco más ágil (antes 0.6) */
       this.rampa = Math.min(1, (this.rampa || 0) + Math.min(dtMs, 50) / 500);
       fuerza *= 0.25 + 0.75 * this.rampa;
     } else if (!adelante && !lado) this.rampa = 0;
@@ -557,7 +557,7 @@ AFRAME.registerComponent('caminante', {
     var largo = Math.sqrt(mx * mx + mz * mz);
     if (!largo) return;
 
-    var dt = Math.min(dtMs, 30) / 1000;
+    var dt = Math.min(dtMs, 40) / 1000;   /* teléfonos a 25 cuadros por segundo ya no pierden pasos (antes el tope de 30 ms los frenaba) */
     var corre = !conJoy && (k.ShiftLeft || k.ShiftRight);     // correr solo con Shift (el joystick ya no corre)
     var vel = (corre ? d.correr : d.velocidad) * Math.min(1, fuerza);
     this.mover(pos, (mx / largo) * vel * dt, (mz / largo) * vel * dt);
