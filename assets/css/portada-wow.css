@@ -1197,8 +1197,8 @@ html[data-mode="digital"] .pp-mapa-svg .mun.es-fuera{ fill: color-mix(in srgb, #
 .pp-mapa-svg .es-fuera:not(.mun){ opacity: .35; pointer-events: none !important; }
 .pp-mapa-svg .pp-m-est.es-fuera{ display: none; }
 .mapa-chip.es-fuera, .pp-mapa-vecinos[hidden]{ display: none !important; }
-/* en el mapa, sin pirámides, Cerro Gordo ni lugares de los otros municipios */
-html.pp-enfoque .pp-mapa-svg :is(.pp-m-cerro, .pp-m-zona, .pp-m-loc){ display: none !important; }
+/* en el mapa, sin Cerro Gordo ni lugares de los otros municipios (la Zona Arqueológica SÍ se ve: es lo más importante del valle) */
+html.pp-enfoque .pp-mapa-svg :is(.pp-m-cerro, .pp-m-loc){ display: none !important; }
 /* los municipios fuera del enfoque no se dibujan: ni relleno, ni límites, ni nombre */
 html.pp-enfoque .pp-mapa-svg :is(.mun.es-fuera, .es-fuera, .pp-m-contorno){ display: none !important; }
 

@@ -497,7 +497,7 @@
     };
     /* dónde va el nombre de cada municipio (unidades del mapa): [x, y, renglones] — como en la referencia */
     var ETIQUETA = {
-      teotihuacan: [262, 330], sanmartin: [292, 230, ['San Martín de', 'las Pirámides']], acolman: [196, 390],
+      teotihuacan: [250, 340], sanmartin: [292, 230, ['San Martín de', 'las Pirámides']], acolman: [196, 390],
       otumba: [462, 356], axapusco: [520, 252], nopaltepec: [458, 138], temascalapa: [272, 116], tecamac: [104, 322],
       tepetlaoxtoc: [418, 470]
     };
@@ -565,9 +565,11 @@
       /* Zona Arqueológica: pirámides del Sol y de la Luna (se puede tocar) */
       var sol = punto('sol'), luna = punto('luna');
       if (sol && luna) s += '<g class="pp-m-zona" data-mun="zona" tabindex="0" role="button" aria-label="Zona Arqueológica de Teotihuacán: pirámides del Sol y de la Luna">' +
-        '<circle cx="' + ((sol.x + luna.x) / 2) + '" cy="' + ((sol.y + luna.y) / 2) + '" r="13" class="pp-m-zona__area"/>' +
-        '<path class="pp-m-pira" d="M' + (luna.x - 5) + ' ' + (luna.y + 2) + 'l5 -7 5 7z"/>' +
-        '<path class="pp-m-pira" d="M' + (sol.x - 7) + ' ' + (sol.y + 4) + 'l7 -10 7 10z"/></g>';
+        '<circle cx="' + ((sol.x + luna.x) / 2) + '" cy="' + ((sol.y + luna.y) / 2) + '" r="17" class="pp-m-zona__area"/>' +
+        '<path class="pp-m-pira" d="M' + (luna.x - 7) + ' ' + (luna.y + 1) + 'l7 -10 7 10z"/>' +
+        '<path class="pp-m-pira" d="M' + (sol.x - 10) + ' ' + (sol.y + 7) + 'l10 -14 10 14z"/>' +
+        '<text x="' + ((sol.x + luna.x) / 2 + 21) + '" y="' + ((sol.y + luna.y) / 2 - 2) + '" class="pp-m-lugar pp-m-zona__nombre" aria-hidden="true">Zona</text>' +
+        '<text x="' + ((sol.x + luna.x) / 2 + 21) + '" y="' + ((sol.y + luna.y) / 2 + 10) + '" class="pp-m-lugar pp-m-zona__nombre" aria-hidden="true">Arqueológica</text></g>';
       /* Santiago Tepetitlán, como en la referencia */
       var tp = punto('tepetitlan');
       if (tp) s += '<g class="pp-m-loc" aria-hidden="true"><circle cx="' + tp.x + '" cy="' + tp.y + '" r="2.6"/>' +

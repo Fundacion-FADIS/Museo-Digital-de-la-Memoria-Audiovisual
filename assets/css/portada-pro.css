@@ -492,6 +492,7 @@ html[data-mode="digital"] .pp-mapa-svg .pp-m-nombres text.is-active{ fill: #0612
 .pp-m-pico{ fill: var(--ink-1); }
 .pp-m-loc circle{ fill: var(--ink-0); }
 .pp-m-zona{ cursor: pointer; }
+.pp-m-zona__nombre{ text-anchor: start; font-weight: 700; font-size: 11px; pointer-events: none; }
 .pp-m-zona__area{ fill: color-mix(in srgb, var(--accent-1) 18%, transparent); stroke: var(--accent-0); stroke-width: 1; stroke-dasharray: 2 2; transition: fill 200ms ease; }
 .pp-m-zona:hover .pp-m-zona__area, .pp-m-zona.is-active .pp-m-zona__area{ fill: color-mix(in srgb, var(--accent-1) 45%, transparent); stroke-dasharray: none; }
 .pp-m-zona:focus{ outline: none; } .pp-m-zona:focus-visible .pp-m-zona__area{ stroke: var(--ink-0); stroke-width: 2.4; }
