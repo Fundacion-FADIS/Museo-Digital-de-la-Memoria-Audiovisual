@@ -73,6 +73,10 @@
     voz:      { vol: 1, max: 4,  duck: 1 }
   };
   var ATAQUE = 0.25, REGRESO = 0.9;
+  /* TELÉFONOS: el procesador también mueve la sala 3D. Con menos voces a la vez y una cadena de salida
+     más ligera, el audio ya no se queda sin datos (eso lo hacía trabarse y callarse en celulares). */
+  var MOVIL = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+  if (MOVIL) { CANALES.musica.max = 8; CANALES.ambiente.max = 14; CANALES.sfx.max = 12; CANALES.ui.max = 6; }
 
   var ctx = null, maestro = null, silencio = false, buses = {}, duckers = {}, huecoG = null;
   var voces = [], escenas = {}, activos = {}, motivos = {}, alDesb = [], quiereSonar = false;
@@ -86,7 +90,14 @@
     try { ctx = new CA({ latencyHint: 'playback' }); } catch (e) { try { ctx = new CA(); } catch (e2) { return null; } }
     /* bus maestro y cadena de seguridad (las bocinas nunca se saturan) */
     maestro = ctx.createGain(); maestro.gain.value = silencio || leerSilencio() ? 0 : 1;
-    try {
+    if (MOVIL) {
+      /* en el teléfono: un solo limitador (las bocinas siguen protegidas) en vez de compresor + limitador + recorte con sobremuestreo */
+      try {
+        var lim = ctx.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.2;
+        var mg = ctx.createGain(); mg.gain.value = 0.85;
+        maestro.connect(lim); lim.connect(mg); mg.connect(ctx.destination);
+      } catch (e) { maestro.connect(ctx.destination); }
+    } else try {
       var tope = ctx.createDynamicsCompressor(); tope.threshold.value = -16; tope.knee.value = 10; tope.ratio.value = 4; tope.attack.value = 0.005; tope.release.value = 0.3;
       var muro = ctx.createDynamicsCompressor(); muro.threshold.value = -4; muro.knee.value = 0; muro.ratio.value = 20; muro.attack.value = 0.001; muro.release.value = 0.12;
       var margen = ctx.createGain(); margen.gain.value = 0.85;
@@ -147,6 +158,22 @@
       ponerMaestro(0.15);
     }
   });
+  /* VIGILANTE (sobre todo en iPhone): al reproducir un video o un audio de una ficha, al recibir una notificación
+     o al bloquear y desbloquear, el sistema pausa el sonido del museo y a veces no lo devuelve. Si el museo ya
+     había empezado a sonar y la página está a la vista, se reanuda solo. */
+  var yaSono = false;
+  document.addEventListener('focine-audio-estado', function (e) { if (e.detail && e.detail.estado === 'running') yaSono = true; });
+  function reanudarSiHaceFalta() {
+    if (!ctx || !quiereSonar || !yaSono || document.hidden) return;
+    if (ctx.state !== 'running') { try { var p = ctx.resume(); if (p && p.then) p.then(function () { ponerMaestro(0.2); }, function () {}); } catch (e) {} }
+  }
+  setInterval(reanudarSiHaceFalta, 2500);
+  addEventListener('pageshow', function () { setTimeout(reanudarSiHaceFalta, 300); });
+  addEventListener('focus', function () { setTimeout(reanudarSiHaceFalta, 200); });
+  ['pause', 'ended'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) { if (e.target && /^(VIDEO|AUDIO)$/.test(e.target.tagName)) setTimeout(reanudarSiHaceFalta, 350); }, true);
+  });
+
   /* al irse de la página: se suelta todo (libera la tarjeta de sonido en el teléfono) */
   addEventListener('pagehide', function (e) { if (e.persisted) return; liberarTodo(); try { if (ctx && ctx.close) ctx.close(); } catch (x) {} ctx = null; });
 

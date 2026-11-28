@@ -629,10 +629,11 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         o2.connect(g2); g2.connect(r.entrada); o2.start(t); o2.stop(t + dur * 1.5);
       }
     }
-    /* se programan las notas de los próximos 0.6 s; solo corre mientras el radio se oye */
+    var MOVIL_AUDIO = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+    /* se programan las notas de los próximos 0.6 s (2.5 s en teléfonos); solo corre mientras el radio se oye */
     function programar() {
       var r = radio.nodo; if (!r || !radio.prog) return;
-      var ctx = r.ctx, m = radio.prog, hasta = ctx.currentTime + 0.6;
+      var ctx = r.ctx, m = radio.prog, hasta = ctx.currentTime + (MOVIL_AUDIO ? 2.5 : 0.6);   /* en el teléfono, más colchón: el 3D ya no la traba */
       if (radio.sig < ctx.currentTime) radio.sig = ctx.currentTime + 0.05;
       while (radio.sig < hasta) {
         var i = radio.nota % m.frase.length, f = m.frase[i];

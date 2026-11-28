@@ -64,7 +64,7 @@
 
   var CLAVE = 'focine-a11y', CLAVE_ANIM = 'focine-animaciones', CLAVE_PINTADO = 'focine-a11y-pintado';
   var html = document.documentElement;
-  if (/sala-3d/i.test(location.pathname) || document.querySelector('script[src*="sala-3d"]')) html.classList.add('a11y-en-sala');   // la sala 3D tiene su propio botón con anillo: no le ponemos encima la etiqueta "Ajustes"
+  if (/sala-3d\.html/i.test(location.pathname) || document.querySelector('script[src*="sala-3d-motor"], script[src*="sala-3d.js"]')) html.classList.add('a11y-en-sala');   // la sala 3D tiene su propio botón con anillo: no le ponemos encima la etiqueta "Ajustes"
   function mq(q) { return !!(window.matchMedia && window.matchMedia(q).matches); }
   function $(id) { return document.getElementById(id); }
   function copia(o) { return JSON.parse(JSON.stringify(o)); }
@@ -706,6 +706,9 @@
       'html.a11y-guia-mascara .a11y-guia--arriba { border-bottom: 3px solid var(--a11y-tinte); }',
       'html.a11y-guia-mascara .a11y-guia--abajo { border-top: 3px solid var(--a11y-tinte); }',
       'html.a11y-guia-oculta .a11y-guia { display: none !important; }',
+      /* en la sala 3D la regla o máscara de lectura solo aparece al leer: con la ficha de una obra, un texto o el modo lectura abiertos */
+      'html.a11y-en-sala:not(.mm-ficha-abierta):not(.mm-texto-abierto):not(.a11y-leyendo) .a11y-guia { display: none !important; }',
+      'html.a11y-en-sala.a11y-con-filtro a-scene, html.a11y-en-sala.a11y-con-filtro .mm-overlay > *, html.a11y-en-sala.a11y-con-filtro .a11y-lectura { filter: var(--a11y-filtro); }',
 
       /* ===== Piezas nuevas del menú (colores del menú: todos salen de la paleta) ===== */
       '.a11y-panel { --an: var(--fa-acento); --an-fuerte: var(--fa-acento-fuerte); --an-sobre: var(--fa-sobre); --an-linea: var(--fa-linea);',
@@ -1059,7 +1062,12 @@
   function aplicar() {
     var c = clasesActivas(), f = filtro();
     CLASES.forEach(function (n) { html.classList.toggle(n, c.indexOf(n) >= 0); });
-    html.style.filter = f;
+    /* FILTROS DE COLOR (daltonismo, contraste, saturación, grises).
+       En la sala 3D ya no se le ponen a TODA la página: en teléfonos, filtrar a la vez el 3D y todas las
+       capas de la interfaz era demasiado trabajo y la sala se trababa (no abría la ficha de las fotos).
+       Ahí el filtro va solo a la escena 3D y a la ficha, cada una por separado. */
+    if (html.classList.contains('a11y-en-sala')) { html.style.filter = ''; html.style.setProperty('--a11y-filtro', f || 'none'); html.classList.toggle('a11y-con-filtro', !!f); }
+    else html.style.filter = f;
     html.setAttribute('data-animaciones', nivel);
     html.setAttribute('data-a11y-tiempo', String(estado.tiempo));
     barridoAlDia();

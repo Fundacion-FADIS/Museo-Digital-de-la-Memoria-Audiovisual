@@ -215,8 +215,10 @@
     var audioCtx = null, sonidoOn = true;
     function ctxAudio() {
       if (!audioCtx) {
+        /* el mismo contexto de sonido del museo: en iPhone, un segundo contexto podía apagar la música y el ambiente */
+        try { if (window.FocineAudio && window.FocineAudio.contexto) audioCtx = window.FocineAudio.contexto(); } catch (e) {}
         var C = window.AudioContext || window.webkitAudioContext;
-        if (C) { try { audioCtx = new C(); } catch (e) {} }
+        if (!audioCtx && C) { try { audioCtx = new C({ latencyHint: 'playback' }); } catch (e) { try { audioCtx = new C(); } catch (e2) {} } }
       }
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
       return audioCtx;
@@ -238,7 +240,8 @@
           g.gain.setValueAtTime(0.0001, t + n[1]);
           g.gain.exponentialRampToValueAtTime(vol || 0.05, t + n[1] + 0.012);
           g.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + n[2]);
-          o.connect(g); g.connect(c.destination);
+          var dest = c.destination; try { if (window.FocineAudio && window.FocineAudio.canal) dest = window.FocineAudio.canal('ui') || dest; } catch (e) {}
+          o.connect(g); g.connect(dest);
           o.start(t + n[1]); o.stop(t + n[1] + n[2] + 0.02);
         });
       } catch (e) {}
