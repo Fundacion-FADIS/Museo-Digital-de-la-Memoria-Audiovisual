@@ -517,7 +517,8 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var clave = (tipo || '') + '|' + Math.round((pan || 0) * 5) + '|' + (eco == null ? 'd' : Math.round(eco * 10)) + '|' + Math.round(Math.min(1, lejos || 0) * 10);
       var mapa = destC && (destC.__cadenas || (destC.__cadenas = {}));
       if (mapa && mapa[clave] && mapa[clave].ctx === n.ctx) {
-        mapa[clave].nivel.gain.value = volEntorno(tipo);          /* por si cambió el volumen en la configuración */
+        var ng = mapa[clave].nivel.gain, nv = volEntorno(tipo);
+        if (Math.abs(ng.value - nv) > 0.001) ng.setTargetAtTime(nv, n.ctx.currentTime, 0.05);   /* si cambió el volumen: con fundido, sin salto */
         return mapa[clave].g;
       }
       var hecha = salidaNueva(n, Math.round((pan || 0) * 5) / 5, eco, Math.round(Math.min(1, lejos || 0) * 10) / 10, tipo);
@@ -548,7 +549,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       if (!sinCupo && window.FocineAudio && n.ctx === FocineAudio.contexto() && !FocineAudio.cupo('sfx', dur)) return;
       var ctx = n.ctx, s = ctx.createBufferSource(); s.buffer = ruidoBlanco(ctx);
       var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = frec; bp.Q.value = Q;
-      var e = ctx.createGain(); e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + 0.0015); e.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      var e = ctx.createGain(); e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + (LLUVIA_MOVIL ? Math.min(0.004, dur * 0.4) : 0.0015)); e.gain.exponentialRampToValueAtTime(0.0001, t + dur);   /* teléfono: entra en 4 ms, la bocina ya no «chasquea» */
       s.connect(bp); bp.connect(e); e.connect(dest); s.start(t, Math.random() * 1.5, dur + 0.02);
       s.onended = function () { try { s.disconnect(); bp.disconnect(); e.disconnect(); } catch (x) {} };   /* se suelta al terminar */
     }
@@ -561,7 +562,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var tt = t, k = 0, sr = ctx.sampleRate, N = Math.ceil((dur + 0.02) * sr), buf = ctx.createBuffer(1, N, sr), dd = buf.getChannelData(0), L4 = Math.max(1, Math.round(0.004 * sr));
       while (tt < t + dur && k < 220) {
         var x = (tt - t) / dur, tasa = tasa0 + (tasa1 - tasa0) * x, a = Math.sin(Math.PI * Math.min(1, x * 1.1)) * (0.5 + Math.random() * 0.5), i0 = Math.round((tt - t) * sr), amp = vol * a;
-        for (var j = 0; j < L4 && i0 + j < N; j++) dd[i0 + j] += (Math.random() * 2 - 1) * amp;
+        for (var j = 0; j < L4 && i0 + j < N; j++) dd[i0 + j] += (Math.random() * 2 - 1) * amp * Math.sin(Math.PI * j / L4);   /* cada micro-golpe entra y sale redondo: sin chasquido */
         tt += (1 / tasa) * (0.7 + Math.random() * 0.65); k++;
       }
       var s = ctx.createBufferSource(); s.buffer = buf; s.connect(ent); s.start(t);
@@ -605,7 +606,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           var f = 1800 + Math.random() * 4500, w = 2 * Math.PI * f / sr, r = Math.exp(-1 / (dur * 0.35)), y1 = 0, y2 = 0, c = 2 * r * Math.cos(w);
           var pan = Math.random(), gl = Math.sqrt(1 - pan), gr = Math.sqrt(pan);
           for (var k = 0; k < dur; k++) {                                                       /* golpecito: ruido que hace sonar un resonador */
-            var ex = k < sr * 0.0015 ? (Math.random() * 2 - 1) : 0, y = ex + c * y1 - r * r * y2; y2 = y1; y1 = y;
+            var ex = k < sr * 0.002 ? (Math.random() * 2 - 1) * Math.sin(Math.PI * k / (sr * 0.002)) : 0, y = ex + c * y1 - r * r * y2; y2 = y1; y1 = y;
             var v = y * vol * 0.06 * Math.exp(-k / (dur * 0.4)); L[i0 + k] += v * gl; R[i0 + k] += v * gr;
           }
         }
@@ -659,7 +660,8 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     }
     function revisarSonLluvia() {
       var n = Sonido.nucleo && Sonido.nucleo();
-      if (!n || clima.lluvia < 0.05 || !on('lluviaSonido')) { apagarSonLluvia(); return; }
+      /* con margen: si la lluvia ronda el límite, no se prende y apaga a cada rato (cada arranque era un tronido) */
+      if (!n || clima.lluvia < (sonLluvia ? 0.03 : 0.07) || !on('lluviaSonido')) { apagarSonLluvia(); return; }
       if (sonLluvia && sonLluvia.ctx !== n.ctx) apagarSonLluvia();
       if (!sonLluvia) {
         /* la grabación se prepara cuando el teléfono está desocupado (una sola vez); la lluvia empieza en la siguiente revisión */

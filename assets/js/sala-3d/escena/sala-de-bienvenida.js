@@ -891,7 +891,7 @@ SalaPartes.parte('escena/sala-de-bienvenida', function* (S3D) {
     function tic(t, vol, tac) {
       var ctx = Snd.ctx, src = ctx.createBufferSource(); src.buffer = Snd.N.ruido;
       var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = tac ? 2500 : 3300; f.Q.value = 7;
-      var g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+      var g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
       src.connect(f); f.connect(g); g.connect(Snd.N.destino); src.start(t, Math.random() * 0.5, 0.06);
     }
     function timbre() {

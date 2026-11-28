@@ -57,6 +57,7 @@ SalaPartes.parte('audio/sonido-ambiental', function* (S3D) {
     } catch (e) {}
 
     /* la sala suena si su bocina está encendida y "Silenciar sonidos" (sección Sonido del menú) está apagado; los dos van juntos */
+    var MOVIL_S = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
     function suena() { return activo && !document.documentElement.classList.contains('a11y-silencio'); }
     document.addEventListener('focine-a11y', function () {
       /* quien había apagado la bocina antes de este cambio: su elección pasa a "Silenciar sonidos" del menú */
@@ -177,7 +178,7 @@ SalaPartes.parte('audio/sonido-ambiental', function* (S3D) {
       try {
         var comp = ctx.createDynamicsCompressor();
         comp.threshold.value = -18; comp.knee.value = 14; comp.ratio.value = 2;   /* ligera: deja que lo lejano se oiga lejano */ comp.attack.value = 0.012; comp.release.value = 0.35;
-        var calido = ctx.createBiquadFilter(); calido.type = 'lowshelf'; calido.frequency.value = 220; calido.gain.value = 2;
+        var calido = ctx.createBiquadFilter(); calido.type = 'lowshelf'; calido.frequency.value = 220; calido.gain.value = MOVIL_S ? 0 : 2;   /* teléfono: sin realce de graves (la bocina no los da y golpeaba) */
         var redondo = ctx.createBiquadFilter(); redondo.type = 'highshelf'; redondo.frequency.value = 5000; redondo.gain.value = -4;
         comp.connect(calido); calido.connect(redondo); redondo.connect(ambiente);
         var ganancia = ctx.createGain(); ganancia.gain.value = 0.75; ganancia.connect(comp);
@@ -563,7 +564,7 @@ SalaPartes.parte('audio/sonido-ambiental', function* (S3D) {
         var t = ctx.currentTime, src = ctx.createBufferSource(); src.buffer = ruido;
         var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2.5; f.frequency.value = 2600 + Math.random() * 900;
         var g = ctx.createGain();
-        g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.035);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.035);   /* entra en 3 ms: sin chasquido */
         src.connect(f); f.connect(g); g.connect(maestro);
         src.start(t, Math.random(), 0.05);
       },

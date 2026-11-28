@@ -610,10 +610,15 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       if (si && !radio.crujido && r.ruido) {
         var src = r.ctx.createBufferSource(); src.buffer = r.ruido; src.loop = true;
         var hp = r.ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2600;
-        var g = r.ctx.createGain(); g.gain.value = 0.18 * cuanto;
+        var g = r.ctx.createGain(), t0 = r.ctx.currentTime; g.gain.setValueAtTime(0.0001, t0); g.gain.setTargetAtTime(0.18 * cuanto, t0, 0.08);   /* entra con fundido */
         src.connect(hp); hp.connect(g); g.connect(r.entrada); src.start();
-        radio.crujido = src;
-      } else if (!si && radio.crujido) { try { radio.crujido.stop(); } catch (e) {} radio.crujido = null; }
+        radio.crujido = src; radio.crujidoG = g;
+      } else if (!si && radio.crujido) {
+        /* la estática se apagaba de golpe: un tronido. Ahora se desvanece y luego se detiene */
+        var cs = radio.crujido, cg = radio.crujidoG, t1 = r.ctx.currentTime; radio.crujido = null; radio.crujidoG = null;
+        try { cg.gain.cancelScheduledValues(t1); cg.gain.setValueAtTime(cg.gain.value, t1); cg.gain.setTargetAtTime(0.0001, t1, 0.05); cs.stop(t1 + 0.4); } catch (e) { try { cs.stop(); } catch (e2) {} }
+        setTimeout(function () { try { cs.disconnect(); cg.disconnect(); } catch (e) {} }, 600);
+      }
     }
     function tocarNota(r, t, f, dur, vol, dig) {
       var ctx = r.ctx, o = ctx.createOscillator(), g = ctx.createGain();
@@ -684,7 +689,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       }
       if (!n) {                                   /* sonido apagado: el radio se calla y deja de programar notas */
         if (reloj) { clearInterval(reloj); reloj = null; radio.prog = null; radio.sec = null; }
-        if (radio.nodo) { radio.nodo.salida.gain.value = 0; crujidoOn(radio.nodo, false); }
+        if (radio.nodo) { var sg = radio.nodo.salida.gain, ts = radio.nodo.ctx.currentTime; sg.cancelScheduledValues(ts); sg.setValueAtTime(sg.value, ts); sg.setTargetAtTime(0, ts, 0.03); crujidoOn(radio.nodo, false); }   /* se calla con fundido, no de golpe */
         return;
       }
       if (!radio.nodo && oye <= 0) return;
@@ -704,7 +709,14 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       if (oye > 0 && cerca) {
         if (radio.sec !== cerca || radio.modo !== dig) {
           radio.sec = cerca; radio.modo = dig; radio.prog = melodia(cerca.num, dig); radio.nota = 0;
-          r.filtro.type = dig ? 'lowpass' : 'bandpass'; r.filtro.frequency.setTargetAtTime(dig ? 1900 : 1300, t, 0.1);
+          /* cambiar el tipo de filtro con sonido pasando truena: se baja un instante, se cambia y vuelve */
+          (function (rr, d, v) {
+            var ta = rr.ctx.currentTime; rr.salida.gain.cancelScheduledValues(ta); rr.salida.gain.setValueAtTime(rr.salida.gain.value, ta); rr.salida.gain.setTargetAtTime(0, ta, 0.015);
+            setTimeout(function () {
+              var tb = rr.ctx.currentTime; rr.filtro.type = d ? 'lowpass' : 'bandpass'; rr.filtro.frequency.setValueAtTime(d ? 1900 : 1300, tb);
+              rr.salida.gain.setTargetAtTime(v, tb, 0.08);
+            }, 90);
+          })(r, dig, vol);
         }
         crujidoOn(r, !dig);
         if (!reloj) { programar(); reloj = setInterval(programar, 200); }

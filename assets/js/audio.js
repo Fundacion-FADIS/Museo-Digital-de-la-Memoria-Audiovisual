@@ -91,20 +91,24 @@
     /* bus maestro y cadena de seguridad (las bocinas nunca se saturan) */
     maestro = ctx.createGain(); maestro.gain.value = silencio || leerSilencio() ? 0 : 1;
     if (MOVIL) {
-      /* TELÉFONO, SIN SATURAR Y LIGERO (4 nodos nativos, nada en JavaScript):
-         1) corte de graves bajo 90 Hz: la bocina de un celular no los puede reproducir y, al intentarlo, distorsiona
-            (la lluvia, los truenos y el bajo del radio la «empujaban» hasta tronar);
-         2) limitador de verdad (umbral −9 dB, proporción 20:1, ataque de 1 ms): ningún pico pasa de ahí;
-         3) un margen de volumen (los teléfonos ya suenan fuerte por sí mismos);
-         4) un último redondeo sin sobremuestreo: si algo llegara al tope, se redondea en lugar de recortarse. */
+      /* TELÉFONO, SIN SATURAR NI TRONAR (6 nodos nativos, nada en JavaScript):
+         1) corte de graves bajo 120 Hz: la bocina de un celular no los reproduce; al intentarlo «golpea»
+            y, además, esos graves que no se oyen hacían que el limitador bajara todo de golpe (tronidos);
+         2) corte suave de agudos sobre 9 kHz: los chasquidos son agudos instantáneos; aquí se redondean
+            (la bocina del teléfono casi no da esas frecuencias, no se nota en el sonido);
+         3) un poco de margen ANTES del limitador para que casi nunca tenga que actuar;
+         4) limitador con rodilla suave y ataque de 4 ms (con 1 ms deformaba la onda: eso también tronaba);
+         5) volumen final y 6) redondeo de último recurso (si algo llegara al tope, se redondea, no se recorta). */
       try {
-        var hpM = ctx.createBiquadFilter(); hpM.type = 'highpass'; hpM.frequency.value = 90; hpM.Q.value = 0.6;
-        var lim = ctx.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.25;   /* soltar un poco más lento: sin «bombeo» con la lluvia */
+        var hpM = ctx.createBiquadFilter(); hpM.type = 'highpass'; hpM.frequency.value = 120; hpM.Q.value = 0.707;
+        var lpM = ctx.createBiquadFilter(); lpM.type = 'lowpass'; lpM.frequency.value = 9000; lpM.Q.value = 0.5;
+        var pre = ctx.createGain(); pre.gain.value = 0.85;
+        var lim = ctx.createDynamicsCompressor(); lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = 0.004; lim.release.value = 0.3;
         var mg = ctx.createGain(); mg.gain.value = 0.72;
         var suaveM = ctx.createWaveShaper(), NM = 1024, cM = new Float32Array(NM);
         for (var im = 0; im < NM; im++) { var xm = im / (NM - 1) * 2 - 1; cM[im] = Math.abs(xm) < 0.6 ? xm : (xm < 0 ? -1 : 1) * (0.6 + 0.35 * Math.tanh((Math.abs(xm) - 0.6) / 0.35)); }
         suaveM.curve = cM; suaveM.oversample = 'none';
-        maestro.connect(hpM); hpM.connect(lim); lim.connect(mg); mg.connect(suaveM); suaveM.connect(ctx.destination);
+        maestro.connect(hpM); hpM.connect(lpM); lpM.connect(pre); pre.connect(lim); lim.connect(mg); mg.connect(suaveM); suaveM.connect(ctx.destination);
       } catch (e) { try { var mg2 = ctx.createGain(); mg2.gain.value = 0.6; maestro.connect(mg2); mg2.connect(ctx.destination); } catch (e2) { maestro.connect(ctx.destination); } }
     } else try {
       var tope = ctx.createDynamicsCompressor(); tope.threshold.value = -16; tope.knee.value = 10; tope.ratio.value = 4; tope.attack.value = 0.005; tope.release.value = 0.3;
@@ -125,6 +129,7 @@
       if (MOVIL && k === 'ambiente') entrada.gain.value = 0.75;        /* teléfono: el ambiente (lluvia, viento, pájaros) deja aire a lo demás */
       buses[k] = { entrada: entrada, vol: vol }; duckers[k] = duck;
     });
+    if (ctx.state !== 'running') maestro.gain.value = 0;               /* arranca callado y sube con fundido al poder sonar */
     ctx.onstatechange = revisarEstado;
     quiereSonar = true;                                                 /* el primer toque del visitante lo abre */
     vigilarMedios();
@@ -153,8 +158,11 @@
   /* iPhone: "interrupted" (llamada, alarma, otra app). Se reanuda al volver o con el siguiente toque */
   function revisarEstado() {
     if (!ctx) return;
-    if (ctx.state === 'running') avisarDesbloqueo();
-    else if (ctx.state === 'interrupted' && !document.hidden) setTimeout(function () { if (ctx.state !== 'running' && !document.hidden) try { ctx.resume(); } catch (e) {} }, 400);
+    /* SIN GOLPE AL VOLVER: si el sistema pausa el audio (llamada, notificación, video, bloqueo), al reanudar
+       la onda seguía donde se quedó a todo volumen: un «pop». Ahora se calla al pausarse y vuelve con fundido. */
+    if (ctx.state === 'running') { ponerMaestro(0.12); avisarDesbloqueo(); }
+    else { try { maestro.gain.cancelScheduledValues(0); maestro.gain.value = 0; } catch (e) {} }
+    if (ctx.state === 'interrupted' && !document.hidden) setTimeout(function () { if (ctx.state !== 'running' && !document.hidden) try { ctx.resume(); } catch (e) {} }, 400);
     try { document.dispatchEvent(new CustomEvent('focine-audio-estado', { detail: { estado: ctx.state } })); } catch (e) {}
   }
   /* pestaña oculta: fundido corto y se suspende (no gasta batería); al volver, se reanuda */
