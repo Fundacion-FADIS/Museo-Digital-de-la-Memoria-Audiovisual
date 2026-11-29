@@ -709,6 +709,8 @@
       /* en la sala 3D la regla o máscara de lectura solo aparece al leer: con la ficha de una obra, un texto o el modo lectura abiertos */
       'html.a11y-en-sala:not(.mm-ficha-abierta):not(.mm-texto-abierto):not(.a11y-leyendo) .a11y-guia { display: none !important; }',
       'html.a11y-en-sala.a11y-con-filtro a-scene, html.a11y-en-sala.a11y-con-filtro .mm-overlay > *, html.a11y-en-sala.a11y-con-filtro .a11y-lectura { filter: var(--a11y-filtro); }',
+      /* …y también la INTERFAZ de la sala, igual en teléfono y computadora: filtroPorPiezas() marca cada pieza */
+      'html.a11y-en-sala.a11y-con-filtro [data-a11y-f] { filter: var(--a11y-filtro) !important; }',   /* gana a los filtros de adorno (desenfoques de entrada, sombras) */
 
       /* ===== Piezas nuevas del menú (colores del menú: todos salen de la paleta) ===== */
       '.a11y-panel { --an: var(--fa-acento); --an-fuerte: var(--fa-acento-fuerte); --an-sobre: var(--fa-sobre); --an-linea: var(--fa-linea);',
@@ -1059,6 +1061,57 @@
     if (s.color === 'grises') f.push('grayscale(1)');
     return f.join(' ');
   }
+  /* FILTRO PIEZA POR PIEZA EN LA SALA 3D (daltonismo, contraste, saturación, grises en la interfaz).
+     No se filtra toda la página (en teléfonos trababa la sala): se marca con data-a11y-f cada pieza de la
+     interfaz (encabezado, barras, botones, mapa, joystick, Mar, menús). Si una pieza tiene dentro paneles de
+     vidrio esmerilado (backdrop-filter), el filtro baja a sus hijos: un filtro en el contenedor le quitaría
+     el desenfoque al vidrio. Fuera quedan la escena 3D y la ficha (tienen su propio filtro), la pantalla de
+     carga y las cortinas animadas de pantalla completa (solo decorado). */
+  var FILTRO_FUERA = 'a-scene, .mm-overlay, .a11y-lectura, .a11y-guia, script, style, template, link, svg, #carga, .pp-telon, .pp-iris, .pp-barrido, .pp-cambio, .pp-lluvia-picado, .mm-cine, .mm-pelicula, .mm-boleto-velo';
+  var piezasObs = null, piezasT = 0;
+  function conVidrio(el) {
+    var cs = getComputedStyle(el), b = cs.backdropFilter || cs.webkitBackdropFilter;
+    return !!b && b !== 'none';
+  }
+  function marcarPiezas() {
+    piezasT = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-a11y-f]'), function (e) { e.removeAttribute('data-a11y-f'); });
+    if (!html.classList.contains('a11y-con-filtro') || !document.body) return;
+    var vidrios = [], conVidrioDentro = [];
+    Array.prototype.forEach.call(document.body.children, function (c) {
+      if (c.matches(FILTRO_FUERA)) return;
+      if (conVidrio(c)) vidrios.push(c);
+      Array.prototype.forEach.call(c.getElementsByTagName('*'), function (e) { if (e.namespaceURI === 'http://www.w3.org/1999/xhtml' && conVidrio(e)) vidrios.push(e); });
+    });
+    vidrios.forEach(function (v) { for (var p = v.parentElement; p && p !== document.body; p = p.parentElement) if (conVidrioDentro.indexOf(p) < 0) conVidrioDentro.push(p); });
+    function marcar(el) {
+      if (el.matches(FILTRO_FUERA)) return;
+      if (vidrios.indexOf(el) >= 0 || conVidrioDentro.indexOf(el) < 0) { el.setAttribute('data-a11y-f', ''); return; }
+      Array.prototype.forEach.call(el.children, marcar);
+    }
+    Array.prototype.forEach.call(document.body.children, marcar);
+  }
+  function filtroPorPiezas() {
+    var on = html.classList.contains('a11y-con-filtro');
+    if (!on) { if (piezasObs) { piezasObs.disconnect(); piezasObs = null; } marcarPiezas(); return; }
+    if (!document.body) { document.addEventListener('DOMContentLoaded', filtroPorPiezas, { once: true }); return; }
+    marcarPiezas();
+    if (!piezasObs && window.MutationObserver) {
+      /* cuando aparecen piezas nuevas (avisos, menús, la mariposa) se vuelve a marcar, como mucho cada 0.4 s */
+      piezasObs = new MutationObserver(function (lista) {
+        if (piezasT) return;
+        for (var i = 0; i < lista.length; i++) {
+          var m = lista[i], t = m.target, el = false, k;
+          if (t.closest && t.closest('a-scene')) continue;
+          /* solo cuentan elementos que entran o salen (no textos que cambian, como los metros de la barra) */
+          for (k = 0; k < m.addedNodes.length && !el; k++) el = m.addedNodes[k].nodeType === 1;
+          for (k = 0; k < m.removedNodes.length && !el; k++) el = m.removedNodes[k].nodeType === 1;
+          if (el) { piezasT = setTimeout(marcarPiezas, 400); return; }
+        }
+      });
+      piezasObs.observe(document.body, { childList: true, subtree: true });
+    }
+  }
   function aplicar() {
     var c = clasesActivas(), f = filtro();
     CLASES.forEach(function (n) { html.classList.toggle(n, c.indexOf(n) >= 0); });
@@ -1066,7 +1119,7 @@
        En la sala 3D ya no se le ponen a TODA la página: en teléfonos, filtrar a la vez el 3D y todas las
        capas de la interfaz era demasiado trabajo y la sala se trababa (no abría la ficha de las fotos).
        Ahí el filtro va solo a la escena 3D y a la ficha, cada una por separado. */
-    if (html.classList.contains('a11y-en-sala')) { html.style.filter = ''; html.style.setProperty('--a11y-filtro', f || 'none'); html.classList.toggle('a11y-con-filtro', !!f); }
+    if (html.classList.contains('a11y-en-sala')) { html.style.filter = ''; html.style.setProperty('--a11y-filtro', f || 'none'); html.classList.toggle('a11y-con-filtro', !!f); filtroPorPiezas(); }
     else html.style.filter = f;
     html.setAttribute('data-animaciones', nivel);
     html.setAttribute('data-a11y-tiempo', String(estado.tiempo));

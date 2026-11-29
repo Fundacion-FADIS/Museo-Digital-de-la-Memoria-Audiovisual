@@ -87,7 +87,7 @@
   }
   function plano(html) {
     var d = document.createElement('div'); d.innerHTML = html;
-    d.querySelectorAll('.mona-msj__acciones').forEach(function (x) { x.remove(); });
+    d.querySelectorAll('.mona-msj__acciones, .mar-mas').forEach(function (x) { x.remove(); });
     return d.textContent.replace(/[🦋✅🎉↶🏆🏅🎯🔍📖⭐💛🧭🎙️💡🧠📅🤫❌]/g, '').replace(/\s+/g, ' ').trim();
   }
   function textoDe(v) { return Array.isArray(v) ? v.join(' ') : String(v || ''); }
@@ -115,9 +115,92 @@
   /* columna de indicadores abajo a la izquierda (manos libres, paisaje sonoro, visita compartida) */
   function chips() {
     var c = document.getElementById('mar-chips');
-    if (!c) { c = document.createElement('div'); c.id = 'mar-chips'; c.className = 'mar-chips'; document.body.appendChild(c); }
+    if (!c) {
+      c = document.createElement('div'); c.id = 'mar-chips'; c.className = 'mar-chips';
+      c.setAttribute('role', 'region'); c.setAttribute('aria-label', 'Funciones de Mar activas');
+      document.body.appendChild(c);
+      window.addEventListener('resize', acomodarChips);
+      setInterval(acomodarChips, 1000);
+    }
     return c;
   }
+  /* Los indicadores buscan un hueco libre abajo, entre los botones que ya hay (accesibilidad,
+     mariposa, joystick, «Ver obra»…), para no tapar nada. Si abajo no cabe, suben a la siguiente franja. */
+  var OBSTACULOS = '.a11y-launcher, .mona-orb, .mona-pill, .mt-joy, .mt-ver, .mt-mira, .mm-mapa, .mm-toque, .mar-aviso';
+  function acomodarChips() {
+    var c = document.getElementById('mar-chips'); if (!c) return;
+    c.hidden = !c.children.length; if (c.hidden) return;
+    var W = window.innerWidth, H = window.innerHeight, alto = Math.max(40, c.offsetHeight || 40), sep = 10;
+    var obs = [];
+    Array.prototype.forEach.call(document.querySelectorAll(OBSTACULOS), function (e) {
+      if (c.contains(e)) return;
+      var r = e.getBoundingClientRect();
+      if (r.width && r.height && getComputedStyle(e).visibility !== 'hidden' && r.bottom > 0 && r.top < H) obs.push(r);
+    });
+    var necesita = Math.min(W - 24, Math.max(150, c.scrollWidth || 150));
+    for (var fondo = 14; fondo < H * 0.6; fondo += 6) {
+      var top = H - fondo - alto, bot = H - fondo, libres = [[12, W - 12]];
+      obs.forEach(function (r) {
+        if (r.bottom + 4 < top || r.top - 4 > bot) return;
+        var a = r.left - sep, b = r.right + sep, nuevos = [];
+        libres.forEach(function (g) { if (b <= g[0] || a >= g[1]) nuevos.push(g); else { if (a > g[0]) nuevos.push([g[0], a]); if (b < g[1]) nuevos.push([b, g[1]]); } });
+        libres = nuevos;
+      });
+      var mejor = null;
+      libres.forEach(function (g) { if (!mejor || g[1] - g[0] > mejor[1] - mejor[0]) mejor = g; });
+      if (mejor && (mejor[1] - mejor[0] >= necesita || mejor[1] - mejor[0] >= 210)) {
+        var ancho = mejor[1] - mejor[0];
+        c.style.bottom = 'calc(' + fondo + 'px + env(safe-area-inset-bottom, 0px))';
+        c.style.left = (mejor[0] + Math.max(0, (ancho - necesita) / 2)) + 'px';
+        c.style.maxWidth = ancho + 'px';
+        return;
+      }
+    }
+  }
+  var ICONOS = {
+    audio: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    grupo: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>'
+  };
+  /* Un indicador: ícono · texto (que se puede tocar) · botón para apagar */
+  function chip(op) {
+    var el = document.createElement('div');
+    el.className = 'mar-chip' + (op.clase ? ' ' + op.clase : ''); el.setAttribute('role', 'status');
+    el.innerHTML = '<span class="mar-chip__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (ICONOS[op.ico] || '') + '</svg></span>' +
+      '<button type="button" class="mar-chip__txt"></button>' +
+      '<button type="button" class="mar-chip__x" aria-label="' + esc(op.cerrar || 'Apagar') + '" title="' + esc(op.cerrar || 'Apagar') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>';
+    var txt = el.querySelector('.mar-chip__txt');
+    txt.addEventListener('click', function () { M.sClick(); if (op.alTocar) op.alTocar(); else M.abrirChat(); });
+    el.querySelector('.mar-chip__x').addEventListener('click', function () { M.sClick(); if (op.alCerrar) op.alCerrar(); });
+    chips().appendChild(el);
+    var api = {
+      el: el,
+      texto: function (t, titulo) { txt.textContent = t; txt.title = titulo || t; txt.setAttribute('aria-label', titulo || t); setTimeout(acomodarChips, 0); return api; },
+      quitar: function () { el.remove(); setTimeout(acomodarChips, 0); }
+    };
+    api.texto(op.texto || '', op.titulo);
+    return api;
+  }
+  /* «Leer más»: el texto completo queda en el mensaje (así lo lee la voz y el lector de pantalla),
+     pero se muestran pocas líneas hasta que tocas «Leer más». */
+  function largo(html, lineas) {
+    return '<div class="mar-largo" style="--l:' + (lineas || 5) + '">' + html + '</div><button type="button" class="mar-mas" aria-expanded="false">Leer más</button>';
+  }
+  /* el botón solo aparece si de verdad hay más texto escondido */
+  setInterval(function () {
+    Array.prototype.forEach.call(document.querySelectorAll('.mar-largo:not([data-medido])'), function (l) {
+      if (!l.offsetParent || !l.clientHeight) return;                     /* aún no se ve: se mide después */
+      l.setAttribute('data-medido', '');
+      var b = l.nextElementSibling;
+      if (b && b.classList.contains('mar-mas') && l.scrollHeight <= l.clientHeight + 2) { b.hidden = true; l.classList.add('is-abierto'); }
+    });
+  }, 500);
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('.mar-mas'); if (!b) return;
+    var t = b.previousElementSibling; if (!t || !t.classList.contains('mar-largo')) return;
+    var abierto = t.classList.toggle('is-abierto');
+    b.setAttribute('aria-expanded', String(abierto)); b.textContent = abierto ? 'Leer menos' : 'Leer más';
+  });
   function hoyLocal() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function factor() { try { return S3D.factorTiempo ? S3D.factorTiempo() : 1; } catch (e) { return 1; } }
 
@@ -583,13 +666,8 @@
     enviar: function (txt) { M.preguntar(txt); ganar('voz'); },
     indicador: function (si) {
       var self = this;
-      if (si && !this.ind) {
-        this.ind = document.createElement('div');
-        this.ind.className = 'mar-manos'; this.ind.setAttribute('role', 'status');
-        this.ind.innerHTML = '<span aria-hidden="true">🎙️</span><span>Manos libres: di «Mar…»</span><button type="button">Apagar</button>';
-        this.ind.querySelector('button').addEventListener('click', function () { self.apagar(); });
-        chips().appendChild(this.ind);
-      } else if (!si && this.ind) { this.ind.remove(); this.ind = null; }
+      if (si && !this.ind) this.ind = chip({ ico: 'mic', clase: 'mar-chip--oye', texto: 'Di «Mar…»', titulo: 'Manos libres activo: di «Mar» y lo que necesites', cerrar: 'Apagar manos libres', alCerrar: function () { self.apagar(); } });
+      else if (!si && this.ind) { this.ind.quitar(); this.ind = null; }
     }
   };
   document.addEventListener('visibilitychange', function () { if (!document.hidden && ML.activo) ML.iniciar(); });
@@ -751,7 +829,7 @@
     var alt = textoDe(it.alt || it.audiodescripcion).trim(), desc = textoDe(it.descripcion || it.semblanza).replace(/\s+/g, ' ').trim();
     if (!alt && !desc) return { r: '<p>Esta obra todavía no tiene descripción. Ábrela para ver su ficha.</p>', acciones: [{ txt: 'Abrir la obra', fn: function () { M.cerrar(); try { S3D.abrirModal(it); } catch (e) {} } }] };
     var html = '<p><strong>' + esc(tituloDe(it)) + '</strong> · <span style="opacity:.75">' + X.tipoTxt(it) + (it.anio ? ', ' + esc(it.anio) : '') + '</span></p>' +
-      (alt ? '<p><strong>Lo que se ve:</strong> ' + esc(alt) + '</p>' : '') + (desc ? '<p>' + esc(corto(desc, alt ? 360 : 600)) + '</p>' : '');
+      largo((alt ? '<p><strong>Lo que se ve:</strong> ' + esc(alt) + '</p>' : '') + (desc ? '<p>' + esc(desc) + '</p>' : ''), 8);
     return { r: html, acciones: [
       { txt: '🔊 Léemelo', fn: function () { M.hablar(plano(html)); } },
       { txt: 'Abrir la obra', fn: function () { M.cerrar(); try { S3D.abrirModal(it); } catch (e) {} } }
@@ -859,7 +937,8 @@
     if (!l.length) return null;
     var o = azar(l), n = (+(ls('mar-datos') || 0)) + 1; ls('mar-datos', String(n));
     if (n >= 5) setTimeout(function () { ganar('curiosa'); }, 1500);
-    return { r: '<p>💡 ¿Sabías que…?</p><p><strong>' + esc(o.tit) + '</strong>' + (o.anio ? ' <span style="opacity:.7">(' + esc(o.anio) + ')</span>' : '') + ': ' + X.resumen(o.it, 240) + '</p>',
+    var dTxt = textoDe(o.it.descripcion || o.it.semblanza).replace(/\s+/g, ' ').trim();
+    return { r: '<p>💡 ¿Sabías que…?</p>' + largo('<p><strong>' + esc(o.tit) + '</strong>' + (o.anio ? ' <span style="opacity:.7">(' + esc(o.anio) + ')</span>' : '') + ': ' + esc(dTxt) + '</p>', 6),
       acciones: [X.accionObra(o), { txt: 'Otro dato', fn: function () { M.preguntar('otro dato curioso'); } }] };
   });
 
@@ -1083,15 +1162,36 @@
     '.mar-aviso__btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}',
     '.mar-aviso__btns button{font:600 12.5px/1.2 var(--mo-fuente);padding:7px 11px;border-radius:999px;cursor:pointer;background:var(--mo-suave);color:var(--mo-texto);border:1px solid var(--mo-borde)}',
     '.mar-aviso__btns button:first-child{background:var(--mo-acento);color:var(--mo-sobre-acento);border-color:transparent}',
-    '.mar-chips{position:fixed;left:16px;bottom:16px;z-index:2147482000;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:8px;pointer-events:none}',
+    '.mar-chips{position:fixed;left:50%;bottom:16px;z-index:2147481500;display:flex;flex-wrap:wrap-reverse;align-items:center;gap:6px;pointer-events:none;max-width:calc(100vw - 24px)}',
+    '.mar-chips[hidden]{display:none}',
     '.mar-chips>*{pointer-events:auto}',
+    '.mar-chip{display:inline-flex;align-items:center;gap:2px;height:38px;padding:3px 3px 3px 3px;border-radius:19px;min-width:0;max-width:100%;',
+    'background:color-mix(in srgb,var(--mo-panel) 92%,transparent);color:var(--mo-texto);border:1px solid var(--mo-borde);',
+    'box-shadow:0 6px 18px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:600 12.5px/1 var(--mo-fuente)}',
+    '.mar-chip__ico{flex:0 0 30px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--mo-acento);color:var(--mo-sobre-acento)}',
+    '.mar-chip__ico svg{width:16px;height:16px}',
+    '.mar-chip__txt{min-width:0;max-width:170px;padding:0 6px 0 7px;height:30px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:15px}',
+    '.mar-chip__txt:hover,.mar-chip__txt:focus-visible{background:var(--mo-suave);outline:none}',
+    '.mar-chip__x{flex:0 0 30px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:0;background:var(--mo-suave);color:var(--mo-texto-2);cursor:pointer}',
+    '.mar-chip__x svg{width:13px;height:13px}',
+    '.mar-chip__x:hover,.mar-chip__x:focus-visible{background:var(--mo-acento);color:var(--mo-sobre-acento);outline:none}',
+    '.mar-chip--oye .mar-chip__ico{animation:mar-oye 1.4s ease-in-out infinite}',
+    '@media (max-width:480px){.mar-chip{height:36px}.mar-chip__txt{max-width:120px;font-size:12px}}',
+    'html.a11y-boton-grande .mar-chip{height:46px;border-radius:23px}html.a11y-boton-grande .mar-chip__ico,html.a11y-boton-grande .mar-chip__x{flex-basis:38px;width:38px;height:38px}html.a11y-boton-grande .mar-chip__txt{height:38px;font-size:14px}',
+    '.mar-largo{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--l,5);overflow:hidden}',
+    '.mar-largo.is-abierto{display:block;-webkit-line-clamp:unset}',
+    '.mar-largo p{margin:0 0 6px}',
+    '.mar-mas{margin-top:4px;padding:4px 10px;border-radius:999px;border:1px solid var(--mo-borde);background:var(--mo-suave);color:var(--mo-texto);font:600 12px/1.2 var(--mo-fuente);cursor:pointer}',
+    '.mar-mas:hover,.mar-mas:focus-visible{background:var(--mo-acento);color:var(--mo-sobre-acento);outline:none}',
+    /* la entrada de cine o el telón van primero: nada de Mar se dibuja encima */
+    'html.mm-cine-activo :is(.mar-chips,.mar-aviso,.mar-anio),body:has(.pp-telon) :is(.mar-chips,.mar-aviso,.mar-anio),html.mm-en-portada :is(.mar-chips,.mar-aviso){visibility:hidden!important}',
     '.mar-manos{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;border-radius:999px;',
     'background:var(--mo-panel);color:var(--mo-texto);border:1px solid var(--mo-borde);font:600 13px/1.2 var(--mo-fuente);box-shadow:0 8px 24px rgba(0,0,0,.4)}',
     '.mar-manos button{font:600 12px/1 var(--mo-fuente);padding:6px 10px;border-radius:999px;cursor:pointer;background:var(--mo-acento);color:var(--mo-sobre-acento);border:0}',
     '.mar-manos span:first-child{animation:mar-oye 1.4s ease-in-out infinite}',
     '@keyframes mar-oye{50%{opacity:.35}}',
-    '@media (prefers-reduced-motion: reduce){.mar-aviso{transition:none}.mar-manos span:first-child{animation:none}}',
-    'html.a11y-anim-nada .mar-aviso,html.a11y-sin-movimiento .mar-aviso{transition:none}html.a11y-anim-nada .mar-manos span:first-child,html.a11y-sin-movimiento .mar-manos span:first-child{animation:none}'
+    '@media (prefers-reduced-motion: reduce){.mar-aviso{transition:none}.mar-manos span:first-child,.mar-chip--oye .mar-chip__ico{animation:none}}',
+    'html.a11y-anim-nada .mar-aviso,html.a11y-sin-movimiento .mar-aviso{transition:none}html.a11y-anim-nada .mar-manos span:first-child,html.a11y-sin-movimiento .mar-manos span:first-child,html.a11y-anim-nada .mar-chip--oye .mar-chip__ico,html.a11y-sin-movimiento .mar-chip--oye .mar-chip__ico{animation:none}'
   ].join('\n');
   document.head.appendChild(st);
 
@@ -1114,7 +1214,7 @@
     u: { Mu: Mu, R: R, recActivo: recActivo, ls: ls, ss: ss, plano: plano, textoDe: textoDe, tituloDe: tituloDe, corto: corto, textoItem: textoItem,
       azar: azar, barajar: barajar, capital: capital, listo: listo, soloSala: soloSala, irAObra: irAObra, itemActual: itemActual,
       esPregunta: esPregunta, esOff: esOff, ON: ON, copiar: copiar, compartirTexto: compartirTexto, ganar: ganar, poolObras: poolObras, anioDe: anioDe,
-      cercanas: cercanas, direccion: direccion, lado: lado, factor: factor, chips: chips, hacerPreguntas: hacerPreguntas, Aviso: Aviso, STOP_T: STOP_T }
+      cercanas: cercanas, direccion: direccion, lado: lado, factor: factor, chips: chips, chip: chip, acomodarChips: acomodarChips, largo: largo, hacerPreguntas: hacerPreguntas, Aviso: Aviso, STOP_T: STOP_T }
   };
   /* módulos extra: se cargan después de Mar plus */
   ['mar-experiencias.js', 'mar-compartida.js'].forEach(function (f) {

@@ -160,21 +160,12 @@
 
   /* ---- indicador ---- */
   function pintarChip() {
-    if (!V.rol) { if (V.chip) { V.chip.remove(); V.chip = null; } return; }
-    if (!V.chip) {
-      V.chip = document.createElement('div'); V.chip.className = 'mar-visita'; V.chip.setAttribute('role', 'status');
-      V.chip.innerHTML = '<span aria-hidden="true">👥</span><span class="mar-visita__txt"></span><button type="button" data-v="seguir"></button><button type="button" data-v="salir">Salir</button>';
-      V.chip.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-v]'); if (!b) return;
-        if (b.getAttribute('data-v') === 'salir') M.preguntar(V.rol === 'guia' ? 'terminar la visita' : 'salir de la visita');
-        else if (V.rol === 'invitado') ponerSeguir(!V.siguiendo);
-        else M.preguntar('codigo de la visita');
-      });
-      u.chips().appendChild(V.chip);
-    }
-    var t = V.chip.querySelector('.mar-visita__txt'), b = V.chip.querySelector('[data-v="seguir"]');
-    if (V.rol === 'guia') { t.textContent = 'Visita ' + V.codigo + ' · ' + V.conns.length + (V.conns.length === 1 ? ' persona' : ' personas'); b.textContent = 'Código'; }
-    else { t.textContent = V.siguiendo ? 'Siguiendo a ' + (V.guia || 'el guía') : 'Explorando por tu cuenta'; b.textContent = V.siguiendo ? 'Explorar solo' : 'Seguir'; }
+    if (!V.rol) { if (V.chip) { V.chip.quitar(); V.chip = null; } return; }
+    if (!V.chip) V.chip = u.chip({ ico: 'grupo', clase: 'mar-chip--visita', cerrar: V.rol === 'guia' ? 'Terminar la visita' : 'Salir de la visita',
+      alCerrar: function () { M.preguntar(V.rol === 'guia' ? 'terminar la visita' : 'salir de la visita'); },
+      alTocar: function () { if (V.rol === 'invitado') ponerSeguir(!V.siguiendo); else M.preguntar('codigo de la visita'); } });
+    if (V.rol === 'guia') V.chip.texto(V.codigo + ' · ' + V.conns.length, 'Visita ' + V.codigo + ' con ' + V.conns.length + (V.conns.length === 1 ? ' persona' : ' personas') + '. Toca para ver el código');
+    else V.chip.texto(V.siguiendo ? 'Siguiendo a ' + (V.guia || 'el guía') : 'Explorando solo', V.siguiendo ? 'Sigues a ' + (V.guia || 'el guía') + '. Toca para explorar por tu cuenta' : 'Exploras por tu cuenta. Toca para volver a seguir a ' + (V.guia || 'el guía'));
   }
 
   /* ====================================================================
@@ -415,9 +406,7 @@
   /* estilos del indicador */
   var st = document.createElement('style'); st.id = 'mar-compartida-estilos';
   st.textContent = [
-    '.mar-visita{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;border-radius:999px;background:var(--mo-panel);color:var(--mo-texto);border:1px solid var(--mo-acento);font:600 13px/1.2 var(--mo-fuente);box-shadow:0 8px 24px rgba(0,0,0,.4)}',
-    '.mar-visita button{font:600 12px/1 var(--mo-fuente);padding:6px 10px;border-radius:999px;cursor:pointer;background:var(--mo-suave);color:var(--mo-texto);border:1px solid var(--mo-borde)}',
-    '.mar-visita button[data-v="salir"]{background:var(--mo-acento);color:var(--mo-sobre-acento);border-color:transparent}'
+    '.mar-chip--visita{border-color:var(--mo-acento)}'
   ].join('\n');
   document.head.appendChild(st);
 

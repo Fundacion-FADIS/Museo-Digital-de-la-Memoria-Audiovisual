@@ -89,7 +89,7 @@
       else inicio = ['Después llega «' + tit + '».', 'La historia sigue con «' + tit + '».', 'Ahora mira «' + tit + '».'][i % 3];
       if (y) prev = y;
       var txt = u.textoDe(o.it.descripcion || o.it.semblanza).replace(/\s+/g, ' ').trim();
-      return { o: o, titulo: inicio, cuerpo: u.corto(txt, 300) };
+      return { o: o, titulo: inicio, cuerpo: txt };
     });
   }
   var HIST = null;   /* { nombre, caps, ultimo } */
@@ -109,9 +109,9 @@
     }
     /* en la portada o en otra sala: la historia completa por escrito, con botón para escucharla */
     var l = cronologico(porTema(X.obras(), t)), cs = capitulos(l);
-    var html = '<p>📖 <strong>La historia de ' + esc(t) + '</strong></p>' + cs.map(function (c) { return '<p><strong>' + esc(c.titulo) + '</strong> ' + esc(u.corto(c.cuerpo, 180)) + '</p>'; }).join('');
+    var html = '<p>📖 <strong>La historia de ' + esc(t) + '</strong></p>' + u.largo(cs.map(function (c) { return '<p><strong>' + esc(c.titulo) + '</strong> ' + esc(c.cuerpo) + '</p>'; }).join(''), 9);
     var salas = []; l.forEach(function (o) { if (salas.indexOf(o.sala) < 0) salas.push(o.sala); });
-    return { r: html, acciones: [{ txt: '🔊 Escuchar la historia', fn: function () { narrar(cs.map(function (c) { return c.titulo + ' ' + u.corto(c.cuerpo, 180); }).join(' ')); } }]
+    return { r: html, acciones: [{ txt: '🔊 Escuchar la historia', fn: function () { narrar(cs.map(function (c) { return c.titulo + ' ' + c.cuerpo; }).join(' ')); } }]
       .concat(salas.slice(0, 2).map(function (s) { return { txt: 'Vivirla en la Sala ' + M.romano(s), fn: function () { M.cerrar(); M.irA_pagina('sala-3d.html?sala=' + s); } }; })) };
   }, true);
 
@@ -266,24 +266,21 @@
     },
     pintar: function (nom) {
       if (!this.chip) return;
-      this.chip.querySelector('.mar-paisaje__txt').textContent = nom ? 'Ambiente: ' + nom : (this.nucleo() ? 'Paisaje sonoro: acércate a una obra' : 'Paisaje sonoro: el sonido de la sala está apagado');
+      if (nom) this.chip.texto(nom, 'Paisaje sonoro: ambiente ' + nom.toLowerCase());
+      else if (this.nucleo()) this.chip.texto('Acércate a una obra', 'Paisaje sonoro encendido: acércate a una obra para escuchar su ambiente');
+      else this.chip.texto('Sonido apagado', 'Paisaje sonoro: el sonido de la sala está apagado');
     },
     encender: function () {
       var self = this; this.on = true; u.ls('mar-paisaje', '1');
       M.llamar(S3D.Sonido, 'iniciar');
-      if (!this.chip) {
-        this.chip = document.createElement('div'); this.chip.className = 'mar-paisaje'; this.chip.setAttribute('role', 'status');
-        this.chip.innerHTML = '<span aria-hidden="true">🎧</span><span class="mar-paisaje__txt"></span><button type="button">Apagar</button>';
-        this.chip.querySelector('button').addEventListener('click', function () { self.apagar(); });
-        u.chips().appendChild(this.chip);
-      }
+      if (!this.chip) this.chip = u.chip({ ico: 'audio', cerrar: 'Apagar paisaje sonoro', alCerrar: function () { self.apagar(); }, alTocar: function () { M.preguntar('que suena'); } });
       this.pintar('');
       clearInterval(this.t); this.t = setInterval(function () { self.revisar(); }, 1500); this.revisar();
     },
     apagar: function () {
       this.on = false; u.ls('mar-paisaje', null); clearInterval(this.t);
       if (this.capa) { this.capa.parar(); this.capa = null; }
-      this.actual = ''; if (this.chip) { this.chip.remove(); this.chip = null; }
+      this.actual = ''; if (this.chip) { this.chip.quitar(); this.chip = null; }
     }
   };
   regla('paisaje-off', function (q) { return /\b(paisaje sonoro|paisajes sonoros|sonidos de las fotos|sonido de las obras|sonidos de las obras|ambiente de las fotos)\b/.test(q) && u.esOff(q); }, function () {
@@ -300,7 +297,7 @@
     return u.listo('Encendí el <strong>paisaje sonoro</strong> 🎧: frente a cada obra escucharás su ambiente (fiesta, campo, campanas, agua, noche, escuela o plaza).' + aviso, function () { PS.apagar(); });
   }, true);
   regla('que-suena', function (q) { return /^(que suena|que se escucha|que es ese sonido|que estoy escuchando)$/.test(q); }, function () {
-    if (!PS.on) return null;
+    if (!PS.on) return { r: '<p>El paisaje sonoro está apagado. Dime «activa el paisaje sonoro» para escuchar el ambiente de cada obra.</p>' };
     var t = TEMAS_SON.filter(function (x) { return x[0] === PS.actual; })[0];
     return { r: t ? '<p>🎧 Es el ambiente <strong>' + t[1].toLowerCase() + '</strong> de la obra que tienes enfrente. Lo genera tu navegador para que sientas la escena.</p>' : '<p>Ahora no suena ningún ambiente: acércate a una obra.</p>' };
   }, true);
@@ -514,8 +511,6 @@
      ==================================================================== */
   var st = document.createElement('style'); st.id = 'mar-experiencias-estilos';
   st.textContent = [
-    '.mar-paisaje{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;border-radius:999px;background:var(--mo-panel);color:var(--mo-texto);border:1px solid var(--mo-borde);font:600 13px/1.2 var(--mo-fuente);box-shadow:0 8px 24px rgba(0,0,0,.4)}',
-    '.mar-paisaje button{font:600 12px/1 var(--mo-fuente);padding:6px 10px;border-radius:999px;cursor:pointer;background:var(--mo-suave);color:var(--mo-texto);border:1px solid var(--mo-borde)}',
     '.mar-anio{position:fixed;left:50%;top:14%;transform:translate(-50%,-10px);z-index:2147481000;pointer-events:none;text-align:center;opacity:0;transition:opacity .5s,transform .5s;',
     'font-family:Georgia,"Times New Roman",serif;color:#fff7e8;text-shadow:0 4px 24px rgba(0,0,0,.65)}',
     '.mar-anio strong{display:block;font-size:clamp(56px,10vw,120px);line-height:1;letter-spacing:.02em}',
