@@ -339,7 +339,25 @@
     ["describe esta foto","mas:describir","sala"],
     ["busqueda del tesoro","mas:tesoro","sala"],
     ["llevame a la obra mas cercana que no he visto","mas:cercana-pendiente","sala"],
-    ["pon el cursor grande","orden:enum:cursor","sala"]];
+    ["pon el cursor grande","orden:enum:cursor","sala"],
+    /* ---- experiencias y visita compartida ---- */
+    ["cuentame la historia de las parteras","mas:historia","sitio"],
+    ["linea del tiempo","mas:linea-tiempo","sitio"],
+    ["activa el modo explorador","mas:explorador-on","sitio"],
+    ["quita el modo explorador","mas:explorador-off","sitio"],
+    ["mi pasaporte","mas:pasaporte","sitio"],
+    ["mi diploma","mas:diploma","sitio"],
+    ["me llamo Ana","mas:nombre","sitio"],
+    ["unirme a la visita K7Q2M","mas:visita-unirse","sitio"],
+    ["cuentame una historia","mas:dato","sitio"],
+    ["cuentame la historia de las parteras","mas:historia","sala"],
+    ["llevame por los años","mas:linea-tiempo","sala"],
+    ["activa el paisaje sonoro","mas:paisaje-on","sala"],
+    ["apaga el paisaje sonoro","mas:paisaje-off","sala"],
+    ["mis misiones","mas:misiones","sala"],
+    ["crea una visita en grupo","mas:visita-crear","sala"],
+    ["quiero hacer una visita a distancia con mi familia","mas:visita-crear","sala"],
+    ["termina la visita guiada","mas:rec-desactivar","sala"]];
 
   function correr() {
     if (!window.Mar || !window.Mar.clasificar) { setTimeout(correr, 500); return; }

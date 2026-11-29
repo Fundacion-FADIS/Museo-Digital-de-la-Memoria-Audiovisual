@@ -31,6 +31,9 @@
    7. CONTENIDO
       obras por década («fotos de los años 50») · fiestas al calendario del
       celular (.ics) · resumen de mi visita (copiar o compartir)
+   MÓDULOS EXTRA (se cargan solos al final): mar-experiencias.js (narradora, línea del
+      tiempo, paisaje sonoro, emociones, modo explorador) y mar-compartida.js (visita en
+      grupo y a distancia). Se conectan con window.MarPlus.regla / .botones / .vocabulario.
    8. EQUIPO
       «exporta las preguntas sin respuesta» descarga un .txt
    Pruebas: abre cualquier página con ?probar-mar (casos «mas:…» en mar-pruebas.js).
@@ -40,7 +43,8 @@
   if (!window.Mar || typeof window.Mar.extender !== 'function' || window.MarPlus) return;
 
   var REGLAS = [];
-  function regla(id, si, run) { REGLAS.push({ id: id, si: si, run: run }); }
+  /* primero: true → la regla se revisa antes que todas (para frases más específicas de los módulos extra) */
+  function regla(id, si, run, primero) { var r = { id: id, si: si, run: run }; if (primero) REGLAS.unshift(r); else REGLAS.push(r); }
   var modulo = {
     /* palabras que el corrector de Mar no debe «arreglar» */
     vocabulario: 'dato datos curioso curiosos curiosa curiosidad sorprendeme interesante resumen visita manos libres favoritas favoritos favorita guardadas guardala ' +
@@ -108,6 +112,13 @@
   }
   function sinObraCerca() { return { r: '<p>No tienes ninguna obra cerca. Acércate a una foto o pídeme «llévame a la siguiente obra».</p>' }; }
   function vozSala() { return !SITIO && S3D.Voz && S3D.Voz.disponible && S3D.Voz.disponible() ? S3D.Voz : null; }
+  /* columna de indicadores abajo a la izquierda (manos libres, paisaje sonoro, visita compartida) */
+  function chips() {
+    var c = document.getElementById('mar-chips');
+    if (!c) { c = document.createElement('div'); c.id = 'mar-chips'; c.className = 'mar-chips'; document.body.appendChild(c); }
+    return c;
+  }
+  function hoyLocal() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function factor() { try { return S3D.factorTiempo ? S3D.factorTiempo() : 1; } catch (e) { return 1; } }
 
   /* palabras de las órdenes */
@@ -501,9 +512,12 @@
     if (!SITIO) {
       html += g('🧭 Recorrido guiado', ['activa el recorrido guiado', 'siguiente', 'anterior', 'pausa', 'avance automático', '¿en qué parada voy?', 'recorrido corto', 'recorrido sobre las fiestas', 'sal del recorrido']) +
         g('🚶 Moverte', ['llévame a la siguiente obra', 'la más cercana que no he visto', '¿qué hay a mi alrededor?', 'apaga las huellas', 'quita la flecha']) +
-        g('🖼️ Las obras', ['¿qué es esto?', 'lee la ficha', 'describe esta foto', 'guarda esta obra en favoritas', 'mis favoritas', 'comparte esta obra', 'cierra la ficha']);
+        g('🖼️ Las obras', ['¿qué es esto?', 'lee la ficha', 'describe esta foto', 'guarda esta obra en favoritas', 'mis favoritas', 'comparte esta obra', 'cierra la ficha']) +
+        g('✨ Experiencias', ['cuéntame la historia de las parteras', 'llévame por los años', 'activa el paisaje sonoro', 'activa el modo explorador', 'mis misiones', 'mi diploma']) +
+        g('👥 Visita compartida', ['crea una visita en grupo', 'unirme a la visita K7Q2M', 'mira esto', 'dile al grupo que…', 'trivia para el grupo', 'deja de seguir']);
     } else {
       html += g('🏛️ El museo', ['¿qué salas hay?', 'llévame a la sala 1', '¿cuál es la próxima fiesta?', 'agrega la Navidad a mi calendario', 'fotos de los años 50']);
+      html += g('✨ Experiencias', ['cuéntame la historia de las parteras', 'línea del tiempo', 'activa el modo explorador', 'mi pasaporte', 'me llamo Ana']);
     }
     html += g('🔊 Voz y lectura', ['quiero que me lea', 'deja de leer', 'lee más lento', 'confírmame en voz', 'activa manos libres']) +
       g('👁️ Ver mejor', ['pon la letra más grande', 'activa el modo oscuro', 'quita las animaciones', 'me mareo']) +
@@ -574,7 +588,7 @@
         this.ind.className = 'mar-manos'; this.ind.setAttribute('role', 'status');
         this.ind.innerHTML = '<span aria-hidden="true">🎙️</span><span>Manos libres: di «Mar…»</span><button type="button">Apagar</button>';
         this.ind.querySelector('button').addEventListener('click', function () { self.apagar(); });
-        document.body.appendChild(this.ind);
+        chips().appendChild(this.ind);
       } else if (!si && this.ind) { this.ind.remove(); this.ind = null; }
     }
   };
@@ -675,7 +689,7 @@
 
   /* en la portada: aviso de una fiesta cercana (una vez al día, si faltan 7 días o menos) */
   if (SITIO && M.PAGINA === 'inicio') {
-    var intentos = 0, hoy = new Date().toISOString().slice(0, 10);
+    var intentos = 0, hoy = hoyLocal();
     var vigilarFiesta = setInterval(function () {
       intentos++;
       if (intentos > 40 || quieta() || ls('mar-fiesta-aviso') === hoy) { clearInterval(vigilarFiesta); return; }
@@ -759,7 +773,7 @@
   function misInsignias() { try { return JSON.parse(ls('mar-insignias') || '{}') || {}; } catch (e) { return {}; } }
   function ganar(id) {
     var g = misInsignias(); if (g[id]) return;
-    g[id] = new Date().toISOString().slice(0, 10); ls('mar-insignias', JSON.stringify(g));
+    g[id] = hoyLocal(); ls('mar-insignias', JSON.stringify(g));
     var d = INSIGNIAS.filter(function (x) { return x[0] === id; })[0]; if (!d) return;
     M.sLogro();
     if (!Aviso.mostrar('<p>🏅 ¡Nueva insignia! <strong>' + d[1] + ' ' + d[2] + '</strong></p>', [['Ver mis insignias', function () { M.preguntar('mis insignias'); }]], 9000)) {
@@ -825,6 +839,7 @@
     T.i++;
     if (T.i < T.qs.length) { var sig = pasoTrivia(T); sig.r = fb + sig.r; return sig; }
     var tot = T.qs.length, msg = T.aciertos === tot ? '🏆 ¡Perfecto! Acertaste las ' + tot + '.' : T.aciertos ? '🎉 Acertaste <strong>' + T.aciertos + ' de ' + tot + '</strong>. ¡Bien hecho!' : 'Esta vez no salió, pero ya aprendiste ' + tot + ' cosas nuevas del museo 💛.';
+    try { document.dispatchEvent(new CustomEvent('mar-trivia', { detail: { aciertos: T.aciertos, total: tot, sala: X.salaActual() } })); } catch (e) {}
     setTimeout(function () { ganar('trivia'); if (T.aciertos === tot) setTimeout(function () { ganar('perfecta'); }, 2500); }, 900);
     var ult = q.o;
     return { r: fb + '<p>' + msg + '</p>', opciones: [{ txt: 'Otra ronda', fn: function () { return iniciarTrivia(); } }],
@@ -999,7 +1014,7 @@
   regla('exportar', function (q) { return /\b(exporta|exportar|descarga|descargar|copia|copiar|bajar|baja) (las |mis |todas las )?preguntas sin respuesta\b/.test(q); }, function () {
     var l = X.sinRespuesta() || [];
     if (!l.length) return { r: '<p>No hay preguntas sin respuesta guardadas en este dispositivo.</p>' };
-    var txt = 'Preguntas que Mar no supo contestar (' + new Date().toISOString().slice(0, 10) + ')\n\n' + l.map(function (x) { return '- ' + (typeof x === 'string' ? x : (x.t || x.q || x.texto || JSON.stringify(x))); }).join('\n');
+    var txt = 'Preguntas que Mar no supo contestar (' + hoyLocal() + ')\n\n' + l.map(function (x) { return '- ' + (typeof x === 'string' ? x : (x.t || x.q || x.texto || JSON.stringify(x))); }).join('\n');
     try {
       var b = new Blob([txt], { type: 'text/plain;charset=utf-8' }), a = document.createElement('a');
       a.href = URL.createObjectURL(b); a.download = 'mar-preguntas-sin-respuesta.txt'; document.body.appendChild(a); a.click();
@@ -1024,7 +1039,7 @@
     if (c === 'sala-tesoro') return [['🔍 Otra pista', 'dame otra pista'], ['Me rindo'], ['¿Qué hay a mi alrededor?'], ['¿Qué puedo decirte?']];
     return [['🧭 Recorrido guiado', 'activa el recorrido guiado'], ['¿Qué hay a mi alrededor?'], ['¿Qué me falta?'], ['🔍 Búsqueda del tesoro', 'búsqueda del tesoro'], ['¿Qué puedo decirte?']];
   }
-  var barraCtx = '';
+  var barraCtx = '', EXTRA_BOTONES = [];
   function pintarRapidos() {
     var p = M.panel(); if (!p) return;
     var sug = p.querySelector('[data-r="sug"]'); if (!sug) return;
@@ -1034,9 +1049,10 @@
       sug.parentNode.insertBefore(bar, sug); barraCtx = '';
     }
     bar.hidden = sug.hidden;
-    var c = contexto(); if (c === barraCtx) return;
+    var extra = null; try { extra = EXTRA_BOTONES.length ? EXTRA_BOTONES.map(function (f) { return f(contexto()); }).filter(Boolean)[0] : null; } catch (e) { extra = null; }
+    var c = contexto() + (extra ? '|' + extra.id : ''); if (c === barraCtx) return;
     barraCtx = c; bar.innerHTML = '';
-    botonesDe(c).forEach(function (b) {
+    (extra ? extra.botones : botonesDe(c)).forEach(function (b) {
       var x = document.createElement('button'); x.type = 'button'; x.textContent = b[0];
       x.addEventListener('click', function () { M.preguntar(b[1] || b[0].replace(/^[^\wÁÉÍÓÚÑ¿¡]+/, '')); });
       bar.appendChild(x);
@@ -1067,13 +1083,15 @@
     '.mar-aviso__btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}',
     '.mar-aviso__btns button{font:600 12.5px/1.2 var(--mo-fuente);padding:7px 11px;border-radius:999px;cursor:pointer;background:var(--mo-suave);color:var(--mo-texto);border:1px solid var(--mo-borde)}',
     '.mar-aviso__btns button:first-child{background:var(--mo-acento);color:var(--mo-sobre-acento);border-color:transparent}',
-    '.mar-manos{position:fixed;left:16px;bottom:16px;z-index:2147482000;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;border-radius:999px;',
+    '.mar-chips{position:fixed;left:16px;bottom:16px;z-index:2147482000;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:8px;pointer-events:none}',
+    '.mar-chips>*{pointer-events:auto}',
+    '.mar-manos{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;border-radius:999px;',
     'background:var(--mo-panel);color:var(--mo-texto);border:1px solid var(--mo-borde);font:600 13px/1.2 var(--mo-fuente);box-shadow:0 8px 24px rgba(0,0,0,.4)}',
     '.mar-manos button{font:600 12px/1 var(--mo-fuente);padding:6px 10px;border-radius:999px;cursor:pointer;background:var(--mo-acento);color:var(--mo-sobre-acento);border:0}',
     '.mar-manos span:first-child{animation:mar-oye 1.4s ease-in-out infinite}',
     '@keyframes mar-oye{50%{opacity:.35}}',
     '@media (prefers-reduced-motion: reduce){.mar-aviso{transition:none}.mar-manos span:first-child{animation:none}}',
-    'html.a11y-animaciones-nada .mar-aviso{transition:none}html.a11y-animaciones-nada .mar-manos span:first-child{animation:none}'
+    'html.a11y-anim-nada .mar-aviso,html.a11y-sin-movimiento .mar-aviso{transition:none}html.a11y-anim-nada .mar-manos span:first-child,html.a11y-sin-movimiento .mar-manos span:first-child{animation:none}'
   ].join('\n');
   document.head.appendChild(st);
 
@@ -1085,5 +1103,21 @@
   /* manos libres sigue activo al cambiar de página (solo en esta pestaña) */
   if (ss('mar-manos') === '1' && ML.C) setTimeout(function () { ML.encender(); }, 1500);
 
-  window.MarPlus = { version: '1.0', reglas: REGLAS.map(function (r) { return r.id; }), aviso: Aviso, manosLibres: ML, insignias: misInsignias };
+  window.MarPlus = { version: '1.1', reglas: REGLAS.map(function (r) { return r.id; }), aviso: Aviso, manosLibres: ML, insignias: misInsignias,
+    /* ---- para los módulos extra (mar-compartida.js, mar-experiencias.js) ---- */
+    regla: function (id, si, run, primero) { regla(id, si, run, primero); window.MarPlus.reglas = REGLAS.map(function (r) { return r.id; }); },
+    vocabulario: function (palabras) { modulo.vocabulario += ' ' + palabras; try { X.vocabReset(); } catch (e) {} },
+    botones: function (fn, primero) { if (primero) EXTRA_BOTONES.unshift(fn); else EXTRA_BOTONES.push(fn); barraCtx = ''; },
+    refrescarBotones: function () { barraCtx = ''; if (M.abierto()) pintarRapidos(); },
+    INSIGNIAS: INSIGNIAS,
+    M: M, X: X, S3D: S3D, SITIO: SITIO,
+    u: { Mu: Mu, R: R, recActivo: recActivo, ls: ls, ss: ss, plano: plano, textoDe: textoDe, tituloDe: tituloDe, corto: corto, textoItem: textoItem,
+      azar: azar, barajar: barajar, capital: capital, listo: listo, soloSala: soloSala, irAObra: irAObra, itemActual: itemActual,
+      esPregunta: esPregunta, esOff: esOff, ON: ON, copiar: copiar, compartirTexto: compartirTexto, ganar: ganar, poolObras: poolObras, anioDe: anioDe,
+      cercanas: cercanas, direccion: direccion, lado: lado, factor: factor, chips: chips, hacerPreguntas: hacerPreguntas, Aviso: Aviso, STOP_T: STOP_T }
+  };
+  /* módulos extra: se cargan después de Mar plus */
+  ['mar-experiencias.js', 'mar-compartida.js'].forEach(function (f) {
+    var sc = document.createElement('script'); sc.src = 'assets/js/sala-3d/interfaz/' + f; sc.defer = true; document.head.appendChild(sc);
+  });
 })();
