@@ -31,6 +31,11 @@
        lectura en voz alta y misiones que se comprueban solas al hacerlas.
      · «Probar en la sala» oculta el panel y deja una píldora con la misión.
      · Recuerda el avance (localStorage) y respeta «menos movimiento».
+     · MAR PLUS (interfaz/mar-plus.js, se carga solo): recorrido guiado completo por voz
+       (activar, desactivar, pausa, siguiente, anterior, ¿en qué parada voy?, corto, por tema),
+       huellas y flecha, favoritas, compartir, ¿qué hay a mi alrededor?, describir fotos,
+       trivia, dato curioso, búsqueda del tesoro, insignias, fiestas al calendario,
+       resumen de la visita, botones rápidos, Alt + M y modo manos libres.
    Activación: solo tras elegir «Explorar libremente» y cuando terminan el
    telón y las franjas de cine. Tecla «?» o el botón de la mariposa para
    abrirlo después. API: window.abrirTutorialVideojuego(n).
@@ -44,6 +49,7 @@
     var ESTA_TACTIL = (typeof S3D.ESTA_TACTIL === 'boolean') ? S3D.ESTA_TACTIL
       : ('ontouchstart' in window || navigator.maxTouchPoints > 0);
     var CLAVE = 'focine-mona';
+    var PLUS = null;          /* módulo de funciones extra (mar-plus.js); se conecta con window.Mar.extender */
     /* MAR EN EL SITIO: en la portada (index.html) y en Salas (salas.html) Mar también acompaña,
        pero sin el tutorial: solo «Pregúntame» (respuestas de cada página), órdenes de accesibilidad
        y botones para ir a las salas. Nunca se abre sola: aparece la mariposa y se abre al tocarla. */
@@ -2489,6 +2495,16 @@ html.a11y-sin-movimiento .mona *, html.a11y-sin-movimiento .mona-orb * { animati
       if (!res) return;                                   /* la respuesta llega después (gancho de IA) */
       MARX.recordar(res);
       mensajeMona(MARX.acortar(res), res.orden ? 380 : undefined);
+      /* «Confírmame en voz»: dice en voz alta cada cambio que hace, aunque no lea todo */
+      if (res.orden && !MARX.leerAuto()) {
+        try {
+          if (localStorage.getItem('mar-confirma') === '1') {
+            var dv = document.createElement('div'); dv.innerHTML = res.r;
+            var tv = dv.textContent.replace(/[🦋✅🎉↶]/g, '').replace(/\s+/g, ' ').trim();
+            if (tv) hablar(tv);
+          }
+        } catch (e) {}
+      }
     }
 
     /* ====================================================================
@@ -2701,6 +2717,7 @@ html.a11y-sin-movimiento .mona *, html.a11y-sin-movimiento .mona-orb * { animati
       document.body.classList.add('mona-abierta');
       modoProbar = false;
       arrancarSondeo();
+      try { document.dispatchEvent(new CustomEvent('mar-panel', { detail: { abierto: true } })); } catch (e) {}
     }
 
     function abrir(n) {
@@ -2883,6 +2900,7 @@ html.a11y-sin-movimiento .mona *, html.a11y-sin-movimiento .mona-orb * { animati
           'animaciones', 'musica', 'sonido', 'volumen', 'letra', 'contraste', 'siguiente', 'anterior', 'mapa', 'ayuda', 'cuantas', 'faltan',
           'respuestas cortas completas largas breves sencillo lenguaje supiste preguntas celebra celebracion fiesta proxima deshaz deshacer deshazlo regresalo'].forEach(agregar);
         MESES.forEach(agregar);
+        try { if (PLUS && PLUS.vocabulario) agregar(PLUS.vocabulario); } catch (e) {}     /* palabras de mar-plus.js */
         /* palabras comunes que nunca se «corrigen» */
         agregar('viendo veo ver vi mira miro mirar estoy esta estan estamos tengo tiene tienen hago hace hacer puedo puede poder necesito gusta gustan enfrente aqui alla ' +
           'esto eso este ese esta aquella falta faltan sigue siguiente anterior antes despues ahora hoy manana ayer bien mal mejor peor bonito bonita gracias perdon ' +
@@ -3315,6 +3333,11 @@ html.a11y-sin-movimiento .mona *, html.a11y-sin-movimiento .mona-orb * { animati
       /* ---------- la clasificación (también para las pruebas) ---------- */
       function clasificar(txt) {
         var q = preparar(txt), qq = ' ' + q + ' ';
+        /* MAR PLUS (mar-plus.js): recorrido guiado, órdenes nuevas, juegos, resumen… va primero */
+        if (PLUS && typeof PLUS.clasificar === 'function') {
+          var px = null; try { px = PLUS.clasificar(q, txt); } catch (e) { px = null; }
+          if (px && px.id) return { tipo: 'mas', q: q, id: px.id, run: px.run };
+        }
         if (/\b(preguntas sin respuesta|que no supiste|lo que no supiste)\b/.test(q)) return { tipo: 'sinrespuesta', q: q };
         var ed = edadDicha(q); if (ed) return { tipo: 'edad', q: q, e: ed };
         var gl = glosarioDe(q); if (gl) return { tipo: 'glosario', q: q, k: gl[0] };
@@ -3366,6 +3389,7 @@ html.a11y-sin-movimiento .mona *, html.a11y-sin-movimiento .mona-orb * { animati
       function atender(txt) {
         var c = clasificar(txt), q = c.q, res = null;
         switch (c.tipo) {
+          case 'mas': try { res = c.run ? c.run() : null; } catch (e) { res = null; try { console.warn('[Mar plus]', e); } catch (x) {} } break;
           case 'sinrespuesta': res = respSinRespuesta(); break;
           case 'edad': res = respEdad(c.e); break;
           case 'glosario': var gg = glosarioDe(q); res = { r: '<p>📖 <strong>' + esc(gg[0].charAt(0).toUpperCase() + gg[0].slice(1)) + ':</strong> ' + esc(gg[1]) + '</p>' }; break;
@@ -3429,7 +3453,11 @@ html.a11y-sin-movimiento .mona *, html.a11y-sin-movimiento .mona-orb * { animati
       }
 
       return { atender: atender, clasificar: clasificar, recordar: recordar, acortar: acortar, guardar: guardar, restaurar: restaurar, leerAuto: leerAuto, leerMensaje: leerMensaje,
-        CLAVE_LEER: CLAVE_LEER, sinRespuesta: sinRespuesta, preparar: preparar };
+        CLAVE_LEER: CLAVE_LEER, sinRespuesta: sinRespuesta, preparar: preparar,
+        /* para mar-plus.js */
+        obras: obras, buscarObras: buscarObras, respObras: respObras, accionObra: accionObra, tipoTxt: tipoTxt, resumen: resumen,
+        cercana: cercana, posCam: posCam, visto: visto, elDeItem: elDeItem, salaActual: salaActual,
+        FIESTAS: FIESTAS, diasA: diasA, fechaF: fechaF, vocabReset: function () { VOC = null; FON = null; } };
     })();
 
     /* 9. dictar por voz */
@@ -3460,6 +3488,32 @@ html.a11y-sin-movimiento .mona *, html.a11y-sin-movimiento .mona-orb * { animati
       var sp = document.createElement('script'); sp.src = 'assets/js/sala-3d/interfaz/mar-pruebas.js'; sp.defer = true; document.head.appendChild(sp);
     }
     window.Mar = { clasificar: MARX.clasificar, preparar: MARX.preparar, sinRespuesta: MARX.sinRespuesta, preguntar: function (t) { mostrarPanel(); cambiarVista('chat'); preguntar(t); } };
+
+    /* MAR PLUS: puente para mar-plus.js (recorrido guiado completo, órdenes nuevas, juegos, avisos…).
+       El módulo recibe estas herramientas y entrega { clasificar(q, txt) → { id, run } | null }. */
+    window.Mar.extender = function (modulo) {
+      PLUS = modulo || null;
+      MARX.vocabReset();                              /* el corrector aprende las palabras nuevas */
+      return {
+        S3D: S3D, SITIO: SITIO, PAGINA: PAGINA, ESTA_TACTIL: ESTA_TACTIL,
+        normalizar: normalizar, esc: esc, etapa: etapa, romano: romano,
+        hablar: hablar, callarVoz: callarVoz, sClick: sClick, sLogro: sLogro,
+        A11yListo: A11yListo, fotoA11y: fotoA11y, llamar: llamar, irA_pagina: irA_pagina, salasDelMuseo: salasDelMuseo,
+        listo: listo, noPude: noPude,
+        abrirChat: function () { mostrarPanel(); cambiarVista('chat'); },
+        cerrar: cerrar, preguntar: function (t) { mostrarPanel(); cambiarVista('chat'); preguntar(t); },
+        mostrar: function (res) { mostrarPanel(); cambiarVista('chat'); mensajeMona(res, 300); },
+        panel: function () { return elPanel; }, orbe: function () { return elOrb; },
+        abierto: function () { return !!(elPanel && elPanel.classList.contains('is-visible')); },
+        enChat: function () { return vista === 'chat'; },
+        fichaAbierta: fichaAbierta, enPortada: enPortada, leerAuto: MARX.leerAuto, sinAnimacion: sinAnimacion,
+        X: MARX
+      };
+    };
+    if (!window.__marPlusCargado) {
+      window.__marPlusCargado = true;
+      var spx = document.createElement('script'); spx.src = 'assets/js/sala-3d/interfaz/mar-plus.js'; spx.defer = true; document.head.appendChild(spx);
+    }
 
 
     if (SITIO) {

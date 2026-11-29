@@ -1,0 +1,1089 @@
+/* ======================================================================
+   interfaz/mar-plus.js
+   MAR PLUS · funciones extra de Mar, la mariposa guía (noviembre 2026)
+   ----------------------------------------------------------------------
+   Se carga sola desde tutorial-videojuego.js (en la portada, en Salas y en
+   cada sala) y se conecta con window.Mar.extender(). Todo funciona dentro
+   del navegador: no usa internet ni manda nada a la Fundación.
+
+   1. RECORRIDO GUIADO COMPLETO (dentro de las salas)
+      activa / desactiva · pausa · avance automático · siguiente · anterior
+      repite esta parada · salta esta sección · ¿en qué parada voy?
+      recorrido corto · recorrido completo · recorrido sobre <tema>
+      más lento / más rápido (o «cada 20 segundos») · retomar donde te quedaste
+   2. ÓRDENES NUEVAS
+      huellas y flecha de rumbo (encender / apagar) · cierra la ficha, los juegos,
+      la lista o todo · lee la ficha · deja de leer / pausa / sigue leyendo /
+      lee más lento · guarda o quita de favoritas · mis favoritas · comparte esta
+      obra · llévame a la obra más cercana que no he visto
+   3. FÁCIL DE USAR
+      botones rápidos según el momento · «¿qué puedo decirte?» · Alt + M para
+      hablarle · «confírmame en voz» · modo manos libres («Mar, siguiente obra»)
+   4. MAR TOMA LA INICIATIVA (sin estorbar)
+      ofrece ayuda si llevas rato sin moverte · avisa de una fiesta próxima en la
+      portada · «no me interrumpas» / «puedes sugerirme cosas»
+   5. ACCESIBILIDAD
+      ¿qué hay a mi alrededor? (con izquierda, derecha, al frente y metros)
+      describe esta foto (usa la descripción de data.js y la puede leer en voz alta)
+   6. APRENDER Y JUGAR
+      trivia de 3 preguntas · dato curioso · búsqueda del tesoro (con pistas y
+      «me rindo») · insignias
+   7. CONTENIDO
+      obras por década («fotos de los años 50») · fiestas al calendario del
+      celular (.ics) · resumen de mi visita (copiar o compartir)
+   8. EQUIPO
+      «exporta las preguntas sin respuesta» descarga un .txt
+   Pruebas: abre cualquier página con ?probar-mar (casos «mas:…» en mar-pruebas.js).
+   ====================================================================== */
+(function () {
+  'use strict';
+  if (!window.Mar || typeof window.Mar.extender !== 'function' || window.MarPlus) return;
+
+  var REGLAS = [];
+  function regla(id, si, run) { REGLAS.push({ id: id, si: si, run: run }); }
+  var modulo = {
+    /* palabras que el corrector de Mar no debe «arreglar» */
+    vocabulario: 'dato datos curioso curiosos curiosa curiosidad sorprendeme interesante resumen visita manos libres favoritas favoritos favorita guardadas guardala ' +
+      'respuesta exporta exportar descarga descargar decada recuerdame recordatorio calendario agenda agendar agendala insignias insignia logros medallas ' +
+      'trivia quiz preguntame examiname ronda tesoro busqueda pista rindo huellas pisadas huellitas flecha rumbo brujula ficha cierra cierrala cerrar comparte compartir ' +
+      'compartela enlace link alrededor describe describeme describir parada paradas recorrido guiado guiada tour corto completo ruta automatico avance pausa pausala ' +
+      'reanuda reanudar retoma retomar seccion salta saltate brinca brincate repite interrumpas interrumpir sugerir sugerirme sugiereme sugerencias sugieras confirma confirmame confirmes escuchame leyendo lectura ' +
+      'callate lento lenta despacio rapido rapida cercana pendiente veinte treinta cuarenta cincuenta sesenta setenta ochenta noventa desactiva desactivalo',
+    clasificar: function (q, txt) {
+      for (var i = 0; i < REGLAS.length; i++) {
+        var r = REGLAS[i], ok = false;
+        try { ok = !!r.si(q, txt); } catch (e) { ok = false; }
+        if (ok) return { id: r.id, run: (function (rr) { return function () { return rr.run(q, txt); }; })(r) };
+      }
+      return null;
+    }
+  };
+  var M = window.Mar.extender(modulo);
+  var S3D = M.S3D || {}, SITIO = M.SITIO, X = M.X, esc = M.esc;
+
+  /* ====================================================================
+     UTILIDADES
+     ==================================================================== */
+  function Mu() { return S3D.Museo || window.Museo || {}; }
+  function R() { return !SITIO && S3D.Recorrido ? S3D.Recorrido : null; }
+  function recActivo() { var r = R(); try { return !!(r && r.activo()); } catch (e) { return false; } }
+  function ls(k, v) {
+    try {
+      if (v === undefined) return localStorage.getItem(k);
+      if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v);
+    } catch (e) {}
+    return null;
+  }
+  function ss(k, v) {
+    try {
+      if (v === undefined) return sessionStorage.getItem(k);
+      if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v);
+    } catch (e) {}
+    return null;
+  }
+  function plano(html) {
+    var d = document.createElement('div'); d.innerHTML = html;
+    d.querySelectorAll('.mona-msj__acciones').forEach(function (x) { x.remove(); });
+    return d.textContent.replace(/[🦋✅🎉↶🏆🏅🎯🔍📖⭐💛🧭🎙️💡🧠📅🤫❌]/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function textoDe(v) { return Array.isArray(v) ? v.join(' ') : String(v || ''); }
+  function tituloDe(it) { return String((it && (it.nombre || it.titulo)) || 'Obra sin título').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); }
+  function corto(t, n) { t = String(t); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t; }
+  function textoItem(it) { return ['titulo', 'nombre', 'descripcion', 'semblanza', 'rol', 'grupo', 'lugar', 'origen', 'anio', 'vida', 'alt'].map(function (k) { return textoDe(it && it[k]); }).join(' '); }
+  function azar(l) { return l[Math.floor(Math.random() * l.length)]; }
+  function barajar(l) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
+  function capital(t) { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }
+  function listo(txt, deshacer, opciones) { return M.listo(txt, deshacer, opciones); }
+  function soloSala() {
+    return { r: '<p>Eso funciona <strong>dentro de las salas</strong>. Entra a una y pídemelo ahí 🦋.</p>', ir: [['Ver las salas', 'salas.html']] };
+  }
+  function obraEl(it) { return X.elDeItem(it); }
+  function irAObra(el) { if (el && S3D.irAObra) { M.cerrar(); try { S3D.irAObra(el, true); } catch (e) {} } }
+  /* la obra de la que se habla: la de la ficha abierta o, si no hay, la más cercana */
+  function itemActual() {
+    var m = Mu();
+    if (m.abierto && m.items && m.items[m.indice]) return m.items[m.indice];
+    var el = X.cercana(7);
+    return el && el.__obra ? el.__obra.item : null;
+  }
+  function sinObraCerca() { return { r: '<p>No tienes ninguna obra cerca. Acércate a una foto o pídeme «llévame a la siguiente obra».</p>' }; }
+  function vozSala() { return !SITIO && S3D.Voz && S3D.Voz.disponible && S3D.Voz.disponible() ? S3D.Voz : null; }
+  function factor() { try { return S3D.factorTiempo ? S3D.factorTiempo() : 1; } catch (e) { return 1; } }
+
+  /* palabras de las órdenes */
+  var PREG = /^(que es|que son|que significa|como funciona|como funcionan|como se usa|como uso|como activo|como quito|como pongo|como apago|para que sirve|para que sirven|explicame|que hace|que hacen|hay)\b/;
+  function esPregunta(q) { return PREG.test(q); }
+  var ON = /\b(activa|activar|activalo|activala|activame|enciende|encender|enciendelo|prende|prender|prendelo|pon|ponme|ponlo|ponla|poner|inicia|iniciar|iniciame|empieza|empezar|empecemos|comienza|comenzar|abre|abrir|quiero|hazme|haz|dame|arranca|arrancar|muestra|muestrame|vamos|llevame|regresa|vuelve a poner)\b/;
+  var OFF_F = /\b(desactiva|desactivar|desactivalo|desactivala|apaga|apagar|apagalo|apagala|quita|quitar|quitalo|quitala|quitame|termina|terminar|terminalo|sal|salir|salte|salgo|salirme|salgamos|cierra|cerrar|cancela|cancelar|cancelalo|deten|detener|detenlo|acaba|acabar|finaliza|finalizar|ya no|oculta|ocultar|ocultalo|esconde|esconder|no quiero)\b/;
+  function esOff(q) { return OFF_F.test(q) || (/\b(para|parar|paralo|sin)\b/.test(q) && !ON.test(q)); }
+  var RX_GUIADO = /\b(recorrido guiado|recorrido guiada|visita guiada|visita con guia|tour|modo guiado|guiado|guiada|recorrido automatico)\b/;
+
+  /* ====================================================================
+     1. RECORRIDO GUIADO
+     ==================================================================== */
+  function controlesRec() {
+    var r = R(); if (!r) return [];
+    var ops = [
+      { txt: 'Siguiente', fn: function () { r.siguiente(); return paradaTxt('Siguiente parada'); } },
+      { txt: 'Anterior', fn: function () { r.anterior(); return paradaTxt('Parada anterior'); } }
+    ];
+    ops.push(r.autoActivo()
+      ? { txt: 'Pausa', fn: function () { r.auto(false); return listo('Pausé el avance automático. Avanzas tú con «siguiente».'); } }
+      : { txt: 'Avance automático', fn: function () { r.auto(true); return listo('Activé el avance automático.'); } });
+    ops.push({ txt: 'Salir del recorrido', fn: function () { r.salir(); return listo('Salí del recorrido guiado.', function () { r.retomar(); }); } });
+    return ops;
+  }
+  function paradaTxt(pre) {
+    var r = R(), e = r && r.estado();
+    return listo(pre + (e ? ': <strong>' + esc(e.titulo) + '</strong> (' + e.paso + ' de ' + e.total + ')' : '') + '.');
+  }
+  function activarRec(q) {
+    var r = R(); if (!r) return soloSala();
+    q = q || '';
+    if (r.activo()) {
+      var e = r.estado();
+      return { r: '<p>Ya estás en el recorrido guiado' + (e ? ' (parada <strong>' + e.paso + ' de ' + e.total + '</strong>)' : '') + '.</p>', orden: true, opciones: controlesRec() };
+    }
+    M.llamar(S3D.Sonido, 'iniciar');
+    var desde0 = /\b(principio|inicio|cero|de nuevo|nuevo|desde el comienzo|otra vez)\b/.test(q);
+    var ultima = /\b(donde me quede|donde quede|ultima parada|retoma|retomar|reanuda|reanudar|continua|continuar)\b/.test(q);
+    if (desde0) r.iniciar(0); else if (ultima && r.posGuardada()) r.retomar(); else r.continuar();
+    var e2 = r.estado();
+    return { r: '<p>✅ Empecé el recorrido guiado' + (e2 ? ' en la parada <strong>' + e2.paso + ' de ' + e2.total + '</strong>' : '') + '.</p>' +
+        '<p>Dime «siguiente», «anterior», «pausa» o «sal del recorrido» cuando quieras.</p>',
+      orden: true, deshacer: function () { r.salir(); }, cerrarLuego: true };
+  }
+  function haySoloRec(q) { return RX_GUIADO.test(q) || (recActivo() && /\b(recorrido|visita|tour)\b/.test(q)); }
+
+  regla('rec-estado', function (q) {
+    return /\b(en que parada|que parada|en cual parada|donde voy|cuantas paradas|cuanto (me )?falta del (recorrido|tour)|en que obra voy|como voy en el (recorrido|tour)|que numero de parada)\b/.test(q);
+  }, function () {
+    if (SITIO) return soloSala();
+    var r = R(), e = r.estado();
+    if (!e) return { r: '<p>Ahora no estás en el recorrido guiado.</p>', opciones: [{ txt: 'Activar el recorrido guiado', fn: function () { return activarRec(''); } }] };
+    var faltan = e.total - e.paso;
+    return { r: '<p>🧭 Vas en la parada <strong>' + e.paso + ' de ' + e.total + '</strong>' + (e.ruta ? ' de «' + esc(e.ruta) + '»' : '') + ': <strong>' + esc(e.titulo) + '</strong>.</p>' +
+        '<p>' + (e.seccion ? esc(e.seccion) + ' · obra ' + e.posSec + ' de ' + e.totalSec + '. ' : '') +
+        (faltan ? 'Te faltan ' + faltan + (faltan === 1 ? ' parada.' : ' paradas.') : '¡Es la última parada!') + ' ' +
+        (e.auto ? 'El avance automático está activado (cada ' + e.segundos + ' segundos).' : 'Avanzas tú, con «siguiente».') + '</p>',
+      opciones: controlesRec() };
+  });
+
+  regla('rec-corto', function (q) {
+    return !esPregunta(q) && /\b(recorrido|visita|tour)( guiad[oa])? (corto|corta|rapido|rapida|breve|express|resumido|resumida)\b|\btengo poco tiempo\b|\blo mas importante de la sala\b/.test(q);
+  }, function () {
+    var r = R(); if (!r) return soloSala();
+    if (r.activo()) r.salir();
+    M.llamar(S3D.Sonido, 'iniciar');
+    var n = r.corto();
+    return { r: '<p>✅ Empecé el <strong>recorrido corto</strong>: ' + n + ' obras clave, una por sección.</p>', orden: true, deshacer: function () { r.salir(); }, cerrarLuego: true };
+  });
+
+  regla('rec-completo', function (q) {
+    return !esPregunta(q) && /\b(recorrido|visita|tour)( guiad[oa])? (completo|completa|entero|entera|largo|larga|desde el principio)\b/.test(q) && !esOff(q);
+  }, function () {
+    var r = R(); if (!r) return soloSala();
+    if (r.activo()) r.salir();
+    M.llamar(S3D.Sonido, 'iniciar');
+    r.iniciar(0);
+    var e = r.estado();
+    return { r: '<p>✅ Empecé el recorrido completo desde la primera parada' + (e ? ' (son ' + e.total + ')' : '') + '.</p>', orden: true, deshacer: function () { r.salir(); }, cerrarLuego: true };
+  });
+
+  regla('rec-velocidad', function (q) {
+    var tema = RX_GUIADO.test(q) || /\b(avance|paradas|recorrido)\b/.test(q);
+    return tema && /\b(mas lento|mas lenta|mas despacio|mas tiempo|mas rapido|mas rapida|menos tiempo|mas aprisa|velocidad|cada \d+ segundos)\b/.test(q) &&
+      !/\b(camin\w*|gir\w*|camara|voz|lee|lectura|habla\w*)\b/.test(q);
+  }, function (q) {
+    var r = R(); if (!r) return soloSala();
+    var antes = r.velocidad(), m = q.match(/cada (\d+) segundos/), nuevo;
+    if (m) nuevo = +m[1] * 1000;
+    else if (/\b(mas rapido|mas rapida|menos tiempo|mas aprisa)\b/.test(q)) nuevo = antes - 5000;
+    else nuevo = antes + 5000;
+    var ms = r.velocidad(nuevo);
+    return listo('Ahora el avance automático pasa a la siguiente obra cada <strong>' + Math.round(ms / 1000) + ' segundos</strong>' +
+      (r.activo() && r.autoActivo() ? '.' : ' cuando lo actives.'), function () { r.velocidad(antes); },
+      r.activo() && !r.autoActivo() ? [{ txt: 'Activar el avance automático', fn: function () { r.auto(true); return listo('Activé el avance automático.'); } }] : null);
+  });
+
+  regla('rec-pausa', function (q) {
+    return (recActivo() || RX_GUIADO.test(q)) && !esPregunta(q) &&
+      /\b(pausa|pausalo|pausala|pausar|espera|esperame|no avances|deja de avanzar|deten el avance|para el avance|quita el avance automatico|desactiva el avance automatico|apaga el avance automatico|sin avance automatico)\b/.test(q) &&
+      !/\b(lectura|leer|voz|video|musica|cancion)\b/.test(q);
+  }, function () {
+    var r = R(); if (!r) return soloSala();
+    if (!r.activo()) return { r: '<p>No hay un recorrido guiado en marcha.</p>', opciones: [{ txt: 'Activar el recorrido guiado', fn: function () { return activarRec(''); } }] };
+    if (!r.autoActivo()) return { r: '<p>El recorrido ya está en pausa: solo avanza cuando dices «siguiente».</p>', orden: true, opciones: controlesRec() };
+    r.auto(false);
+    return listo('Pausé el avance automático. Tú decides cuándo seguir: dime «siguiente».', function () { r.auto(true); });
+  });
+
+  regla('rec-auto', function (q) {
+    if (esPregunta(q)) return false;
+    if (/\b(avance automatico|avanza solo|avanzar solo|que avance solo|sigue solo|avanza sola|que avance sola)\b/.test(q)) return true;
+    if (/\b(reanuda|reanudar|continua|continuar|sigue con|retoma|retomar) (el |la |mi )?(recorrido|tour|visita)\b/.test(q)) return true;
+    return recActivo() && /^(reanuda|reanudalo|reanudar|play)$/.test(q);
+  }, function (q) {
+    var r = R(); if (!r) return soloSala();
+    if (!r.activo()) return activarRec('retoma');
+    if (r.autoActivo()) return { r: '<p>El avance automático ya está activado: cada ' + Math.round(r.velocidad() * factor() / 1000) + ' segundos pasamos a la siguiente obra.</p>', orden: true, opciones: controlesRec() };
+    r.auto(true);
+    return listo('Activé el avance automático: cada <strong>' + Math.round(r.velocidad() * factor() / 1000) + ' segundos</strong> pasamos a la siguiente obra. Espera si abres una ficha o si te estoy leyendo.', function () { r.auto(false); });
+  });
+
+  function temaDe(q) {
+    var m = q.match(/\b(?:recorrido|visita|ruta|tour)(?: guiad[oa])? (?:de|sobre|por|del|de la|de los|de las|con|acerca de|solo de) (.+)$/) ||
+            q.match(/\b(?:llevame|guiame|pasame|paseame) (?:solo )?por (?:todo lo de |todas las obras de |las obras de |lo de |todo lo que hay de |las fotos de )?(.+)$/);
+    if (!m) return '';
+    var t = m[1].replace(/^(el|la|los|las|un|una|lo|la sala de) /, '').trim();
+    if (!t || /^(la sala|las salas|el museo|aqui|favor|todo|toda la sala|corto|corta|completo|completa|guiado|guiada)$/.test(t)) return '';
+    return t;
+  }
+  var STOP_T = /^(para|como|esta|este|estos|estas|todo|toda|todas|todos|sobre|desde|hasta|donde|cuando|porque|tambien|obras|fotos|sala|salas|cosas)$/;
+  regla('rec-tema', function (q) { return !esPregunta(q) && !!temaDe(q); }, function (q) {
+    var t = temaDe(q);
+    var toks = t.split(' ').filter(function (w) { return w.length >= 4 && !STOP_T.test(w); });
+    if (!toks.length) toks = [t];
+    var r = R();
+    if (!r) {
+      var ob = X.buscarObras(t), res = ob.length ? X.respObras(ob, t) : null;
+      var base = '<p>Las rutas por tema se hacen <strong>dentro de las salas</strong>.' + (ob.length ? ' Esto encontré sobre «' + esc(t) + '»:' : '') + '</p>';
+      return res ? { r: base + res.r, acciones: res.acciones } : { r: base, ir: [['Ver las salas', 'salas.html']] };
+    }
+    if (r.activo()) r.salir();
+    var minimo = Math.max(1, Math.ceil(toks.length / 2));
+    var n = r.porTema('Ruta: ' + capital(t), function (it) {
+      var tx = ' ' + M.normalizar(textoItem(it)) + ' ', c = 0;
+      toks.forEach(function (w) { if (tx.indexOf(' ' + w) !== -1) c++; });
+      return c >= minimo;
+    });
+    if (n < 2) {
+      var ob2 = X.buscarObras(t), res2 = ob2.length ? X.respObras(ob2, t) : null;
+      return { r: '<p>No encontré suficientes obras sobre «' + esc(t) + '» en esta sala para armar una ruta.' + (res2 ? ' Esto es lo más parecido:' : '') + '</p>' + (res2 ? res2.r : ''), acciones: res2 ? res2.acciones : null };
+    }
+    M.llamar(S3D.Sonido, 'iniciar');
+    return { r: '<p>✅ Armé la ruta <strong>«' + esc(capital(t)) + '»</strong> con ' + n + ' obras. ¡Vamos!</p>', orden: true, deshacer: function () { r.salir(); }, cerrarLuego: true };
+  });
+
+  regla('rec-desactivar', function (q) { return haySoloRec(q) && esOff(q) && !esPregunta(q); }, function () {
+    var r = R(); if (!r) return soloSala();
+    if (!r.activo()) return { r: '<p>El recorrido guiado no está activo.</p>', orden: true, opciones: [{ txt: 'Activarlo', fn: function () { return activarRec(''); } }] };
+    r.salir();
+    return listo('Salí del recorrido guiado. Ya puedes caminar libremente; si lo vuelves a activar, te ofrezco seguir donde te quedaste.', function () { r.retomar(); });
+  });
+
+  regla('rec-activar', function (q) { return RX_GUIADO.test(q) && !esPregunta(q) && (ON.test(q) || /^(recorrido guiado|visita guiada|tour|modo guiado)$/.test(q)); }, function (q) { return activarRec(q); });
+
+  regla('rec-seccion', function (q) {
+    return recActivo() && /\b(salta|saltate|brinca|brincate|siguiente|otra|pasa a la siguiente|cambia de|cambiame de) (esta |la |de )?seccion\b/.test(q);
+  }, function () {
+    var r = R();
+    if (r.siguienteSeccion()) { var e = r.estado(); return listo('Pasé a la siguiente sección' + (e && e.seccion ? ': <strong>' + esc(e.seccion) + '</strong>' : '') + '.'); }
+    return { r: '<p>Ya estás en la última sección del recorrido.</p>', orden: true };
+  });
+
+  regla('rec-repite', function (q) {
+    return recActivo() && /\b(repite|repetir|repitela|otra vez|de nuevo|vuelve a)\b/.test(q) && /\b(parada|obra|esta|aqui|esto|llevarme|colocarme)\b/.test(q) && !/\b(lee|leer|leela)\b/.test(q);
+  }, function () { var r = R(); r.repetir(); return listo('Te volví a colocar frente a la obra.'); });
+
+  regla('rec-sig', function (q) {
+    return recActivo() && !/\bseccion\b/.test(q) &&
+      (/^(siguiente|la siguiente|adelante|avanza|sigue|continua|otra|la que sigue|proxima|la proxima|pasale|next|siguiente por favor)$/.test(q) ||
+       /\b(siguiente|proxima) (obra|parada|foto|fotografia)\b|\bla que sigue\b|\bpasa a la siguiente\b/.test(q));
+  }, function () {
+    var r = R(), e0 = r.estado();
+    if (e0 && e0.paso >= e0.total) return { r: '<p>Esta es la última parada del recorrido 🎉.</p>', opciones: [{ txt: 'Empezar de nuevo', fn: function () { r.iniciar(0); return listo('Volví a la primera parada.'); } }, { txt: 'Salir del recorrido', fn: function () { r.salir(); return listo('Salí del recorrido guiado.'); } }] };
+    r.siguiente(); return paradaTxt('Siguiente parada');
+  });
+
+  regla('rec-ant', function (q) {
+    return recActivo() && (/\b(anterior|atras|regresa|regresame|retrocede|la de antes|la pasada)\b/.test(q) || /^vuelve$/.test(q)) && !/\b(pagina|portada|inicio|salas|musica|volumen)\b/.test(q);
+  }, function () { var r = R(); r.anterior(); return paradaTxt('Parada anterior'); });
+
+  /* ====================================================================
+     2. ÓRDENES NUEVAS
+     ==================================================================== */
+  /* --- huellas del piso --- */
+  function huellasOn() { return !(S3D.CONFIG && S3D.CONFIG.huellasGuia === false); }
+  function ponHuellas(si) {
+    if (!S3D.CONFIG) return false;
+    S3D.CONFIG.huellasGuia = !!si; ls('focine-huellas', si ? 'on' : 'off');
+    if (!si && S3D.Huellas && S3D.Huellas.apagar) { try { S3D.Huellas.apagar(false); } catch (e) {} }
+    if (si && S3D.Rumbo && !S3D.Rumbo.activo()) S3D.Rumbo.poner(true);
+    return true;
+  }
+  regla('huellas', function (q) { return /\b(huellas|pisadas|huellitas|pasos del piso)\b/.test(q) && !esPregunta(q) && (ON.test(q) || esOff(q)); }, function (q) {
+    if (SITIO || !S3D.CONFIG) return soloSala();
+    var off = esOff(q), antes = huellasOn();
+    if (antes === !off) return { r: '<p>Las huellas del piso ya están ' + (off ? 'apagadas' : 'encendidas') + '.</p>', orden: true };
+    ponHuellas(!off);
+    return listo(off ? 'Apagué las huellas del piso. La flecha de rumbo te sigue indicando el camino.' : 'Encendí las huellas del piso: síguelas hasta la siguiente obra.', function () { ponHuellas(antes); });
+  });
+
+  /* --- flecha de rumbo (brújula) --- */
+  regla('flecha', function (q) {
+    return /\b(flecha de rumbo|flecha guia|flecha de la guia|la flecha|brujula|rumbo|indicador de camino)\b/.test(q) &&
+      !/\b(mouse|raton|puntero|cursor|teclado|tecla|teclas|grande|grandes|pequena|chica|tamano)\b/.test(q) && !esPregunta(q) && (ON.test(q) || esOff(q));
+  }, function (q) {
+    if (SITIO || !S3D.Rumbo) return soloSala();
+    var off = esOff(q), antes = S3D.Rumbo.activo();
+    if (antes === !off) return { r: '<p>La flecha de rumbo ya está ' + (off ? 'apagada' : 'encendida') + '.</p>', orden: true };
+    S3D.Rumbo.poner(!off);
+    return listo(off ? 'Apagué la flecha de rumbo (y con ella las huellas). Puedes explorar a tu aire.' : 'Encendí la flecha de rumbo: te señala la siguiente obra y a cuántos metros está.', function () { S3D.Rumbo.poner(antes); });
+  });
+
+  /* --- cerrar ventanas --- */
+  regla('cerrar-todo', function (q) { return /\b(cierra|cerrar|quita|quitame) (todo|todas las ventanas|todos los paneles|las ventanas|todo lo abierto)\b/.test(q); }, function () {
+    if (!SITIO) {
+      try { if (S3D.cerrarModal) S3D.cerrarModal(); } catch (e) {}
+      ['Juegos', 'Indice', 'Menu'].forEach(function (k) { M.llamar(S3D[k], 'cerrar'); });
+      M.llamar(S3D.Visitas, 'cerrarRutas');
+      try { if (S3D.Voz) S3D.Voz.detener(); } catch (e) {}
+    }
+    try { if (window.FocineA11y && typeof window.FocineA11y.cerrar === 'function') window.FocineA11y.cerrar(); } catch (e) {}
+    return { r: '<p>✅ Cerré todo. Aquí sigo si me necesitas 🦋.</p>', orden: true, cerrarLuego: true };
+  });
+  function reglaCerrar(id, rx, nombre, abierto, cerrarFn) {
+    regla(id, function (q) { return rx.test(q) && !/\bfavorit/.test(q); }, function () {
+      if (SITIO) return soloSala();
+      if (!abierto()) return { r: '<p>' + capital(nombre) + ' no está abierta.</p>', orden: true };
+      cerrarFn();
+      return { r: '<p>✅ Cerré ' + nombre + '.</p>', orden: true };
+    });
+  }
+  reglaCerrar('cerrar-ficha', /\b(cierra|cerrar|cierrala|quita|quitala|sal de|salir de|salte de) (la |esta )?(ficha|obra|foto|fotografia|ventana de la obra)\b/, 'la ficha',
+    function () { return M.fichaAbierta(); }, function () { try { S3D.cerrarModal(); } catch (e) {} });
+  reglaCerrar('cerrar-juegos', /\b(cierra|cerrar|quita|sal de|salir de) (los |el )?(juegos|juego)\b/, 'la ventana de juegos',
+    function () { try { return S3D.Juegos.abierto(); } catch (e) { return false; } }, function () { M.llamar(S3D.Juegos, 'cerrar'); });
+  reglaCerrar('cerrar-lista', /\b(cierra|cerrar|quita) (la )?(lista de obras|lista|indice)\b/, 'la lista de obras',
+    function () { try { return S3D.Indice.abierto(); } catch (e) { return false; } }, function () { M.llamar(S3D.Indice, 'cerrar'); });
+
+  /* --- leer y controlar la voz --- */
+  regla('leer-ficha', function (q) {
+    return !SITIO && /\b(lee|leeme|leer|lea|leela|leemela)\b/.test(q) && /\b(ficha|obra|descripcion|foto|fotografia|esto|esta|semblanza)\b/.test(q) && !/\b(no|deja|para|ya no|mas lento|mas rapido|mas despacio)\b/.test(q);
+  }, function () {
+    var it = itemActual(); if (!it) return sinObraCerca();
+    if (M.fichaAbierta()) { try { S3D.leerFicha(it); } catch (e) {} }
+    else {
+      try { S3D.abrirModal(it); } catch (e) {}
+      if (!(S3D.A11Y && S3D.A11Y.audio)) setTimeout(function () { try { S3D.leerFicha(it); } catch (e) {} }, 700);
+    }
+    return { r: '<p>🔊 Te leo <strong>' + esc(tituloDe(it)) + '</strong>. Dime «deja de leer» o «pausa la lectura» cuando quieras.</p>', cerrarLuego: true, noGuardar: true };
+  });
+  regla('voz-parar', function (q) {
+    return /\b(deja de leer|para de leer|ya no leas|no leas|callate|deja de hablar|ya no hables|deten la lectura|para la lectura|detener la lectura|detén la lectura|silencio por favor|calla|shh|shhh)\b/.test(q);
+  }, function () {
+    try { if (S3D.Voz) S3D.Voz.detener(); } catch (e) {}
+    M.callarVoz();
+    return { r: '<p>🤫 Listo, dejé de leer.</p>', noGuardar: true };
+  });
+  regla('voz-pausa', function (q) { return !SITIO && /\b(pausa|pausar|deten|espera) (la )?(lectura|voz)\b/.test(q); }, function () {
+    var v = vozSala(); if (!v || !v.leyendo()) return { r: '<p>Ahora no estoy leyendo nada.</p>', noGuardar: true };
+    v.pausar(); return { r: '<p>⏸ Pausé la lectura. Dime «sigue leyendo» para continuar.</p>', noGuardar: true };
+  });
+  regla('voz-sigue', function (q) { return !SITIO && /\b(sigue|continua|reanuda) (leyendo|la lectura|con la lectura)\b/.test(q); }, function () {
+    var v = vozSala(); if (!v || !v.enPausa()) return { r: '<p>No hay ninguna lectura en pausa.</p>', noGuardar: true };
+    v.reanudar(); return { r: '<p>▶ Sigo leyendo.</p>', noGuardar: true };
+  });
+  regla('voz-velocidad', function (q) {
+    return !SITIO && (/\b(lee|leas|leer|habla|hables|voz|lectura)\b/.test(q) && /\b(mas lento|mas lenta|mas despacio|mas rapido|mas rapida|mas aprisa|velocidad normal)\b/.test(q));
+  }, function (q) {
+    var v = vozSala(); if (!v) return { r: '<p>Tu navegador no tiene voz para leer en voz alta.</p>' };
+    var antes = (v.prefs && v.prefs.rate) || 1, nuevo;
+    if (/normal/.test(q)) nuevo = 1;
+    else if (/\b(mas rapido|mas rapida|mas aprisa)\b/.test(q)) nuevo = Math.min(1.6, antes + 0.15);
+    else nuevo = Math.max(0.6, antes - 0.15);
+    nuevo = Math.round(nuevo * 100) / 100;
+    v.velocidad(nuevo);
+    return listo('Ahora leo ' + (nuevo < 1 ? 'más despacio' : nuevo > 1 ? 'más rápido' : 'a velocidad normal') + ' (' + Math.round(nuevo * 100) + ' %).', function () { v.velocidad(antes); });
+  });
+
+  /* --- favoritas --- */
+  function Fav() { return S3D.Favoritas || null; }
+  function alternarFav(it) {
+    var m = Mu(), b = document.querySelector('.mm-ficha-fav');
+    if (m.abierto && m.items && m.items[m.indice] === it && b) b.click();
+    else Fav().alternar(it);
+    M.llamar(S3D.Indice, 'refrescar');
+  }
+  regla('fav-quitar', function (q) { return /\b(quita|quitala|quitar|borra|borrala|elimina|eliminala|saca|sacala)\b/.test(q) && /\bfavorit/.test(q); }, function () {
+    if (SITIO || !Fav()) return soloSala();
+    var it = itemActual(); if (!it) return sinObraCerca();
+    if (!Fav().es(it)) return { r: '<p><strong>' + esc(tituloDe(it)) + '</strong> no está en tus favoritas.</p>', orden: true };
+    alternarFav(it);
+    return listo('Quité <strong>' + esc(tituloDe(it)) + '</strong> de tus favoritas.', function () { alternarFav(it); });
+  });
+  regla('fav-guardar', function (q) {
+    return (/\b(guarda|guardala|guardalo|guardar|agrega|agregala|anade|anadela|marca|marcala|pon|ponla|mete|metela)\b/.test(q) && /\bfavorit/.test(q)) ||
+      /\bme gusta (esta|esto|mucho esta|esta obra|esta foto)\b/.test(q) || /^(guardala|guarda esta obra|guarda esta|guarda esta foto)$/.test(q);
+  }, function () {
+    if (SITIO || !Fav()) return soloSala();
+    var it = itemActual(); if (!it) return sinObraCerca();
+    if (Fav().es(it)) return { r: '<p><strong>' + esc(tituloDe(it)) + '</strong> ya está en tus favoritas 💛.</p>', orden: true };
+    alternarFav(it);
+    return listo('Guardé <strong>' + esc(tituloDe(it)) + '</strong> en tus favoritas 💛. Las encuentras en la lista de obras, filtro «Favoritas».', function () { alternarFav(it); });
+  });
+  function favsDeSala() {
+    var F = Fav(), vis = [], out = [];
+    if (!F) return out;
+    (Mu().obras || []).forEach(function (el) {
+      var it = el.__obra && el.__obra.item;
+      if (it && vis.indexOf(it) < 0) { vis.push(it); if (F.es(it)) out.push(el); }
+    });
+    return out;
+  }
+  regla('fav-lista', function (q) { return /\b(mis favoritas|mis obras favoritas|mis guardadas|obras guardadas|que guarde|cuales guarde|ver favoritas|ver mis favoritas|lista de favoritas|mis favoritos)\b/.test(q); }, function () {
+    if (SITIO) {
+      var html = '', ir = [];
+      M.salasDelMuseo().forEach(function (s) {
+        var n = 0; try { n = (JSON.parse(ls('focine-favs-sala-' + s.id) || '[]') || []).length; } catch (e) {}
+        if (n) { html += '<li>Sala ' + M.romano(s.id) + ' · ' + esc(s.nombre) + ': <strong>' + n + '</strong></li>'; ir.push(['Ir a la sala ' + M.romano(s.id), 'sala-3d.html?sala=' + s.id]); }
+      });
+      if (!html) return { r: '<p>Todavía no guardas favoritas. Dentro de una sala, abre una obra y toca el corazón, o dime «guarda esta obra».</p>', ir: [['Ver las salas', 'salas.html']] };
+      return { r: '<p>💛 Tus favoritas por sala:</p><ul style="margin:4px 0 0;padding-left:16px">' + html + '</ul>', ir: ir.slice(0, 3) };
+    }
+    var l = favsDeSala();
+    if (!l.length) return { r: '<p>Todavía no guardas favoritas en esta sala. Frente a una obra dime «guarda esta obra» o toca el corazón de su ficha.</p>' };
+    return { r: '<p>💛 Tienes <strong>' + l.length + '</strong> favorita' + (l.length === 1 ? '' : 's') + ' en esta sala:</p><ul style="margin:4px 0 0;padding-left:16px">' +
+        l.slice(0, 6).map(function (el) { return '<li>' + esc(tituloDe(el.__obra.item)) + '</li>'; }).join('') + '</ul>',
+      acciones: l.slice(0, 3).map(function (el) { return { txt: 'Llévame a «' + corto(tituloDe(el.__obra.item), 24) + '»', fn: function () { irAObra(el); } }; })
+        .concat([{ txt: 'Abrir la lista de obras', fn: function () { M.cerrar(); M.llamar(S3D.Indice, 'abrir'); } }]) };
+  });
+
+  /* --- compartir --- */
+  function copiar(t) {
+    try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t); } catch (e) {}
+    return new Promise(function (ok, mal) {
+      try { var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(a); a.select(); var b = document.execCommand('copy'); a.remove(); if (b) ok(); else mal(); } catch (e) { mal(e); }
+    });
+  }
+  function compartirTexto(titulo, texto, url) {
+    if (M.ESTA_TACTIL && navigator.share) { navigator.share({ title: titulo, text: texto, url: url }).catch(function () {}); return 'share'; }
+    copiar(url ? texto + ' ' + url : texto).catch(function () {});
+    return 'copia';
+  }
+  regla('compartir', function (q) { return !/^(como|donde|puedo|se puede|cuando)\b/.test(q) && /\b(comparte|compartir|compartela|compartelo|comparteme|pasame el enlace|copia el enlace|dame el enlace|el link|enlace de esta|enlace de la obra|mandale esta obra)\b/.test(q); }, function () {
+    if (SITIO) {
+      var u = location.href.split('#')[0], modo = compartirTexto(document.title, 'Te comparto el Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán', u);
+      return { r: modo === 'share' ? '<p>✅ Abrí el menú para compartir el museo.</p>' : '<p>✅ Copié el enlace del museo. Pégalo donde quieras:</p><p style="word-break:break-all;opacity:.8">' + esc(u) + '</p>', orden: true };
+    }
+    var it = itemActual(); if (!it) return sinObraCerca();
+    var b = document.querySelector('.mm-ficha-comp');
+    if (M.fichaAbierta() && b) { b.click(); return { r: '<p>✅ Listo: ' + (M.ESTA_TACTIL && navigator.share ? 'abrí el menú para compartir' : 'copié el enlace de') + ' <strong>' + esc(tituloDe(it)) + '</strong>.</p>', orden: true }; }
+    var m = Mu(), n = (m.todos || []).indexOf(it) + 1;
+    var url = location.href.split('#')[0].split('?')[0] + '?sala=' + (m.sala ? m.sala.id : 1) + (n > 0 ? '&obra=' + n : '');
+    var modo2 = compartirTexto(tituloDe(it), tituloDe(it) + ' — Museo Digital de la Memoria Audiovisual', url);
+    return { r: modo2 === 'share' ? '<p>✅ Abrí el menú para compartir <strong>' + esc(tituloDe(it)) + '</strong>.</p>' :
+      '<p>✅ Copié el enlace de <strong>' + esc(tituloDe(it)) + '</strong>. Pégalo donde quieras:</p><p style="word-break:break-all;opacity:.8">' + esc(url) + '</p>', orden: true };
+  });
+
+  /* --- la obra más cercana que no has visto --- */
+  regla('cercana-pendiente', function (q) {
+    return (/\b(mas cercana|mas cerca|cerca de aqui|cerquita)\b/.test(q) && /\b(no he visto|me falta|me faltan|pendiente|sin ver|que no conozco|nueva)\b/.test(q)) || /\bobra (mas )?cercana\b/.test(q);
+  }, function () {
+    if (SITIO) return soloSala();
+    var el = null; try { el = S3D.pendienteCercana ? S3D.pendienteCercana() : null; } catch (e) {}
+    if (!el) return { r: '<p>🎉 No encontré obras pendientes cerca: ¡parece que ya las viste todas!</p>' };
+    irAObra(el);
+    return { r: '<p>✅ Te llevé a <strong>' + esc(tituloDe(el.__obra && el.__obra.item)) + '</strong>.</p>', orden: true, noGuardar: true };
+  });
+
+  /* ====================================================================
+     3. FÁCIL DE USAR
+     ==================================================================== */
+  var HAY_VOZ = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  regla('ayuda', function (q) {
+    return /^(ayuda|que puedo decirte|que te puedo decir|que puedo pedirte|que te puedo pedir|que ordenes entiendes|que ordenes|comandos|que sabes hacer|que puedes hacer|que mas puedes hacer|que mas sabes hacer|como te uso|como te hablo|menu de ordenes|lista de ordenes|que te digo)$/.test(q) ||
+      /\b(que puedo decirte|que puedes hacer|que sabes hacer|lista de ordenes|que ordenes entiendes)\b/.test(q);
+  }, function () {
+    var g = function (t, l) { return '<p style="margin:8px 0 2px"><strong>' + t + '</strong></p><p style="margin:0;opacity:.85">' + l.map(function (x) { return '«' + x + '»'; }).join(' · ') + '</p>'; };
+    var html = '<p>Puedes escribirme o dictarme cosas como estas:</p>';
+    if (!SITIO) {
+      html += g('🧭 Recorrido guiado', ['activa el recorrido guiado', 'siguiente', 'anterior', 'pausa', 'avance automático', '¿en qué parada voy?', 'recorrido corto', 'recorrido sobre las fiestas', 'sal del recorrido']) +
+        g('🚶 Moverte', ['llévame a la siguiente obra', 'la más cercana que no he visto', '¿qué hay a mi alrededor?', 'apaga las huellas', 'quita la flecha']) +
+        g('🖼️ Las obras', ['¿qué es esto?', 'lee la ficha', 'describe esta foto', 'guarda esta obra en favoritas', 'mis favoritas', 'comparte esta obra', 'cierra la ficha']);
+    } else {
+      html += g('🏛️ El museo', ['¿qué salas hay?', 'llévame a la sala 1', '¿cuál es la próxima fiesta?', 'agrega la Navidad a mi calendario', 'fotos de los años 50']);
+    }
+    html += g('🔊 Voz y lectura', ['quiero que me lea', 'deja de leer', 'lee más lento', 'confírmame en voz', 'activa manos libres']) +
+      g('👁️ Ver mejor', ['pon la letra más grande', 'activa el modo oscuro', 'quita las animaciones', 'me mareo']) +
+      g('🎲 Jugar y aprender', ['juguemos trivia', 'dato curioso'].concat(SITIO ? [] : ['búsqueda del tesoro']).concat(['mis insignias'])) +
+      g('📋 Tu visita', ['resumen de mi visita', 'no me interrumpas']);
+    if (HAY_VOZ && !M.ESTA_TACTIL) html += '<p style="margin-top:8px;opacity:.8">Atajo: <kbd>Alt</kbd> + <kbd>M</kbd> para hablarme con el micrófono.</p>';
+    var ej = SITIO ? ['¿Qué salas hay?', 'Dato curioso', 'Juguemos trivia', 'Resumen de mi visita'] : ['Activa el recorrido guiado', '¿Qué hay a mi alrededor?', 'Búsqueda del tesoro', 'Juguemos trivia'];
+    return { r: html, acciones: ej.map(function (t) { return { txt: t, fn: function () { M.preguntar(t); } }; }) };
+  });
+
+  regla('confirma-off', function (q) { return /\b(no|ya no|deja de|sin)\b.*\bconfirm/.test(q); }, function () {
+    ls('mar-confirma', null);
+    return { r: '<p>✅ Listo, ya no confirmo en voz cada cambio.</p>' };
+  });
+  regla('confirma-on', function (q) { return /\b(confirma|confirmame|avisame|dime)\b.*\b(en voz|con voz|en voz alta|hablando)\b/.test(q); }, function () {
+    ls('mar-confirma', '1');
+    M.hablar('Listo. Te diré en voz alta cada cambio que haga.');
+    return { r: '<p>✅ Listo: te diré <strong>en voz alta</strong> cada cambio que haga. Para quitarlo: «ya no confirmes en voz».</p>' };
+  });
+
+  /* --- manos libres: di «Mar» y tu pregunta --- */
+  var ML = {
+    activo: false, rec: null, armado: 0, pausaHasta: 0, ind: null,
+    C: window.SpeechRecognition || window.webkitSpeechRecognition || null,
+    encender: function () {
+      if (!this.C) return false;
+      this.activo = true; ss('mar-manos', '1'); this.indicador(true); this.iniciar(); return true;
+    },
+    apagar: function () {
+      this.activo = false; ss('mar-manos', null);
+      try { if (this.rec) this.rec.abort(); } catch (e) {}
+      this.rec = null; this.indicador(false);
+    },
+    pausar: function (ms) { this.pausaHasta = Date.now() + ms; try { if (this.rec) this.rec.abort(); } catch (e) {} },
+    iniciar: function () {
+      var self = this;
+      if (!this.activo || this.rec || document.hidden) return;
+      if (Date.now() < this.pausaHasta) { setTimeout(function () { self.iniciar(); }, this.pausaHasta - Date.now() + 80); return; }
+      var r; try { r = new this.C(); } catch (e) { return; }
+      r.lang = 'es-MX'; r.continuous = true; r.interimResults = false; r.maxAlternatives = 1;
+      r.onresult = function (e) { for (var i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) self.oir(e.results[i][0].transcript); };
+      r.onerror = function (e) {
+        if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) {
+          self.apagar();
+          M.mostrar({ r: '<p>No tengo permiso para usar el micrófono, así que apagué el modo manos libres. Revisa el candado junto a la dirección de la página.</p>' });
+        }
+      };
+      r.onend = function () { self.rec = null; if (self.activo) setTimeout(function () { self.iniciar(); }, 400); };
+      this.rec = r;
+      try { r.start(); } catch (e) { this.rec = null; }
+    },
+    oir: function (t) {
+      if (window.speechSynthesis && window.speechSynthesis.speaking) return;      /* no escucharse a sí misma */
+      var n = M.normalizar(t).trim();
+      var m = n.match(/^(?:oye |hola )?(?:mar|mariposa)\b(.*)$/);
+      if (m) {
+        var resto = String(t).replace(/^\s*(oye\s+|hola\s+)?(mar|mariposa)[\s,.:;!¡¿?]*/i, '').trim();
+        if (!resto) { this.armado = Date.now(); M.abrirChat(); M.hablar('¿Sí? Te escucho.'); return; }
+        this.enviar(resto); return;
+      }
+      if (this.armado && Date.now() - this.armado < 8000) { this.armado = 0; this.enviar(String(t).trim()); }
+    },
+    enviar: function (txt) { M.preguntar(txt); ganar('voz'); },
+    indicador: function (si) {
+      var self = this;
+      if (si && !this.ind) {
+        this.ind = document.createElement('div');
+        this.ind.className = 'mar-manos'; this.ind.setAttribute('role', 'status');
+        this.ind.innerHTML = '<span aria-hidden="true">🎙️</span><span>Manos libres: di «Mar…»</span><button type="button">Apagar</button>';
+        this.ind.querySelector('button').addEventListener('click', function () { self.apagar(); });
+        document.body.appendChild(this.ind);
+      } else if (!si && this.ind) { this.ind.remove(); this.ind = null; }
+    }
+  };
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && ML.activo) ML.iniciar(); });
+  /* si tocan el micrófono del chat, manos libres se hace a un lado un momento (dos micrófonos no pueden oír a la vez) */
+  document.addEventListener('click', function (e) { if (ML.activo && e.target && e.target.closest && e.target.closest('.mona-mic')) ML.pausar(12000); }, true);
+
+  regla('manos-off', function (q) { return /\b(manos libres|escuchame siempre|modo voz)\b/.test(q) && esOff(q); }, function () {
+    if (!ML.activo) return { r: '<p>El modo manos libres no está activo.</p>' };
+    ML.apagar();
+    return { r: '<p>✅ Apagué el modo manos libres. El micrófono ya no está escuchando.</p>' };
+  });
+  regla('manos-on', function (q) { return /\b(manos libres|escuchame siempre|escuchame todo el tiempo|modo voz)\b/.test(q) && !esPregunta(q); }, function () {
+    if (!ML.C) return { r: '<p>Tu navegador no permite usar el micrófono para hablarme. Prueba con Chrome o Edge.</p>' };
+    if (ML.activo) return { r: '<p>El modo manos libres ya está activo: di «Mar» y lo que necesites.</p>' };
+    ML.encender();
+    return { r: '<p>✅ Activé el <strong>modo manos libres</strong>. Di «Mar» y lo que necesites, por ejemplo: «Mar, siguiente obra» o «Mar, ¿qué hay a mi alrededor?».</p>' +
+      '<p style="opacity:.75;font-size:.9em">Mientras esté activo, tu navegador escucha el micrófono para reconocer tu voz (en Chrome y Edge lo hace con el servicio de voz de Google o Microsoft). El museo no graba ni guarda el audio. Para apagarlo: «Mar, apaga manos libres» o el botón «Apagar».</p>' };
+  });
+
+  /* Alt + M: hablarle a Mar */
+  window.addEventListener('keydown', function (e) {
+    if (!(e.altKey && e.code === 'KeyM')) return;
+    e.preventDefault();
+    M.abrirChat();
+    setTimeout(function () {
+      var p = M.panel(); if (!p) return;
+      var b = p.querySelector('.mona-mic');
+      if (b && b.getAttribute('aria-pressed') !== 'true') b.click();
+      else { var inp = p.querySelector('.mona-form input'); if (inp) inp.focus(); }
+    }, 260);
+  }, true);
+
+  /* ====================================================================
+     4. MAR TOMA LA INICIATIVA (sin estorbar)
+     ==================================================================== */
+  function quieta() { return ls('mar-quieta') === '1'; }
+  regla('quieta-on', function (q) { return /\b(no me interrumpas|deja de sugerir|no me sugieras|no me des sugerencias|no me molestes|deja de molestar|ya no me sugieras|no me hables si no te hablo)\b/.test(q); }, function () {
+    ls('mar-quieta', '1'); Aviso.quitar();
+    return { r: '<p>✅ Entendido: no te interrumpo. Solo hablo cuando me toques. Para que vuelva a sugerirte cosas: «puedes sugerirme cosas».</p>' };
+  });
+  regla('quieta-off', function (q) { return /\b(puedes sugerirme|dame sugerencias|vuelve a sugerir|sugiereme cosas|avisame cosas|puedes interrumpirme|ya puedes sugerir)\b/.test(q); }, function () {
+    ls('mar-quieta', null);
+    return { r: '<p>✅ Listo: de vez en cuando te sugeriré algo útil, sin estorbar.</p>' };
+  });
+
+  /* la burbuja junto a la mariposa */
+  var Aviso = {
+    el: null, t: null,
+    mostrar: function (html, botones, ms) {
+      if (M.abierto()) return false;
+      this.quitar();
+      var el = document.createElement('div'); el.className = 'mar-aviso'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+      el.innerHTML = '<button type="button" class="mar-aviso__x" aria-label="Cerrar">×</button><div class="mar-aviso__txt">' + html + '</div><div class="mar-aviso__btns"></div>';
+      var cont = el.querySelector('.mar-aviso__btns'), self = this;
+      (botones || []).forEach(function (b) {
+        var x = document.createElement('button'); x.type = 'button'; x.textContent = b[0];
+        x.addEventListener('click', function () { M.sClick(); self.quitar(); try { b[1](); } catch (e) {} });
+        cont.appendChild(x);
+      });
+      el.querySelector('.mar-aviso__x').addEventListener('click', function () { self.quitar(); });
+      var orb = M.orbe(), rc = orb && orb.offsetParent ? orb.getBoundingClientRect() : null;
+      if (rc && rc.width) { el.style.right = Math.max(10, window.innerWidth - rc.right) + 'px'; el.style.bottom = Math.max(10, window.innerHeight - rc.top + 10) + 'px'; }
+      document.body.appendChild(el); this.el = el;
+      requestAnimationFrame(function () { el.classList.add('is-visible'); });
+      if (M.leerAuto()) M.hablar(plano(html));
+      this.t = setTimeout(function () { self.quitar(); }, (ms || 15000) * factor());
+      return true;
+    },
+    quitar: function () { clearTimeout(this.t); if (this.el) { this.el.remove(); this.el = null; } }
+  };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && Aviso.el) Aviso.quitar(); });
+  document.addEventListener('mar-panel', function () { Aviso.quitar(); });
+
+  /* en la sala: si llevas rato sin moverte ni girar, Mar ofrece ayuda (máx. 3 veces y con 4 min de espacio) */
+  function direccion() {
+    try { var c = document.querySelector('[camera]'), cam = c.getObject3D('camera'), v = new THREE.Vector3(); cam.getWorldDirection(v); return v; } catch (e) { return null; }
+  }
+  if (!SITIO) {
+    var ultP = null, ultD = null, quietoDesde = Date.now(), ofrecidas = 0, ultOferta = 0;
+    setInterval(function () {
+      if (document.hidden) return;
+      var p = X.posCam(), d = direccion(); if (!p) return;
+      var movio = !ultP || Math.abs(p.x - ultP.x) + Math.abs(p.z - ultP.z) > 0.3 || (d && ultD && Math.abs(d.x - ultD.x) + Math.abs(d.z - ultD.z) > 0.12);
+      ultP = { x: p.x, z: p.z }; if (d) ultD = { x: d.x, z: d.z };
+      var m = Mu();
+      if (movio || quieta() || M.abierto() || M.fichaAbierta() || recActivo() || M.enPortada() || m.enPortada) { quietoDesde = Date.now(); return; }
+      if (Date.now() - quietoDesde > 75000 && ofrecidas < 3 && Date.now() - ultOferta > 240000) {
+        ofrecidas++; ultOferta = Date.now(); quietoDesde = Date.now();
+        Aviso.mostrar('<p>🦋 ¿Te ayudo? Puedo llevarte a la siguiente obra o guiarte por toda la sala.</p>', [
+          ['Llévame a la siguiente obra', function () { M.llamar(S3D.Rumbo, 'llevar'); }],
+          ['Recorrido guiado', function () { M.preguntar('activa el recorrido guiado'); }],
+          ['No me interrumpas', function () { ls('mar-quieta', '1'); }]
+        ]);
+      }
+    }, 5000);
+  }
+
+  /* en la portada: aviso de una fiesta cercana (una vez al día, si faltan 7 días o menos) */
+  if (SITIO && M.PAGINA === 'inicio') {
+    var intentos = 0, hoy = new Date().toISOString().slice(0, 10);
+    var vigilarFiesta = setInterval(function () {
+      intentos++;
+      if (intentos > 40 || quieta() || ls('mar-fiesta-aviso') === hoy) { clearInterval(vigilarFiesta); return; }
+      var orb = M.orbe(); if (!orb || !orb.offsetParent || M.abierto()) return;
+      clearInterval(vigilarFiesta);
+      var prox = proximaFiesta(); if (!prox || prox.n > 7) return;
+      ls('mar-fiesta-aviso', hoy);
+      Aviso.mostrar('<p>📅 ' + (prox.n === 0 ? '¡Hoy es <strong>' + esc(prox.f[0]) + '</strong>!' : prox.n === 1 ? 'Mañana es <strong>' + esc(prox.f[0]) + '</strong>.' : 'Faltan <strong>' + prox.n + ' días</strong> para <strong>' + esc(prox.f[0]) + '</strong> (' + X.fechaF(prox.f) + ').') + '</p>', [
+        ['Agregar a mi calendario', function () { descargarIcs(prox.f); }],
+        ['Ver las fiestas', function () { M.preguntar('¿Cuál es la próxima fiesta?'); }]
+      ], 14000);
+    }, 1500);
+  }
+
+  /* ====================================================================
+     5. ACCESIBILIDAD: alrededor y describir
+     ==================================================================== */
+  function lado(cam, dir, v) {
+    if (!dir) return '';
+    var dx = v.x - cam.x, dz = v.z - cam.z, fx = dir.x, fz = dir.z;
+    var s = fz * dx - fx * dz, c = fx * dx + fz * dz, a = Math.atan2(s, c) * 180 / Math.PI;
+    if (Math.abs(a) < 35) return 'Al frente';
+    if (Math.abs(a) > 145) return 'Detrás de ti';
+    return a > 0 ? 'A tu izquierda' : 'A tu derecha';
+  }
+  function cercanas(maxM) {
+    var p = X.posCam(), out = [], vistos = [];
+    if (!p || !window.THREE) return out;
+    var v = new THREE.Vector3();
+    (Mu().obras || []).forEach(function (el) {
+      if (!el.__obra || !el.object3D) return;
+      var it = el.__obra.item; if (!it || vistos.indexOf(it) >= 0) return;
+      el.object3D.getWorldPosition(v);
+      var d = Math.sqrt((v.x - p.x) * (v.x - p.x) + (v.z - p.z) * (v.z - p.z));
+      if (d <= maxM) { vistos.push(it); out.push({ el: el, it: it, d: d, x: v.x, z: v.z }); }
+    });
+    out.sort(function (a, b) { return a.d - b.d; });
+    return out;
+  }
+  regla('alrededor', function (q) {
+    return /\b(alrededor|a mi lado|cerca de mi|por aqui cerca|aqui cerca|a mis lados)\b/.test(q) && /\b(que hay|describe|describeme|dime|que tengo|que veo|que esta|cuentame|hay)\b/.test(q) ||
+      /\bdescribe (el lugar|la sala|donde estoy)\b|\bdonde estoy parado\b|\bque hay cerca\b/.test(q);
+  }, function () {
+    if (SITIO) return soloSala();
+    var p = X.posCam(), dir = direccion(), l = cercanas(12).slice(0, 6);
+    if (!l.length) return { r: '<p>No hay obras a menos de 12 metros de ti. Pídeme «llévame a la siguiente obra» o «activa el recorrido guiado».</p>' };
+    var sec = ''; try { sec = S3D.textoBloque && S3D.bloqueDe ? S3D.textoBloque(S3D.bloqueDe(l[0].el)) : ''; } catch (e) { sec = ''; }
+    var html = '<p>' + (sec ? 'Estás en <strong>' + esc(sec.toLowerCase().replace(/^s/, 'la s')) + '</strong>. ' : '') + 'A tu alrededor:</p><ul style="margin:4px 0 0;padding-left:16px">' +
+      l.map(function (o) {
+        return '<li><strong>' + lado(p, dir, o) + '</strong>, a ' + Math.max(1, Math.round(o.d)) + ' m: ' + esc(corto(tituloDe(o.it), 60)) +
+          ' <span style="opacity:.7">(' + X.tipoTxt(o.it) + (X.visto(o.it) ? ', ya la viste' : '') + ')</span></li>';
+      }).join('') + '</ul>';
+    return { r: html, acciones: l.slice(0, 3).map(function (o) { return { txt: 'Llévame a «' + corto(tituloDe(o.it), 22) + '»', fn: function () { irAObra(o.el); } }; }) };
+  });
+  regla('describir', function (q) {
+    return !SITIO && /\b(describe|describeme|describir|describemela|como es|que se ve en|que aparece en|que muestra|que hay en)\b/.test(q) && /\b(foto|fotografia|imagen|obra|cuadro|esto|esta|video)\b/.test(q) && !/\balrededor\b/.test(q);
+  }, function () {
+    var it = itemActual(); if (!it) return sinObraCerca();
+    var alt = textoDe(it.alt || it.audiodescripcion).trim(), desc = textoDe(it.descripcion || it.semblanza).replace(/\s+/g, ' ').trim();
+    if (!alt && !desc) return { r: '<p>Esta obra todavía no tiene descripción. Ábrela para ver su ficha.</p>', acciones: [{ txt: 'Abrir la obra', fn: function () { M.cerrar(); try { S3D.abrirModal(it); } catch (e) {} } }] };
+    var html = '<p><strong>' + esc(tituloDe(it)) + '</strong> · <span style="opacity:.75">' + X.tipoTxt(it) + (it.anio ? ', ' + esc(it.anio) : '') + '</span></p>' +
+      (alt ? '<p><strong>Lo que se ve:</strong> ' + esc(alt) + '</p>' : '') + (desc ? '<p>' + esc(corto(desc, alt ? 360 : 600)) + '</p>' : '');
+    return { r: html, acciones: [
+      { txt: '🔊 Léemelo', fn: function () { M.hablar(plano(html)); } },
+      { txt: 'Abrir la obra', fn: function () { M.cerrar(); try { S3D.abrirModal(it); } catch (e) {} } }
+    ] };
+  });
+
+  /* ====================================================================
+     6. APRENDER Y JUGAR: trivia, dato curioso, tesoro, insignias
+     ==================================================================== */
+  var INSIGNIAS = [
+    ['trivia', '🧠', 'Primera trivia', 'Contesta una ronda de trivia'],
+    ['perfecta', '🏆', 'Trivia perfecta', 'Acierta las 3 preguntas de una ronda'],
+    ['tesoro', '🔍', 'Cazatesoros', 'Encuentra un tesoro escondido'],
+    ['curiosa', '💡', 'Mente curiosa', 'Pide 5 datos curiosos'],
+    ['sala', '⭐', 'Sala completa', 'Mira todas las obras de una sala'],
+    ['guiado', '🧭', 'Guía experta', 'Llega a la última parada del recorrido guiado'],
+    ['voz', '🎙️', 'Manos libres', 'Pídele algo a Mar solo con tu voz']
+  ];
+  function misInsignias() { try { return JSON.parse(ls('mar-insignias') || '{}') || {}; } catch (e) { return {}; } }
+  function ganar(id) {
+    var g = misInsignias(); if (g[id]) return;
+    g[id] = new Date().toISOString().slice(0, 10); ls('mar-insignias', JSON.stringify(g));
+    var d = INSIGNIAS.filter(function (x) { return x[0] === id; })[0]; if (!d) return;
+    M.sLogro();
+    if (!Aviso.mostrar('<p>🏅 ¡Nueva insignia! <strong>' + d[1] + ' ' + d[2] + '</strong></p>', [['Ver mis insignias', function () { M.preguntar('mis insignias'); }]], 9000)) {
+      setTimeout(function () { M.mostrar({ r: '<p>🏅 ¡Ganaste la insignia <strong>' + d[1] + ' ' + d[2] + '</strong>!</p>' }); }, 1600);
+    }
+  }
+  regla('insignias', function (q) { return /\b(mis insignias|mis logros|mis medallas|mis premios|que insignias|insignias|logros)\b/.test(q); }, function () {
+    var g = misInsignias(), n = 0;
+    var html = INSIGNIAS.map(function (x) { var t = !!g[x[0]]; if (t) n++; return '<li style="opacity:' + (t ? 1 : 0.55) + '">' + (t ? x[1] : '🔒') + ' <strong>' + x[2] + '</strong> — ' + x[3] + (t ? ' ✓' : '') + '</li>'; }).join('');
+    return { r: '<p>Llevas <strong>' + n + ' de ' + INSIGNIAS.length + '</strong> insignias:</p><ul style="margin:4px 0 0;padding-left:16px;list-style:none">' + html + '</ul>' +
+      '<p style="opacity:.75;font-size:.9em">Se guardan solo en este dispositivo.</p>' };
+  });
+
+  function poolObras() {
+    var todas = X.obras(), sala = X.salaActual();
+    var l = todas.filter(function (o) { return o.tit && (!sala || o.sala === sala); });
+    return l.length >= 4 ? l : todas.filter(function (o) { return o.tit; });
+  }
+  function anioDe(o) { var m = String(o.anio || '').match(/\b(1[89]\d\d|20[0-2]\d)\b/); return m ? +m[1] : 0; }
+  var TIPOS = { personaje: 'Una persona (semblanza)', foto: 'Una fotografía', cuadro: 'Una fotografía', video: 'Un video', carta: 'Una carta', maqueta: 'Una maqueta' };
+  function hacerPreguntas() {
+    var pool = barajar(poolObras()), qs = [], usados = [], salas = M.salasDelMuseo().filter(function (s) { return s.abierta; });
+    var gens = barajar(['anio', 'tipo', 'rol', 'sala', 'anio', 'tipo']);
+    gens.forEach(function (g) {
+      if (qs.length >= 3) return;
+      for (var i = 0; i < pool.length; i++) {
+        var o = pool[i]; if (usados.indexOf(o) >= 0) continue;
+        var q = null, tit = '«' + corto(o.tit, 60) + '»';
+        if (g === 'anio' && anioDe(o)) {
+          var y = anioDe(o), ops = [y], otros = barajar(pool.map(anioDe).filter(function (a) { return a && Math.abs(a - y) >= 4; }));
+          otros.forEach(function (a) { if (ops.length < 3 && ops.indexOf(a) < 0) ops.push(a); });
+          var k = 1; while (ops.length < 3) { var c = y + (k % 2 ? 1 : -1) * (6 + 5 * k); if (ops.indexOf(c) < 0 && c < 2026) ops.push(c); k++; }
+          q = { t: '¿De qué año es ' + tit + '?', ops: barajar(ops.map(String)), ok: String(y) };
+        } else if (g === 'tipo' && TIPOS[o.it.tipo]) {
+          var bueno = TIPOS[o.it.tipo], resto = barajar(['Una fotografía', 'Un video', 'Una persona (semblanza)', 'Una carta', 'Una maqueta'].filter(function (x) { return x !== bueno; })).slice(0, 2);
+          q = { t: '¿Qué es ' + tit + ' en el museo?', ops: barajar([bueno].concat(resto)), ok: bueno };
+        } else if (g === 'rol' && o.it.rol && String(o.it.rol).length < 80) {
+          var rol = String(o.it.rol).trim(), roles = barajar(pool.filter(function (x) { return x.it.rol && String(x.it.rol).length < 80 && String(x.it.rol).trim() !== rol; }).map(function (x) { return String(x.it.rol).trim(); }));
+          var opsR = [rol]; roles.forEach(function (r) { if (opsR.length < 3 && opsR.indexOf(r) < 0) opsR.push(r); });
+          if (opsR.length === 3) q = { t: '¿Quién fue ' + tit + '?', ops: barajar(opsR), ok: rol };
+        } else if (g === 'sala' && SITIO && salas.length >= 3) {
+          var sb = salas.filter(function (s) { return s.id === o.sala; })[0];
+          if (sb) {
+            var nom = function (s) { return 'Sala ' + M.romano(s.id) + ': ' + corto(s.nombre, 40); };
+            var opsS = [nom(sb)].concat(barajar(salas.filter(function (s) { return s.id !== sb.id; })).slice(0, 2).map(nom));
+            q = { t: '¿En qué sala está ' + tit + '?', ops: barajar(opsS), ok: nom(sb) };
+          }
+        }
+        if (q) { q.o = o; qs.push(q); usados.push(o); break; }
+      }
+    });
+    return qs;
+  }
+  function pasoTrivia(T) {
+    var q = T.qs[T.i];
+    return { r: '<p><strong>Pregunta ' + (T.i + 1) + ' de ' + T.qs.length + '.</strong> ' + esc(q.t) + '</p>',
+      opciones: q.ops.map(function (op) { return { txt: op, fn: function () { return contestar(T, op); } }; }) };
+  }
+  function contestar(T, op) {
+    var q = T.qs[T.i], bien = op === q.ok;
+    if (bien) { T.aciertos++; M.sLogro(); }
+    var fb = bien ? '<p>✅ ¡Correcto!</p>' : '<p>❌ Casi. La respuesta era <strong>' + esc(q.ok) + '</strong>.</p>';
+    T.i++;
+    if (T.i < T.qs.length) { var sig = pasoTrivia(T); sig.r = fb + sig.r; return sig; }
+    var tot = T.qs.length, msg = T.aciertos === tot ? '🏆 ¡Perfecto! Acertaste las ' + tot + '.' : T.aciertos ? '🎉 Acertaste <strong>' + T.aciertos + ' de ' + tot + '</strong>. ¡Bien hecho!' : 'Esta vez no salió, pero ya aprendiste ' + tot + ' cosas nuevas del museo 💛.';
+    setTimeout(function () { ganar('trivia'); if (T.aciertos === tot) setTimeout(function () { ganar('perfecta'); }, 2500); }, 900);
+    var ult = q.o;
+    return { r: fb + '<p>' + msg + '</p>', opciones: [{ txt: 'Otra ronda', fn: function () { return iniciarTrivia(); } }],
+      acciones: ult ? [X.accionObra(ult)] : null };
+  }
+  function iniciarTrivia() {
+    var qs = hacerPreguntas();
+    if (qs.length < 2) return { r: '<p>Todavía no tengo suficientes datos de las obras para armar una trivia. ¡Pronto!</p>' };
+    var T = { qs: qs, i: 0, aciertos: 0 }, p = pasoTrivia(T);
+    p.r = '<p>🧠 ¡Juguemos! Te hago ' + qs.length + ' preguntas sobre las obras' + (X.salaActual() ? ' de esta sala' : ' del museo') + '.</p>' + p.r;
+    return p;
+  }
+  regla('trivia', function (q) { return /\b(trivia|preguntame algo|hazme preguntas|hazme una pregunta|hazme unas preguntas|quiz|ponme a prueba|examiname|jugar a las preguntas|juego de preguntas|preguntas del museo|otra ronda)\b/.test(q); }, function () { return iniciarTrivia(); });
+
+  regla('dato', function (q) { return /\b(dato curioso|datos curiosos|otro dato|cuentame algo|sorprendeme|algo interesante|cuentame una historia|una historia|algo curioso|sabias que)\b/.test(q); }, function () {
+    var l = poolObras().filter(function (o) { return textoDe(o.it.descripcion || o.it.semblanza).length > 80; });
+    if (!l.length) return null;
+    var o = azar(l), n = (+(ls('mar-datos') || 0)) + 1; ls('mar-datos', String(n));
+    if (n >= 5) setTimeout(function () { ganar('curiosa'); }, 1500);
+    return { r: '<p>💡 ¿Sabías que…?</p><p><strong>' + esc(o.tit) + '</strong>' + (o.anio ? ' <span style="opacity:.7">(' + esc(o.anio) + ')</span>' : '') + ': ' + X.resumen(o.it, 240) + '</p>',
+      acciones: [X.accionObra(o), { txt: 'Otro dato', fn: function () { M.preguntar('otro dato curioso'); } }] };
+  });
+
+  /* búsqueda del tesoro (en la sala) */
+  var TES = null;
+  function pistaTexto(it) {
+    var d = textoDe(it.descripcion || it.semblanza).replace(/\s+/g, ' ').trim(), pal = M.normalizar(tituloDe(it)).split(' ').filter(function (w) { return w.length > 3; });
+    d = d.split(' ').map(function (w) { return pal.indexOf(M.normalizar(w).replace(/[^a-z0-9]/g, '')) >= 0 ? '▢▢▢' : w; }).join(' ');
+    return corto(d, 130);
+  }
+  function darPista() {
+    if (!TES) return { r: '<p>No hay ningún tesoro escondido ahora. Dime «búsqueda del tesoro» para empezar.</p>' };
+    TES.pistas++;
+    var p = X.posCam(), v = new THREE.Vector3(), txt;
+    TES.el.object3D.getWorldPosition(v);
+    if (TES.pistas === 2) txt = 'Está en la <strong>sección ' + (TES.el.__obra.seccion || 1) + '</strong>' + (p ? ', a unos ' + Math.round(Math.sqrt((v.x - p.x) * (v.x - p.x) + (v.z - p.z) * (v.z - p.z))) + ' metros de ti' : '') + '.';
+    else txt = (p ? lado(p, direccion(), v) : 'Muy cerca') + ', a unos ' + (p ? Math.round(Math.sqrt((v.x - p.x) * (v.x - p.x) + (v.z - p.z) * (v.z - p.z))) : '?') + ' metros. ¡Ya casi!';
+    return { r: '<p>🔍 Pista ' + TES.pistas + ': ' + txt + '</p>', opciones: [{ txt: 'Me rindo', fn: function () { return rendirse(); } }] };
+  }
+  regla('tesoro-pista', function (q) { return !!TES && /\b(otra pista|dame una pista|una pista|pista|ayudame a encontrar|no encuentro el tesoro)\b/.test(q); }, function () { return darPista(); });
+  function rendirse() {
+    if (!TES) return { r: '<p>No hay ningún tesoro escondido ahora.</p>' };
+    var t = TES; TES = null;
+    setTimeout(function () { irAObra(t.el); }, 900);
+    return { r: '<p>¡No pasa nada! El tesoro era <strong>' + esc(tituloDe(t.it)) + '</strong>. Te llevo ahí 🦋.</p>' };
+  }
+  regla('tesoro-rindo', function (q) { return !!TES && /\b(me rindo|ya no se|no lo encuentro|dime donde esta|rindo|ya me canse)\b/.test(q); }, function () { return rendirse(); });
+  regla('tesoro', function (q) { return /\b(busqueda del tesoro|caza del tesoro|cazar tesoros|juguemos a buscar|reto de buscar|buscar el tesoro|juego del tesoro|tesoro escondido|un tesoro)\b/.test(q); }, function () {
+    if (SITIO) return soloSala();
+    var l = (Mu().obras || []).filter(function (el) {
+      var o = el.__obra; return o && o.item && /^(cuadro|video|personaje)$/.test(o.tipoPunto || '') && (o.item.nombre || o.item.titulo) && !X.visto(o.item);
+    });
+    if (!l.length) return { r: '<p>🎉 Ya viste todas las obras de esta sala: no queda ningún tesoro escondido. ¡Prueba en otra sala!</p>' };
+    var el = azar(l), it = el.__obra.item;
+    TES = { el: el, it: it, pistas: 1 };
+    var tipo = (TIPOS[it.tipo] || 'Una obra').toLowerCase(), pista = pistaTexto(it);
+    return { r: '<p>🔍 <strong>¡Búsqueda del tesoro!</strong> Escondí una obra que aún no has visto. Encuéntrala y ábrela.</p>' +
+        '<p>Busca <strong>' + esc(tipo.replace(/^una persona \(semblanza\)/, 'el retrato de una persona')) + '</strong>' + (it.anio ? ' de <strong>' + esc(it.anio) + '</strong>' : '') + '.' +
+        (pista ? ' Su ficha dice: <em>«' + esc(pista) + '»</em>' : '') + '</p><p style="opacity:.75">Pídeme «otra pista» si te atoras.</p>',
+      opciones: [{ txt: 'Otra pista', fn: function () { return darPista(); } }, { txt: 'Me rindo', fn: function () { return rendirse(); } }] };
+  });
+  if (!SITIO) {
+    setInterval(function () {
+      if (TES && X.visto(TES.it)) {
+        var t = TES; TES = null;
+        setTimeout(function () {
+          if (!Aviso.mostrar('<p>🔍 ¡Encontraste el tesoro! <strong>' + esc(tituloDe(t.it)) + '</strong> 🎉</p>', [['Otro tesoro', function () { M.preguntar('busqueda del tesoro'); }]], 10000))
+            M.mostrar({ r: '<p>🔍 ¡Encontraste el tesoro! <strong>' + esc(tituloDe(t.it)) + '</strong> 🎉</p>' });
+          M.sLogro(); setTimeout(function () { ganar('tesoro'); }, 2500);
+        }, 1200);
+      }
+      try { var P = S3D.Progreso; if (P && P.total() > 0 && P.cuantas() >= P.total()) ganar('sala'); } catch (e) {}
+    }, 2000);
+    document.addEventListener('focine-recorrido', function (e) { var d = e.detail || {}; if (d.activo && d.total > 3 && d.paso === d.total) setTimeout(function () { ganar('guiado'); }, 2500); });
+  }
+
+  /* ====================================================================
+     7. CONTENIDO: décadas, calendario, resumen de la visita
+     ==================================================================== */
+  var DEC_P = { veinte: 20, treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90 };
+  function decadaDe(q) {
+    var m = q.match(/\b(?:anos|decada)(?: de)?(?: los)? (?:19)?([2-9]0)s?\b/) || q.match(/\blos (?:anos )?(?:19)?([2-9]0)s\b/);
+    if (m) return 1900 + (+m[1]);
+    var m2 = q.match(/\b(?:anos|decada de los|los) (veinte|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa)s?\b/);
+    return m2 ? 1900 + DEC_P[m2[1]] : 0;
+  }
+  regla('decada', function (q) { return !/\btengo\b/.test(q) && decadaDe(q) > 0; }, function (q) {
+    var d = decadaDe(q), sala = X.salaActual();
+    var l = X.obras().filter(function (o) { var y = anioDe(o); return y >= d && y < d + 10; });
+    if (!l.length) return { r: '<p>No encontré obras de los años <strong>' + String(d).slice(2) + '</strong> en el museo.</p>' };
+    l.sort(function (a, b) { return (b.sala === sala) - (a.sala === sala); });
+    var res = X.respObras(l.slice(0, 5), q);
+    res.r = '<p>Obras de los años <strong>' + String(d).slice(2) + '</strong> (' + d + '–' + (d + 9) + '): encontré <strong>' + l.length + '</strong>' + (l.length > 5 ? '; estas son algunas' : '') + '.</p>' + res.r.replace('<p>Encontré esto en el museo:</p>', '');
+    return res;
+  });
+
+  function proximaFiesta(nombreQ) {
+    var F = X.FIESTAS || [], mejor = null;
+    if (nombreQ) F.forEach(function (f) { (f[5] || []).forEach(function (k) { if ((' ' + nombreQ + ' ').indexOf(' ' + k) !== -1) mejor = { f: f, n: X.diasA(f) }; }); });
+    if (mejor) return mejor;
+    F.forEach(function (f) { var n = X.diasA(f); if (!mejor || n < mejor.n) mejor = { f: f, n: n }; });
+    return mejor;
+  }
+  function descargarIcs(f) {
+    var hoy = new Date(), n = X.diasA(f), ini = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + n);
+    var dur = f[3] ? Math.round((new Date(ini.getFullYear(), f[3] - 1, f[4]) - new Date(ini.getFullYear(), f[1] - 1, f[2])) / 864e5) + 1 : 1;
+    var fin = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + Math.max(1, dur));
+    var fmt = function (d) { return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); };
+    var uid = 'focine-' + M.normalizar(f[0]).replace(/\s+/g, '-') + '@museo-memoria-audiovisual';
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Fundacion FADIS//Museo Digital//ES', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:' + uid,
+      'DTSTAMP:' + fmt(hoy) + 'T000000Z', 'DTSTART;VALUE=DATE:' + fmt(ini), 'DTEND;VALUE=DATE:' + fmt(fin), 'RRULE:FREQ=YEARLY',
+      'SUMMARY:' + f[0], 'DESCRIPTION:Fiesta del Valle de Teotihuacán · Museo Digital de la Memoria Audiovisual', 'BEGIN:VALARM', 'ACTION:DISPLAY',
+      'DESCRIPTION:Mañana: ' + f[0], 'TRIGGER:-P1D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    try {
+      var b = new Blob([ics], { type: 'text/calendar;charset=utf-8' }), a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = M.normalizar(f[0]).replace(/\s+/g, '-') + '.ics';
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      return true;
+    } catch (e) { return false; }
+  }
+  regla('calendario', function (q) {
+    return (/\b(recordatorio|recuerdame|agendar|agendala|agendalo)\b/.test(q) ||
+        (/\b(calendario|agenda)\b/.test(q) && /\b(agrega|agregala|agregalo|agregar|pon|ponla|ponme|guarda|guardala|anade|anadela|mete|metela|descarga|descargar|a mi)\b/.test(q))) &&
+      (/\b(fiesta|fiestas|celebracion|dia|navidad|nochebuena|posadas|muertos|ofrenda|independencia|grito|reyes|rosca|guadalupe|virgen|ano nuevo|revolucion|patrimonio|cine|mujer|agricultura|gestor|proxima)\b/.test(q));
+  }, function (q) {
+    var p = proximaFiesta(q); if (!p) return null;
+    var ok = descargarIcs(p.f);
+    return { r: ok ? '<p>📅 Descargué el recordatorio de <strong>' + esc(p.f[0]) + '</strong> (' + X.fechaF(p.f) + '). Ábrelo para agregarlo a tu calendario: se repite cada año y te avisa un día antes.</p>'
+        : '<p>No pude crear el recordatorio en este navegador. Anota la fecha: <strong>' + esc(p.f[0]) + '</strong>, ' + X.fechaF(p.f) + '.</p>',
+      acciones: ok ? [{ txt: 'Descargar otra vez', fn: function () { descargarIcs(p.f); } }] : null };
+  });
+
+  if (!ss('mar-inicio')) ss('mar-inicio', String(Date.now()));
+  regla('resumen', function (q) { return /\b(resumen de (mi|la) visita|como me fue en mi visita|como me fue|que he visto|cuanto he visto|mi avance general|resumen de lo que vi|lo que he visto|resumen de mi recorrido)\b/.test(q); }, function () {
+    var min = Math.max(1, Math.round((Date.now() - (+ss('mar-inicio') || Date.now())) / 60000));
+    var nIns = Object.keys(misInsignias()).length, lineas = [], html;
+    if (!SITIO) {
+      var P = S3D.Progreso, vistas = P ? P.cuantas() : 0, total = P ? P.total() : 0, favs = favsDeSala(), sn = Mu().sala ? (Mu().sala.nombre || ('Sala ' + Mu().sala.id)) : 'esta sala';
+      lineas.push('Mi visita al Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán');
+      lineas.push('Sala: ' + String(sn).replace(/\s+/g, ' ').trim());
+      lineas.push('Obras vistas: ' + vistas + (total ? ' de ' + total : ''));
+      if (favs.length) lineas.push('Favoritas: ' + favs.slice(0, 5).map(function (el) { return tituloDe(el.__obra.item); }).join('; '));
+      html = '<p>📋 <strong>Tu visita</strong></p><ul style="margin:4px 0 0;padding-left:16px">' +
+        '<li>Obras vistas en esta sala: <strong>' + vistas + (total ? ' de ' + total : '') + '</strong>' + (total ? ' (' + Math.round(vistas * 100 / total) + ' %)' : '') + '</li>' +
+        '<li>Favoritas: <strong>' + favs.length + '</strong>' + (favs.length ? ' — ' + favs.slice(0, 3).map(function (el) { return esc(corto(tituloDe(el.__obra.item), 40)); }).join(', ') : '') + '</li>';
+    } else {
+      var totV = 0, totF = 0, det = [];
+      M.salasDelMuseo().forEach(function (s) {
+        var v = 0, f = 0;
+        try { v = (JSON.parse(ls('focine-vistas-sala-' + s.id) || '[]') || []).length; } catch (e) {}
+        try { f = (JSON.parse(ls('focine-favs-sala-' + s.id) || '[]') || []).length; } catch (e) {}
+        totV += v; totF += f; if (v) det.push('Sala ' + M.romano(s.id) + ': ' + v + ' obras');
+      });
+      lineas.push('Mi visita al Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán');
+      lineas.push('Obras vistas: ' + totV + (det.length ? ' (' + det.join(', ') + ')' : ''));
+      if (totF) lineas.push('Favoritas guardadas: ' + totF);
+      html = '<p>📋 <strong>Tu visita</strong></p><ul style="margin:4px 0 0;padding-left:16px">' +
+        '<li>Obras vistas: <strong>' + totV + '</strong>' + (det.length ? ' — ' + esc(det.join(', ')) : '') + '</li>' +
+        '<li>Favoritas guardadas: <strong>' + totF + '</strong></li>';
+    }
+    html += '<li>Tiempo en esta visita: <strong>' + min + ' min</strong></li><li>Insignias: <strong>' + nIns + ' de ' + INSIGNIAS.length + '</strong></li></ul>';
+    lineas.push('Insignias: ' + nIns + ' de ' + INSIGNIAS.length);
+    var texto = lineas.join('\n'), url = location.origin + location.pathname.replace(/[^/]*$/, '');
+    var acc = [{ txt: 'Copiar resumen', fn: function () { copiar(texto + '\n' + url).then(function () { M.mostrar({ r: '<p>✅ Copié el resumen.</p>', noGuardar: true }); }, function () {}); } }];
+    if (navigator.share) acc.push({ txt: 'Compartir', fn: function () { navigator.share({ title: 'Mi visita al museo', text: texto, url: url }).catch(function () {}); } });
+    return { r: html, acciones: acc };
+  });
+
+  /* ====================================================================
+     8. EQUIPO: exportar las preguntas sin respuesta
+     ==================================================================== */
+  regla('exportar', function (q) { return /\b(exporta|exportar|descarga|descargar|copia|copiar|bajar|baja) (las |mis |todas las )?preguntas sin respuesta\b/.test(q); }, function () {
+    var l = X.sinRespuesta() || [];
+    if (!l.length) return { r: '<p>No hay preguntas sin respuesta guardadas en este dispositivo.</p>' };
+    var txt = 'Preguntas que Mar no supo contestar (' + new Date().toISOString().slice(0, 10) + ')\n\n' + l.map(function (x) { return '- ' + (typeof x === 'string' ? x : (x.t || x.q || x.texto || JSON.stringify(x))); }).join('\n');
+    try {
+      var b = new Blob([txt], { type: 'text/plain;charset=utf-8' }), a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = 'mar-preguntas-sin-respuesta.txt'; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    } catch (e) {}
+    return { r: '<p>✅ Descargué <strong>' + l.length + '</strong> pregunta' + (l.length === 1 ? '' : 's') + ' sin respuesta en un archivo de texto. Mándalo al equipo del museo para enseñarme nuevas respuestas.</p>' };
+  });
+
+  /* ====================================================================
+     BOTONES RÁPIDOS: cambian según lo que estás haciendo
+     ==================================================================== */
+  function contexto() {
+    if (SITIO) return 'sitio';
+    if (M.fichaAbierta()) return 'ficha';
+    if (recActivo()) return 'rec' + (R().autoActivo() ? '-auto' : '');
+    return 'sala' + (TES ? '-tesoro' : '');
+  }
+  function botonesDe(c) {
+    if (c === 'sitio') return [['¿Qué salas hay?'], ['¿Cuál es la próxima fiesta?'], ['Dato curioso'], ['Juguemos trivia'], ['¿Qué puedo decirte?']];
+    if (c === 'ficha') return [['🔊 Léeme la ficha', 'lee la ficha'], ['Describe la foto', 'describe esta foto'], ['💛 Guardar', 'guarda esta obra en favoritas'], ['Compartir', 'comparte esta obra'], ['Cerrar la ficha', 'cierra la ficha']];
+    if (c.indexOf('rec') === 0) return [['Siguiente ▶', 'siguiente parada'], ['◀ Anterior', 'parada anterior'], c === 'rec-auto' ? ['⏸ Pausa', 'pausa el recorrido'] : ['▶ Avance automático', 'activa el avance automático'], ['¿En qué parada voy?'], ['Salir del recorrido', 'sal del recorrido guiado']];
+    if (c === 'sala-tesoro') return [['🔍 Otra pista', 'dame otra pista'], ['Me rindo'], ['¿Qué hay a mi alrededor?'], ['¿Qué puedo decirte?']];
+    return [['🧭 Recorrido guiado', 'activa el recorrido guiado'], ['¿Qué hay a mi alrededor?'], ['¿Qué me falta?'], ['🔍 Búsqueda del tesoro', 'búsqueda del tesoro'], ['¿Qué puedo decirte?']];
+  }
+  var barraCtx = '';
+  function pintarRapidos() {
+    var p = M.panel(); if (!p) return;
+    var sug = p.querySelector('[data-r="sug"]'); if (!sug) return;
+    var bar = p.querySelector('.mar-rapidos');
+    if (!bar) {
+      bar = document.createElement('div'); bar.className = 'mar-rapidos'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Acciones rápidas');
+      sug.parentNode.insertBefore(bar, sug); barraCtx = '';
+    }
+    bar.hidden = sug.hidden;
+    var c = contexto(); if (c === barraCtx) return;
+    barraCtx = c; bar.innerHTML = '';
+    botonesDe(c).forEach(function (b) {
+      var x = document.createElement('button'); x.type = 'button'; x.textContent = b[0];
+      x.addEventListener('click', function () { M.preguntar(b[1] || b[0].replace(/^[^\wÁÉÍÓÚÑ¿¡]+/, '')); });
+      bar.appendChild(x);
+    });
+  }
+  document.addEventListener('mar-panel', function () { setTimeout(pintarRapidos, 50); });
+  document.addEventListener('focine-recorrido', function () { if (M.abierto()) pintarRapidos(); });
+  setInterval(function () { if (M.abierto()) pintarRapidos(); }, 1200);
+
+  /* ====================================================================
+     ESTILOS
+     ==================================================================== */
+  var st = document.createElement('style');
+  st.id = 'mar-plus-estilos';
+  st.textContent = [
+    '.mar-rapidos{display:flex;flex:0 0 auto;gap:6px;overflow-x:auto;padding:8px 14px 0;scrollbar-width:none}',
+    '.mar-rapidos::-webkit-scrollbar{display:none}',
+    '.mar-rapidos[hidden]{display:none}',
+    '.mar-rapidos button{flex:0 0 auto;font:600 12.5px/1.2 var(--mo-fuente);padding:7px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;background:var(--mo-suave);color:var(--mo-texto);border:1px solid var(--mo-borde)}',
+    '.mar-rapidos button:hover,.mar-rapidos button:focus-visible{background:var(--mo-acento);color:var(--mo-sobre-acento);outline:none}',
+    '.mona.mona--e-mayor .mar-rapidos button{font-size:14px;padding:9px 14px;min-height:40px}',
+    '.mar-aviso{position:fixed;right:22px;bottom:90px;z-index:2147482000;max-width:min(320px,calc(100vw - 32px));padding:12px 34px 12px 14px;border-radius:14px;',
+    'background:var(--mo-panel);color:var(--mo-texto);border:1px solid var(--mo-borde);box-shadow:0 12px 32px rgba(0,0,0,.45);font:14px/1.45 var(--mo-fuente);',
+    'opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}',
+    '.mar-aviso.is-visible{opacity:1;transform:none}',
+    '.mar-aviso p{margin:0}',
+    '.mar-aviso__x{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--mo-texto-2);font-size:20px;line-height:1;cursor:pointer;padding:2px 6px}',
+    '.mar-aviso__btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}',
+    '.mar-aviso__btns button{font:600 12.5px/1.2 var(--mo-fuente);padding:7px 11px;border-radius:999px;cursor:pointer;background:var(--mo-suave);color:var(--mo-texto);border:1px solid var(--mo-borde)}',
+    '.mar-aviso__btns button:first-child{background:var(--mo-acento);color:var(--mo-sobre-acento);border-color:transparent}',
+    '.mar-manos{position:fixed;left:16px;bottom:16px;z-index:2147482000;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;border-radius:999px;',
+    'background:var(--mo-panel);color:var(--mo-texto);border:1px solid var(--mo-borde);font:600 13px/1.2 var(--mo-fuente);box-shadow:0 8px 24px rgba(0,0,0,.4)}',
+    '.mar-manos button{font:600 12px/1 var(--mo-fuente);padding:6px 10px;border-radius:999px;cursor:pointer;background:var(--mo-acento);color:var(--mo-sobre-acento);border:0}',
+    '.mar-manos span:first-child{animation:mar-oye 1.4s ease-in-out infinite}',
+    '@keyframes mar-oye{50%{opacity:.35}}',
+    '@media (prefers-reduced-motion: reduce){.mar-aviso{transition:none}.mar-manos span:first-child{animation:none}}',
+    'html.a11y-animaciones-nada .mar-aviso{transition:none}html.a11y-animaciones-nada .mar-manos span:first-child{animation:none}'
+  ].join('\n');
+  document.head.appendChild(st);
+
+  /* ====================================================================
+     ARRANQUE
+     ==================================================================== */
+  /* preferencia guardada de las huellas */
+  try { var hp = ls('focine-huellas'); if (S3D.CONFIG && hp === 'off') S3D.CONFIG.huellasGuia = false; else if (S3D.CONFIG && hp === 'on') S3D.CONFIG.huellasGuia = true; } catch (e) {}
+  /* manos libres sigue activo al cambiar de página (solo en esta pestaña) */
+  if (ss('mar-manos') === '1' && ML.C) setTimeout(function () { ML.encender(); }, 1500);
+
+  window.MarPlus = { version: '1.0', reglas: REGLAS.map(function (r) { return r.id; }), aviso: Aviso, manosLibres: ML, insignias: misInsignias };
+})();

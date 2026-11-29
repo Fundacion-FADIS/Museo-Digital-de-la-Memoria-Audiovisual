@@ -81,6 +81,14 @@ SalaPartes.parte('recorrido/recorrido-guiado', function* (S3D) {
     /* Avance automático: cada 10 s pasa a la siguiente obra. Espera si hay una ficha
        abierta o si el lector está hablando, y se detiene al llegar a la última. */
     var autoOn = false, AUTO_MS = 10000;
+    try { var msG = parseInt(localStorage.getItem('focine-guiado-ms'), 10); if (msG >= 5000 && msG <= 40000) AUTO_MS = msG; } catch (e) {}
+    function segundosAuto() { return Math.round(AUTO_MS * factorTiempo() / 1000); }
+    /* Avisa a Mar (y a quien escuche) que el recorrido cambió: para sus botones rápidos */
+    function avisarCambio() { try { document.dispatchEvent(new CustomEvent('focine-recorrido', { detail: { activo: activo, paso: indice + 1, total: lista.length, auto: autoOn } })); } catch (e) {} }
+    /* Recuerda la última parada (solo del recorrido normal, no de las rutas) para retomarla después */
+    function clavePos() { return 'focine-guiado-pos-sala-' + (Museo.sala ? Museo.sala.id : 0); }
+    function guardarPos() { if (ruta) return; try { localStorage.setItem(clavePos(), String(indice)); } catch (e) {} }
+    function posGuardada() { try { var n = parseInt(localStorage.getItem(clavePos()), 10); return isFinite(n) && n > 0 ? n : 0; } catch (e) { return 0; } }
     function programarAuto() {
       clearTimeout(auto);
       var b = barra && barra.querySelector('[data-g="auto"]');
@@ -100,9 +108,10 @@ SalaPartes.parte('recorrido/recorrido-guiado', function* (S3D) {
       if (b) { b.setAttribute('aria-pressed', autoOn ? 'true' : 'false'); b.classList.toggle('is-activa', autoOn); }
       if (autoOn) programarAuto(); else { clearTimeout(auto); if (b) b.classList.remove('is-contando'); }
       if (avisar) {
-        mostrarAviso(autoOn ? 'Avance automático activado: cada 10 segundos pasamos a la siguiente obra' : 'Avance automático en pausa. Tú decides cuándo seguir', 3600, { icono: 'auto' });
-        if (S3D.A11Y.audio && typeof S3D.Voz !== 'undefined' && !S3D.Voz.leyendo()) S3D.Voz.anunciar(autoOn ? 'Avance automático activado. Cada diez segundos pasará a la siguiente obra.' : 'Avance automático en pausa.');
+        mostrarAviso(autoOn ? 'Avance automático activado: cada ' + segundosAuto() + ' segundos pasamos a la siguiente obra' : 'Avance automático en pausa. Tú decides cuándo seguir', 3600, { icono: 'auto' });
+        if (S3D.A11Y.audio && typeof S3D.Voz !== 'undefined' && !S3D.Voz.leyendo()) S3D.Voz.anunciar(autoOn ? 'Avance automático activado. Cada ' + segundosAuto() + ' segundos pasará a la siguiente obra.' : 'Avance automático en pausa.');
       }
+      avisarCambio();
     }
 
     function abrirActual() {
@@ -144,6 +153,7 @@ SalaPartes.parte('recorrido/recorrido-guiado', function* (S3D) {
       if (!total) return;
       indice = (i + total) % total;
       clearTimeout(auto);
+      guardarPos(); avisarCambio();
       Sonido.barrido();
       var el = lista[indice];
       var nuevaSeccion = ruta ? seccionActual === 0 : bloqueDe(el) !== seccionActual;
@@ -254,6 +264,7 @@ SalaPartes.parte('recorrido/recorrido-guiado', function* (S3D) {
       if (barra) barra.classList.remove('is-visible');
       Sonido.ui();
       S3D.Avisos.salirGuia();
+      avisarCambio();
     }
     function anunciarActual() {
       var el = lista[indice];
@@ -270,7 +281,54 @@ SalaPartes.parte('recorrido/recorrido-guiado', function* (S3D) {
 
     /* Continúa donde te quedaste: empieza en la siguiente obra que aún no conoces (o desde el principio) */
     function continuar() { iniciar(typeof pendienteCercana === 'function' ? pendienteCercana() : 0); }
-    return { siguiente: function () { ir(indice + 1); }, ruta: function () { return ruta; }, iniciar: iniciar, continuar: continuar, salir: salir, activo: function () { return activo; }, abrir: abrirActual, anunciar: anunciarActual, colocar: colocar };
+
+    /* ---- Para que Mar controle el recorrido con la voz o por escrito ---- */
+    /* Recorrido corto: una obra clave por sección (la primera que no sea la carta de introducción) */
+    function corto() {
+      ruta = null; ordenar();
+      var vistos = {}, els = [];
+      lista.forEach(function (el) { var b = bloqueDe(el); if (vistos[b] || el.__esCarta) return; vistos[b] = true; els.push(el); });
+      if (els.length < 2) { iniciar(0); return lista.length; }
+      iniciar(0, { nombre: 'Recorrido corto', descripcion: 'Una obra clave de cada sección, para conocer la sala en pocos minutos.', els: els });
+      return els.length;
+    }
+    /* Ruta por tema: solo las obras cuyo texto cumple la condición (fn recibe el item de data.js) */
+    function porTema(nombre, fn) {
+      ruta = null; ordenar();
+      var els = lista.filter(function (el) { try { return !!fn(el.__obra.item); } catch (e) { return false; } });
+      if (els.length < 2) return els.length;
+      iniciar(0, { nombre: nombre, descripcion: 'Te llevo solo por las obras de este tema.', els: els });
+      return els.length;
+    }
+    function siguienteSeccion() {
+      if (!activo || !lista.length) return false;
+      var b = bloqueDe(lista[indice]);
+      for (var i = indice + 1; i < lista.length; i++) if (bloqueDe(lista[i]) !== b) { ir(i); return true; }
+      return false;
+    }
+    function estado() {
+      var el = lista[indice];
+      if (!activo || !el || !el.__obra) return null;
+      var sec = bloqueDe(el), enSec = lista.filter(function (x) { return bloqueDe(x) === sec; });
+      return { paso: indice + 1, total: lista.length, titulo: limpiarTexto(el.__obra.item.titulo || el.__obra.item.nombre) || 'Sin título', item: el.__obra.item,
+        seccion: ruta ? '' : textoBloque(sec), posSec: enSec.indexOf(el) + 1, totalSec: enSec.length,
+        ruta: ruta ? ruta.nombre : '', auto: autoOn, segundos: segundosAuto() };
+    }
+    function velocidad(ms) {
+      if (ms == null) return AUTO_MS;
+      AUTO_MS = Math.max(5000, Math.min(40000, Math.round(ms)));
+      try { localStorage.setItem('focine-guiado-ms', String(AUTO_MS)); } catch (e) {}
+      if (autoOn) programarAuto();
+      return AUTO_MS;
+    }
+    /* Retoma en la última parada guardada (o donde toca, si no hay) */
+    function retomar() { var n = posGuardada(); if (n) iniciar(n); else continuar(); }
+
+    return { siguiente: function () { ir(indice + 1); }, ruta: function () { return ruta; }, iniciar: iniciar, continuar: continuar, salir: salir, activo: function () { return activo; }, abrir: abrirActual, anunciar: anunciarActual, colocar: colocar,
+      anterior: function () { ir(indice - 1); }, repetir: function () { ir(indice); },
+      auto: function (si, avisar) { if (activo) ponerAuto(si, avisar !== false); }, autoActivo: function () { return autoOn; },
+      siguienteSeccion: siguienteSeccion, corto: corto, porTema: porTema, estado: estado, velocidad: velocidad,
+      retomar: retomar, posGuardada: posGuardada };
   })(); S3D.Recorrido = Recorrido;
 
   S3D.temporizadorAviso = null;
