@@ -1075,6 +1075,7 @@
   }
   function marcarPiezas() {
     piezasT = 0;
+    filtrosDaltonismo();                                     /* que el filtro exista antes de pintar con él */
     Array.prototype.forEach.call(document.querySelectorAll('[data-a11y-f]'), function (e) { e.removeAttribute('data-a11y-f'); });
     if (!html.classList.contains('a11y-con-filtro') || !document.body) return;
     var vidrios = [], conVidrioDentro = [];
@@ -1091,11 +1092,33 @@
     }
     Array.prototype.forEach.call(document.body.children, marcar);
   }
+  /* Chrome en Android a veces no vuelve a pintar una pieza cuando su filtro cambia en vivo (sobre todo la
+     primera vez, cuando los filtros de color se acaban de crear): se le quita y se le vuelve a poner la marca
+     en el siguiente cuadro para obligarlo a repintar. Así el cambio se ve al momento, sin recargar. */
+  function repintarPiezas() {
+    if (!document.body) return;
+    var ps = Array.prototype.slice.call(document.querySelectorAll('[data-a11y-f], a-scene, .mm-overlay > *, .a11y-lectura'));
+    ps.forEach(function (e) {
+      /* el valor propio de la pieza se guarda una sola vez, aunque se junten dos repintados */
+      if (!e.hasAttribute('data-a11y-rep')) e.setAttribute('data-a11y-rep', JSON.stringify([e.style.getPropertyValue('filter'), e.style.getPropertyPriority('filter')]));
+      e.style.setProperty('filter', 'none', 'important');
+    });
+    void html.offsetWidth;                                   /* fuerza el recálculo con «sin filtro» */
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      ps.forEach(function (e) {
+        if (!e.hasAttribute('data-a11y-rep')) return;
+        var v = ['', '']; try { v = JSON.parse(e.getAttribute('data-a11y-rep')); } catch (x) {}
+        e.removeAttribute('data-a11y-rep');
+        if (v[0]) e.style.setProperty('filter', v[0], v[1]); else e.style.removeProperty('filter');
+      });
+    }); });
+  }
+  window.addEventListener('orientationchange', function () { if (html.classList.contains('a11y-con-filtro')) setTimeout(repintarPiezas, 400); });
   function filtroPorPiezas() {
     var on = html.classList.contains('a11y-con-filtro');
-    if (!on) { if (piezasObs) { piezasObs.disconnect(); piezasObs = null; } marcarPiezas(); return; }
+    if (!on) { if (piezasObs) { piezasObs.disconnect(); piezasObs = null; } marcarPiezas(); repintarPiezas(); return; }
     if (!document.body) { document.addEventListener('DOMContentLoaded', filtroPorPiezas, { once: true }); return; }
-    marcarPiezas();
+    marcarPiezas(); repintarPiezas(); setTimeout(repintarPiezas, 450);
     if (!piezasObs && window.MutationObserver) {
       /* cuando aparecen piezas nuevas (avisos, menús, la mariposa) se vuelve a marcar, como mucho cada 0.4 s */
       piezasObs = new MutationObserver(function (lista) {
@@ -1646,6 +1669,7 @@
     avisar('focine-a11y-panel', { abierto: true });
   }
   function cerrar(sinFoco) {
+    if (html.classList.contains('a11y-en-sala') && html.classList.contains('a11y-con-filtro')) setTimeout(function () { marcarPiezas(); repintarPiezas(); }, 60);
     var p = panelAbierto(), l = document.querySelector('.a11y-launcher');
     if (!p) return;
     p.classList.remove('open');
