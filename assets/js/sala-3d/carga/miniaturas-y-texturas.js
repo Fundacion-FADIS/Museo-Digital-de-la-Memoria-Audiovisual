@@ -237,8 +237,9 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
   // siempre. Solo el cambio a la versión NÍTIDA de una foto que ya se ve (S3D.Nitidez) espera a que
   // dejes de caminar o girar, con un cuadro libre entre una y otra; si llevas mucho rato
   // moviéndote, sube igual para que la foto no se quede borrosa.
-  var colaGPU = [], ultimaSubida = 0, esperandoDesde = 0;
+  var colaGPU = [], ultimaSubida = 0, esperandoDesde = 0, ultimaUrgente = 0, cuadroAnt = 0, saltos = 0;
   var GPU_ENTRE_NITIDAS = 60, GPU_ESPERA_MAX = 1500;
+  var GPU_ENTRE_URGENTES = 40;   /* (ms) caminando: una foto nueva cada ~2 cuadros, no en cuadros seguidos */
   function subirGPU(texturas, nitida) {
     return new Promise(function (ok) {
       var tarea = { texturas: texturas, ok: ok, nitida: !!nitida };
@@ -251,6 +252,7 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
       if (colaGPU.length === 1) requestAnimationFrame(procesarGPU);
     });
   }
+  function enCargaTren() { var c = document.getElementById('carga'); return !!(c && !c.classList.contains('is-lista')); }
   function moviendose() {
     var F = S3D.Fluidez;
     return !!(F && typeof F.caminando === 'function' && !Museo.enPortada && F.caminando());
@@ -258,6 +260,12 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
   function procesarGPU(ahora) {
     var tarea = colaGPU[0];
     if (!tarea) return;
+    ahora = ahora || performance.now();
+    var dt = cuadroAnt ? ahora - cuadroAnt : 16; cuadroAnt = ahora;
+    /* si el cuadro anterior ya salió lento, no se le suma una subida encima (como mucho se espera 3 cuadros) */
+    if (dt > 45 && saltos < 3 && !enCargaTren()) { saltos++; requestAnimationFrame(procesarGPU); return; }
+    saltos = 0;
+    if (!tarea.nitida && moviendose() && ahora - ultimaUrgente < GPU_ENTRE_URGENTES) { requestAnimationFrame(procesarGPU); return; }
     if (tarea.nitida) {
       ahora = ahora || performance.now();
       if (ahora - ultimaSubida < GPU_ENTRE_NITIDAS) { requestAnimationFrame(procesarGPU); return; }
@@ -269,9 +277,10 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
     }
     var r = Museo.escena && Museo.escena.renderer;
     var tex = tarea.texturas.shift();
-    if (tex && r && r.initTexture) { try { r.initTexture(tex); } catch (e) {} if (tarea.nitida) ultimaSubida = performance.now(); }
+    if (tex && r && r.initTexture) { try { r.initTexture(tex); } catch (e) {} if (tarea.nitida) ultimaSubida = performance.now(); else ultimaUrgente = performance.now(); }
     if (!tarea.texturas.length) { colaGPU.shift(); tarea.ok(); }
     if (colaGPU.length) requestAnimationFrame(procesarGPU);
+    else cuadroAnt = 0;
   }
 
   /* Arma los cuadros de uno en uno (máximo ~7 ms por cuadro de pantalla): cuando llegan
@@ -283,8 +292,9 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
   }
   function turno() {
     var t0 = performance.now();
+    var tope = moviendose() ? 4 : 7;                     /* caminando: menos trabajo por cuadro */
     do { var fn = colaTurno.shift(); try { fn(); } catch (e) { console.warn('[Sala 3D]', e); } }
-    while (colaTurno.length && performance.now() - t0 < 7);
+    while (colaTurno.length && performance.now() - t0 < tope);
     if (colaTurno.length) requestAnimationFrame(turno);
   }
 
@@ -363,20 +373,39 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
      trababa un momento por cada foto grande. Si el navegador no lo soporta
      (se comprueba una vez), se usa la vía anterior, que sigue intacta.
      ---------------------------------------------------------------------- */
+  /* VÍA DIRECTA (noviembre 2026): si el navegador lo permite (se prueba una vez dentro del ayudante), la foto se
+     decodifica y se reduce con createImageBitmap YA VOLTEADA, SIN PREMULTIPLICAR y SIN CONVERSIÓN DE COLOR, que es
+     justo como la pide la tarjeta de video. Así Chrome la copia directo al subirla. Con la vía anterior (lienzo del
+     ayudante) la foto llegaba premultiplicada y en la tarjeta: al subirla, el navegador la tenía que regresar,
+     convertir y volver a subir EN EL HILO PRINCIPAL, y eso era un cuadro trabado por cada foto al entrar a una
+     sección. También sale de aquí la miniatura borrosa de 32 px (antes se dibujaba en el hilo principal). */
   var CODIGO_AYUDANTE =
-    'self.onmessage=function(e){var d=e.data;' +
-    'if(d.probar){try{var c0=new OffscreenCanvas(2,2);c0.getContext("2d").fillRect(0,0,1,1);var b0=c0.transferToImageBitmap();' +
-      'self.postMessage({id:d.id,ok:typeof createImageBitmap==="function"&&typeof fetch==="function",bitmap:b0},[b0]);}' +
-      'catch(x){self.postMessage({id:d.id,ok:false});}return;}' +
-    'fetch(d.url,{mode:"cors",credentials:"same-origin"})' +
-    '.then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.blob();})' +
-    '.then(function(b){return createImageBitmap(b);})' +
-    '.then(function(im){var w=im.width,h=im.height,k=Math.min(1,d.max/Math.max(w,h)),' +
+    'var OP={premultiplyAlpha:"none",colorSpaceConversion:"none"},DIRECTA=false;' +
+    'function op(x){var o={premultiplyAlpha:"none",colorSpaceConversion:"none"};for(var k in x)o[k]=x[k];return o;}' +
+    /* prueba: arriba rojo, abajo azul; volteada y agrandada, arriba debe quedar el azul */
+    'function probarDirecta(){try{var c=new OffscreenCanvas(2,2),x=c.getContext("2d");x.fillStyle="#f00";x.fillRect(0,0,2,1);x.fillStyle="#00f";x.fillRect(0,1,2,1);' +
+      'return c.convertToBlob({type:"image/png"}).then(function(bl){return createImageBitmap(bl,OP);}).then(function(b0){' +
+      'return createImageBitmap(b0,op({imageOrientation:"flipY",resizeWidth:4,resizeHeight:4,resizeQuality:"high"})).then(function(b1){b0.close();' +
+      'var ok=b1.width===4&&b1.height===4,c2=new OffscreenCanvas(4,4),x2=c2.getContext("2d");x2.drawImage(b1,0,0);var p=x2.getImageData(1,0,1,1).data;b1.close();' +
+      'return ok&&p[2]>200&&p[0]<60;});}).catch(function(){return false;});}catch(e){return Promise.resolve(false);}}' +
+    'function directa(blob,d){return createImageBitmap(blob,OP).then(function(b0){var w=b0.width,h=b0.height,k=Math.min(1,d.max/Math.max(w,h)),' +
+      'W=Math.max(1,Math.round(w*k)),H=Math.max(1,Math.round(h*k)),m=32/Math.max(w,h),mw=Math.max(1,Math.round(w*m)),mh=Math.max(1,Math.round(h*m));' +
+      'return Promise.all([createImageBitmap(b0,op({imageOrientation:"flipY",resizeWidth:W,resizeHeight:H,resizeQuality:"high"})),' +
+      'd.mini?createImageBitmap(b0,op({imageOrientation:"flipY",resizeWidth:mw,resizeHeight:mh,resizeQuality:"medium"})):null]).then(function(r){b0.close();' +
+      'var t=[r[0]];if(r[1])t.push(r[1]);self.postMessage({id:d.id,ok:true,bitmap:r[0],mini:r[1],w:w,h:h,directa:true},t);});});}' +
+    'function lienzo(blob,d){return createImageBitmap(blob).then(function(im){var w=im.width,h=im.height,k=Math.min(1,d.max/Math.max(w,h)),' +
       'W=Math.max(1,Math.round(w*k)),H=Math.max(1,Math.round(h*k));' +
       'var c=new OffscreenCanvas(W,H),x=c.getContext("2d");' +
       'x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";' +
       'x.translate(0,H);x.scale(1,-1);x.drawImage(im,0,0,W,H);if(im.close)im.close();' +   /* volteada: como la espera la tarjeta de video */
-      'var o=c.transferToImageBitmap();self.postMessage({id:d.id,ok:true,bitmap:o,w:w,h:h},[o]);})' +
+      'var o=c.transferToImageBitmap();self.postMessage({id:d.id,ok:true,bitmap:o,w:w,h:h},[o]);});}' +
+    'self.onmessage=function(e){var d=e.data;' +
+    'if(d.probar){try{var c0=new OffscreenCanvas(2,2);c0.getContext("2d").fillRect(0,0,1,1);var b0=c0.transferToImageBitmap();' +
+      'probarDirecta().then(function(si){DIRECTA=si;self.postMessage({id:d.id,ok:typeof createImageBitmap==="function"&&typeof fetch==="function",bitmap:b0,directa:si},[b0]);});}' +
+      'catch(x){self.postMessage({id:d.id,ok:false});}return;}' +
+    'fetch(d.url,{mode:"cors",credentials:"same-origin"})' +
+    '.then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.blob();})' +
+    '.then(function(b){return DIRECTA?directa(b,d).catch(function(){return lienzo(b,d);}):lienzo(b,d);})' +
     '.catch(function(err){self.postMessage({id:d.id,ok:false,error:String(err&&err.message||err)});});};';
 
   var ayudante = null, ayudanteListo = null, trabajos = {}, sigTrabajo = 1;
@@ -425,8 +454,8 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
   function fuenteBitmap(url, max) {
     if (!ayudante) return Promise.reject(new Error('sin ayudante'));
     var absoluta = new URL(url, window.location.href).href;
-    return pedirAyudante({ url: absoluta, max: max || CONFIG.texturaMax }).then(function (d) {
-      return { bitmap: d.bitmap, ratio: d.w / d.h || 4 / 3 };
+    return pedirAyudante({ url: absoluta, max: max || CONFIG.texturaMax, mini: CONFIG.miniaturaBorrosa !== false && (max || 0) <= CONFIG.texturaBaja }).then(function (d) {
+      return { bitmap: d.bitmap, mini: d.mini || null, directa: !!d.directa, ratio: d.w / d.h || 4 / 3 };
     });
   }
 
@@ -453,6 +482,22 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
     return fuentes[clave];
   }
 
+  /* PRECARGA: se adelanta la descarga y decodificación (en el ayudante, sin tocar el hilo principal ni la tarjeta
+     de video) de las fotos de la sección a la que te acercas. Si no llegas a entrar en 40 s, se sueltan. */
+  function precargarFuente(url, max) {
+    max = max || CONFIG.texturaBaja;
+    var clave = max + '|' + url;
+    if (fuentes[clave]) return fuentes[clave];
+    var pr = prepararFuente(url, max);
+    setTimeout(function () {
+      if (fuentes[clave] !== pr) return;                  /* ya se usó (cargarTextura la quita) */
+      delete fuentes[clave];
+      pr.then(function (f) { if (f && !f.usos) { if (f.bitmap && f.bitmap.close) f.bitmap.close(); if (f.mini && f.mini.close) f.mini.close(); f.bitmap = f.mini = null; } }, function () {});
+    }, 40000);
+    return pr;
+  }
+  S3D.precargarFuente = precargarFuente;
+
   function cargarTextura(url, max) {
     max = max || CONFIG.texturaBaja;
     var clave = max + '|' + url;
@@ -463,6 +508,7 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
       if (f.bitmap) {
         tex = new THREE.Texture(f.bitmap);
         tex.flipY = false;                                // la imagen ya viene volteada
+        tex.premultiplyAlpha = false;                     // y sin premultiplicar (vía directa): se copia tal cual a la tarjeta
       } else {
         tex = f.imagen === f.original ? new THREE.Texture(f.imagen) : new THREE.CanvasTexture(f.imagen);
       }

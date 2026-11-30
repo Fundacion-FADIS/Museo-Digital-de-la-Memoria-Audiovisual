@@ -62,6 +62,7 @@ SalaPartes.parte('carga/carga-por-zonas', function* (S3D) {
       tex.userData.fuente = null;
       f.usos = (f.usos || 1) - 1;
       if (f.usos <= 0 && f.bitmap && f.bitmap.close) { try { f.bitmap.close(); } catch (e) {} f.bitmap = null; }
+      if (f.usos <= 0 && f.mini && f.mini.close) { try { f.mini.close(); } catch (e) {} f.mini = null; }
     }
   }
   /* MINIATURA BORROSA: al cargar una foto se guarda una versión de 32 px (unos 4 KB). Cuando la foto se suelta, el
@@ -70,6 +71,14 @@ SalaPartes.parte('carga/carga-por-zonas', function* (S3D) {
   function crearMini(tex) {
     if (CONFIG.miniaturaBorrosa === false) return null;
     try {
+      /* la vía directa ya la trae hecha desde el ayudante (sin dibujar nada en el hilo principal) */
+      var f = tex && tex.userData && tex.userData.fuente;
+      if (f && f.mini) {
+        var mt = new THREE.Texture(f.mini); f.mini = null;
+        mt.colorSpace = THREE.SRGBColorSpace; mt.flipY = false; mt.premultiplyAlpha = false;
+        mt.minFilter = mt.magFilter = THREE.LinearFilter; mt.generateMipmaps = false; mt.needsUpdate = true;
+        return mt;
+      }
       var im = tex && tex.image; if (!im) return null;
       var w = im.width || im.naturalWidth, h = im.height || im.naturalHeight; if (!w || !h) return null;
       var k = 32 / Math.max(w, h), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
@@ -164,7 +173,7 @@ SalaPartes.parte('carga/carga-por-zonas', function* (S3D) {
          · la sección de tu obra más cercana (con margen de 2,5 m) es "la tuya": aparece escalonada
          · la que sigue en el recorrido aparece solo al estar a "seccionVecina" m de ella
          · cualquier otra viva se descarga tras "esperaSoltarSeccion" ms (se libera todo) */
-    var viva = {}, lejosSec = {}, inicial = null, actual = null;
+    var viva = {}, lejosSec = {}, inicial = null, actual = null, precargada = {};
     function numSec(el) { return el.__obra ? clave(el.__obra.seccion || 1) : 0; }
     /* la imagen de la semblanza (retrato del personaje) NO entra en la carga por secciones: siempre está cargada y visible */
     function esSemblanza(el) { return !!el.__obra && (el.__obra.tipoPunto === 'personaje' || esPersonaje(el.__obra.item)); }
@@ -298,6 +307,17 @@ SalaPartes.parte('carga/carga-por-zonas', function* (S3D) {
 
         /* 2) viven: tu sección y, solo si ya estás en su puerta, la que sigue en el recorrido.
               Las demás se descargan (tras una pequeña espera) */
+        /* PRECARGA: la sección que sigue en el recorrido, cuando ya vas hacia ella (a menos del doble de la distancia en
+           que aparece): sus fotos se descargan y decodifican en el ayudante, así al entrar solo falta subirlas. */
+        grupos.forEach(function (g) {
+          if (g.n !== dest || viva[g.n] || g.min > CONFIG.seccionVecina * 2 || precargada[g.n] > t - 30000 || !S3D.precargarFuente) return;
+          precargada[g.n] = t;
+          g.lista.forEach(function (cc) {
+            var el = cc.el, n = cc.partes && cc.partes.nit, it = el.__carga && el.__carga.item;
+            var url = el.__dormida && it && it.url && !esVideo(it) ? it.url : n && n.dormida && !n.pidiendo ? n.url : null;
+            if (url) enCola(function () { return Promise.resolve(S3D.precargarFuente(url, CONFIG.texturaBaja)).catch(function () {}); }, el.object3D.position);   /* de 3 en 3, como las demás descargas */
+          });
+        });
         grupos.forEach(function (g) {
           var quiere = g.n === actual || (g.n === dest && g.min < CONFIG.seccionVecina);
           if (quiere) { delete lejosSec[g.n]; if (!viva[g.n]) activar(g); }
