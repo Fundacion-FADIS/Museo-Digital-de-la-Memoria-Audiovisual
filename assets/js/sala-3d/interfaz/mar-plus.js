@@ -596,18 +596,20 @@
       html += g('🧭 Recorrido guiado', ['activa el recorrido guiado', 'siguiente', 'anterior', 'pausa', 'avance automático', '¿en qué parada voy?', 'recorrido corto', 'recorrido sobre las fiestas', 'sal del recorrido']) +
         g('🚶 Moverte', ['llévame a la siguiente obra', 'la más cercana que no he visto', '¿qué hay a mi alrededor?', 'apaga las huellas', 'quita la flecha']) +
         g('🖼️ Las obras', ['¿qué es esto?', 'lee la ficha', 'describe esta foto', 'guarda esta obra en favoritas', 'mis favoritas', 'comparte esta obra', 'cierra la ficha']) +
-        g('✨ Experiencias', ['cuéntame la historia de las parteras', 'llévame por los años', 'activa el paisaje sonoro', 'activa el modo explorador', 'mis misiones', 'mi diploma']) +
+        g('✨ Experiencias', ['cuéntame la historia de las parteras', 'historias', 'llévame por los años', 'activa el paisaje sonoro'].concat(edad() === 'joven' ? ['activa el modo explorador', 'mis misiones', 'mi diploma'] : edad() === 'mayor' ? ['¿lo reconoces?'] : [])) +
         g('👥 Visita compartida', ['crea una visita en grupo', 'unirme a la visita K7Q2M', 'mira esto', 'dile al grupo que…', 'trivia para el grupo', 'deja de seguir']);
     } else {
       html += g('🏛️ El museo', ['¿qué salas hay?', 'llévame a la sala 1', '¿cuál es la próxima fiesta?', 'agrega la Navidad a mi calendario', 'fotos de los años 50']);
-      html += g('✨ Experiencias', ['cuéntame la historia de las parteras', 'línea del tiempo', 'activa el modo explorador', 'mi pasaporte', 'me llamo Ana']);
+      html += g('✨ Experiencias', ['cuéntame la historia de las parteras', 'historias', 'línea del tiempo'].concat(edad() === 'joven' ? ['activa el modo explorador', 'mi pasaporte'] : []).concat(['me llamo Ana']));
     }
     html += g('🔊 Voz y lectura', ['quiero que me lea', 'deja de leer', 'lee más lento', 'confírmame en voz', 'activa manos libres']) +
       g('👁️ Ver mejor', ['pon la letra más grande', 'activa el modo oscuro', 'quita las animaciones', 'me mareo']) +
-      g('🎲 Jugar y aprender', ['juguemos trivia', 'dato curioso'].concat(SITIO ? [] : ['búsqueda del tesoro']).concat(['mis insignias'])) +
+      g('🎲 Jugar y aprender', ['juguemos trivia', 'dato curioso'].concat(SITIO ? [] : ['búsqueda del tesoro']).concat(edad() === 'joven' ? ['mis insignias'] : [])) +
       g('📋 Tu visita', ['resumen de mi visita', 'no me interrumpas']);
     if (HAY_VOZ && !M.ESTA_TACTIL) html += '<p style="margin-top:8px;opacity:.8">Atajo: <kbd>Alt</kbd> + <kbd>M</kbd> para hablarme con el micrófono.</p>';
-    var ej = SITIO ? ['¿Qué salas hay?', 'Dato curioso', 'Juguemos trivia', 'Resumen de mi visita'] : ['Activa el recorrido guiado', '¿Qué hay a mi alrededor?', 'Búsqueda del tesoro', 'Juguemos trivia'];
+    var ej = edad() === 'joven' ? (SITIO ? ['Activa el modo explorador', 'Juguemos trivia', 'Dato curioso'] : ['Activa el modo explorador', 'Búsqueda del tesoro', 'Juguemos trivia'])
+      : edad() === 'mayor' ? (SITIO ? ['¿Qué salas hay?', 'Historias', 'Resumen de mi visita'] : ['Léeme la ficha', 'Activa el recorrido guiado', '¿Lo reconoces?'])
+      : (SITIO ? ['¿Qué salas hay?', 'Historias', 'Juguemos trivia', 'Resumen de mi visita'] : ['Activa el recorrido guiado', 'Historias', '¿Qué hay a mi alrededor?', 'Juguemos trivia']);
     return { r: html, acciones: ej.map(function (t) { return { txt: t, fn: function () { M.preguntar(t); } }; }) };
   });
 
@@ -1128,12 +1130,21 @@
     if (recActivo()) return 'rec' + (R().autoActivo() ? '-auto' : '');
     return 'sala' + (TES ? '-tesoro' : '');
   }
+  /* grupo de edad del cuestionario de bienvenida: niños (y adolescentes), adultos, mayores */
+  function edad() { var e = M.etapa ? M.etapa() : ''; return e === 'nino' || e === 'adolescente' ? 'joven' : e === 'mayor' ? 'mayor' : 'adulto'; }
   function botonesDe(c) {
-    if (c === 'sitio') return [['¿Qué salas hay?'], ['¿Cuál es la próxima fiesta?'], ['Dato curioso'], ['Juguemos trivia'], ['¿Qué puedo decirte?']];
+    var ed = edad(), explora = ls('mar-explorador') === '1';
+    if (c === 'sitio') {
+      if (ed === 'joven') return [['🧭 Modo explorador', explora ? 'mi pasaporte' : 'activa el modo explorador'], ['🧠 Trivia', 'juguemos trivia'], ['💡 Dato curioso', 'dato curioso'], ['¿Qué salas hay?'], ['¿Qué puedo decirte?']];
+      if (ed === 'mayor') return [['¿Qué salas hay?'], ['📖 Historias', 'historias'], ['¿Cuál es la próxima fiesta?'], ['¿Qué puedo decirte?']];
+      return [['¿Qué salas hay?'], ['📖 Historias', 'historias'], ['¿Cuál es la próxima fiesta?'], ['Juguemos trivia'], ['¿Qué puedo decirte?']];
+    }
     if (c === 'ficha') return [['🔊 Léeme la ficha', 'lee la ficha'], ['Describe la foto', 'describe esta foto'], ['💛 Guardar', 'guarda esta obra en favoritas'], ['Compartir', 'comparte esta obra'], ['Cerrar la ficha', 'cierra la ficha']];
     if (c.indexOf('rec') === 0) return [['Siguiente ▶', 'siguiente parada'], ['◀ Anterior', 'parada anterior'], c === 'rec-auto' ? ['⏸ Pausa', 'pausa el recorrido'] : ['▶ Avance automático', 'activa el avance automático'], ['¿En qué parada voy?'], ['Salir del recorrido', 'sal del recorrido guiado']];
     if (c === 'sala-tesoro') return [['🔍 Otra pista', 'dame otra pista'], ['Me rindo'], ['¿Qué hay a mi alrededor?'], ['¿Qué puedo decirte?']];
-    return [['🧭 Recorrido guiado', 'activa el recorrido guiado'], ['¿Qué hay a mi alrededor?'], ['¿Qué me falta?'], ['🔍 Búsqueda del tesoro', 'búsqueda del tesoro'], ['¿Qué puedo decirte?']];
+    if (ed === 'joven') return [['🧭 Misiones', explora ? 'mis misiones' : 'activa el modo explorador'], ['🔍 Tesoro', 'búsqueda del tesoro'], ['🧠 Trivia', 'juguemos trivia'], ['¿Qué hay a mi alrededor?'], ['¿Qué puedo decirte?']];
+    if (ed === 'mayor') return [['🔊 Léeme la ficha', 'lee la ficha'], ['🧭 Recorrido guiado', 'activa el recorrido guiado'], ['👀 ¿Lo reconoces?', 'lo reconoces'], ['¿Qué hay a mi alrededor?'], ['¿Qué puedo decirte?']];
+    return [['🧭 Recorrido guiado', 'activa el recorrido guiado'], ['📖 Historias', 'historias'], ['¿Qué hay a mi alrededor?'], ['¿Qué me falta?'], ['¿Qué puedo decirte?']];
   }
   var barraCtx = '', EXTRA_BOTONES = [];
   function pintarRapidos() {
@@ -1146,9 +1157,9 @@
     }
     bar.hidden = sug.hidden;
     var extra = null; try { extra = EXTRA_BOTONES.length ? EXTRA_BOTONES.map(function (f) { return f(contexto()); }).filter(Boolean)[0] : null; } catch (e) { extra = null; }
-    var c = contexto() + (extra ? '|' + extra.id : ''); if (c === barraCtx) return;
+    var c = contexto() + (extra ? '|' + extra.id : '') + '|' + edad() + (ls('mar-explorador') === '1' ? '|x' : ''); if (c === barraCtx) return;
     barraCtx = c; bar.innerHTML = '';
-    (extra ? extra.botones : botonesDe(c)).forEach(function (b) {
+    (extra ? extra.botones : botonesDe(contexto())).forEach(function (b) {
       var x = document.createElement('button'); x.type = 'button'; x.textContent = b[0];
       x.addEventListener('click', function () { M.preguntar(b[1] || b[0].replace(/^[^\wÁÉÍÓÚÑ¿¡]+/, '')); });
       bar.appendChild(x);
@@ -1228,7 +1239,7 @@
     refrescarBotones: function () { barraCtx = ''; if (M.abierto()) pintarRapidos(); },
     INSIGNIAS: INSIGNIAS,
     M: M, X: X, S3D: S3D, SITIO: SITIO,
-    u: { Mu: Mu, R: R, recActivo: recActivo, ls: ls, ss: ss, plano: plano, textoDe: textoDe, tituloDe: tituloDe, corto: corto, textoItem: textoItem,
+    u: { edad: edad, Mu: Mu, R: R, recActivo: recActivo, ls: ls, ss: ss, plano: plano, textoDe: textoDe, tituloDe: tituloDe, corto: corto, textoItem: textoItem,
       azar: azar, barajar: barajar, capital: capital, listo: listo, soloSala: soloSala, irAObra: irAObra, itemActual: itemActual,
       esPregunta: esPregunta, esOff: esOff, ON: ON, copiar: copiar, compartirTexto: compartirTexto, ganar: ganar, poolObras: poolObras, anioDe: anioDe,
       cercanas: cercanas, direccion: direccion, lado: lado, factor: factor, chips: chips, chip: chip, acomodarChips: acomodarChips, largo: largo, hacerPreguntas: hacerPreguntas, Aviso: Aviso, STOP_T: STOP_T }

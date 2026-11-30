@@ -21,7 +21,7 @@
   if (!MP || !MP.regla || window.MarExperiencias) return;
   var M = MP.M, X = MP.X, S3D = MP.S3D || {}, SITIO = MP.SITIO, u = MP.u, esc = M.esc, regla = MP.regla, Aviso = u.Aviso;
 
-  MP.vocabulario('cuentame narrame narra relatame historia historias capitulo linea tiempo cronologico decadas antigua reciente paisaje sonoro sonidos ' +
+  MP.vocabulario('reconoces reconocer historias cuentame narrame narra relatame historia historias capitulo linea tiempo cronologico decadas antigua reciente paisaje sonoro sonidos ' +
     'ambiente suena explorador exploradora misiones mision retos pasaporte sellos sello diploma certificado constancia llamo nombre');
   MP.INSIGNIAS.push(['narradora', '📖', 'Escucha historias', 'Escucha una historia de Mar hasta el final'],
     ['tiempo', '🕰️', 'Viaje en el tiempo', 'Recorre la línea del tiempo de una sala'],
@@ -96,7 +96,8 @@
   regla('historia', function (q) {
     var t = temaHistoria(q); if (!t) return false;
     return porTema(SITIO ? X.obras() : obrasSala(), t).length >= 2 || porTema(X.obras(), t).length >= 2;
-  }, function (q) {
+  }, historiaRun, true);
+  function historiaRun(q) {
     var t = temaHistoria(q), R = u.R(), enSala = !SITIO && R ? cronologico(porTema(obrasSala(), t)) : [];
     if (enSala.length >= 2) {
       var caps = capitulos(enSala), nom = 'Historia: ' + u.capital(t);
@@ -113,6 +114,27 @@
     var salas = []; l.forEach(function (o) { if (salas.indexOf(o.sala) < 0) salas.push(o.sala); });
     return { r: html, acciones: [{ txt: '🔊 Escuchar la historia', fn: function () { narrar(cs.map(function (c) { return c.titulo + ' ' + c.cuerpo; }).join(' ')); } }]
       .concat(salas.slice(0, 2).map(function (s) { return { txt: 'Vivirla en la Sala ' + M.romano(s), fn: function () { M.cerrar(); M.irA_pagina('sala-3d.html?sala=' + s); } }; })) };
+  }
+
+  /* «Historias»: Mar propone los temas que tienen suficientes obras (en la sala o, en la portada, en todo el museo) */
+  var TEMAS_HIST = [['las parteras', 'partera'], ['las fiestas', 'fiesta'], ['la escuela', 'escuela'], ['el campo', 'campo'], ['las iglesias', 'iglesia'],
+    ['las familias', 'familia'], ['el agua', 'agua'], ['la música', 'musica'], ['el mercado', 'mercado'], ['el pulque', 'pulque'], ['los oficios', 'oficio'], ['el cine', 'cine']];
+  regla('historias', function (q) { return /^(historias|cuentame historias|que historias (hay|tienes|me cuentas|conoces)|historias de (la sala|esta sala|el museo)|quiero (una historia|historias))$/.test(q); }, function () {
+    var lista = SITIO ? X.obras() : obrasSala();
+    var temas = TEMAS_HIST.map(function (t) { return [t[0], t[1], porTema(lista, t[1]).length]; }).filter(function (t) { return t[2] >= 2; })
+      .sort(function (a, b) { return b[2] - a[2]; }).slice(0, 5);
+    if (!temas.length) return { r: '<p>📖 En esta sala todavía no tengo historias armadas. Pregúntame por un tema, por ejemplo «cuéntame la historia de las fiestas».</p>' };
+    return { r: '<p>📖 Te puedo contar estas historias' + (SITIO ? ' del museo' : ' de esta sala') + '. ' + (SITIO ? 'Te las cuento por escrito y en voz alta.' : 'Te llevo a cada obra y te la narro.') + ' ¿Cuál quieres?</p>',
+      opciones: temas.map(function (t) { return { txt: u.capital(t[0]) + ' (' + t[2] + ' obras)', fn: function () { return historiaRun('cuentame la historia de ' + t[1]); } }; }) };
+  }, true);
+
+  /* «¿Lo reconoces?»: abre directo el juego de retratos de la sala (para mayores, sin prisa y sin puntaje) */
+  regla('reconoces', function (q) { return /\b(lo|la|los|las) reconoces\b|\breconoces a alguien\b|\bjuego de reconocer\b|^reconocer personas$/.test(q); }, function () {
+    if (SITIO || !S3D.Juegos || !S3D.Juegos.jugar) return u.soloSala();
+    M.cerrar();
+    var ok = false; try { ok = S3D.Juegos.jugar('quien'); } catch (e) { ok = false; }
+    return ok ? { r: '<p>👀 Te abrí los retratos de la sala. Míralos con calma y recuerda quién es cada persona.</p>', noGuardar: true }
+      : { r: '<p>Por aquí todavía no hay suficientes retratos. Conoce a más personas de la sala y vuelve a pedírmelo.</p>' };
   }, true);
 
   /* cuando el recorrido llega a una parada de la historia, Mar narra ese capítulo */
@@ -534,6 +556,23 @@
     'html.a11y-anim-nada .mar-anio,html.a11y-sin-movimiento .mar-anio{transition:none}'
   ].join('\n');
   document.head.appendChild(st);
+
+  /* a niñas, niños y adolescentes Mar les ofrece el modo explorador una vez (a los demás no: lo pueden pedir) */
+  if (!SITIO && u.edad() === 'joven' && !explorador() && u.ls('mar-explorador-ofrecido') !== '1') {
+    var quietoEn = 0, ofertaT = setInterval(function () {
+      var m = u.Mu();
+      if (!m.sala || m.enPortada || M.abierto() || M.fichaAbierta() || document.querySelector('.mm-cine, .pp-telon')) { quietoEn = 0; return; }
+      if (!quietoEn) { quietoEn = Date.now(); return; }
+      if (Date.now() - quietoEn < 20000) return;
+      clearInterval(ofertaT);
+      if (explorador()) return;
+      u.ls('mar-explorador-ofrecido', '1');
+      Aviso.mostrar('<p>🧭 ¿Quieres ser <strong>explorador o exploradora</strong>? Cumple misiones en la sala, gana sellos en tu pasaporte y llévate tu diploma.</p>', [
+        ['¡Sí, quiero misiones!', function () { M.preguntar('activa el modo explorador'); }],
+        ['Ahora no', function () {}]
+      ], 20000);
+    }, 2000);
+  }
 
   /* arranque: el paisaje sonoro sigue encendido si lo dejaste así */
   if (!SITIO && u.ls('mar-paisaje') === '1') setTimeout(function () { PS.encender(); }, 2500);

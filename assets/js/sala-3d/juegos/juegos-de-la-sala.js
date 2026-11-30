@@ -101,6 +101,11 @@ SalaPartes.parte('juegos/juegos-de-la-sala', function* (S3D) {
     }
     function enfocar(sel) { setTimeout(function () { var e = panel && panel.querySelector(sel); if (e && abierto) e.focus({ preventScroll: true }); }, 60); }
     function titulo(it) { return limpiarTexto(it.titulo || it.nombre) || 'Sin título'; }
+    /* EDAD (del cuestionario de bienvenida; solo el grupo, nunca los años): adapta los juegos
+         · niño: el rompecabezas empieza con 2×2 (4 piezas)
+         · mayor: «¿Quién es?» se vuelve «¿Lo reconoces?», sin contar aciertos ni puntaje: es para recordar con calma */
+    function etapa() { try { var e = localStorage.getItem('focine-etapa') || ''; return /^(nino|adolescente|adulto|mayor)$/.test(e) ? e : ''; } catch (x) { return ''; } }
+    function calma() { return etapa() === 'mayor' && qz && qz.tipo === 'quien'; }
 
     /* ---------- vista de inicio: elegir juego ---------- */
     var ICONOS = {
@@ -113,6 +118,8 @@ SalaPartes.parte('juegos/juegos-de-la-sala', function* (S3D) {
       var juegos = [
         ['rompecabezas', 'Rompecabezas', 'Arma una foto del archivo pieza por pieza.', d.rompecabezas, material ? 'Aquí todavía no hay fotos: explora más obras.' : 'Esta sala todavía no tiene fotos.'],
         ['anio', '¿De qué año es?', 'Mira la foto y adivina de qué década es.', d.anio, material ? 'Las fotos que tienes cerca no tienen año: explora más obras.' : 'Las fotos de esta sala todavía no tienen año.'],
+        etapa() === 'mayor' ? ['quien', '¿Lo reconoces?', 'Mira cada retrato con calma y recuerda quién es. Sin prisa y sin puntaje.', d.quien,
+          material ? 'Hacen falta tres personajes con retrato: conoce a más personas de la sala.' : 'Hacen falta al menos tres personajes con retrato.'] :
         ['quien', '¿Quién es?', 'Une cada retrato con el nombre de su personaje.', d.quien, material ? 'Hacen falta tres personajes con retrato: conoce a más personas de la sala.' : 'Hacen falta al menos tres personajes con retrato.']
       ];
       cuerpo.innerHTML = '<p class="mm-juego__intro">' + (alcance || 'Juega con las obras de esta sala. Al terminar puedes ir directo a la ficha de cada una.') + '</p>' +
@@ -133,7 +140,7 @@ SalaPartes.parte('juegos/juegos-de-la-sala', function* (S3D) {
         var otras = lista.filter(function (x) { return !rc || x !== rc.el; });
         el = (otras.length ? otras : lista)[Math.floor(Math.random() * (otras.length || lista.length))];
       }
-      n = n || (rc && rc.n) || 3;
+      n = n || (rc && rc.n) || (etapa() === 'nino' ? 2 : 3);
       var it = el.__obra.item;
       cuerpo.innerHTML = plantilla('tpl-juego-cargando');
       var img = new Image();
@@ -152,6 +159,7 @@ SalaPartes.parte('juegos/juegos-de-la-sala', function* (S3D) {
       cuerpo.innerHTML =
         '<div class="mm-juego__barra"><button type="button" class="mm-juego__volver" data-a="inicio">← Juegos</button>' +
           '<div class="mm-juego__nivel" role="group" aria-label="Dificultad">' +
+            (etapa() === 'nino' || n === 2 ? '<button type="button" data-a="n2" aria-pressed="' + (n === 2) + '">Muy fácil · 2×2</button>' : '') +
             '<button type="button" data-a="n3" aria-pressed="' + (n === 3) + '">Fácil · 3×3</button>' +
             '<button type="button" data-a="n4" aria-pressed="' + (n === 4) + '">Difícil · 4×4</button></div></div>' +
         '<p class="mm-juego__instr">Toca una pieza y luego otra para cambiarlas de lugar. ' + (ESTA_TACTIL ? '' : 'Con teclado: muévete con las flechas y usa Enter. ') +
@@ -267,11 +275,11 @@ SalaPartes.parte('juegos/juegos-de-la-sala', function* (S3D) {
     }
     function pregunta() {
       var q = qz.preguntas[qz.i], total = qz.preguntas.length;
-      var nombreJuego = qz.tipo === 'anio' ? '¿De qué año es?' : '¿Quién es?';
+      var nombreJuego = qz.tipo === 'anio' ? '¿De qué año es?' : calma() ? '¿Lo reconoces?' : '¿Quién es?';
       qz.respondida = false;
       cuerpo.innerHTML =
         '<div class="mm-juego__barra"><button type="button" class="mm-juego__volver" data-a="inicio">← Juegos</button>' +
-          '<span class="mm-juego__paso">' + nombreJuego + ' · ' + (qz.i + 1) + ' de ' + total + ' · ' + qz.puntos + (qz.puntos === 1 ? ' acierto' : ' aciertos') + '</span></div>' +
+          '<span class="mm-juego__paso">' + nombreJuego + ' · ' + (qz.i + 1) + ' de ' + total + (calma() ? '' : ' · ' + qz.puntos + (qz.puntos === 1 ? ' acierto' : ' aciertos')) + '</span></div>' +
         '<figure class="mm-qz__foto' + (qz.tipo === 'quien' ? ' es-retrato' : '') + '"><img alt="" src=""></figure>' +
         '<p class="mm-qz__pregunta">' + esc(q.pregunta) + (q.pie ? ' <span>«' + esc(q.pie) + '»</span>' : '') + '</p>' +
         '<div class="mm-qz__opciones" role="group" aria-label="Opciones">' + q.opciones.map(function (o, k) {
@@ -297,7 +305,7 @@ SalaPartes.parte('juegos/juegos-de-la-sala', function* (S3D) {
         else if (j === k) b.classList.add('is-mal');
         if (q.opciones[j].ok) b.setAttribute('aria-label', b.textContent + ', respuesta correcta');
       });
-      var res = (o.ok ? '¡Bien! ' : 'Casi. ') + q.dato;
+      var res = calma() ? (o.ok ? '¡Así es! ' : 'Es ') + q.dato : (o.ok ? '¡Bien! ' : 'Casi. ') + q.dato;
       cuerpo.querySelector('.mm-qz__res').textContent = res;
       cuerpo.querySelector('.mm-qz__res').classList.add(o.ok ? 'is-bien' : 'is-mal');
       var ultima = qz.i >= qz.preguntas.length - 1;
@@ -309,6 +317,14 @@ SalaPartes.parte('juegos/juegos-de-la-sala', function* (S3D) {
     }
     function finQz() {
       var total = qz.preguntas.length, p = qz.puntos;
+      if (calma()) {
+        var fr = 'Viste a ' + total + ' personas de la sala. Si quieres saber más de alguna, abre su ficha: ahí está su historia.';
+        cuerpo.innerHTML = '<div class="mm-juego__barra"><button type="button" class="mm-juego__volver" data-a="inicio">← Juegos</button></div>' +
+          '<div class="mm-qz__fin"><p>' + fr + '</p></div>' +
+          '<div class="mm-juego__acciones"><button type="button" class="is-principal" data-a="otra-vez">Ver otros retratos</button><button type="button" data-a="inicio">Otros juegos</button></div>';
+        decir(fr); enfocar('[data-a="otra-vez"]');
+        return;
+      }
       var frase = p === total ? '¡Perfecto! Conoces muy bien esta sala.' : p >= total / 2 ? '¡Muy bien! Ya conoces buena parte de la sala.' : 'Recorre la sala y vuelve a intentarlo: cada ficha tiene la respuesta.';
       cuerpo.innerHTML = '<div class="mm-juego__barra"><button type="button" class="mm-juego__volver" data-a="inicio">← Juegos</button></div>' +
         '<div class="mm-qz__fin"><p class="mm-qz__marcador"><b>' + p + '</b> de ' + total + '</p><p>' + frase + '</p></div>' +
@@ -345,7 +361,7 @@ SalaPartes.parte('juegos/juegos-de-la-sala', function* (S3D) {
         var a = b.getAttribute('data-a');
         Sonido.ui();
         if (a === 'inicio') inicio();
-        else if (a === 'n3' || a === 'n4') rompecabezas(a === 'n3' ? 3 : 4, rc ? rc.el : null);
+        else if (a === 'n2' || a === 'n3' || a === 'n4') rompecabezas(a === 'n2' ? 2 : a === 'n3' ? 3 : 4, rc ? rc.el : null);
         else if (a === 'otra') rompecabezas(rc ? rc.n : 3);
         else if (a === 'modelo') { var m = cuerpo.querySelector('.mm-rc-modelo'); if (m) { m.hidden = !m.hidden; b.setAttribute('aria-pressed', m.hidden ? 'false' : 'true'); b.textContent = m.hidden ? 'Ver la foto completa' : 'Ocultar la foto completa'; } }
         else if (a === 'ficha' && rc) irA(rc.el);
@@ -410,6 +426,14 @@ SalaPartes.parte('juegos/juegos-de-la-sala', function* (S3D) {
     window.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && abierto) { e.stopPropagation(); cerrar(); }
     }, true);
-    return { abrir: abrir, cerrar: cerrar, abierto: function () { return abierto; }, hay: hay, alternar: function () { if (abierto) cerrar(); else abrir(); } };
+    return { abrir: abrir, cerrar: cerrar, abierto: function () { return abierto; }, hay: hay, alternar: function () { if (abierto) cerrar(); else abrir(); },
+      /* Mar puede abrir un juego directo («¿lo reconoces?» → quien) */
+      jugar: function (j) {
+        if (!abierto) abrir();
+        var d = disponibles();
+        /* pedido directo (Mar, «¿lo reconoces?»): si tu sección no alcanza para ese juego, se juega con toda la sala */
+        if (!d[j] && material) { var antes = material; material = null; d = disponibles(); if (d[j]) alcance = 'Juega con las obras de esta sala. Al terminar puedes ir directo a la ficha de cada una.'; else material = antes; }
+        if (!d[j]) return false; if (j === 'rompecabezas') rompecabezas(); else preparar(j); return true; },
+      disponibles: function () { return disponibles(); } };
   })(); S3D.Juegos = Juegos;
 });

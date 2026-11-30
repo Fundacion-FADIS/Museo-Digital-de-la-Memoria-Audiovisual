@@ -628,6 +628,9 @@
       '.a11y-rueda-nombre { margin: 0 0 8px; font-weight: 700; }',
       '.a11y-rueda-chips .a11y-chip i { display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 50%; vertical-align: -1px; border: 1px solid rgba(0,0,0,.2); }',
       '.a11y-rueda-nota { grid-column: 1 / -1; margin: 0; }',
+      '.a11y-colores { margin: 2px 0 8px; } .a11y-colores-modo { margin: 2px 0 10px; } .a11y-colores [hidden] { display: none !important; }',
+      '.a11y-panel .a11y-colores > .a11y-colores-leer, .a11y-panel .a11y-colores > .a11y-colores-gusto { padding: 10px 12px !important; border-radius: 14px; background: color-mix(in srgb, var(--fa-acento) 7%, transparent) !important; border: 1px solid color-mix(in srgb, var(--fa-acento) 22%, transparent) !important; }',
+      '.a11y-panel.a11y-v2 .a11y-colores > .a11y-colores-leer[hidden], .a11y-panel.a11y-v2 .a11y-colores > .a11y-colores-gusto[hidden], .a11y-panel .a11y-colores > [hidden] { display: none !important; }',
       '.a11y-rueda-bloque.es-inactiva .a11y-rueda { filter: grayscale(1); opacity: .45; cursor: not-allowed; }',
       '.a11y-rueda-bloque.es-inactiva .a11y-rueda-chips { opacity: .5; }',
       '@media (max-width: 420px) { .a11y-rueda-bloque { grid-template-columns: 1fr; justify-items: center; text-align: center; } .a11y-rueda-chips { justify-content: center; } }',
@@ -1160,7 +1163,7 @@
      ====================================================================== */
   var NOMBRES_TONO = [[15, 'Rojo'], [40, 'Tierra'], [52, 'Ocre'], [68, 'Amarillo'], [100, 'Lima'], [150, 'Verde'], [185, 'Jade'], [215, 'Cielo'], [248, 'Azul'], [282, 'Índigo'], [318, 'Uva'], [346, 'Rosa'], [360, 'Rojo']];
   function nombreTono(h) { for (var i = 0; i < NOMBRES_TONO.length; i++) if (h < NOMBRES_TONO[i][0]) return NOMBRES_TONO[i][1]; return 'Rojo'; }
-  function tonoActivo() { return estado.tono >= 0 && estado.colorBlind === 'none' && !estado.contrasteAlto; }
+  function tonoActivo() { return estado.tono >= 0 && estado.tema === 'no' && estado.colorBlind === 'none' && !estado.contrasteAlto; }
   function aHsl(r, g, b) {
     r /= 255; g /= 255; b /= 255;
     var M = Math.max(r, g, b), m = Math.min(r, g, b), h = 0, s = 0, l = (M + m) / 2, d = M - m;
@@ -1443,6 +1446,10 @@
     todos('.a11y-panel [data-guia]', function (b) { pres(b, b.getAttribute('data-guia') === s.guia); });
     todos('.a11y-panel [data-profile]', function (b) { pres(b, !!s.profiles[b.getAttribute('data-profile')]); });
     todos('.a11y-panel [data-tema]', function (b) { pres(b, b.getAttribute('data-tema') === s.tema); });
+    var modoCol = s.tema !== 'no' ? 'leer' : s.tono >= 0 ? 'gusto' : 'original';
+    todos('.a11y-panel [data-colores]', function (b) { pres(b, b.getAttribute('data-colores') === modoCol); });
+    todos('.a11y-panel .a11y-colores-leer', function (e) { e.hidden = modoCol !== 'leer'; });
+    todos('.a11y-panel .a11y-colores-gusto', function (e) { e.hidden = modoCol !== 'gusto'; });
     todos('.a11y-panel [data-boton]', function (b) { pres(b, b.getAttribute('data-boton') === s.boton); });
     var enGuiado = html.classList.contains('mm-en-guiado');
     todos('.a11y-panel [data-toggle="pasos"]', function (b) {       // en el recorrido guiado no aplica: ya tiene sus botones
@@ -1551,9 +1558,28 @@
       function crear(tag, clase, contenido) { var e = document.createElement(tag); if (clase) e.className = clase; if (contenido) e.innerHTML = contenido; return e; }
       function q(sel) { return cuerpo.querySelector(sel); }
       function titulo(txt) { return crear('div', 'a11y-section-label', txt); }
+      /* COLORES DE LA PÁGINA: tres maneras que se excluyen entre sí
+           · Original
+           · Para leer: fondo liso con el contraste del texto ya revisado (crema, amarillo, azul)
+           · A tu gusto: la rueda gira el tono de todos los colores y conserva el diseño */
+      function coloresPagina() {
+        var c = crear('div', 'a11y-colores');
+        c.appendChild(titulo('Colores de la página'));
+        c.appendChild(crear('div', 'a11y-chip-row a11y-colores-modo',
+          [['original', 'Original'], ['leer', 'Para leer'], ['gusto', 'A tu gusto']].map(function (o) {
+            return '<button type="button" class="a11y-chip" data-colores="' + o[0] + '" aria-pressed="false">' + o[1] + '</button>';
+          }).join('')));
+        c.querySelector('.a11y-colores-modo').setAttribute('role', 'group');
+        c.querySelector('.a11y-colores-modo').setAttribute('aria-label', 'Colores de la página');
+        var leer = chips('Fondo liso con el mejor contraste para el texto', 'tema', [['crema', 'Crema'], ['amarillo', 'Amarillo suave'], ['azul', 'Azul claro']]);
+        leer.classList.add('a11y-colores-leer');
+        var gusto = rueda(); gusto.classList.add('a11y-colores-gusto');
+        c.appendChild(leer); c.appendChild(gusto);
+        return c;
+      }
       /* la rueda de colores: se gira con el dedo, el ratón o las flechas del teclado */
       function rueda() {
-        var PRE = [[-1, 'Original'], [165, 'Jade'], [205, 'Cielo'], [240, 'Azul'], [275, 'Índigo'], [305, 'Uva'], [335, 'Rosa'], [10, 'Rojo'], [120, 'Verde']];
+        var PRE = [[165, 'Jade'], [205, 'Cielo'], [240, 'Azul'], [275, 'Índigo'], [305, 'Uva'], [335, 'Rosa'], [10, 'Rojo'], [120, 'Verde']];
         var c = crear('div', 'a11y-rueda-bloque',
           '<div class="a11y-rueda" role="slider" tabindex="0" aria-label="Color principal de la página" aria-valuemin="0" aria-valuemax="359">' +
           '<span class="a11y-rueda__punto" aria-hidden="true"></span><span class="a11y-rueda__centro" aria-hidden="true"></span></div>' +
@@ -1567,6 +1593,7 @@
         function poner(h, fin) {
           if (!tonoLibre()) return;
           estado.tono = ((Math.round(h) % 360) + 360) % 360;
+          estado.tema = 'no';
           if (!raf) raf = requestAnimationFrame(function () { raf = 0; aplicarTono(); pintarRueda(); });
           if (fin) { refrescar(); decir('Colores: ' + nombreTono(estado.tono)); }
         }
@@ -1588,7 +1615,7 @@
         c.addEventListener('click', function (e) {
           var b = e.target.closest('[data-tono]'); if (!b || !tonoLibre()) return;
           var t = parseInt(b.getAttribute('data-tono'), 10);
-          estado.tono = t; refrescar(); decir(t < 0 ? 'Colores originales' : 'Colores: ' + nombreTono(t));
+          estado.tono = t; if (t >= 0) estado.tema = 'no'; refrescar(); decir(t < 0 ? 'Colores originales' : 'Colores: ' + nombreTono(t));
         });
         return c;
       }
@@ -1679,10 +1706,9 @@
 
       poner('ver', [
         rejilla([v.alto, v.oscuro, nueva('cardLupa', 'data-toggle', 'lupa', ICONO2.lupa, 'Lupa de texto'), nueva('cardAdornos', 'data-toggle', 'decorativas', ICONO.decorativas, 'Quitar adornos')]),
-        chips('Fondo para leer', 'tema', [['no', 'Original'], ['crema', 'Crema'], ['amarillo', 'Amarillo suave'], ['azul', 'Azul claro']]),
+        coloresPagina(),
         lineas(['color']),
         fijo(v.daltonismo, 'Filtros de color'),
-        titulo('Colores a tu gusto'), rueda(),
         fijo(v.cursor, 'Tamaño del cursor')
       ]);
 
@@ -1993,8 +2019,14 @@
         s.guia = b.getAttribute('data-guia'); refrescar(); decir('Guía de lectura: ' + NOMBRES.guia[s.guia]);
       } else if ((b = t.closest('[data-calidad]'))) {
         s.calidad = b.getAttribute('data-calidad'); refrescar(); decir((enSala() ? 'Calidad de la sala: ' : 'Calidad del museo: ') + NOMBRES.calidad[s.calidad]);
+      } else if ((b = t.closest('[data-colores]'))) {
+        var modoC = b.getAttribute('data-colores');
+        if (modoC === 'original') { s.tema = 'no'; s.tono = -1; refrescar(); decir('Colores originales'); }
+        else if (modoC === 'leer') { if (s.tema === 'no') s.tema = 'crema'; s.tono = -1; refrescar(); decir('Fondo para leer: ' + NOMBRES.tema[s.tema]); }
+        else if (s.colorBlind !== 'none' || s.contrasteAlto) { decir(s.colorBlind !== 'none' ? 'Apaga los filtros de daltonismo para elegir tus colores' : 'Apaga el contraste alto para elegir tus colores'); }
+        else { s.tema = 'no'; if (s.tono < 0) s.tono = 205; refrescar(); decir('Colores a tu gusto: ' + nombreTono(s.tono) + '. Gira la rueda para cambiarlo'); }
       } else if ((b = t.closest('[data-tema]'))) {
-        s.tema = b.getAttribute('data-tema'); refrescar(); decir('Fondo para leer: ' + NOMBRES.tema[s.tema]);
+        s.tema = b.getAttribute('data-tema'); if (s.tema !== 'no') s.tono = -1; refrescar(); decir('Fondo para leer: ' + NOMBRES.tema[s.tema]);
       } else if ((b = t.closest('[data-tinte]'))) {
         s.tinte = b.getAttribute('data-tinte'); refrescar(); decir('Color de la guía y del marcado: ' + NOMBRES.tinte[s.tinte]);
       } else if ((b = t.closest('[data-guardado]'))) {
@@ -2422,7 +2454,7 @@
     volGeneral: 'sonido volumen audio fuerte bajo todo', volAmbiente: 'sonido volumen pajaros viento lluvia paisaje fondo', volMusica: 'sonido volumen radio melodia cancion',
     volEfectos: 'sonido volumen pasos puertas golpes ruido', volAvisos: 'sonido volumen notas clic botones interfaz', volVoces: 'sonido volumen testimonio video audio voces grabacion',
     pasos: 'sala recorrido anterior siguiente', lectura: 'modo lector simple limpio', detener: 'pausa parar alto', copiar: 'compartir otro celular computadora', guardar: 'favoritos mis ajustes',
-    font: 'letra tipografia fuente dislexia', cursor: 'flecha mouse puntero', guia: 'regla mascara renglon', tema: 'crema amarillo azul fondo papel', 'color-blind': 'daltonico colores rojo verde',
+    font: 'letra tipografia fuente dislexia', cursor: 'flecha mouse puntero', guia: 'regla mascara renglon', tema: 'crema amarillo azul fondo papel colores rueda tono gusto personalizar paleta', 'color-blind': 'daltonico colores rojo verde',
     boton: 'esquina mover lugar', tinte: 'color resaltado guia',
     /* las opciones de "Para ti" también se encuentran con las palabras de siempre */
     'perfil-ceguera': 'ceguera ciego no veo escuchar voz lector', 'perfil-vision': 'baja vision ver grande lentes', 'perfil-sordera': 'sordera sordo audicion oir',

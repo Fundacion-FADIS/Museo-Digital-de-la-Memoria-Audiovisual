@@ -357,7 +357,11 @@
     ["mis misiones","mas:misiones","sala"],
     ["crea una visita en grupo","mas:visita-crear","sala"],
     ["quiero hacer una visita a distancia con mi familia","mas:visita-crear","sala"],
-    ["termina la visita guiada","mas:rec-desactivar","sala"]];
+    ["termina la visita guiada","mas:rec-desactivar","sala"],
+    ["historias","mas:historias","sitio"],
+    ["que historias hay","mas:historias","sitio"],
+    ["lo reconoces","mas:reconoces","sala"],
+    ["¿Lo reconoces?","mas:reconoces","sala"]];
 
   function correr() {
     if (!window.Mar || !window.Mar.clasificar) { setTimeout(correr, 500); return; }
