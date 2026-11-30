@@ -19,6 +19,28 @@
   marcarQuieto();
   try { new MutationObserver(marcarQuieto).observe(html, { attributes: true, attributeFilter: ['class', 'data-animaciones'] }); } catch (e) {}
 
+  /* MANIFIESTO DE LA PORTADA: la segunda parte se pliega bajo «Leer completo» (sin JavaScript se ve todo) */
+  (function manifiesto() {
+    var caja = document.getElementById('heroManifiesto');
+    if (!caja) return;
+    var btn = caja.querySelector('.hero-manifiesto__btn'), mas = document.getElementById('heroManifiestoMas'), txt = btn && btn.querySelector('.hero-manifiesto__btn-txt');
+    if (!btn || !mas) return;
+    function poner(abierto) {
+      caja.classList.toggle('is-plegado', !abierto);
+      btn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+      if (txt) txt.textContent = abierto ? 'Leer menos' : 'Leer completo';
+      if (abierto) { mas.removeAttribute('inert'); mas.removeAttribute('aria-hidden'); }
+      else { mas.setAttribute('inert', ''); mas.setAttribute('aria-hidden', 'true'); }
+    }
+    btn.hidden = false;
+    poner(false);
+    btn.addEventListener('click', function () {
+      var abrir = caja.classList.contains('is-plegado');
+      poner(abrir);
+      if (abrir) { var p = mas.querySelector('p'); if (p) { p.setAttribute('tabindex', '-1'); try { p.focus({ preventScroll: true }); } catch (e) {} } }
+    });
+  })();
+
   function listo(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
 
   listo(function () {

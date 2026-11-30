@@ -2476,8 +2476,8 @@ const museoData = crearMuseo({
                     nombre: "Actualidad",
                     descripcion: "Las mujeres de Tecámac hoy. Aunque las mujeres se preparan y estudian casi igual que los hombres, siguen enfrentando diversas barreras: requisitos innecesarios, pocas oportunidades para subir de puesto y acceder a espacios donde se toman decisiones, sueldos bajos y sin seguro médico, dificultades por ser madres, exceso de trabajo en el hogar no remunerado, discriminación por edad, apariencia, origen y condición social, entre otras (México, ¿cómo vamos?, 2022). Dato clave: en México, 1 de cada 4 mujeres (26.6%) ha vivido violencia en el ámbito laboral. Según datos del INEGI (2016), cuando más mujeres llegan a puestos directivos, disminuyen las violencias laborales y se reducen las brechas salariales.",
                     // video: { titulo: "", anio: "", archivo: "", descripcion: "" },
-                    /* LOS 5 MARCOS DE ESTA SECCIÓN NO LLEVAN FOTOS: llevan las 5 gráficas del documento
-                       ESTADÍSTICAS ACTUALES (en ese orden). Las imágenes están en assets/images/Imagenes/Sala 3/Actualidad/.
+                    /* LOS 5 MARCOS DE ESTA SECCIÓN NO LLEVAN FOTOS: llevan las gráficas 1, 4 y 5 del documento
+                       ESTADÍSTICAS ACTUALES y, en los marcos 2 y 3, las cédulas de la cronista y de La Tinta. Las imágenes están en assets/images/Imagenes/Sala 3/Actualidad/.
                        FUENTES COMPLETAS:
                        - INEGI. (2016). ENDIREH 2016. https://www.inegi.org.mx/programas/endireh/2016/
                        - INEGI. (2020). Censo de Población y Vivienda 2020. https://www.inegi.org.mx/programas/ccpv/2020/
@@ -2493,17 +2493,19 @@ const museoData = crearMuseo({
                             foto: "assets/images/Imagenes/Sala 3/Actualidad/grafica-1.webp",
                             descripcion: "En hospitales y clínicas, las mujeres son mayoría en casi todas las áreas: representan 8 de cada 10 personas en enfermería y más de la mitad del personal médico. Sin embargo, en los puestos directivos su presencia baja hasta quedar prácticamente mitad mujeres (50.9%) y mitad hombres (49.1%). Fuente: ENOE (INEGI, 2021)."
                         },
+                        /* Los marcos 2 y 3 ya no llevan las gráficas 2 y 3 (grafica-2.webp, grafica-3.webp siguen en la carpeta):
+                           llevan las cédulas de dos mujeres de Tecámac hoy, con el mismo diseño que las gráficas. */
                         {
-                            titulo: "¿Por qué hay menos mujeres mayores trabajando en salud?",
-                            anio: "Sector salud",
-                            foto: "assets/images/Imagenes/Sala 3/Actualidad/grafica-2.webp",
-                            descripcion: "Casi 8 de cada 10 mujeres que trabajan en el sector salud tienen entre 20 y 49 años. A partir de los 40 años, cada vez menos mujeres siguen trabajando en esta área, y después de los 50 años la baja es mucho mayor: a partir de los 60 años, hay más del doble de hombres trabajando (13.2%) que de mujeres (5.8%). Esto pasa porque muchas dejan su trabajo entre los 40 y 59 años, antes de jubilarse, para dedicarse a cuidar a su familia o porque no encuentran oportunidades para crecer en su empleo. Fuente: ENOE (INEGI, 2021)."
+                            titulo: "La primera cronista municipal de Tecámac",
+                            anio: "Tecámac",
+                            foto: "assets/images/Imagenes/Sala 3/Actualidad/cedula-cronista.webp",
+                            descripcion: "La primera cronista municipal de Tecámac: Tania Santillán Hernández proviene de una familia llena de mujeres que provienen de la cabecera del municipio, quienes fueron su inspiración de vida y de quienes tomó fuerza, cariño y energía para continuar sus estudios y desempeñar su profesión, la Etnohistoria. Egresada de la Escuela Nacional de Antropología e Historia (ENAH). Tania se dedica a rescatar y difundir las memorias y tradiciones de las comunidades locales. Su labor incluye la recopilación de información, la investigación documental, la participación en eventos sociales y la difusión del patrimonio cultural junto al gobierno municipal para fortalecer la identidad de la zona."
                         },
                         {
-                            titulo: "¿Cómo se reparten los puestos?",
-                            anio: "Sector salud",
-                            foto: "assets/images/Imagenes/Sala 3/Actualidad/grafica-3.webp",
-                            descripcion: "De cada 100 mujeres en el sector salud, 35 son enfermeras y solo 6 ocupan un puesto directivo. En cambio, de cada 100 hombres, 11 llegan a cargos directivos (casi el doble del porcentaje). Además, los hombres en estos puestos ganan un 16% más que las mujeres que realizan el mismo trabajo. Fuente: ENOE (INEGI, 2021); México, ¿cómo vamos? (2022)."
+                            titulo: "Grupo cultural La Tinta",
+                            anio: "Tecámac",
+                            foto: "assets/images/Imagenes/Sala 3/Actualidad/cedula-la-tinta.webp",
+                            descripcion: "Grupo cultural La Tinta: Desde distintos pueblos de Tecámac, mujeres como María Candelaria Ortega Meneses, María de la Luz Carrillo Romero y Magdalena Santana Tovar, han luchado para dar a conocer La Revista Literaria La Tinta, con el propósito de difundir el arte y la lectura mediante revistas digitales independientes y de acceso gratuito, convocatorias de escritura abiertas al público, talleres, radio por internet y festivales comunitarios. Invitando a la población local a integrarse a través de encuentros anuales y actividades artísticas colaborativas, haciendo del arte y la cultura, un espacio para niñeces, adolescencias y juventudes."
                         },
                         {
                             titulo: "Panorama local: aprender en igualdad en Tecámac",
