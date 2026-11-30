@@ -1714,7 +1714,7 @@ html.a11y-sin-movimiento .mona *, html.a11y-sin-movimiento .mona-orb * { animati
       document.body.appendChild(elOrb);
       aislar(elOrb);
       /* la primera vez que se toca, Mar saluda y pregunta si quieres el recorrido; después abre directo */
-      elOrb.addEventListener('click', function () { sClick(); if (SITIO) { abrir(); return; } if (!guardado.fin && !(guardado.leccion > 0) && !yaSaludo) { yaSaludo = true; invitar(); } else abrir(); });
+      elOrb.addEventListener('click', function () { sClick(); if (SITIO) { abrir(); return; } if (fichaAbierta()) { mostrarPanel(); invitando = false; elPanel.classList.remove('mona--invita'); cambiarVista('chat'); return; } if (!guardado.fin && !(guardado.leccion > 0) && !yaSaludo) { yaSaludo = true; invitar(); } else abrir(); });
       aplicarNivelFx();
       try {
         var orbVisto = false;
@@ -2692,8 +2692,9 @@ html.a11y-sin-movimiento .mona *, html.a11y-sin-movimiento .mona-orb * { animati
           if (enRecorrido && LECCIONES[actual].mision === 'mover') marcarTeclasHechas();
           revisarMision();
         }
-        /* Si se abre la ficha o el menú encima, Mar se hace a un lado */
-        if (abierto && (fichaAbierta() || menuAbierto())) probar();
+        /* Si se abre la ficha o el menú encima, la LECCIÓN se hace a un lado; la plática (chat) se queda
+           para poder decir «mira esto», «léeme la ficha» o «describe esta foto» con la obra abierta */
+        if (abierto && (menuAbierto() || (fichaAbierta() && vista !== 'chat'))) probar();
         if (enRecorrido && !spotTemporal && elSpot.classList.contains('is-activo')) mostrarObjetivo(false);
       }, 300);
     }
@@ -2726,6 +2727,7 @@ html.a11y-sin-movimiento .mona *, html.a11y-sin-movimiento .mona-orb * { animati
       mostrarPanel();
       invitando = false;
       elPanel.classList.remove('mona--invita');
+      if (fichaAbierta() && typeof n !== 'number') { cambiarVista('chat'); return; }   /* con una obra abierta: la plática, no la lección */
       if (vista !== 'recorrido') cambiarVista('recorrido');
       irA(typeof n === 'number' ? n : (guardado.fin ? 0 : (guardado.leccion || 0)));
     }
@@ -2793,7 +2795,8 @@ html.a11y-sin-movimiento .mona *, html.a11y-sin-movimiento .mona-orb * { animati
     }
 
     function reanudar() {
-      if (fichaAbierta() || menuAbierto()) return;
+      if (menuAbierto()) return;
+      if (fichaAbierta()) { mostrarPanel(); cambiarVista('chat'); return; }   /* con una obra abierta: directo a la plática */
       mostrarPanel();
       if (vista === 'chat') return;
       if (actual >= TOTAL) pintarFinal(); else irA(actual);
@@ -3052,12 +3055,14 @@ html.a11y-sin-movimiento .mona *, html.a11y-sin-movimiento .mona-orb * { animati
         if (t.length > n) t = t.slice(0, n).replace(/\s+\S*$/, '') + '…';
         return esc(t);
       }
+      /* el museo de la sala vive en S3D.Museo (no es una variable global) */
+      function MU() { return (window.S3D && window.S3D.Museo) || window.Museo || null; }
       function elDeItem(it) {
-        var l = (window.Museo && Museo.obras) || [];
+        var l = (MU() && MU().obras) || [];
         for (var i = 0; i < l.length; i++) if (l[i].__obra && l[i].__obra.item === it) return l[i];
         return null;
       }
-      function salaActual() { return SITIO ? 0 : ((window.Museo && Museo.sala && Museo.sala.id) || 0); }
+      function salaActual() { return SITIO ? 0 : ((MU() && MU().sala && MU().sala.id) || 0); }
       function accionObra(o) {
         if (!SITIO && o.sala === salaActual()) {
           return { txt: 'Llévame a «' + o.tit.slice(0, 28) + (o.tit.length > 28 ? '…' : '') + '»', fn: function () { var el = elDeItem(o.it); if (el && S3D.irAObra) { cerrar(); S3D.irAObra(el, true); } } };
@@ -3079,7 +3084,7 @@ html.a11y-sin-movimiento .mona *, html.a11y-sin-movimiento .mona-orb * { animati
         try { var c = document.querySelector('[camera]'); var v = new THREE.Vector3(); c.object3D.getWorldPosition(v); return v; } catch (e) { return null; }
       }
       function cercana(maxD) {
-        var p = posCam(), l = (window.Museo && Museo.obras) || [], mejor = null, md = (maxD || 7) * (maxD || 7);
+        var p = posCam(), l = (MU() && MU().obras) || [], mejor = null, md = (maxD || 7) * (maxD || 7);
         if (!p) return null;
         var v = new THREE.Vector3();
         l.forEach(function (el) {
@@ -3102,7 +3107,7 @@ html.a11y-sin-movimiento .mona *, html.a11y-sin-movimiento .mona-orb * { animati
       }
       function respFalta() {
         if (SITIO) return { r: '<p>Tu avance se cuenta <strong>dentro de cada sala</strong> y se guarda en este dispositivo. Entra a una sala y pregúntame ahí «¿qué me falta?»: te digo cuántas obras llevas y te llevo a las que faltan.</p>', ir: [['Ver las salas', 'salas.html']] };
-        var l = ((window.Museo && Museo.obras) || []).filter(function (el) { return el.__obra && el.__obra.item && /^(cuadro|video|personaje)$/.test(el.__obra.tipoPunto || '') && (el.__obra.item.nombre || el.__obra.item.titulo); });
+        var l = ((MU() && MU().obras) || []).filter(function (el) { return el.__obra && el.__obra.item && /^(cuadro|video|personaje)$/.test(el.__obra.tipoPunto || '') && (el.__obra.item.nombre || el.__obra.item.titulo); });
         var faltan = l.filter(function (el) { return !visto(el.__obra.item); });
         if (!l.length) return null;
         if (!faltan.length) return { r: '<p>🎉 ¡Ya viste <strong>todas</strong> las obras de esta sala! Al final del recorrido te esperan los créditos.</p>' };

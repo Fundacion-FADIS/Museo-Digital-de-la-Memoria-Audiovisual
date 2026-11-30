@@ -36,6 +36,7 @@ SalaPartes.parte('ficha/abrir-y-cerrar-ficha', function* (S3D) {
       if (indice < 0) { Museo.items = [item]; indice = 0; }
       Museo.focoPrevio = document.activeElement;
       Museo.abierto = true;
+      Museo.abiertoEn = performance.now();
       mostrarObra(indice);
     } catch (e) {
       Museo.abierto = false; document.documentElement.classList.remove('mm-ficha-abierta');

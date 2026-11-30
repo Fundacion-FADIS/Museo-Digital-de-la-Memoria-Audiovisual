@@ -146,6 +146,12 @@
     });
   }
   function soltarOpacos() { opacos.forEach(function (q) { q[0].style.backgroundColor = q[1]; }); opacos = []; }
+  /* el color «congelado» se vuelve a tomar cuando cambia la paleta: modo Antiguo/Digital o «Colores a tu gusto»
+     (antes se quedaba el beige del modo Antiguo pegado en el encabezado al pasar a Digital) */
+  var reOpacarT = 0;
+  function reOpacar() { if (!opacos.length) return; clearTimeout(reOpacarT); reOpacarT = setTimeout(function () { soltarOpacos(); requestAnimationFrame(function () { try { aplicarDom(); } catch (e) {} }); }, 950); }
+  try { new MutationObserver(reOpacar).observe(html, { attributes: true, attributeFilter: ['data-mode'] }); } catch (e) {}
+  document.addEventListener('focine-tono', reOpacar);
   /* LAS HOJAS DE ESTILO, leídas una sola vez (y otra solo si se agregan hojas): qué selectores llevan
      desenfoque detrás y cuáles dejan algo fijo o pegajoso (así no hay que medir elemento por elemento) */
   function recorrerUna(h, bf, fijos) { try { recorrerReglas(h.cssRules, bf, fijos); } catch (e) { /* hoja de otro sitio */ } }

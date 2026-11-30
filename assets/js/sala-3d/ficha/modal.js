@@ -113,7 +113,14 @@ SalaPartes.parte('ficha/modal', function* (S3D) {
       var el = e.target.closest('.mm-desc p, .mm-cita, .mm-datos dd, .mm-datos dt');
       if (el) leerFicha(Museo.items[Museo.indice], el);
     });
-    overlay.addEventListener('click', function (e) { if (e.target === overlay) cerrarModal(); });
+    /* Tocar el fondo cierra la ficha, pero no durante el primer medio segundo: el «clic» del mismo toque que
+       la abrió puede caer en el fondo (pasaba sobre todo con los filtros de daltonismo, que hacen más lento
+       cada cuadro en el teléfono) y la ficha se abría y se cerraba sola. */
+    overlay.addEventListener('click', function (e) {
+      if (e.target !== overlay) return;
+      if (performance.now() - (Museo.abiertoEn || 0) < 600) return;
+      cerrarModal();
+    });
     S3D.DOM.prev.addEventListener('click', function () { navegar(-1); });
     S3D.DOM.next.addEventListener('click', function () { navegar(1); });
     S3D.DOM.imgBtn.addEventListener('click', abrirZoom);
@@ -134,6 +141,7 @@ SalaPartes.parte('ficha/modal', function* (S3D) {
 
     document.addEventListener('keydown', function (e) {
       if (!Museo.abierto) return;
+      if (e.target && e.target.closest && e.target.closest('.mona, .mar-aviso, .mar-chips')) return;   /* escribiéndole a Mar encima de la ficha */
       if (e.key === 'Escape') {
         e.preventDefault();
         if (S3D.DOM.zoom.classList.contains('is-visible')) cerrarZoom(); else cerrarModal();

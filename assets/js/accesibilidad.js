@@ -91,6 +91,7 @@
     barrido: false,      // el foco avanza solo y se elige con una sola tecla o un toque
     tiempo: 0,           // 0 normal · 1 doble · 2 sin prisa (avisos, avance automático, barrido)
     tinte: 'ocre',       // color de la guía de lectura y del marcado: ocre · amarillo · verde · azul · rosa
+    tono: -1,            // COLORES A TU GUSTO: -1 = colores originales · 0–359 = tono elegido en la rueda
     grosor: false,       // letra más gruesa
     colorBlind: 'none', font: 'default', cursor: 'normal',
     tipografiaOpen: false, cursorOpen: false, guiaOpen: false,
@@ -112,6 +113,7 @@
     if (['no', 'regla', 'mascara'].indexOf(m.guia) < 0) m.guia = 'no';
     m.ancho = entero(m.ancho, 2); m.tiempo = entero(m.tiempo, 2);
     if (['ocre', 'amarillo', 'verde', 'azul', 'rosa'].indexOf(m.tinte) < 0) m.tinte = 'ocre';
+    m.tono = parseInt(m.tono, 10); if (isNaN(m.tono) || m.tono < 0 || m.tono > 359) m.tono = -1;
     m.camara = ('camara' in m && m.camara !== null && !isNaN(parseInt(m.camara, 10))) ? entero(m.camara, 2) : 1;
     m.paso = ('paso' in m && m.paso !== null && !isNaN(parseInt(m.paso, 10))) ? entero(m.paso, 2) : 1;
     if (['no', 'crema', 'amarillo', 'azul'].indexOf(m.tema) < 0) m.tema = 'no';
@@ -615,6 +617,20 @@
 
       /* ===== Color de la guía de lectura y del marcado (Ocre = el acento del sitio; los demás son opciones propias) ===== */
       'html { --a11y-tinte: var(--fa-acento); }',
+      '.a11y-rueda-bloque { display: grid; grid-template-columns: auto 1fr; gap: 14px 16px; align-items: center; margin: 4px 0 10px; }',
+      '.a11y-rueda { --tono: 40deg; position: relative; width: 112px; height: 112px; border-radius: 50%; cursor: grab; touch-action: none;',
+      '  background: radial-gradient(circle, transparent 54%, rgba(0,0,0,.08) 55%, transparent 57%), conic-gradient(from 0deg, hsl(0 65% 52%), hsl(30 65% 52%), hsl(60 65% 52%), hsl(90 60% 48%), hsl(120 55% 45%), hsl(150 55% 45%), hsl(180 60% 45%), hsl(210 65% 52%), hsl(240 60% 58%), hsl(270 55% 58%), hsl(300 55% 55%), hsl(330 62% 55%), hsl(360 65% 52%));',
+      '  box-shadow: inset 0 0 0 1px rgba(0,0,0,.18), 0 4px 14px rgba(0,0,0,.18); }',
+      '.a11y-rueda:active { cursor: grabbing; }',
+      '.a11y-rueda:focus-visible { outline: 3px solid var(--fa-acento); outline-offset: 4px; }',
+      '.a11y-rueda__centro { position: absolute; inset: 30%; border-radius: 50%; background: hsl(var(--tono) 58% 50%); border: 3px solid var(--fa-fondo, #fff); box-shadow: 0 0 0 1px rgba(0,0,0,.2); }',
+      '.a11y-rueda__punto { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: hsl(var(--tono) 62% 52%); border: 3px solid #fff; box-shadow: 0 1px 6px rgba(0,0,0,.45); transform: rotate(var(--tono)) translateY(-46px); }',
+      '.a11y-rueda-nombre { margin: 0 0 8px; font-weight: 700; }',
+      '.a11y-rueda-chips .a11y-chip i { display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 50%; vertical-align: -1px; border: 1px solid rgba(0,0,0,.2); }',
+      '.a11y-rueda-nota { grid-column: 1 / -1; margin: 0; }',
+      '.a11y-rueda-bloque.es-inactiva .a11y-rueda { filter: grayscale(1); opacity: .45; cursor: not-allowed; }',
+      '.a11y-rueda-bloque.es-inactiva .a11y-rueda-chips { opacity: .5; }',
+      '@media (max-width: 420px) { .a11y-rueda-bloque { grid-template-columns: 1fr; justify-items: center; text-align: center; } .a11y-rueda-chips { justify-content: center; } }',
       'html.a11y-tinte-amarillo { --a11y-tinte: #e2b100; } html.a11y-tinte-verde { --a11y-tinte: #2e9e5b; } html.a11y-tinte-azul { --a11y-tinte: #2f7fd1; } html.a11y-tinte-rosa { --a11y-tinte: #d1478a; }',
       'html[class*="a11y-tinte-"].a11y-resaltado ' + SITIO + ' :is(p, li, dd, .territory__lead) { background: color-mix(in srgb, var(--a11y-tinte) 20%, transparent) !important; }',
       'html[class*="a11y-tinte-"].a11y-resaltado ' + SITIO + ' :is(strong, b, em) { background: color-mix(in srgb, var(--a11y-tinte) 42%, transparent) !important; }',
@@ -1135,6 +1151,159 @@
       piezasObs.observe(document.body, { childList: true, subtree: true });
     }
   }
+  /* ======================================================================
+     COLORES A TU GUSTO (pestaña Ver → rueda de colores)
+     Gira el tono de las VARIABLES DE COLOR de la página (beige, ocre, turquesa del modo Digital, los colores
+     de Mar, de la sala y de este menú) para que el color principal sea el que elegiste en la rueda. Se aplica
+     a todo, en modo Antiguo y en Digital (cada modo con su propio giro). Las fotos, los videos y la escena 3D
+     no cambian. No se usa junto con los filtros de daltonismo ni con el contraste alto.
+     ====================================================================== */
+  var NOMBRES_TONO = [[15, 'Rojo'], [40, 'Tierra'], [52, 'Ocre'], [68, 'Amarillo'], [100, 'Lima'], [150, 'Verde'], [185, 'Jade'], [215, 'Cielo'], [248, 'Azul'], [282, 'Índigo'], [318, 'Uva'], [346, 'Rosa'], [360, 'Rojo']];
+  function nombreTono(h) { for (var i = 0; i < NOMBRES_TONO.length; i++) if (h < NOMBRES_TONO[i][0]) return NOMBRES_TONO[i][1]; return 'Rojo'; }
+  function tonoActivo() { return estado.tono >= 0 && estado.colorBlind === 'none' && !estado.contrasteAlto; }
+  function aHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var M = Math.max(r, g, b), m = Math.min(r, g, b), h = 0, s = 0, l = (M + m) / 2, d = M - m;
+    if (d) { s = l > 0.5 ? d / (2 - M - m) : d / (M + m); h = M === r ? (g - b) / d + (g < b ? 6 : 0) : M === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
+    return [h, s, l];
+  }
+  function aRgb(h, s, l) {
+    h = ((h % 360) + 360) % 360 / 360;
+    function f(p, q, t) { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }
+    if (!s) return [l * 255, l * 255, l * 255];
+    var q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    return [f(p, q, h + 1 / 3) * 255, f(p, q, h) * 255, f(p, q, h - 1 / 3) * 255];
+  }
+  function leerColor(t) {
+    var m, a = 1;
+    if ((m = t.match(/^#([0-9a-f]{3,8})$/i))) {
+      var x = m[1]; if (x.length === 3 || x.length === 4) x = x.split('').map(function (c) { return c + c; }).join('');
+      if (x.length !== 6 && x.length !== 8) return null;
+      return [parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16), x.length === 8 ? parseInt(x.slice(6, 8), 16) / 255 : 1];
+    }
+    if ((m = t.match(/^rgba?\(([^)]*)\)$/i))) {
+      var n = m[1].replace(/[,/]/g, ' ').trim().split(/\s+/);
+      if (n.length < 3) return null;
+      var v = n.map(function (k) { return /%$/.test(k) ? parseFloat(k) * 2.55 : parseFloat(k); });
+      if (n[3] != null) a = /%$/.test(n[3]) ? parseFloat(n[3]) / 100 : parseFloat(n[3]);
+      return isNaN(v[0] + v[1] + v[2]) ? null : [v[0], v[1], v[2], isNaN(a) ? 1 : a];
+    }
+    if ((m = t.match(/^hsla?\(([^)]*)\)$/i))) {
+      var hs = m[1].replace(/[,/]/g, ' ').trim().split(/\s+/);
+      if (hs.length < 3) return null;
+      var rgb = aRgb(parseFloat(hs[0]), parseFloat(hs[1]) / 100, parseFloat(hs[2]) / 100);
+      if (hs[3] != null) a = /%$/.test(hs[3]) ? parseFloat(hs[3]) / 100 : parseFloat(hs[3]);
+      return [rgb[0], rgb[1], rgb[2], isNaN(a) ? 1 : a];
+    }
+    return null;
+  }
+  var RX_COLOR = /#[0-9a-f]{3,8}\b|rgba?\([^()]*\)|hsla?\([^()]*\)/gi;
+  function girarValor(val, delta) {
+    return val.replace(RX_COLOR, function (t) {
+      var c = leerColor(t); if (!c) return t;
+      var h = aHsl(c[0], c[1], c[2]); if (h[1] < 0.06) return t;              /* grises, blancos y negros se quedan */
+      var r = aRgb(h[0] + delta, h[1], h[2]);
+      return 'rgb(' + Math.round(r[0]) + ' ' + Math.round(r[1]) + ' ' + Math.round(r[2]) + (c[3] < 1 ? ' / ' + (+c[3].toFixed(3)) : '') + ')';
+    });
+  }
+  var tonoEstilo = null, tonoCache = null, tonoCacheN = -1, tonoClave = '', tonoObs = null, tonoT = 0;
+  /* reúne (una vez) las variables de color de las reglas de :root y html, con su @media si lo tienen */
+  function variablesDeColor() {
+    var n = document.styleSheets.length;
+    if (tonoCache && tonoCacheN === n) return tonoCache;
+    var lista = [];
+    function recorrer(reglas, media) {
+      for (var i = 0; i < reglas.length; i++) {
+        var r = reglas[i];
+        if (r.cssRules && r.media && r.type === 4) { recorrer(r.cssRules, (media ? media + ' and ' : '') + r.media.mediaText); continue; }
+        if (!r.style || !r.selectorText) continue;
+        /* el contraste alto y el «fondo para leer» se respetan tal cual (se mira fuera de los :not(…)) */
+        var sinNot = r.selectorText.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '');
+        if (/contraste|a11y-tema-|a11y-dark/.test(sinNot)) continue;
+        var sels = r.selectorText.split(/,(?![^(]*\))/).map(function (x) { return x.trim(); });
+        var decl = [];
+        for (var k = 0; k < r.style.length; k++) {
+          var prop = r.style[k]; if (prop.indexOf('--') !== 0) continue;
+          var val = r.style.getPropertyValue(prop);
+          if (RX_COLOR.test(val)) decl.push([prop, val]);
+          RX_COLOR.lastIndex = 0;
+        }
+        if (decl.length) lista.push({ sels: sels, media: media, decl: decl });
+      }
+    }
+    Array.prototype.forEach.call(document.styleSheets, function (h) {
+      if (h.ownerNode && h.ownerNode.id === 'a11y-tono') return;
+      var rr; try { rr = h.cssRules; } catch (e) { return; }             /* hojas de otro dominio (fuentes): se saltan */
+      if (rr) recorrer(rr, '');
+    });
+    tonoCache = lista; tonoCacheN = n;
+    return lista;
+  }
+  /* tono del color principal ORIGINAL del modo actual (ocre en Antiguo, turquesa en Digital) */
+  function tonoBase() {
+    var i = document.createElement('i'); i.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;color:var(--fa-acento, var(--accent-0, #a9762f))';
+    (document.body || html).appendChild(i);
+    var c = leerColor(getComputedStyle(i).color.replace(/\s+/g, ' ')); i.remove();
+    return c ? aHsl(c[0], c[1], c[2])[0] : 40;
+  }
+  /* :root{…} → :root.a11y-tono{…} · html[data-mode] .x{…} → html[data-mode].a11y-tono .x{…} · .x{…} → html.a11y-tono .x{…}
+     (cada regla gana sobre su original y se conserva el orden entre modos) */
+  function selTono(x) {
+    var m = x.match(/^(:root|html)((?:[.\[:#][^\s>+~(]*(?:\((?:[^()]|\([^()]*\))*\))?)*)(.*)$/);
+    if (m) return m[1] + m[2] + '.a11y-tono' + m[3];
+    return 'html.a11y-tono ' + x;
+  }
+  function aplicarTono(forzar) {
+    if (!tonoActivo()) {
+      if (tonoEstilo) { tonoEstilo.remove(); tonoEstilo = null; }
+      if (tonoObs) { tonoObs.disconnect(); tonoObs = null; }
+      if (tonoClave) avisar('focine-tono', { tono: -1 });
+      tonoClave = ''; html.classList.remove('a11y-tono');
+      return;
+    }
+    var modo = html.getAttribute('data-mode') || '', clave = estado.tono + '|' + modo + '|' + document.styleSheets.length;
+    if (!forzar && clave === tonoClave && tonoEstilo) return;
+    tonoClave = clave;
+    if (tonoEstilo) tonoEstilo.disabled = true;
+    html.classList.remove('a11y-tono');
+    var delta = estado.tono - tonoBase();
+    var css = variablesDeColor().map(function (r) {
+      var cuerpo = r.decl.map(function (d) { return d[0] + ':' + girarValor(d[1], delta); }).join(';');
+      var regla = r.sels.map(selTono).join(',') + '{' + cuerpo + '}';
+      return r.media ? '@media ' + r.media + '{' + regla + '}' : regla;
+    }).join('\n');
+    if (!tonoEstilo) { tonoEstilo = document.createElement('style'); tonoEstilo.id = 'a11y-tono'; (document.head || html).appendChild(tonoEstilo); }
+    tonoEstilo.textContent = css; tonoEstilo.disabled = false;
+    html.classList.add('a11y-tono');
+    avisar('focine-tono', { tono: estado.tono });
+    if (!tonoObs && window.MutationObserver) {
+      /* al cambiar de modo (Antiguo/Digital) o cuando llegan estilos nuevos (Mar, la sala), se vuelve a calcular */
+      tonoObs = new MutationObserver(function (l) {
+        var ok = l.some(function (m) { return m.type === 'attributes' ? m.attributeName === 'data-mode' : Array.prototype.some.call(m.addedNodes, function (n) { return (n.tagName === 'STYLE' && n.id !== 'a11y-tono') || n.tagName === 'LINK'; }); });
+        if (ok) { clearTimeout(tonoT); tonoT = setTimeout(function () { aplicarTono(true); }, 120); }
+      });
+      tonoObs.observe(html, { attributes: true, attributeFilter: ['data-mode'] });
+      if (document.head) tonoObs.observe(document.head, { childList: true });
+    }
+  }
+  window.addEventListener('load', function () { if (tonoActivo()) aplicarTono(true); });
+  function tonoLibre() { return estado.colorBlind === 'none' && !estado.contrasteAlto; }
+  function pintarRueda() {
+    var libre = tonoLibre(), h = estado.tono;
+    Array.prototype.forEach.call(document.querySelectorAll('.a11y-rueda-bloque'), function (c) {
+      var w = c.querySelector('.a11y-rueda'), n = c.querySelector('.a11y-rueda-nombre'), nota = c.querySelector('.a11y-rueda-nota');
+      c.classList.toggle('es-inactiva', !libre);
+      w.setAttribute('aria-disabled', libre ? 'false' : 'true');
+      var mostrar = h >= 0 ? h : Math.round(tonoBase());
+      w.style.setProperty('--tono', mostrar + 'deg');
+      w.setAttribute('aria-valuenow', String(mostrar));
+      w.setAttribute('aria-valuetext', h >= 0 ? nombreTono(h) : 'Colores originales');
+      n.textContent = !libre ? 'No disponible ahora' : h >= 0 ? nombreTono(h) : 'Colores originales';
+      nota.textContent = !libre ? (estado.colorBlind !== 'none' ? 'Apaga los filtros de daltonismo para elegir tus propios colores: los dos juntos cambiarían los colores dos veces.' : 'Apaga el contraste alto para elegir tus propios colores.')
+        : 'Gira la rueda para cambiar el beige, el ocre y todos los colores de la página por otro tono, en modo Antiguo y en Digital. Las fotos no cambian.';
+      Array.prototype.forEach.call(c.querySelectorAll('[data-tono]'), function (b) { var t = parseInt(b.getAttribute('data-tono'), 10); b.disabled = !libre; b.setAttribute('aria-pressed', String(t === h)); });
+    });
+  }
   function aplicar() {
     var c = clasesActivas(), f = filtro();
     CLASES.forEach(function (n) { html.classList.toggle(n, c.indexOf(n) >= 0); });
@@ -1146,6 +1315,7 @@
     else html.style.filter = f;
     html.setAttribute('data-animaciones', nivel);
     html.setAttribute('data-a11y-tiempo', String(estado.tiempo));
+    aplicarTono();
     barridoAlDia();
     try { localStorage.setItem(CLAVE_PINTADO, JSON.stringify({ c: c, f: f, a: nivel })); } catch (e) { }
     if (estado.silencio) Array.prototype.forEach.call(document.querySelectorAll('audio[autoplay], video[autoplay]'), function (m) { m.muted = true; });
@@ -1216,6 +1386,7 @@
     });
     if (s.font !== 'default') mas('Tipografía: ' + NOMBRES.font[s.font], function () { estado.font = 'default'; });
     if (s.cursor !== 'normal') mas('Cursor: ' + NOMBRES.cursor[s.cursor], function () { estado.cursor = 'normal'; });
+    if (s.tono >= 0) mas('Colores: ' + nombreTono(s.tono), function () { estado.tono = -1; });
     if (s.colorBlind !== 'none') mas('Daltonismo: ' + NOMBRES.colorBlind[s.colorBlind], function () { estado.colorBlind = 'none'; });
     if (s.guia !== 'no') mas('Guía de lectura: ' + NOMBRES.guia[s.guia], function () { estado.guia = 'no'; });
     if (s.tema !== 'no') mas('Fondo para leer: ' + NOMBRES.tema[s.tema], function () { estado.tema = 'no'; });
@@ -1281,6 +1452,7 @@
       b.setAttribute('aria-description', t);
     });
     todos('.a11y-panel [data-tinte]', function (b) { pres(b, b.getAttribute('data-tinte') === s.tinte); });
+    pintarRueda();
     todos('.a11y-panel [data-calidad]', function (b) { pres(b, b.getAttribute('data-calidad') === s.calidad); });
     if (s.pestana === 'fluidez' && !document.querySelector('.a11y-seccion[data-seccion="fluidez"]')) s.pestana = 'perfiles';   /* fuera de la sala no existe */
     todos('.a11y-tab', function (t) {
@@ -1379,6 +1551,47 @@
       function crear(tag, clase, contenido) { var e = document.createElement(tag); if (clase) e.className = clase; if (contenido) e.innerHTML = contenido; return e; }
       function q(sel) { return cuerpo.querySelector(sel); }
       function titulo(txt) { return crear('div', 'a11y-section-label', txt); }
+      /* la rueda de colores: se gira con el dedo, el ratón o las flechas del teclado */
+      function rueda() {
+        var PRE = [[-1, 'Original'], [165, 'Jade'], [205, 'Cielo'], [240, 'Azul'], [275, 'Índigo'], [305, 'Uva'], [335, 'Rosa'], [10, 'Rojo'], [120, 'Verde']];
+        var c = crear('div', 'a11y-rueda-bloque',
+          '<div class="a11y-rueda" role="slider" tabindex="0" aria-label="Color principal de la página" aria-valuemin="0" aria-valuemax="359">' +
+          '<span class="a11y-rueda__punto" aria-hidden="true"></span><span class="a11y-rueda__centro" aria-hidden="true"></span></div>' +
+          '<div class="a11y-rueda-lado"><p class="a11y-rueda-nombre" aria-live="polite"></p>' +
+          '<div class="a11y-chips a11y-rueda-chips">' + PRE.map(function (p) {
+            return '<button type="button" class="a11y-chip" data-tono="' + p[0] + '" aria-pressed="false">' +
+              '<i aria-hidden="true" style="background:' + (p[0] < 0 ? 'linear-gradient(135deg,#e8d9b5,#a9762f 55%,#38e6d4)' : 'hsl(' + p[0] + ' 62% 52%)') + '"></i>' + p[1] + '</button>';
+          }).join('') + '</div></div>' +
+          '<p class="a11y-nota a11y-rueda-nota">Gira la rueda para cambiar el beige, el ocre y todos los colores de la página por otro tono, en modo Antiguo y en Digital. Las fotos no cambian.</p>');
+        var w = c.querySelector('.a11y-rueda'), arrastre = false, raf = 0;
+        function poner(h, fin) {
+          if (!tonoLibre()) return;
+          estado.tono = ((Math.round(h) % 360) + 360) % 360;
+          if (!raf) raf = requestAnimationFrame(function () { raf = 0; aplicarTono(); pintarRueda(); });
+          if (fin) { refrescar(); decir('Colores: ' + nombreTono(estado.tono)); }
+        }
+        function desdePuntero(e) {
+          var r = w.getBoundingClientRect(), x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
+          return (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360;      /* 0° arriba, en el sentido del reloj */
+        }
+        w.addEventListener('pointerdown', function (e) { if (!tonoLibre()) return; arrastre = true; try { w.setPointerCapture(e.pointerId); } catch (x) {} poner(desdePuntero(e)); e.preventDefault(); });
+        w.addEventListener('pointermove', function (e) { if (arrastre) poner(desdePuntero(e)); });
+        w.addEventListener('pointerup', function (e) { if (!arrastre) return; arrastre = false; poner(desdePuntero(e), true); });
+        w.addEventListener('pointercancel', function () { if (arrastre) { arrastre = false; refrescar(); } });
+        w.addEventListener('keydown', function (e) {
+          var paso = e.shiftKey ? 30 : 5, h = estado.tono < 0 ? Math.round(tonoBase()) : estado.tono;
+          if (/^Arrow|^Home$|^Delete$|^Backspace$/.test(e.key)) e.stopPropagation();   /* que no muevan la sala 3D */
+          if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); poner(h + paso, true); }
+          else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); poner(h - paso, true); }
+          else if (e.key === 'Home' || e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); estado.tono = -1; refrescar(); decir('Colores originales'); }
+        });
+        c.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-tono]'); if (!b || !tonoLibre()) return;
+          var t = parseInt(b.getAttribute('data-tono'), 10);
+          estado.tono = t; refrescar(); decir(t < 0 ? 'Colores originales' : 'Colores: ' + nombreTono(t));
+        });
+        return c;
+      }
       function nueva(id, attr, valor, icono, texto) { var c = crear('div', '', tarjeta(id + '-' + n, attr, valor, icono, texto)); return c.firstChild; }
       function rejilla(tarjetas) {              // una lista de filas dentro de un mismo recuadro
         var g = crear('div', 'a11y-grupo');
@@ -1469,6 +1682,7 @@
         chips('Fondo para leer', 'tema', [['no', 'Original'], ['crema', 'Crema'], ['amarillo', 'Amarillo suave'], ['azul', 'Azul claro']]),
         lineas(['color']),
         fijo(v.daltonismo, 'Filtros de color'),
+        titulo('Colores a tu gusto'), rueda(),
         fijo(v.cursor, 'Tamaño del cursor')
       ]);
 
@@ -1834,6 +2048,7 @@
       else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }
       return;
     }
+    if (e.target && e.target.closest && e.target.closest('.a11y-rueda')) return;   // la rueda de colores usa las flechas (y no deja que muevan la sala)
     var paso = e.target && e.target.closest ? e.target.closest('.a11y-linea__paso') : null;
     if (paso) {                                  // flechas: moverse por la línea
       var d = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : e.key === 'Home' ? -9 : e.key === 'End' ? 9 : 0;
