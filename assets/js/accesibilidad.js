@@ -1111,6 +1111,36 @@
     }
     Array.prototype.forEach.call(document.body.children, marcar);
   }
+  /* marcar solo las piezas que acaban de entrar */
+  var nuevasPiezas = [], nuevasT = 0, todoT = 0;
+  function vidrioDentro(el, tope) {
+    if (conVidrio(el)) return true;
+    var hijos = el.getElementsByTagName('*'); if (hijos.length > (tope || 400)) return null;   /* muy grande: que lo revise la pasada completa */
+    for (var i = 0; i < hijos.length; i++) if (hijos[i].namespaceURI === 'http://www.w3.org/1999/xhtml' && conVidrio(hijos[i])) return true;
+    return false;
+  }
+  function marcarNuevas() {
+    nuevasT = 0;
+    var lista = nuevasPiezas; nuevasPiezas = [];
+    if (!html.classList.contains('a11y-con-filtro') || piezasT) return;
+    var completo = false;
+    lista.forEach(function (n) {
+      if (completo || !n.isConnected || n.hasAttribute('data-a11y-f')) return;
+      if (n.closest(FILTRO_FUERA)) return;
+      if (n.parentElement && n.parentElement.closest('[data-a11y-f]')) {
+        /* ya lo filtra la pieza que lo contiene; solo si trae vidrio esmerilado hay que reacomodar (casi nunca) */
+        if (conVidrio(n)) completo = true;
+        return;
+      }
+      /* su contenedor no está filtrado (es la página o un contenedor con vidrio): la pieza nueva lleva el filtro,
+         o, si trae vidrio dentro, lo llevan sus partes */
+      var v = vidrioDentro(n);
+      if (v === null) { completo = true; return; }
+      if (!v || conVidrio(n)) { n.setAttribute('data-a11y-f', ''); return; }
+      completo = true;
+    });
+    if (completo && !todoT) todoT = (window.requestIdleCallback || setTimeout)(function () { todoT = 0; marcarPiezas(); }, { timeout: 600 });
+  }
   /* Chrome en Android a veces no vuelve a pintar una pieza cuando su filtro cambia en vivo (sobre todo la
      primera vez, cuando los filtros de color se acaban de crear): se le quita y se le vuelve a poner la marca
      en el siguiente cuadro para obligarlo a repintar. Así el cambio se ve al momento, sin recargar. */
@@ -1139,17 +1169,16 @@
     if (!document.body) { document.addEventListener('DOMContentLoaded', filtroPorPiezas, { once: true }); return; }
     marcarPiezas(); repintarPiezas(); setTimeout(repintarPiezas, 450);
     if (!piezasObs && window.MutationObserver) {
-      /* cuando aparecen piezas nuevas (avisos, menús, la mariposa) se vuelve a marcar, como mucho cada 0.4 s */
+      /* cuando aparecen piezas nuevas (avisos, menús, la mariposa, los chips de Mar) se marca SOLO lo nuevo,
+         antes de que se pinte (así nunca se ve un instante sin filtro). Antes se revisaba toda la página cada
+         vez, y al caminar eso daba tirones de 20–36 ms («espera marcarPiezas»). Lo que sale no necesita nada. */
       piezasObs = new MutationObserver(function (lista) {
-        if (piezasT) return;
         for (var i = 0; i < lista.length; i++) {
-          var m = lista[i], t = m.target, el = false, k;
+          var m = lista[i], t = m.target;
           if (t.closest && t.closest('a-scene')) continue;
-          /* solo cuentan elementos que entran o salen (no textos que cambian, como los metros de la barra) */
-          for (k = 0; k < m.addedNodes.length && !el; k++) el = m.addedNodes[k].nodeType === 1;
-          for (k = 0; k < m.removedNodes.length && !el; k++) el = m.removedNodes[k].nodeType === 1;
-          if (el) { piezasT = setTimeout(marcarPiezas, 400); return; }
+          for (var k = 0; k < m.addedNodes.length; k++) if (m.addedNodes[k].nodeType === 1) nuevasPiezas.push(m.addedNodes[k]);
         }
+        if (nuevasPiezas.length && !nuevasT) nuevasT = requestAnimationFrame(marcarNuevas);
       });
       piezasObs.observe(document.body, { childList: true, subtree: true });
     }

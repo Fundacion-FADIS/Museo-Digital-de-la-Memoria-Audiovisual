@@ -433,6 +433,12 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
         escena.object3D.add(m);
       });
       ASTRO.V = new THREE.Vector3();
+      /* sus materiales se preparan ya (no la primera vez que salen la luna o el sol: eso daba un tirón) */
+      try {
+        var r = escena.renderer, cam = escena.camera;
+        if (r && cam) { [ASTRO.sol, ASTRO.luna].forEach(function (m) { m.visible = true; }); if (r.compileAsync) r.compileAsync(ASTRO.sol.parent, cam).catch(function () {}); else r.compile(escena.object3D, cam); }
+      } catch (e) {}
+      [ASTRO.sol, ASTRO.luna].forEach(function (m) { m.visible = false; });
     }
     function pintarLuna(fl) {
       ASTRO.fl = fl;

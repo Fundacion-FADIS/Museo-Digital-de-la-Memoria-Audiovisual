@@ -1225,6 +1225,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       revisarManchas(true);
       /* detrás del tren: los sombreadores se preparan ya, así al voltear a una ventana no hay tirón */
       if (enCarga()) setTimeout(function () { try { precompilar(); } catch (e) {} }, 0);
+      else if (!manchas.compilado) { manchas.compilado = true; luego(function () { try { precompilar(); } catch (e) {} }); }
     }
     function revisarManchas(soloColor) {
       var ahora = performance.now(), f = fase(), clave = f + ':' + clima.estado;

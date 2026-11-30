@@ -1385,6 +1385,11 @@ SalaPartes.parte('escena/escena-efectos', function* (S3D) {
       return !q && dist < 18;                                            /* solo pide cuadros mientras se anima y está cerca */
     }
 
+    var PASOS = {
+      revelado: function (d) { return pasoRevelado(d); }, haces: function (t) { return pasoHaces(t); }, cercana: function (d, c) { return pasoCercana(d, c); },
+      avivar: function (d) { return pasoAvivar(d); }, sellos: function () { return pasoSellos(); }, proyector: function (c, d) { return pasoProyector(c, d); },
+      afuera: function (t) { return pasoAfuera(t); }, marca: function (c) { return pasoMarca(c); }, mariposa: function (d, c) { return pasoMariposa(d, c); }
+    };
     /* ======================================================================
        16. LA MARIPOSA GUÍA
        Una mariposa monarca (de luz aqua en modo Digital) que lleva a la gente a la obra que sigue:
@@ -1657,21 +1662,23 @@ SalaPartes.parte('escena/escena-efectos', function* (S3D) {
         try { revisarRevelado(comps); revisarHaces(comps); revisarCercana(comps); revisarSellos(comps); revisarProyector(comps); } catch (e) { console.warn('[Sala 3D] Efecto no disponible:', e); }
         try { revisarMarca(); } catch (e) { if (S3D.DEPURAR) console.warn('[Sala 3D] Marca de la obra que sigue:', e); }
       },
+      _perf: PASOS,
       /* cada cuadro de pantalla: solo lo que esté activo */
       cuadro: function (dt, cam) {
         if (!esc) { var s = document.querySelector('a-scene'); if (s && s.renderer) iniciar(s); return false; }
         if (!activo() || !cam) return false;
         var seg = ahora(), anim = false;
         try {
-          if (pasoRevelado(dt || 16)) anim = true;
-          pasoHaces(seg);
-          if (pasoCercana(dt || 16, cam)) anim = true;
-          if (pasoAvivar(dt || 16)) anim = true;
-          if (pasoSellos()) anim = true;
-          pasoProyector(cam, dt);
-          pasoAfuera(seg);
-          if (pasoMarca(cam)) anim = true;
-          if (pasoMariposa(dt, cam)) anim = true;
+          /* por medio de PASOS: la terminal de rendimiento (?rendimiento) mide cada uno por separado */
+          if (PASOS.revelado(dt || 16)) anim = true;
+          PASOS.haces(seg);
+          if (PASOS.cercana(dt || 16, cam)) anim = true;
+          if (PASOS.avivar(dt || 16)) anim = true;
+          if (PASOS.sellos()) anim = true;
+          PASOS.proyector(cam, dt);
+          PASOS.afuera(seg);
+          if (PASOS.marca(cam)) anim = true;
+          if (PASOS.mariposa(dt, cam)) anim = true;
         } catch (e) {}
         return anim;
       },
