@@ -869,7 +869,7 @@
       var f = { tipo: h.tipo, ancho: h.ancho + 2 * m, alto: h.alto + 2 * m, arranque: h.arranque };
       if (h.tipo === 'arco' || h.tipo === 'puerta') f.arranque = Math.min(1, (h.arranque * h.alto + m) / f.alto);
       var k = claveDe(f, estilo, lado, d.opacidad, firma);
-      var lote = lotes[k] || (lotes[k] = { f: f, estilo: estilo, puerta: h.tipo === 'puerta', cielo: estilo === 'cielo', pos: [], nor: [], uv: [], idx: [], hojas: [] });
+      var lote = lotes[k] || (lotes[k] = { f: f, estilo: estilo, puerta: h.tipo === 'puerta', cielo: estilo === 'cielo', pos: [], nor: [], uv: [], idx: [], hojas: [], luces: [] });
       var nx = h.normal[0], nz = h.normal[2];
       var rx = nz, rz = -nx;                                          /* "derecha" vista desde afuera */
       var prof = h.tipo === 'puerta' ? Math.min(h.grosor * 0.5, 0.25) : h.grosor * d.profundidad;
@@ -889,6 +889,8 @@
           lote.nor.push(N[0] / ln, N[1] / ln, N[2] / ln); lote.uv.push(UV[q][0], UV[q][1]);
         });
       } else {
+        /* para la luz del sol que entra por esta ventana (escena/entorno-vivo.js proyecta el dibujo en el piso) */
+        if (h.tipo !== 'puerta' && estilo !== 'cielo') lote.luces.push({ cx: cx, cy: cy, cz: cz, nx: nx, nz: nz, rx: rx, rz: rz, a: a, b: b });
         [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q, j) {
           lote.pos.push(cx + rx * a * q[0], cy + b * q[1], cz + rz * a * q[0]);
           lote.nor.push(nx, 0, nz); lote.uv.push(UV[j][0], UV[j][1]);
@@ -897,13 +899,14 @@
       lote.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
     });
 
-    var piezas = 0;
+    var piezas = 0, luces = [];
     Object.keys(lotes).forEach(function (k) {
       var L = lotes[k];
       var tex = new THREE.CanvasTexture(pintar(L.f, L.estilo, lado, d.opacidad, paleta));
       if ('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
       else if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
       tex.anisotropy = 4;
+      L.luces.forEach(function (v) { v.tex = tex; luces.push(v); });
       var geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(L.pos, 3));
       geo.setAttribute('normal', new THREE.Float32BufferAttribute(L.nor, 3));
@@ -959,7 +962,8 @@
         piezas++;
       });
     });
-    return { ventanas: grupoVentanas, puertas: grupoPuertas, piezas: piezas };
+    grupoVentanas.userData.luces = luces;
+    return { ventanas: grupoVentanas, puertas: grupoPuertas, piezas: piezas, luces: luces };
   }
 
   /* triángulos del edificio en coordenadas de mundo (las piezas originales, no las ya juntadas) */
@@ -1148,7 +1152,8 @@
         else ent.addEventListener('loaded', function () { ent.setObject3D('mesh', grupo); }, { once: true });
       };
       poner(ev, r.ventanas);
-      this.entidades = [ev];
+      this.entidades = [ev]; this.luces = r.luces;
+      try { window.dispatchEvent(new CustomEvent('ventanas-listas')); } catch (e) {}
       if (r.puertas.children.length) {
         var ep = document.createElement('a-entity');
         ep.setAttribute('id', 'puertas-museo');
@@ -1180,7 +1185,8 @@
         });
         if (e.parentNode) e.parentNode.removeChild(e);
       });
-      this.entidades = [];
+      this.entidades = []; this.luces = [];
+      try { window.dispatchEvent(new CustomEvent('ventanas-listas')); } catch (e) {}
     }
   });
 
@@ -1199,6 +1205,8 @@
       var m = document.getElementById('museo-modelo'); if (!m) return;
       if (cambios) m.setAttribute('ventanas-decoradas', cambios); else m.components['ventanas-decoradas'].armar();
     },
+    /* ventanas por donde entra la luz (centro, normal hacia afuera, derecha, medio ancho y medio alto, y su dibujo) */
+    luces: function () { var m = document.getElementById('museo-modelo'); var c = m && m.components['ventanas-decoradas']; return (c && c.luces) || []; },
     paleta: function () { var m = document.getElementById('museo-modelo'); var c = m && m.components['ventanas-decoradas']; return c ? c.paleta : null; },
     _interno: { construir: construir, pintar: pintar, armarPaleta: armarPaleta },
     olvidar: function () { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('focine-ventanas:') === 0) localStorage.removeItem(k); }); }

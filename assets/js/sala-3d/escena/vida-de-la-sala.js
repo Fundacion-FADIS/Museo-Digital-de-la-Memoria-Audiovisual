@@ -143,6 +143,28 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       return f < 0 ? f + 1 : f;
     }
     function luzLunar() { return (1 - Math.cos(faseLunar() * 6.2832)) / 2; }
+    /* EL SOL Y LA LUNA DE VERDAD: dónde están en el cielo del valle (19.7° N) con la hora y la fecha del equipo.
+       az = rumbo desde el norte hacia el este; el = altura sobre el horizonte (radianes). El norte del modelo es -Z
+       (CONFIG.norteGrados lo gira si el edificio está orientado de otro modo). Para probar: ?sol=17.5 (hora). */
+    function posCielo(decl, Hh) {
+      var lat = 19.7 * Math.PI / 180;
+      var sinEl = Math.sin(lat) * Math.sin(decl) + Math.cos(lat) * Math.cos(decl) * Math.cos(Hh), el = Math.asin(Math.max(-1, Math.min(1, sinEl)));
+      var az = Math.atan2(-Math.cos(decl) * Math.sin(Hh), Math.sin(decl) * Math.cos(lat) - Math.cos(decl) * Math.sin(lat) * Math.cos(Hh));
+      return { el: el, az: az + (+CONFIG.norteGrados || 0) * Math.PI / 180 };
+    }
+    function astros() {
+      var d = new Date(), h = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600 - 0.6;    /* hora solar aproximada del valle */
+      var q = (window.location.search.match(/[?&]sol=([0-9.]+)/) || [])[1]; if (q) h = +q;
+      var dia = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000), lon = 2 * Math.PI * (284 + dia) / 365;
+      var Hh = (h - 12) * 15 * Math.PI / 180, f = faseLunar();
+      var sol = posCielo(23.44 * Math.PI / 180 * Math.sin(lon), Hh);
+      /* la luna va "f" de vuelta adelante del sol: sale y se mete f × 24 h más tarde y sube o baja con su propia declinación */
+      var luna = posCielo(25 * Math.PI / 180 * Math.sin(lon + f * 2 * Math.PI), Hh - f * 2 * Math.PI);
+      luna.fase = f; luna.luz = (1 - Math.cos(f * 2 * Math.PI)) / 2;
+      return { sol: sol, luna: luna };
+    }
+    /* dirección hacia un astro en el mundo (unitaria) */
+    function haciaAstro(a, v) { var c = Math.cos(a.el); v = v || {}; v.x = Math.sin(a.az) * c; v.y = Math.sin(a.el); v.z = -Math.cos(a.az) * c; return v; }
     function dibujarLuna(c, x, y, r, f) {
       c.fillStyle = 'rgba(70, 78, 110, 0.35)'; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill();      /* la parte en sombra, apenas visible */
       var crece = f < 0.5, k = Math.cos(f * 6.2832);
@@ -256,7 +278,8 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
         c.globalAlpha = 1;
       }
       /* luna (de noche) o resplandor del sol en el horizonte */
-      if (faseClave === 'noche') {
+      var conAstros = CONFIG.astros !== false;
+      if (faseClave === 'noche' && !conAstros) {
         /* la luna con su fase de esta noche (llena, creciente, menguante…); con luna nueva no se ve */
         var lx = W * 0.71, ly = hz * 0.36, lr = H * 0.028, fl = CONFIG.lunaReal === false ? 0.2 : faseLunar(), luz = (1 - Math.cos(fl * 6.2832)) / 2, velo = 1 - nub * 0.85;
         if (luz > 0.03 && velo > 0.08) {
@@ -268,12 +291,12 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       } else if (f.sol) {
         c.globalAlpha = Math.max(0.15, 1 - nub * 0.85);
         c.save();
-        c.translate(W * 0.5, hz); c.scale(2.3, 1);
+        c.translate(conAstros ? xCielo(haciaAstro(astros().sol)) * W : W * 0.5, hz); c.scale(2.3, 1);
         var gs = c.createRadialGradient(0, 0, 0, 0, 0, H * 0.34);
         gs.addColorStop(0, f.sol); gs.addColorStop(0.35, f.sol.replace(/[\d.]+\)$/, '0.3)')); gs.addColorStop(1, f.sol.replace(/[\d.]+\)$/, '0)'));
         c.fillStyle = gs; c.fillRect(-H * 0.34, -H * 0.34, H * 0.68, H * 0.34);
         c.restore();
-        if (faseClave !== 'dia') {
+        if (faseClave !== 'dia' && !conAstros) {
           c.fillStyle = '#fff1cf'; c.beginPath(); c.arc(W * 0.5, hz - H * 0.006, H * 0.02, 0, 6.2832); c.fill();
         }
         c.globalAlpha = 1;
@@ -361,6 +384,103 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       poner();
       if (cielo.getAttribute('radius') != 1200) cielo.setAttribute('radius', 1200);      // siempre más lejos que el valle
       if (!cielo.__mmCielo) { cielo.__mmCielo = true; cielo.addEventListener('object3dset', poner); cielo.addEventListener('loaded', poner); setTimeout(poner, 1200); }
+    }
+
+    /* en qué parte (0 a 1, de izquierda a derecha) de la imagen del cielo queda un rumbo.
+       Se lee de la esfera del cielo de verdad (su forma y si está volteada), no se supone. */
+    var mapaCielo = null;
+    function xCielo(dir) {
+      var M = mapaCielo || { a0: 0, sentido: 1 };                    /* lo de a-sky de siempre: esfera volteada en x (scale -1 1 1) */
+      if (!mapaCielo) {
+        try {
+          var cielo = escena && escena.querySelector('a-sky'), m = cielo && cielo.getObject3D('mesh'), g = m && m.geometry;
+          if (g && g.attributes.uv) {
+            var P = g.attributes.position, U = g.attributes.uv, sx = m.scale.x * (cielo.object3D.scale.x || 1), r0 = null, r1 = null;
+            for (var i = 0; i < U.count && (!r0 || !r1); i++) {
+              if (Math.abs(U.getY(i) - 0.5) > 0.02) continue;
+              var ang = Math.atan2(P.getZ(i), P.getX(i) * sx);
+              if (!r0 && U.getX(i) < 0.001) r0 = ang;
+              if (!r1 && Math.abs(U.getX(i) - 0.25) < 0.01) r1 = ang;
+            }
+            if (r0 != null && r1 != null) { var dd = Math.atan2(Math.sin(r1 - r0), Math.cos(r1 - r0)); mapaCielo = { a0: r0, sentido: dd > 0 ? 1 : -1 }; }
+          }
+        } catch (e) {}
+      }
+      if (mapaCielo) M = mapaCielo;                                   /* ya leído de la esfera (si todavía no carga, se usa lo de siempre) */
+      var a = Math.atan2(dir.z, dir.x) - M.a0, u = (M.sentido * a) / (2 * Math.PI);
+      return u - Math.floor(u);
+    }
+
+    /* EL SOL Y LA LUNA EN EL CIELO: dos placas que siempre te miran, muy lejos (detrás del valle y la sierra).
+       Se mueven con la hora del equipo; la luna con la fase de esta noche. Los muros y techos los tapan solos. */
+    var ASTRO = { sol: null, luna: null, datos: null, t: 0, fl: -1, uSol: -1, V: null };
+    function texAstro(pintar) { var cv = document.createElement('canvas'); cv.width = cv.height = 256; pintar(cv.getContext('2d')); var t = texturaCanvas(cv); t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; return t; }
+    function crearAstros() {
+      if (ASTRO.sol || !escena || CONFIG.astros === false) return;
+      var placa = new THREE.PlaneGeometry(1, 1);
+      var tSol = texAstro(function (c) {
+        var g = c.createRadialGradient(128, 128, 0, 128, 128, 128);
+        g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.13, 'rgba(255,253,240,1)'); g.addColorStop(0.16, 'rgba(255,240,200,0.55)');
+        g.addColorStop(0.35, 'rgba(255,225,170,0.16)'); g.addColorStop(1, 'rgba(255,210,150,0)');
+        c.fillStyle = g; c.fillRect(0, 0, 256, 256);
+      });
+      var mSol = new THREE.MeshBasicMaterial({ map: tSol, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false });
+      ASTRO.sol = new THREE.Mesh(placa, mSol);
+      var mLuna = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false });
+      ASTRO.luna = new THREE.Mesh(placa, mLuna);
+      [ASTRO.sol, ASTRO.luna].forEach(function (m, i) {
+        m.name = i ? 'nocol-luna' : 'nocol-sol'; m.raycast = function () {}; m.renderOrder = 11; m.frustumCulled = false; m.visible = false;
+        escena.object3D.add(m);
+      });
+      ASTRO.V = new THREE.Vector3();
+    }
+    function pintarLuna(fl) {
+      ASTRO.fl = fl;
+      var vieja = ASTRO.luna.material.map;
+      ASTRO.luna.material.map = texAstro(function (c) {
+        var g = c.createRadialGradient(128, 128, 20, 128, 128, 128);
+        g.addColorStop(0, 'rgba(205,218,255,0.30)'); g.addColorStop(0.45, 'rgba(205,218,255,0.07)'); g.addColorStop(1, 'rgba(205,218,255,0)');
+        c.globalAlpha = 0.25 + 0.75 * (1 - Math.cos(fl * 6.2832)) / 2; c.fillStyle = g; c.fillRect(0, 0, 256, 256); c.globalAlpha = 1;
+        dibujarLuna(c, 128, 128, 34, fl);
+        /* unas manchas (los "mares") para que no se vea como un círculo plano */
+        c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(150,150,140,0.22)';
+        [[118, 116, 9], [138, 126, 7], [124, 142, 6], [142, 108, 5]].forEach(function (m) { c.beginPath(); c.arc(m[0], m[1], m[2], 0, 6.2832); c.fill(); });
+      });
+      ASTRO.luna.material.needsUpdate = true;
+      if (vieja) vieja.dispose();
+    }
+    function revisarAstros(ahora) {
+      if (!ASTRO.sol) crearAstros();
+      if (!ASTRO.sol) return;
+      ASTRO.datos = astros(); ASTRO.t = ahora;
+      var A = ASTRO.datos, nub = Math.max(0, Math.min(1, climaV.nubes || 0)), velo = Math.max(0, 1 - nub * 0.95 - (climaV.lluvia || 0) * 0.5);
+      var neutro = html.classList.contains('a11y-contraste-alto') || html.classList.contains('a11y-sin-adornos');
+      var sol = A.sol, luna = A.luna, bajo = Math.max(0, Math.min(1, sol.el / 0.35));
+      ASTRO.sol.visible = !neutro && conExterior() && sol.el > -0.04 && velo > 0.05;
+      ASTRO.sol.material.opacity = velo;
+      ASTRO.sol.material.color.setRGB(1, 0.62 + 0.38 * bajo, 0.35 + 0.6 * bajo);              /* naranja al salir y al meterse */
+      ASTRO.sol.userData.tam = 0.13 + 0.05 * (1 - bajo);
+      var fl = Math.round(luna.fase * 60) / 60;
+      if (fl !== ASTRO.fl) pintarLuna(fl);
+      ASTRO.luna.visible = !neutro && conExterior() && luna.el > -0.03 && luna.luz > 0.03 && velo > 0.05;
+      ASTRO.luna.material.opacity = velo * (sol.el > 0.05 ? 0.4 : 1);                       /* de día la luna también sale, pálida */
+      ASTRO.luna.userData.tam = 0.085;
+      /* el brillo del horizonte sigue al sol: se vuelve a pintar el cielo si el sol ya se movió */
+      var u = xCielo(haciaAstro(sol));
+      if (ASTRO.uSol < 0) ASTRO.uSol = u;
+      else if (Math.abs(u - ASTRO.uSol) > 0.012 && Math.abs(u - ASTRO.uSol) < 0.988) { ASTRO.uSol = u; pintarCielo(); }
+    }
+    function moverAstros(cam) {
+      if (!ASTRO.sol || !ASTRO.datos || !camPos) return;
+      var R = 1100, q = cam.getWorldQuaternion ? cam.getWorldQuaternion(ASTRO.q || (ASTRO.q = new THREE.Quaternion())) : null;
+      [['sol', ASTRO.datos.sol], ['luna', ASTRO.datos.luna]].forEach(function (par) {
+        var m = ASTRO[par[0]]; if (!m.visible) return;
+        var d = haciaAstro(par[1], ASTRO.V);
+        m.position.set(camPos.x + d.x * R, camPos.y + d.y * R, camPos.z + d.z * R);
+        if (q) m.quaternion.copy(q);
+        var t = R * m.userData.tam; m.scale.set(t, t, 1);
+        m.updateMatrixWorld(true);
+      });
     }
 
     /* ------------------------------------------------------------------
@@ -1698,6 +1818,9 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
         if (!camPos) camPos = new THREE.Vector3();
         cam.getWorldPosition(camPos);
         if (cieloMalla.position.x !== camPos.x || cieloMalla.position.z !== camPos.z) { cieloMalla.position.set(camPos.x, 0, camPos.z); cieloMalla.updateMatrixWorld(true); }
+        var ahoraA = performance.now();
+        if (ahoraA - ASTRO.t > 20000) { try { revisarAstros(ahoraA); } catch (eA) { ASTRO.t = ahoraA; } }
+        moverAstros(cam);
       }
     }
     function cuadro(dt) {
@@ -2322,6 +2445,9 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       },
       estacion: estacionActual,
       faseLunar: faseLunar,
+      /* dónde están el sol y la luna ahora (los usa el Entorno para la luz que entra por puertas y ventanas) */
+      astros: astros,
+      haciaAstro: haciaAstro,
       exterior: function () { return ext; }
     };
   })(); S3D.Vida = Vida;
