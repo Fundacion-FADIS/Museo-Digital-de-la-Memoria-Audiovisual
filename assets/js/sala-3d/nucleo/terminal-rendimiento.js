@@ -180,6 +180,35 @@ SalaPartes.parte('nucleo/terminal-rendimiento', function* (S3D) {
         pixeles: r ? r.getPixelRatio() : 0, lienzo: esc && esc.canvas ? esc.canvas.width + '×' + esc.canvas.height : ''
       };
     }
+    /* DE DÓNDE SALEN LOS DIBUJOS: cada pieza visible y dentro de la vista cuenta como un dibujo (aprox.).
+       Se agrupan por la entidad o el grupo de primer nivel con nombre, para saber qué conviene juntar o esconder. */
+    function quienDibuja() {
+      var esc = document.querySelector('a-scene'), cam = esc && esc.camera; if (!esc || !cam || !window.THREE) return [];
+      var fr = new THREE.Frustum(), m = new THREE.Matrix4(), cuenta = {};
+      cam.updateMatrixWorld(); m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); fr.setFromProjectionMatrix(m);
+      function nombre(o) {
+        for (var n = o; n; n = n.parent) {
+          if (n.el && n.el.id) return '#' + n.el.id;
+          if (n.el && n.el.classList && n.el.classList.length) return '.' + n.el.classList[0];
+          if (n.name && n.parent && n.parent.isScene) return n.name;
+          if (n.parent && n.parent.isScene) return n.el ? n.el.tagName.toLowerCase() + (n.el.getAttribute('mixin') ? '[' + n.el.getAttribute('mixin') + ']' : '') : (n.type || 'grupo');
+        }
+        return 'otro';
+      }
+      (function bajar(o) {
+        if (!o.visible) return;
+        if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.material) {
+          var dentro = !o.frustumCulled;
+          if (!dentro) { try { if (o.geometry && !o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); dentro = fr.intersectsObject(o); } catch (e) { dentro = true; } }
+          if (dentro) {
+            var k = nombre(o) + (o.isInstancedMesh ? ' (instancias)' : ''), mats = Array.isArray(o.material) ? o.material.length : 1;
+            cuenta[k] = (cuenta[k] || 0) + mats;
+          }
+        }
+        for (var i = 0; i < o.children.length; i++) bajar(o.children[i]);
+      })(esc.object3D);
+      return Object.keys(cuenta).map(function (k) { return { k: k, n: cuenta[k] }; }).sort(function (a, b) { return b.n - a.n; });
+    }
     function consejo(R) {
       var c = [];
       if (R.sinExplicar > 3) c.push('El tiempo "no explicado" es alto: el cuello de botella es la TARJETA DE VIDEO (dibujar la imagen), no el código. Ayuda: menos resolución (la sala ya la ajusta sola), menos luces, menos transparencias (haces, halos, humo).');
@@ -229,6 +258,14 @@ SalaPartes.parte('nucleo/terminal-rendimiento', function* (S3D) {
         if (EB.polvo) L.push('polvo: ' + EB.polvo.dibujadas + ' de ' + EB.polvo.motas + ' motas · ' + (EB.polvo.visible ? 'visible' : 'apagado'));
         if (EB.saludo) L.push('saludo: ' + (EB.saludo.mostrando ? 'hablando' : 'en silencio') + ' (globo ' + EB.saludo.alfa + ')');
         L.push('letrero «Comienza aquí»: ' + (EB.letrero.hecho ? (EB.letrero.puerta ? 'puesto en x ' + EB.letrero.puerta.x.toFixed(1) + ', z ' + EB.letrero.puerta.z.toFixed(1) : 'no hizo falta') : 'buscando (intento ' + EB.letrero.intentos + ')') + ' · caminos calculados ' + EB.letrero.caminos);
+      }
+      if (R.llamadas > 300) {
+        var DD = quienDibuja();
+        if (DD.length) {
+          L.push('');
+          L.push('--- Quién dibuja más (piezas visibles en la cámara, por grupo) ---');
+          DD.slice(0, 10).forEach(function (q) { L.push(pad(q.n, 5) + '  ' + q.k); });
+        }
       }
       L.push('');
       L.push('--- Qué hacer ---');

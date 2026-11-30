@@ -1459,6 +1459,7 @@ SalaPartes.parte('escena/escena-efectos', function* (S3D) {
     /* INDICADOR EN LA ORILLA: si la mariposa queda fuera de la pantalla (detrás de ti o a un lado), una
        mariposita en la orilla apunta hacia dónde está. Al tenerla a la vista, se quita. No se toca (no estorba). */
     var indMar = null, indVis = false, VP = new THREE.Vector3();
+    var indBarraT = -1e9, indBarra = 120;
     function indicadorMariposa(cam, puede) {
       if (!puede || !cam || !mari) { if (indVis) { indVis = false; indMar.classList.remove('is-visible'); } return; }
       if (!indMar) {
@@ -1486,17 +1487,24 @@ SalaPartes.parte('escena/escena-efectos', function* (S3D) {
       if (dentro) { if (indVis) { indVis = false; indMar.classList.remove('is-visible'); } return; }
       /* a la orilla, en la dirección de la mariposa (sin tapar la barra de arriba ni los controles de abajo) */
       if (detras && Math.abs(x) < 0.05 && Math.abs(y) < 0.05) x = 1;
-      var W = window.innerWidth, H = window.innerHeight, barra = document.querySelector('.mm-barra');
-      var arriba = Math.max(70, barra ? barra.getBoundingClientRect().bottom + 30 : 120), abajo = H - 110, izq = 34, der = W - 34;
+      /* la orilla de la barra de arriba se mide como mucho una vez por segundo: medirla en cada cuadro obligaba al
+         navegador a recalcular la página (picos de 5–15 ms en «Escena viva.mariposa») */
+      var W = window.innerWidth, H = window.innerHeight, tB = performance.now();
+      if (tB - indBarraT > 1000) { var barra = document.querySelector('.mm-barra'); indBarraT = tB; indBarra = barra ? barra.getBoundingClientRect().bottom + 30 : 120; }
+      var arriba = Math.max(70, indBarra), abajo = H - 110, izq = 34, der = W - 34;
       var cxp = W / 2, cyp = (arriba + abajo) / 2, ax = x, ay = -y;
       var kx = ax ? (ax > 0 ? (der - cxp) : (cxp - izq)) / Math.abs(ax) : Infinity, ky = ay ? (ay > 0 ? (abajo - cyp) : (cyp - arriba)) / Math.abs(ay) : Infinity;
       var k = Math.min(kx, ky), px = cxp + ax * k, py = cyp + ay * k;
-      indMar.style.transform = 'translate(' + Math.round(px) + 'px,' + Math.round(py) + 'px)';
-      indMar.style.setProperty('--ang', Math.round(Math.atan2(ax, -ay) * 180 / Math.PI) + 'deg');
+      /* solo se escribe si cambió (cada escritura de estilo hace trabajar al navegador) */
+      var trI = 'translate(' + Math.round(px) + 'px,' + Math.round(py) + 'px)', anI = Math.round(Math.atan2(ax, -ay) * 180 / Math.PI) + 'deg';
+      if (trI !== indMar.__tr) { indMar.__tr = trI; indMar.style.transform = trI; }
+      if (anI !== indMar.__an) { indMar.__an = anI; indMar.style.setProperty('--ang', anI); }
       if (!indVis) { indVis = true; indMar.classList.add('is-visible'); }
     }
+    var jugadorEl = null;
     function pisoJugador() {
-      var j = document.getElementById('player'), c = j && j.getAttribute('caminante');
+      var j = jugadorEl && jugadorEl.isConnected ? jugadorEl : (jugadorEl = document.getElementById('player'));
+      var c = j && j.components && j.components.caminante ? j.components.caminante.data : null;
       if (c && c.alturaSuelo != null && !isNaN(+c.alturaSuelo)) return +c.alturaSuelo;
       return j ? j.object3D.position.y - 1.6 : 0;
     }

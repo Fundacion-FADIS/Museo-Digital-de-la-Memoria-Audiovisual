@@ -342,11 +342,61 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
     /* Campo desde la semblanza. El punto de llegada se elige entre las casillas junto a la
        obra a las que SÍ se puede llegar desde donde estás (no en un hueco detrás del muro),
        de preferencia enfrente y a ~1.4 m. Si una puerta angosta corta el paso, se afloja. */
-    var marcaObra = null;
-    function prepararCampo(el, i) {
-      if (!campo || campo.el !== el || campo.ver !== rejVer) campo = { el: el, ver: rejVer, nivel: -1, d: null, ok: null, fx: 0, fz: 0, malo: false };
-      if (campo.d) { var j0 = soltar(i, campo.ok); if (j0 >= 0 && isFinite(campo.d[j0])) return j0; }
-      if (campo.d) { campo.nivel = -1; campo.d = null; }               /* te saliste de lo calculado: se calcula de nuevo desde el principio */
+    /* El mismo Dijkstra, pero EN PASOS: se detiene cada tanto para que quien lo llama mida su tiempo.
+       Tiene su propio montón (no comparte hI/hD), así otro cálculo en el mismo cuadro no lo descompone. */
+    function* dijkstraPasos(fuentes, ok, penal, limite, parar) {
+      var W = rej.W, H = rej.H, N = rej.N, d = new Float32Array(N), dm = rej.dm, I = [], D = [], cuenta = 0;
+      d.fill(Infinity);
+      function meter(i, dd) {
+        I.push(i); D.push(dd); var k = I.length - 1;
+        while (k > 0) { var p = (k - 1) >> 1; if (D[p] <= dd) break; I[k] = I[p]; D[k] = D[p]; k = p; }
+        I[k] = i; D[k] = dd;
+      }
+      function sacar() {
+        var top = I[0], li = I.pop(), ld = D.pop(), n = I.length;
+        if (n) {
+          var k = 0;
+          for (;;) {
+            var l = 2 * k + 1, r = l + 1, m = -1, md = ld;
+            if (l < n && D[l] < md) { m = l; md = D[l]; }
+            if (r < n && D[r] < md) { m = r; md = D[r]; }
+            if (m < 0) break;
+            I[k] = I[m]; D[k] = D[m]; k = m;
+          }
+          I[k] = li; D[k] = ld;
+        }
+        return top;
+      }
+      fuentes.forEach(function (i) { if (i >= 0) { d[i] = 0; meter(i, 0); } });
+      while (I.length) {
+        var dd = D[0], i = sacar();
+        if (dd > d[i]) continue;
+        if (dd > limite) break;
+        if (parar && (i === parar.casilla || (parar.marca && parar.marca[i]))) { limite = Math.min(limite, dd + parar.extra); parar = null; }
+        var x = i % W, z = (i / W) | 0;
+        for (var k = 0; k < 8; k++) {
+          var v = VEC[k], nx = x + v[0], nz = z + v[1];
+          if (nx < 0 || nz < 0 || nx >= W || nz >= H) continue;
+          var j = nz * W + nx;
+          if (!ok[j]) continue;
+          if (v[2] > 1 && (!ok[z * W + nx] || !ok[nz * W + x])) continue;
+          var c = v[2] * G;
+          if (penal && dm[j] < 1.1) c *= 1 + (1.1 - dm[j]) * 1.6;
+          var nd = Math.fround(dd + c);
+          if (nd < d[j]) { d[j] = nd; meter(j, nd); }
+        }
+        if (++cuenta % 1200 === 0) yield;
+      }
+      return d;
+    }
+    /* Campo desde la semblanza. El punto de llegada se elige entre las casillas junto a la
+       obra a las que SÍ se puede llegar desde donde estás (no en un hueco detrás del muro),
+       de preferencia enfrente y a ~1.4 m. Si una puerta angosta corta el paso, se afloja.
+       RENDIMIENTO (nov. 2026): al cambiar de obra este cálculo recorre buena parte de la sala y daba tirones de
+       hasta 32 ms («Huellas.paso»). Ahora se hace EN PASOS de ~4 ms por cuadro; mientras termina se quedan las
+       huellas que ya estaban (en la pantalla de carga se hace de una vez). */
+    var marcaObra = null, tareaCampo = null;
+    function* campoPasos(el, i) {
       el.object3D.getWorldPosition(vO); el.object3D.getWorldDirection(vD); vD.y = 0;
       if (vD.lengthSq() < 1e-4) vD.set(0, 0, 1); vD.normalize();
       var ox = vO.x, oz = vO.z, nx = vD.x, nz = vD.z;
@@ -356,19 +406,34 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
         /* desde ti solo hasta alcanzar los alrededores de la obra (y un poco más), no toda la sala */
         marcaObra = marcaObra && marcaObra.length === rej.N ? marcaObra : new Uint8Array(rej.N); marcaObra.fill(0);
         alrededor(ox, oz, 2.6, function (j) { marcaObra[j] = 1; });
-        var desdeMi = dijkstra([yo], ok, false, 400, { marca: marcaObra, extra: 10 }), mejor = -1, mp = Infinity;
+        var desdeMi = yield* dijkstraPasos([yo], ok, false, 400, { marca: marcaObra, extra: 10 }), mejor = -1, mp = Infinity;
         alrededor(ox, oz, 2.6, function (j, dd, ddx, ddz) {
           if (!ok[j] || !isFinite(desdeMi[j]) || dd < 0.6) return;
           var p = Math.abs(dd - 1.4) + ((ddx * nx + ddz * nz) < 0 ? 1.2 : 0) + (rej.dm[j] < 0.7 ? 0.4 : 0);
           if (p < mp) { mp = p; mejor = j; }
         });
         if (mejor < 0) continue;
-        campo.nivel = n; campo.ok = ok; campo.fx = cx(mejor); campo.fz = cz(mejor);
-        campo.d = dijkstra([mejor], ok, true, 400, { casilla: yo, extra: 35 });   /* el campo llega hasta ti y 35 m más (si te alejas más, se recalcula) */
+        var dCampo = yield* dijkstraPasos([mejor], ok, true, 400, { casilla: yo, extra: 35 });   /* el campo llega hasta ti y 35 m más */
+        campo.nivel = n; campo.ok = ok; campo.fx = cx(mejor); campo.fz = cz(mejor); campo.d = dCampo;
         if (isFinite(campo.d[yo])) return yo;
       }
       campo.malo = true;
       return -1;
+    }
+    /* -2 = todavía calculando (se sigue en el próximo cuadro) */
+    function prepararCampo(el, i) {
+      if (!campo || campo.el !== el || campo.ver !== rejVer) { campo = { el: el, ver: rejVer, nivel: -1, d: null, ok: null, fx: 0, fz: 0, malo: false }; tareaCampo = null; }
+      if (campo.d) { var j0 = soltar(i, campo.ok); if (j0 >= 0 && isFinite(campo.d[j0])) return j0; }
+      if (campo.d) { campo.nivel = -1; campo.d = null; }               /* te saliste de lo calculado: se calcula de nuevo desde el principio */
+      if (!tareaCampo || tareaCampo.campo !== campo) tareaCampo = { campo: campo, gen: campoPasos(el, i) };
+      var cargaC = document.getElementById('carga'), sinPrisa = !!(cargaC && !cargaC.classList.contains('is-lista'));
+      var fin = performance.now() + (sinPrisa ? 1e9 : 4), r;
+      do { r = tareaCampo.gen.next(); } while (!r.done && performance.now() < fin);
+      if (!r.done) return -2;
+      tareaCampo = null;
+      if (r.value < 0) return -1;
+      var j1 = soltar(i, campo.ok);                                    /* te pudiste mover mientras se calculaba */
+      return j1 >= 0 && isFinite(campo.d[j1]) ? j1 : r.value;
     }
 
     /* ---------- 4. ZONAS: distancia CAMINANDO a las obras de cada sección ---------- */
@@ -3372,7 +3437,8 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
                 var modo = document.documentElement.getAttribute('data-mode') === 'digital' ? 'd' : 'a';
                 if (modo !== texModo) dibujarTextura();
                 var i0 = campo && campo.malo && campo.el === el && campo.ver === rejVer ? -1 : prepararCampo(el, i);
-                if (i0 < 0) { apagar(false); metaEl = el; }     /* sin camino: no inventar uno a través de los muros */
+                if (i0 === -2) { ultCalc = t - 141; }          /* calculando en pasos: se sigue en el próximo cuadro (las huellas de antes se quedan) */
+                else if (i0 < 0) { apagar(false); metaEl = el; }     /* sin camino: no inventar uno a través de los muros */
                 else {
                   ruta = trazar(i0); Ljug = ruta.L;
                   if (Ljug < LLEGADA) { apagar(true); metaEl = el; }

@@ -1113,10 +1113,43 @@
   }
   /* marcar solo las piezas que acaban de entrar */
   var nuevasPiezas = [], nuevasT = 0, todoT = 0;
-  function vidrioDentro(el, tope) {
-    if (conVidrio(el)) return true;
-    var hijos = el.getElementsByTagName('*'); if (hijos.length > (tope || 400)) return null;   /* muy grande: que lo revise la pasada completa */
-    for (var i = 0; i < hijos.length; i++) if (hijos[i].namespaceURI === 'http://www.w3.org/1999/xhtml' && conVidrio(hijos[i])) return true;
+  /* QUÉ LLEVA VIDRIO, SIN PREGUNTARLE AL NAVEGADOR: se leen una vez las hojas de estilo y se juntan los selectores
+     que ponen backdrop-filter. Comparar contra esa lista (matches) no obliga a recalcular estilos; getComputedStyle
+     sí, y con la página cambiando al caminar daba picos de ~14 ms. Se vuelve a leer si llegan hojas nuevas. */
+  var selVidrioC = null, selVidrioN = -1;
+  function selVidrio() {
+    var n = document.styleSheets.length;
+    if (selVidrioC !== null && n === selVidrioN) return selVidrioC;
+    selVidrioN = n;
+    var lista = [];
+    function recorrer(reglas) {
+      for (var i = 0; i < reglas.length; i++) {
+        var r = reglas[i];
+        if (r.cssRules && !r.selectorText) { try { recorrer(r.cssRules); } catch (e) {} continue; }   /* @media, @supports */
+        if (!r.style || !r.selectorText) continue;
+        var b = r.style.backdropFilter || r.style.webkitBackdropFilter || r.style.getPropertyValue('backdrop-filter') || r.style.getPropertyValue('-webkit-backdrop-filter');
+        if (!b || b === 'none') continue;
+        r.selectorText.split(',').forEach(function (x) {
+          x = x.replace(/::?(before|after|backdrop|marker|placeholder|selection)\b.*$/i, '').trim();   /* el vidrio de un ::before cuenta para su dueño */
+          if (!x) return;
+          try { document.querySelector(x); lista.push(x); } catch (e) {}                               /* solo selectores que el navegador entiende */
+        });
+      }
+    }
+    for (var k = 0; k < n; k++) { try { recorrer(document.styleSheets[k].cssRules || []); } catch (e) {} }   /* hojas de otro dominio: no se pueden leer */
+    selVidrioC = lista.join(',');
+    return selVidrioC;
+  }
+  function vidrioRapido(el) {
+    if (el.style && (el.style.backdropFilter || el.style.webkitBackdropFilter)) return true;
+    var sel = selVidrio(); if (!sel) return false;
+    try { return el.matches(sel); } catch (e) { return conVidrio(el); }
+  }
+  function vidrioDentro(el) {
+    if (vidrioRapido(el)) return true;
+    var sel = selVidrio();
+    try { if (sel && el.querySelector(sel)) return true; } catch (e) { return null; }
+    if (el.querySelector('[style*="backdrop-filter"]')) return true;
     return false;
   }
   function marcarNuevas() {
@@ -1129,14 +1162,14 @@
       if (n.closest(FILTRO_FUERA)) return;
       if (n.parentElement && n.parentElement.closest('[data-a11y-f]')) {
         /* ya lo filtra la pieza que lo contiene; solo si trae vidrio esmerilado hay que reacomodar (casi nunca) */
-        if (conVidrio(n)) completo = true;
+        if (vidrioRapido(n)) completo = true;
         return;
       }
       /* su contenedor no está filtrado (es la página o un contenedor con vidrio): la pieza nueva lleva el filtro,
          o, si trae vidrio dentro, lo llevan sus partes */
       var v = vidrioDentro(n);
       if (v === null) { completo = true; return; }
-      if (!v || conVidrio(n)) { n.setAttribute('data-a11y-f', ''); return; }
+      if (!v || vidrioRapido(n)) { n.setAttribute('data-a11y-f', ''); return; }
       completo = true;
     });
     if (completo && !todoT) todoT = (window.requestIdleCallback || setTimeout)(function () { todoT = 0; marcarPiezas(); }, { timeout: 600 });

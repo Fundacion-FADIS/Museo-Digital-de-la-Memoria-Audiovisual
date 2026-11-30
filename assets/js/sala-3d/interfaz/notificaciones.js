@@ -200,8 +200,12 @@ SalaPartes.parte('interfaz/notificaciones', function* (S3D) {
     ms = (ms || (op && op.titulo ? 6500 : 2800)) * factorTiempo();     /* "Tiempo para leer los avisos" del menú de accesibilidad */
     try { AvisosA11y.medir(); } catch (e) {}                             /* ancho libre entre el botón de accesibilidad y el minimapa */
     pintarAviso(aviso, texto, op, ms);
-    aviso.classList.remove('is-visible'); void aviso.offsetWidth;     /* reinicia la animación si ya había uno */
-    aviso.classList.add('is-visible');
+    /* reinicia la animación si ya había uno: quitar la clase y ponerla dos cuadros después hace lo mismo que
+       leer offsetWidth, pero sin obligar al navegador a recalcular la página en ese instante (daba tirones al caminar) */
+    if (aviso.classList.contains('is-visible')) {
+      aviso.classList.remove('is-visible');
+      requestAnimationFrame(function () { requestAnimationFrame(function () { aviso.classList.add('is-visible'); }); });
+    } else aviso.classList.add('is-visible');
     clearTimeout(S3D.temporizadorAviso);
     S3D.temporizadorAviso = setTimeout(function () { aviso.classList.remove('is-visible'); }, ms);
   }
@@ -249,7 +253,8 @@ SalaPartes.parte('interfaz/notificaciones', function* (S3D) {
     var calma = document.documentElement.getAttribute('data-animaciones') === 'nada' ||
       (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     logroEl.classList.toggle('is-calma', !!calma);
-    logroEl.classList.remove('is-on', 'is-fuera'); void logroEl.offsetWidth; logroEl.classList.add('is-on');
+    logroEl.classList.remove('is-on', 'is-fuera');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { logroEl.classList.add('is-on'); }); });   /* sin forzar el cálculo de la página */
     var ms = 6000 * factorTiempo();
     clearTimeout(logroT); clearTimeout(logroT2);
     logroT = setTimeout(function () { logroEl.classList.add('is-fuera'); }, ms);

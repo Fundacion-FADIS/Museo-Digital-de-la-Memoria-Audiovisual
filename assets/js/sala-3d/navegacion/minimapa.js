@@ -143,6 +143,19 @@ SalaPartes.parte('navegacion/minimapa', function* (S3D) {
 
     /* Plano ya teñido con el color del modo y al tamaño exacto del mapa:
        se prepara una sola vez y después cada cuadro es un único "pegado". */
+    /* si el plano teñido hay que rehacerlo (cambió el plano o el color) y ya hay uno del mismo tamaño, se sigue
+       dibujando el anterior y el nuevo se arma en un rato libre: armarlo en medio del dibujo daba picos de ~15 ms */
+    var tenidoPend = false;
+    function planoListo(L, m) {
+      var vigente = tenido && tenido.width === L && tenidoColor === colores.firma + colores.fondo + m.y && tenidoVersion === planoVersion;
+      if (vigente || !tenido || tenido.width !== L) return planoTenido(L, m);
+      if (!tenidoPend) {
+        tenidoPend = true;
+        var hacer = function () { tenidoPend = false; try { planoTenido(L, m); } catch (e) {} ultimo = 0; ant.S = 0; };
+        if (window.requestIdleCallback) requestIdleCallback(hacer, { timeout: 1500 }); else setTimeout(hacer, 300);
+      }
+      return tenido;
+    }
     function planoTenido(L, m) {
       if (tenido && tenido.width === L && tenidoColor === colores.firma + colores.fondo + m.y && tenidoVersion === planoVersion) return tenido;
       tenido = tenido || document.createElement('canvas');
@@ -286,7 +299,7 @@ SalaPartes.parte('navegacion/minimapa', function* (S3D) {
       ctx.save(); ctx.translate(dx, dy);
 
       /* papel, cuadrícula y muros (ya horneados: un solo pegado) */
-      ctx.drawImage(planoTenido(L, M), 0, 0);
+      ctx.drawImage(planoListo(L, M), 0, 0);
       ctx.translate(M.x, M.y);
 
       var yo = aPantalla(v.x, v.z, Li);
