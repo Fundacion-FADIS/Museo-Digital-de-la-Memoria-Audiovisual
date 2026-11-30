@@ -890,7 +890,7 @@
         });
       } else {
         /* para la luz del sol que entra por esta ventana (escena/entorno-vivo.js proyecta el dibujo en el piso) */
-        if (h.tipo !== 'puerta' && estilo !== 'cielo') lote.luces.push({ cx: cx, cy: cy, cz: cz, nx: nx, nz: nz, rx: rx, rz: rz, a: a, b: b });
+        if (h.tipo !== 'puerta' && estilo !== 'cielo') lote.luces.push({ cx: cx, cy: cy, cz: cz, nx: nx, nz: nz, rx: rx, rz: rz, a: a, b: b, grosor: h.grosor || 0 });
         [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q, j) {
           lote.pos.push(cx + rx * a * q[0], cy + b * q[1], cz + rz * a * q[0]);
           lote.nor.push(nx, 0, nz); lote.uv.push(UV[j][0], UV[j][1]);

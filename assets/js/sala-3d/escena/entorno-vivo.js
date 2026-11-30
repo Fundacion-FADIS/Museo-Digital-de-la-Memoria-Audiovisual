@@ -975,14 +975,16 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     }
     /* VENTANAS: el dibujo del vitral o de la celosía se proyecta en el piso con el color de cada vidrio;
        el plomo y el hierro dejan su sombra; más lejos de la ventana, el dibujo se ve más suave (como la luz real) */
-    var VERT_VENT = VERT_SOL;
+    /* aLuz = (dirección de la luz en el piso x, z; pendiente; fuerza) — sol directo o, si el sol no le pega, la luz del cielo */
+    var VERT_VENT = ['attribute vec4 aPuerta;', 'attribute vec4 aDim;', 'attribute vec4 aLuz;', 'varying vec4 vP;', 'varying vec4 vD;', 'varying vec4 vL;', 'varying vec3 vW;',
+      'void main() { vP = aPuerta; vD = aDim; vL = aLuz; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }'].join('\n');
     var GLSL_VENT = [
-      'uniform vec3 uSol;', 'uniform float uK, uCap;', 'uniform sampler2D uVid;', 'varying vec4 vP;', 'varying vec4 vD;', 'varying vec3 vW;',
+      'uniform float uK, uCap, uGrueso;', 'uniform sampler2D uVid;', 'varying vec4 vP;', 'varying vec4 vD;', 'varying vec4 vL;', 'varying vec3 vW;',
       /* x = de lado a lado en la ventana, y = altura del cruce con la ventana, z = cuánto avanzó la luz adentro */
-      'vec3 enVent(vec3 X) { vec2 n = vP.zw, T = vec2(-n.y, n.x), L = uSol.xy; float Ln = max(dot(L, n), 0.05);',
-      '  vec2 rel = X.xz - vP.xy; float s = dot(rel, n) / Ln; return vec3(dot(rel - L * s, T), X.y + s * uSol.z, s); }',
-      'vec3 dirVent(vec3 R) { vec2 n = vP.zw, T = vec2(-n.y, n.x), L = uSol.xy; float Ln = max(dot(L, n), 0.05);',
-      '  float s = dot(R.xz, n) / Ln; return vec3(dot(R.xz - L * s, T), R.y + s * uSol.z, s); }',
+      'vec3 enVent(vec3 X) { vec2 n = vP.zw, T = vec2(-n.y, n.x), L = vL.xy; float Ln = max(dot(L, n), 0.05);',
+      '  vec2 rel = X.xz - vP.xy; float s = dot(rel, n) / Ln; return vec3(dot(rel - L * s, T), X.y + s * vL.z, s); }',
+      'vec3 dirVent(vec3 R) { vec2 n = vP.zw, T = vec2(-n.y, n.x), L = vL.xy; float Ln = max(dot(L, n), 0.05);',
+      '  float s = dot(R.xz, n) / Ln; return vec3(dot(R.xz - L * s, T), R.y + s * vL.z, s); }',
       /* lo que deja pasar el vidrio: su color (más intenso); lo opaco (plomo, hierro, madera) casi nada; lo hueco, todo */
       'vec3 pasa(vec3 h, float borroso) {',
       '  vec2 uv = clamp(vec2(h.x / vD.x * 0.5 + 0.5, (h.y - vD.z) / vD.y * 0.5 + 0.5), 0.002, 0.998);',
@@ -990,7 +992,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       '  vec3 vidrio = min(vec3(1.0), c.rgb * 1.75) * (0.55 + 0.45 * smoothstep(0.08, 0.35, dot(c.rgb, vec3(0.33))));',
       '  return mix(vec3(1.0), vidrio, clamp(c.a * 2.5, 0.0, 1.0)); }'].join('\n');
     function materialVentana(tex) {
-      var b = uniformesSol(), u = {}; Object.keys(b).forEach(function (k) { u[k] = b[k]; }); u.uVid = { value: tex };
+      var b = uniformesSol(), u = {}; Object.keys(b).forEach(function (k) { u[k] = b[k]; }); u.uVid = { value: tex }; u.uGrueso = { value: 0.7 * K };
       var piso = new THREE.ShaderMaterial({
         uniforms: u, vertexShader: VERT_VENT, transparent: true, depthWrite: false, fog: false,
         blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor,
@@ -1004,16 +1006,16 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           '  a *= smoothstep(0.0, 0.3 * uK, s) * (1.0 - smoothstep(uCap * 0.7, uCap, s));',
           '  if (a < 0.004) discard;',
           '  if (uHayOcc > 0.5) {',
-          '    vec2 L = uSol.xy; float vis = 1.0, hasta = max(0.0, s - 0.7 * uK);',
+          '    vec2 L = vL.xy; float vis = 1.0, hasta = max(0.0, s - uGrueso);',            /* el muro de la ventana y su pretil no cuentan */
           '    for (int i = 0; i < 8; i++) {',
           '      float bb = 0.18 * uK + hasta * (float(i) + 0.5) / 8.0;',
-          '      if (bb > hasta || bb * uSol.z > 2.3 * uK) break;',
+          '      if (bb > hasta || bb * vL.z > 2.3 * uK) break;',
           '      vis = min(vis, 1.0 - estorbo(vW.xz - L * bb));',
           '    }',
           '    a *= vis;',
           '  }',
           '  if (a < 0.004) discard;',
-          '  gl_FragColor = vec4(uColor * pasa(h, clamp(log2(1.0 + s / uK * 0.9), 0.0, 4.0)) * a, 1.0);',
+          '  gl_FragColor = vec4(uColor * pasa(h, clamp(log2(1.0 + s / uK * 0.9), 0.0, 4.0)) * a * vL.w, 1.0);',
           '}'].join('\n')
       });
       var haz = new THREE.ShaderMaterial({
@@ -1036,7 +1038,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           '  for (int i = 0; i < 5; i++) { float t = mix(t0, t1, (float(i) + 0.5) / 5.0); suma += pasa(enVent(O + R * t), 2.0); }',
           '  float a = (1.0 - exp(-grueso * uDens)) * smoothstep(0.0, 1.2 * uK, t0 * length(R) + 0.35 * uK);',
           '  if (a < 0.003) discard;',
-          '  gl_FragColor = vec4(uColorH * suma * 0.2 * a, 1.0);',
+          '  gl_FragColor = vec4(uColorH * suma * 0.2 * a * vL.w * vL.w, 1.0);',
           '}'].join('\n')
       });
       return { piso: piso, haz: haz };
@@ -1158,34 +1160,41 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       /* ventanas: un dibujo (una pieza en el piso y otra de haces) por cada diseño de vitral */
       var porTex = {}, V = ventanasLuz();
       V.forEach(function (w) {
-        var nx = -w.nx, nz = -w.nz, Ln = lx * nx + lz * nz; if (Ln < 0.15) return;  /* la normal de la ventana mira afuera */
+        var nx = -w.nx, nz = -w.nz, Ln = lx * nx + lz * nz;                       /* la normal de la ventana mira afuera */
+        /* con sol directo, su dirección; si el sol no le pega (o es de noche con luna por el otro lado), la luz del
+           cielo: entra derecho y desde arriba, más suave, pero el dibujo del vitral se ve igual en el piso */
+        var dx = lx, dz = lz, tE = tanEl, fuerza = 1;
+        if (Ln < 0.15) { if (sol.tipo !== 'sol') return; dx = nx; dz = nz; tE = 1.3; fuerza = 0.42; }
         var yF = sueloEn(w.cx + nx * 0.8 * K, w.cz + nz * 0.8 * K);
         if (w.cy + w.b < yF + 0.2 * K) return;
-        var g = porTex[w.tex.uuid] || (porTex[w.tex.uuid] = { tex: w.tex, PP: [], PA: [], PD: [], HP: [], HA: [], HD: [], HI: [] });
-        var pa = [w.cx, w.cz, nx, nz], dim = [w.a, w.b, w.cy, yF];
+        var g = porTex[w.tex.uuid] || (porTex[w.tex.uuid] = { tex: w.tex, grueso: 0, PP: [], PA: [], PD: [], PL: [], HP: [], HA: [], HD: [], HL: [], HI: [] });
+        g.grueso = Math.max(g.grueso, (w.grosor || 0.35 * K) + 0.35 * K);
+        var pa = [w.cx, w.cz, nx, nz], dim = [w.a, w.b, w.cy, yF], luz = [dx, dz, tE, fuerza];
         /* las 4 esquinas de la ventana y dónde cae su luz en el piso */
         var E = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (q) {
           var x = w.cx + w.rx * w.a * q[0], y = w.cy + w.b * q[1], z = w.cz + w.rz * w.a * q[0];
-          var alto = Math.max(0, y - yF), d = Math.min(cap, alto / tanEl);
-          return { w: [x, Math.max(y, yF), z], f: [x + lx * d, Math.max(yF, y - d * tanEl), z + lz * d] };
+          var alto = Math.max(0, y - yF), d = Math.min(cap, alto / tE);
+          return { w: [x, Math.max(y, yF), z], f: [x + dx * d, Math.max(yF, y - d * tE), z + dz * d] };
         });
         var mx = 0, mz = 0; E.forEach(function (e) { mx += e.f[0] / 4; mz += e.f[2] / 4; });
         var yP = yF + 0.012 * K, mg = 0.7 * K;
         var C = E.map(function (e) { var dx = e.f[0] - mx, dz = e.f[2] - mz, l = Math.hypot(dx, dz) || 1; return [e.f[0] + dx / l * mg, yP, e.f[2] + dz / l * mg]; });
-        [0, 1, 2, 0, 2, 3].forEach(function (k) { g.PP.push(C[k][0], C[k][1], C[k][2]); g.PA.push.apply(g.PA, pa); g.PD.push.apply(g.PD, dim); });
+        [0, 1, 2, 0, 2, 3].forEach(function (k) { g.PP.push(C[k][0], C[k][1], C[k][2]); g.PA.push.apply(g.PA, pa); g.PD.push.apply(g.PD, dim); g.PL.push.apply(g.PL, luz); });
+        if (fuerza < 1) return;                                                       /* la luz del cielo no hace haz en el aire */
         var b0 = g.HP.length / 3;
-        E.forEach(function (e) { g.HP.push(e.w[0], e.w[1], e.w[2]); g.HA.push.apply(g.HA, pa); g.HD.push.apply(g.HD, dim); });
-        E.forEach(function (e) { g.HP.push(e.f[0], e.f[1] + 0.02 * K, e.f[2]); g.HA.push.apply(g.HA, pa); g.HD.push.apply(g.HD, dim); });
+        E.forEach(function (e) { g.HP.push(e.w[0], e.w[1], e.w[2]); g.HA.push.apply(g.HA, pa); g.HD.push.apply(g.HD, dim); g.HL.push.apply(g.HL, luz); });
+        E.forEach(function (e) { g.HP.push(e.f[0], e.f[1] + 0.02 * K, e.f[2]); g.HA.push.apply(g.HA, pa); g.HD.push.apply(g.HD, dim); g.HL.push.apply(g.HL, luz); });
         caras(g.HP, g.HI, b0);
       });
       if (!PP.length && !Object.keys(porTex).length) return;
       materialesSol(); prepararEstorbos();
       var u = uniformesSol(); u.uSol.value.set(lx, lz, tanEl); u.uK.value = K; u.uCap.value = cap;
-      var hacer = function (P, A, D, I, mat, orden) {
+      var hacer = function (P, A, D, I, mat, orden, Lz) {
         var g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
         g.setAttribute('aPuerta', new THREE.Float32BufferAttribute(A, 4));
         g.setAttribute('aDim', new THREE.Float32BufferAttribute(D, 4));
+        if (Lz) g.setAttribute('aLuz', new THREE.Float32BufferAttribute(Lz, 4));
         if (I) g.setIndex(I);
         g.computeBoundingSphere();
         var m = sinRaycast(new THREE.Mesh(g, mat)); m.renderOrder = orden; m.matrixAutoUpdate = false; m.frustumCulled = true;
@@ -1194,8 +1203,9 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       manchas = { astro: sol.tipo, luz: sol.luz || 0, piso: PP.length ? hacer(PP, PA, PD, null, matPiso, 2) : null, haz: HI.length ? hacer(HP, HA, HD, HI, matHaz, 6) : null, vent: [], hazV: [] };
       Object.keys(porTex).forEach(function (k) {
         var g = porTex[k], M = matsDe(g.tex);
-        manchas.vent.push(hacer(g.PP, g.PA, g.PD, null, M.piso, 2));
-        if (g.HI.length) { var h = hacer(g.HP, g.HA, g.HD, g.HI, M.haz, 6); manchas.vent.push(h); manchas.hazV.push(h); }
+        M.piso.uniforms.uGrueso.value = g.grueso;
+        if (g.PP.length) manchas.vent.push(hacer(g.PP, g.PA, g.PD, null, M.piso, 2, g.PL));
+        if (g.HI.length) { var h = hacer(g.HP, g.HA, g.HD, g.HI, M.haz, 6, g.HL); manchas.vent.push(h); manchas.hazV.push(h); }
       });
       revisarManchas(true);
     }
