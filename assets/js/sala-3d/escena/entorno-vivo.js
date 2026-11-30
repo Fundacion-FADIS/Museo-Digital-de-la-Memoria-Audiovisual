@@ -876,7 +876,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     /* ==================================================================
        4a. MANCHAS DE SOL: la luz que entra por las puertas y arcos y cae en el piso
        ================================================================== */
-    var manchas = null, solT = 0, solClave = '';
+    var solT = 0, solClave = '';
     /* posición del sol en el valle (latitud 19.7° N) a la hora y en el día del año de quien visita */
     function solAhora() {
       var d = new Date(), h = d.getHours() + d.getMinutes() / 60 - 0.6;    /* hora solar aproximada */
@@ -888,74 +888,172 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       az += (+CONFIG.norteGrados || 0) * Math.PI / 180;               /* por si el modelo no tiene el norte hacia -Z */
       return { el: el, az: az };
     }
-    /* Para cada orilla de cielo abierto por la que entra el sol: la luz avanza en el piso en la dirección
-       del sol hasta donde la deja el techo (altura ÷ tangente de la altura del sol) o hasta un muro. Solo se
-       pinta la parte que ya pasó entre las jambas de una puerta o arco (adentro); lo de afuera ya está al sol. */
-    function calcularManchas(s, lista) {
-      var Q = [], R = rej(); if (!R || !mapa || s.el < 0.08) return Q;
-      var lx = -Math.sin(s.az), lz = Math.cos(s.az), tanEl = Math.tan(s.el), c = mapa.c, px = -lz, pz = lx, paso = R.G * 0.8;
-      (lista || bordesAbiertos()).forEach(function (b) {
-        var dot = lx * b.dx + lz * b.dz; if (dot < 0.2) return;                   /* el sol no entra por este lado */
-        var yS = sueloEn(b.cx, b.cz), alto = Math.max(1.2 * K, techoEn(b.cx, b.cz) - yS) * 0.8;
-        var Lmax = Math.min(7 * K, Math.max(0.4 * K, alto / tanEl)), tx = -b.dz * c / 3, tz = b.dx * c / 3;
-        for (var k = -1; k <= 1; k++) {
-          var x0 = b.x + tx * k, z0 = b.z + tz * k, dentro = -1, L = Lmax;
-          for (var d = 0; d <= Lmax; d += paso) {
-            var x = x0 + lx * d, z = z0 + lz * d;
-            if (!libreEn(x, z)) { L = d - paso * 0.5; break; }
-            if (dentro < 0 && entreJambas(x, z, px, pz)) dentro = d;
-          }
-          if (dentro < 0 || L - dentro < 0.3 * K) continue;
-          Q.push({ x: x0, z: z0, y: yS, a: dentro, b: L, lx: lx, lz: lz, tx: tx / 2, tz: tz / 2 });
-        }
+    /* LUZ DE SOL POR LAS PUERTAS (se calcula en la tarjeta de video, no con cuadritos):
+         · la mancha en el piso tiene la forma REAL del hueco: el ancho entre las jambas y el largo que
+           deja el dintel según la altura del sol (más larga en la mañana y la tarde, corta al mediodía);
+         · orillas suaves que se difuminan más lejos de la puerta (penumbra, como la luz de verdad);
+         · las columnas, muros y vitrinas que se cruzan dejan su sombra dentro de la luz;
+         · la luz ilumina el piso (lo multiplica): se sigue viendo la piedra o el barro, sin mancha blanca;
+         · un haz muy tenue en el aire, del hueco al piso (solo si el equipo va holgado).
+       Todo en DOS dibujos para toda la sala (pisos y haces), y la forma se arma una vez cada pocos minutos. */
+    var manchas = null, matPiso = null, matHaz = null, solU = null, occ = null, huecos = null, trabajoSol = 0;
+    function uniformesSol() {
+      return solU || (solU = {
+        uSol: { value: new THREE.Vector3(0, 1, 1) }, uColor: { value: new THREE.Color(0, 0, 0) }, uColorH: { value: new THREE.Color(0, 0, 0) },
+        uK: { value: K }, uDens: { value: 0 }, uOcc: { value: null }, uOMin: { value: new THREE.Vector2() }, uOTam: { value: new THREE.Vector2(1, 1) }, uHayOcc: { value: 0 }
       });
-      return Q;
     }
-    var trabajoSol = 0;
+    var GLSL_HUECO = [
+      'uniform vec3 uSol;', 'uniform float uK;',
+      'varying vec4 vP;', 'varying vec4 vD;',
+      /* coordenadas del hueco: u = de lado a lado, s = cuánto avanzó la luz en el piso, v = altura a la que pasó por el hueco */
+      'vec3 enHueco(vec3 X) { vec2 n = vP.zw, T = vec2(-n.y, n.x), L = uSol.xy; float Ln = max(dot(L, n), 0.05);',
+      '  vec2 rel = X.xz - vP.xy; float s = dot(rel, n) / Ln; return vec3(dot(rel - L * s, T), s, X.y - vD.w + s * uSol.z); }',
+      'vec3 dirHueco(vec3 R) { vec2 n = vP.zw, T = vec2(-n.y, n.x), L = uSol.xy; float Ln = max(dot(L, n), 0.05);',
+      '  float s = dot(R.xz, n) / Ln; return vec3(dot(R.xz - L * s, T), s, R.y + s * uSol.z); }'].join('\n');
+    var VERT_SOL = ['attribute vec4 aPuerta;', 'attribute vec4 aDim;', 'varying vec4 vP;', 'varying vec4 vD;', 'varying vec3 vW;',
+      'void main() { vP = aPuerta; vD = aDim; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }'].join('\n');
+    function materialesSol() {
+      if (matPiso) return;
+      var u = uniformesSol();
+      matPiso = new THREE.ShaderMaterial({
+        uniforms: u, vertexShader: VERT_SOL, transparent: true, depthWrite: false, fog: false,
+        /* el piso se multiplica por (1 + luz): se aclara con el color del sol y conserva su textura */
+        blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor,
+        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3,
+        fragmentShader: [GLSL_HUECO, 'uniform vec3 uColor;', 'uniform sampler2D uOcc;', 'uniform vec2 uOMin, uOTam;', 'uniform float uHayOcc;', 'varying vec3 vW;',
+          'float estorbo(vec2 w) { vec2 m = (w - uOMin) / uOTam; if (m.x < 0.0 || m.y < 0.0 || m.x > 1.0 || m.y > 1.0) return 0.0; return texture2D(uOcc, m).r; }',
+          'void main() {',
+          '  vec3 h = enHueco(vW); float mitad = vD.x * 0.5, s = h.y, v = s * uSol.z;',
+          '  float pen = uK * 0.03 + length(vec2(s, v)) * 0.055;',                          /* penumbra: crece con la distancia al borde que hace la sombra */
+          '  float a = smoothstep(-pen, pen, mitad - abs(h.x)) * smoothstep(-pen, pen, vD.y - v);',
+          '  a *= smoothstep(-0.04 * uK, 0.22 * uK, s) * (1.0 - smoothstep(vD.z * 0.7, vD.z, s));',
+          '  if (a < 0.004) discard;',
+          '  if (uHayOcc > 0.5) {',                                                          /* columnas y muros entre el piso y la puerta */
+          '    vec2 L = uSol.xy; float vis = 1.0, hasta = max(0.0, s - 0.45 * uK);',
+          '    for (int i = 0; i < 10; i++) {',
+          '      float b = 0.18 * uK + hasta * (float(i) + 0.5) / 10.0;',
+          '      if (b > hasta || b * uSol.z > 2.3 * uK) break;',                             /* la luz ya va más alta que una persona */
+          '      vis = min(vis, 1.0 - estorbo(vW.xz - L * b));',
+          '    }',
+          '    a *= vis;',
+          '  }',
+          '  if (a < 0.004) discard;',
+          '  gl_FragColor = vec4(uColor * a, 1.0);',
+          '}'].join('\n')
+      });
+      matHaz = new THREE.ShaderMaterial({
+        uniforms: u, vertexShader: VERT_SOL, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        fragmentShader: [GLSL_HUECO, 'uniform vec3 uColorH;', 'uniform float uDens;', 'varying vec3 vW;',
+          'void tramo(float f0, float f1, float lo, float hi, inout float t0, inout float t1) {',
+          '  if (abs(f1) < 1e-5) { if (f0 < lo || f0 > hi) { t0 = 1.0; t1 = 0.0; } return; }',
+          '  float a = (lo - f0) / f1, b = (hi - f0) / f1; t0 = max(t0, min(a, b)); t1 = min(t1, max(a, b)); }',
+          'void main() {',
+          '  vec3 O = cameraPosition, R = vW - O, o = enHueco(O), r = dirHueco(R);',
+          '  float yO = O.y - vD.w;',
+          '  bool dentro = abs(o.x) <= vD.x * 0.5 && o.y >= 0.0 && o.y <= vD.z && o.z >= 0.0 && o.z <= vD.y && yO >= 0.0;',
+          '  if (!gl_FrontFacing && !dentro) discard;',                                        /* desde afuera: la cara de enfrente basta */
+          '  float t0 = 0.0, t1 = gl_FrontFacing ? 1e4 : 1.0;',
+          '  tramo(o.x, r.x, -vD.x * 0.5, vD.x * 0.5, t0, t1); tramo(o.z, r.z, 0.0, vD.y, t0, t1);',
+          '  tramo(o.y, r.y, 0.0, vD.z, t0, t1); tramo(yO, R.y, 0.0, 1e4, t0, t1);',
+          '  float grueso = max(0.0, t1 - t0) * length(R);',                                   /* cuánto aire con luz cruza la mirada */
+          '  float a = (1.0 - exp(-grueso * uDens)) * smoothstep(0.0, 1.2 * uK, t0 * length(R) + 0.35 * uK);',
+          '  if (a < 0.003) discard;',
+          '  gl_FragColor = vec4(uColorH * a, 1.0);',
+          '}'].join('\n')
+      });
+    }
+    /* el plano de caminar, como imagen suave: 1 = columna o muro, 0 = libre (para las sombras dentro de la luz) */
+    function prepararEstorbos() {
+      var R = rej(), u = uniformesSol();
+      if (!R) { u.uHayOcc.value = 0; return; }
+      if (occ && occ.R === R.rej) return;
+      if (occ) occ.tex.dispose();
+      var r = R.rej, N = r.W * r.H, d = new Uint8Array(N * 4), suave = R.G * 0.85;
+      for (var i = 0; i < N; i++) { var e = Math.max(0, 1 - r.dm[i] / suave); d[i * 4] = Math.round(255 * e); d[i * 4 + 3] = 255; }
+      var t = new THREE.DataTexture(d, r.W, r.H, THREE.RGBAFormat);
+      t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true;
+      occ = { R: r, tex: t };
+      u.uOcc.value = t; u.uOMin.value.set(r.x0, r.z0); u.uOTam.value.set(r.W * R.G, r.H * R.G); u.uHayOcc.value = 1;
+    }
+    /* cada puerta medida de verdad (una vez): centro entre las jambas, ancho y altura del dintel, con rayos contra el edificio */
+    function medirHuecos(alTerminar) {
+      var P = puertas(), L = [], i = 0, yo = trabajoSol;
+      (function tanda(plazo) {
+        if (yo !== trabajoSol) return;
+        var fin = performance.now() + (plazo && plazo.timeRemaining ? Math.min(6, Math.max(2, plazo.timeRemaining() - 1)) : 4);
+        while (i < P.length) {
+          var p = P[i++], nx = -p.ox, nz = -p.oz, tx = -nz, tz = nx, y = sueloEn(p.x, p.z), yM = y + 1.1 * K;
+          var hI = rayo(p.x, yM, p.z, -tx, 0, -tz, 4 * K), hD = rayo(p.x, yM, p.z, tx, 0, tz, 4 * K);
+          var a = hI ? hI.distance : p.ancho / 2, b = hD ? hD.distance : p.ancho / 2;
+          var cx = p.x + tx * (b - a) / 2, cz = p.z + tz * (b - a) / 2, w = Math.min(8 * K, a + b);
+          if (w > 0.35 * K) {
+            var hT = rayo(cx, y + 0.5 * K, cz, 0, 1, 0, 9 * K);
+            var alto = hT ? hT.point.y - y : Math.max(1.2 * K, techoEn(cx, cz) - y);
+            L.push({ x: cx, z: cz, nx: nx, nz: nz, w: w, h: Math.max(1.1 * K, Math.min(7 * K, alto)), y: y });
+          }
+          if (performance.now() > fin) { luego(tanda); return; }
+        }
+        huecos = L; alTerminar();
+      })(null);
+    }
     function armarManchas() {
       if (!on('manchasSol')) { quitarManchas(); return; }
       var sol = solAhora();
       if (!mapa || !rej() || sol.el < 0.08) { quitarManchas(); return; }
-      var B = bordesAbiertos(), Q = [], i = 0, yo = ++trabajoSol, guardado = calcularManchas;
-      /* se reparte: unos cuantos bordes por rato libre */
-      (function tanda(plazo) {
-        if (yo !== trabajoSol) return;                                   /* ya empezó otro cálculo */
-        var fin = performance.now() + (plazo && plazo.timeRemaining ? Math.min(6, Math.max(2, plazo.timeRemaining() - 1)) : 4);
-        while (i < B.length) {
-          Array.prototype.push.apply(Q, guardado(sol, [B[i++]]));
-          if (performance.now() > fin) { luego(tanda); return; }
-        }
-        ponerManchas(Q);
-      })(null);
+      ++trabajoSol;
+      if (!huecos) { medirHuecos(function () { ponerManchas(sol); }); return; }
+      ponerManchas(sol);
     }
-    function quitarManchas() { if (manchas) { raiz.remove(manchas.malla); manchas.malla.geometry.dispose(); manchas = null; } }
-    function ponerManchas(Q) {
+    function quitarManchas() {
+      if (!manchas) return;
+      [manchas.piso, manchas.haz].forEach(function (m) { if (m) { raiz.remove(m); m.geometry.dispose(); } });
+      manchas = null;
+    }
+    function ponerManchas(sol) {
       quitarManchas();
-      if (!Q.length) return;
-      var P = [], C = [];
-      Q.forEach(function (q) {
-        var y = q.y + 0.014 * K, ax = q.x + q.lx * q.a, az = q.z + q.lz * q.a, fx = q.x + q.lx * q.b, fz = q.z + q.lz * q.b;
-        var mx = q.x + q.lx * (q.a + (q.b - q.a) * 0.72), mz = q.z + q.lz * (q.a + (q.b - q.a) * 0.72);   /* parejo y se desvanece al final */
-        var tramo = function (x1, z1, x2, z2, c1, c2) {
-          P.push(x1 - q.tx, y, z1 - q.tz, x1 + q.tx, y, z1 + q.tz, x2 + q.tx, y, z2 + q.tz, x1 - q.tx, y, z1 - q.tz, x2 + q.tx, y, z2 + q.tz, x2 - q.tx, y, z2 - q.tz);
-          C.push(c1, c1, c1, c1, c1, c1, c2, c2, c2, c1, c1, c1, c2, c2, c2, c2, c2, c2);
+      if (!huecos || !huecos.length) return;
+      var lx = -Math.sin(sol.az), lz = Math.cos(sol.az), tanEl = Math.tan(sol.el), cap = 9 * K;
+      var PP = [], PA = [], PD = [], HP = [], HA = [], HD = [], HI = [];
+      huecos.forEach(function (q) {
+        var Ln = lx * q.nx + lz * q.nz; if (Ln < 0.15) return;                      /* el sol no entra por este lado */
+        var tx = -q.nz, tz = q.nx, Lc = Math.min(cap, q.h / tanEl), mw = q.w / 2, mg = 0.9 * K;
+        var pa = [q.x, q.z, q.nx, q.nz], dim = [q.w, q.h, Lc, q.y];
+        var pt = function (u, s, y) { return [q.x + tx * u + lx * s, y, q.z + tz * u + lz * s]; };
+        /* mancha en el piso: el paralelogramo de la luz con margen para la penumbra */
+        var yP = q.y + 0.012 * K, c = [pt(-mw - mg, -0.15 * K, yP), pt(mw + mg, -0.15 * K, yP), pt(mw + mg, Lc + mg, yP), pt(-mw - mg, Lc + mg, yP)];
+        [0, 1, 2, 0, 2, 3].forEach(function (k) { PP.push(c[k][0], c[k][1], c[k][2]); PA.push.apply(PA, pa); PD.push.apply(PD, dim); });
+        /* haz en el aire: prisma del hueco hasta el piso */
+        var b0 = HP.length / 3, hF = Math.max(0, q.h - tanEl * Lc), y0 = q.y + 0.02 * K;
+        [-mw, mw].forEach(function (u) { [[0, y0], [0, q.y + q.h], [Lc, q.y + hF], [Lc, y0]].forEach(function (cs) { var v = pt(u, cs[0], cs[1]); HP.push(v[0], v[1], v[2]); HA.push.apply(HA, pa); HD.push.apply(HD, dim); }); });
+        var mx = 0, my = 0, mz = 0; for (var k = b0; k < b0 + 8; k++) { mx += HP[k * 3] / 8; my += HP[k * 3 + 1] / 8; mz += HP[k * 3 + 2] / 8; }
+        var tri = function (a, b, d) {                                                   /* caras hacia afuera (el sombreador sabe de qué lado se mira) */
+          a += b0; b += b0; d += b0;
+          var A = [HP[a * 3], HP[a * 3 + 1], HP[a * 3 + 2]], B = [HP[b * 3] - A[0], HP[b * 3 + 1] - A[1], HP[b * 3 + 2] - A[2]], D = [HP[d * 3] - A[0], HP[d * 3 + 1] - A[1], HP[d * 3 + 2] - A[2]];
+          var n = [B[1] * D[2] - B[2] * D[1], B[2] * D[0] - B[0] * D[2], B[0] * D[1] - B[1] * D[0]];
+          if (n[0] * n[0] + n[1] * n[1] + n[2] * n[2] < 1e-10) return;
+          if (n[0] * (A[0] - mx) + n[1] * (A[1] - my) + n[2] * (A[2] - mz) < 0) HI.push(a, d, b); else HI.push(a, b, d);
         };
-        tramo(ax, az, mx, mz, 1, 0.85);
-        tramo(mx, mz, fx, fz, 0.85, 0);
+        var quad = function (a, b, c2, d) { tri(a, b, c2); tri(a, c2, d); };
+        quad(0, 1, 2, 3); quad(4, 5, 6, 7);
+        for (var e = 0; e < 4; e++) { var f = (e + 1) % 4; quad(e, f, f + 4, e + 4); }
       });
-      var g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-      g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
-      g.computeBoundingSphere();
-      var m = sinRaycast(new THREE.Mesh(g, materialManchas()));
-      m.renderOrder = 2; m.matrixAutoUpdate = false;
-      raiz.add(m);
-      manchas = { malla: m, n: Q.length };
+      if (!PP.length) return;
+      materialesSol(); prepararEstorbos();
+      var u = uniformesSol(); u.uSol.value.set(lx, lz, tanEl); u.uK.value = K;
+      var hacer = function (P, A, D, I, mat, orden) {
+        var g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+        g.setAttribute('aPuerta', new THREE.Float32BufferAttribute(A, 4));
+        g.setAttribute('aDim', new THREE.Float32BufferAttribute(D, 4));
+        if (I) g.setIndex(I);
+        g.computeBoundingSphere();
+        var m = sinRaycast(new THREE.Mesh(g, mat)); m.renderOrder = orden; m.matrixAutoUpdate = false; m.frustumCulled = true;
+        raiz.add(m); return m;
+      };
+      manchas = { piso: hacer(PP, PA, PD, null, matPiso, 2), haz: HI.length ? hacer(HP, HA, HD, HI, matHaz, 6) : null };
       revisarManchas(true);
-    }
-    var matManchas = null;
-    function materialManchas() {
-      return matManchas || (matManchas = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 }));
     }
     function revisarManchas(soloColor) {
       var ahora = performance.now(), f = fase(), clave = f + ':' + clima.estado;
@@ -964,10 +1062,13 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var base = f === 'amanecer' ? 0.3 : f === 'atardecer' ? 0.32 : f === 'dia' ? 0.24 : 0;
       var cielo = clima.lluvia > 0.05 ? 0 : 1 - 0.85 * Math.min(1, clima.nubes);
       var p = pos(), nube = p ? 1 - sombraNubeEn(p.x, p.z, tNubes) * (fuerzaNubes() > 0 ? 0.55 : 0) : 1;
-      var k = base * cielo * nube * (digital() ? 0.6 : 1);
-      manchas.malla.visible = k > 0.01 && on('manchasSol');
-      var col = digital() ? '#9ef5ff' : f === 'amanecer' ? '#ffcf8a' : f === 'atardecer' ? '#ff9f55' : '#fff1d0';
-      manchas.malla.material.color.set(col).multiplyScalar(k);
+      var k = base * cielo * nube * (digital() ? 0.6 : 1), ver = k > 0.01 && on('manchasSol');
+      manchas.piso.visible = ver;
+      var col = digital() ? '#9ef5ff' : f === 'amanecer' ? '#ffcf8a' : f === 'atardecer' ? '#ff9f55' : '#fff1d0', u = uniformesSol();
+      u.uColor.value.set(col).multiplyScalar(k * 4.6);                                  /* el piso se aclara ~2 veces con sol de día, como la luz de verdad */
+      u.uColorH.value.set(col).multiplyScalar(digital() ? 0.5 : 0.7);
+      u.uDens.value = 0.5 * k / K;
+      if (manchas.haz) manchas.haz.visible = ver && on('haces') && Gama.alMenos('media') && holgada() && !sinAdornos();
     }
 
     /* ==================================================================
