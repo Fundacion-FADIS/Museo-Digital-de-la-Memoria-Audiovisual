@@ -95,7 +95,11 @@ SalaPartes.parte('obras/prologo-y-epilogo', function* (S3D) {
     }
     function teclas(e) {
       if (!capa) return;
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cerrar(); return; }
+      if (e.key === 'Escape') {
+        var pop = document.querySelector('.mm-glosa-pop:not([hidden])');           /* primero se cierra la definición de una palabra */
+        if (pop) { e.preventDefault(); e.stopPropagation(); pop.hidden = true; var bG = capa.querySelector('.mm-glosa.is-abierta'); if (bG) { bG.classList.remove('is-abierta'); bG.setAttribute('aria-expanded', 'false'); bG.focus({ preventScroll: true }); } return; }
+        e.preventDefault(); e.stopPropagation(); cerrar(); return;
+      }
       if (e.key === 'Tab') {                                   /* el foco no se sale del texto */
         var f = Array.prototype.filter.call(capa.querySelectorAll('button, [tabindex="0"]'), function (x) { return !x.disabled && x.offsetParent !== null; });
         if (!f.length) return;
@@ -159,6 +163,8 @@ SalaPartes.parte('obras/prologo-y-epilogo', function* (S3D) {
       document.body.appendChild(capa);
       document.documentElement.classList.add('mm-texto-abierto');
       var cuerpo = capa.querySelector('.tx__cuerpo'), barra = capa.querySelector('.tx__avance i');
+      /* las palabras del diccionario (data.js → glosario) también se pueden tocar aquí, como en las fichas */
+      try { if (S3D.Conexiones && S3D.Conexiones.glosario) S3D.Conexiones.glosario(cuerpo); } catch (e) {}
       var medir = function () {
         var max = cuerpo.scrollHeight - cuerpo.clientHeight;
         var p = max <= 2 ? 1 : cuerpo.scrollTop / max;
