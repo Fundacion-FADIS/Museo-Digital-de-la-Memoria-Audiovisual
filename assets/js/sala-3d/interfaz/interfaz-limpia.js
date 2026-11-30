@@ -84,11 +84,46 @@ SalaPartes.parte('interfaz/interfaz-limpia', function* (S3D) {
       if (document.fullscreenElement) { if (document.exitFullscreen) document.exitFullscreen(); }
       else if (html.requestFullscreen) { var r = html.requestFullscreen(); if (r && r.catch) r.catch(function () {}); }
     }
+    /* DOBLE TOQUE = PANTALLA COMPLETA (teléfonos y tabletas)
+       Dos toques rápidos sobre la sala (no sobre botones, joystick ni fichas) entran o salen de pantalla
+       completa. Solo cuenta si los dos toques son cortos, sin arrastrar y en el mismo lugar, así que
+       mirar alrededor con el dedo o tocar una obra siguen funcionando igual. */
+    function dobleToque() {
+      var ini = null, ultimo = null;
+      function enSala(t) { return !!(t && t.closest && (t.closest('a-scene') || t.classList.contains('a-canvas'))); }
+      document.addEventListener('touchstart', function (e) {
+        if (e.touches.length !== 1 || !enSala(e.target)) { ini = null; return; }
+        var t = e.touches[0]; ini = { x: t.clientX, y: t.clientY, t: Date.now(), movio: false };
+      }, { passive: true, capture: true });
+      document.addEventListener('touchmove', function (e) {
+        if (!ini) return;
+        var t = e.touches[0]; if (Math.abs(t.clientX - ini.x) + Math.abs(t.clientY - ini.y) > 12) ini.movio = true;
+      }, { passive: true, capture: true });
+      document.addEventListener('touchend', function (e) {
+        if (!ini) return;
+        var toque = ini; ini = null;
+        if (toque.movio || Date.now() - toque.t > 280 || !enSala(e.target)) { ultimo = null; return; }
+        if (Museo.abierto || Museo.enPortada || html.classList.contains('mm-juego-abierto')) { ultimo = null; return; }
+        if (ultimo && toque.t - ultimo.t < 330 && Math.abs(toque.x - ultimo.x) + Math.abs(toque.y - ultimo.y) < 45) {
+          ultimo = null;
+          if (e.cancelable) e.preventDefault();               /* que el navegador no haga zoom con el doble toque */
+          if (html.requestFullscreen || document.fullscreenElement) {
+            var entrando = !document.fullscreenElement;
+            alternarPantalla();
+            if (S3D.mostrarAviso) S3D.mostrarAviso(entrando ? 'Pantalla completa · toca dos veces para salir' : 'Saliste de pantalla completa', 2200);
+          } else if (S3D.mostrarAviso) {
+            S3D.mostrarAviso('Este teléfono no permite pantalla completa en el navegador. Agrega el museo a tu pantalla de inicio para verlo sin barras.', 4200);
+          }
+          return;
+        }
+        ultimo = toque;
+      }, { passive: false, capture: true });
+    }
     return {
       alternarAyuda: alternarAyuda,
       pantalla: function () { alternarPantalla(); },
       iniciar: function () {
-        if (ESTA_TACTIL) iniciarTactil();
+        if (ESTA_TACTIL) { iniciarTactil(); dobleToque(); }
         else {
           /* Se guarda sola: 9 s después de entrar, o en cuanto la persona empieza a caminar */
           var programar = function () { clearTimeout(timer); timer = setTimeout(guardar, 9000); };

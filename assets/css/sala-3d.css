@@ -2840,7 +2840,6 @@ html.a11y-sin-adornos .mm-ind__eyebrow::before { display: none; }
       html.mm-en-portada .mm-barra .mm-acciones { visibility: visible; }
       /* mientras caminas se atenúan el nombre y los botones; la flecha guía sigue bien visible */
       .mm-barra__sala, .mm-barra .mm-acciones { transition: opacity 0.35s ease, background 0.2s ease; }
-      html.mm-caminando:not(.mm-tactil) .mm-barra .mm-barra__sala, html.mm-caminando:not(.mm-tactil) .mm-barra .mm-acciones.es-dock { opacity: 0.5 !important; }
       html.mm-caminando:not(.mm-tactil) .mm-barra:hover .mm-barra__sala, html.mm-caminando:not(.mm-tactil) .mm-barra:hover .mm-acciones.es-dock,
       html.mm-caminando:not(.mm-tactil) .mm-barra:focus-within .mm-barra__sala, html.mm-caminando:not(.mm-tactil) .mm-barra:focus-within .mm-acciones.es-dock { opacity: 1 !important; }
 
@@ -3249,8 +3248,6 @@ html[data-animaciones="nada"] .mm-boleto, html[data-animaciones="nada"] .mm-bole
    Dinámica: la interfaz se aparta al caminar, toques
    ========================================================================== */
 .mm-barra, .mm-mapa { transition: opacity 0.35s ease; }
-html.mm-dinamica.mm-andando .mm-barra { opacity: 0.45; }
-html.mm-dinamica.mm-andando:not(.mm-tactil) .mm-barra { opacity: 0.8; }
 html.mm-dinamica.mm-andando .mm-barra:hover, html.mm-dinamica.mm-andando .mm-barra:focus-within { opacity: 1; }
 html.mm-dinamica.mm-andando .mm-mapa:not(.is-grande) { opacity: 0.5; }
 html.mm-dinamica .mm-overlay.is-visible .mm-card { animation-name: mm-ficha-nace; animation-duration: 0.5s; }
@@ -3702,17 +3699,7 @@ html.mm-tactil .mm-barra .mm-rumbo .mm-rumbo__avance { left: 50px; bottom: 3px; 
 .mm-barra { transition: opacity .35s ease, transform .6s var(--mm-curva, cubic-bezier(.2,.8,.2,1)), min-height .4s var(--mm-curva, ease), padding .4s var(--mm-curva, ease); }
 .mm-barra__num, .mm-barra__nombre, .mm-barra .mm-acciones.es-dock, .mm-barra__tit { transition: min-height .4s var(--mm-curva, ease), padding .4s var(--mm-curva, ease), width .35s ease, height .35s ease, max-height .35s ease, opacity .3s ease, transform .35s ease, font-size .3s ease; }
 .mm-barra__nombre { max-height: 1.4em; }
-html.mm-andando:not(.mm-tactil):not(.mm-en-portada) .mm-barra:not(:hover):not(:focus-within) { min-height: 42px; padding-top: calc(env(safe-area-inset-top) + 4px); padding-bottom: 6px; }
-html.mm-andando:not(.mm-tactil):not(.mm-en-portada) .mm-barra:not(:hover):not(:focus-within) .mm-barra__num { width: 32px; height: 32px; }
-html.mm-andando:not(.mm-tactil):not(.mm-en-portada) .mm-barra:not(:hover):not(:focus-within) .mm-barra__num small { display: none; }
-html.mm-andando:not(.mm-tactil):not(.mm-en-portada) .mm-barra:not(:hover):not(:focus-within) .mm-barra__num b { font-size: 1rem; }
-html.mm-andando:not(.mm-tactil):not(.mm-en-portada) .mm-barra:not(:hover):not(:focus-within) .mm-barra__nombre { max-height: 0; opacity: 0; }
-html.mm-andando:not(.mm-tactil):not(.mm-en-portada) .mm-barra:not(:hover):not(:focus-within) .mm-barra__tit { gap: 0; }
-html.mm-andando:not(.mm-tactil):not(.mm-en-portada) .mm-barra:not(:hover):not(:focus-within) .mm-acciones.es-dock { opacity: 0 !important; transform: translateY(-6px) !important; pointer-events: none; }
-html.mm-andando:not(.mm-tactil):not(.mm-en-portada) .mm-barra:not(:hover):not(:focus-within) .mm-rumbo .mm-rumbo__flecha { width: 30px; height: 30px; }
 /* la flecha guía no se atenúa al caminar: es lo que necesitas ver */
-html.mm-dinamica.mm-andando:not(.mm-tactil) .mm-barra { opacity: 1; }
-html.mm-andando:not(.mm-tactil) .mm-barra:not(:hover) .mm-barra__sala { opacity: .75; }
 /* teclado, movimiento reducido o pocas animaciones: la barra no cambia de tamaño, solo se atenúa como antes */
 html:is(.a11y-anim-nada, .a11y-anim-pocas, .a11y-barrido) .mm-barra { transition: none; }
 @media (prefers-reduced-motion: reduce) { html:not(.a11y-anim-max) :is(.mm-barra, .mm-barra__num, .mm-barra__nombre, .mm-rumbo__avance i) { transition: none !important; } html:not(.a11y-anim-max) .mm-rumbo.is-cerca .mm-rumbo__flecha { animation: none; } }
@@ -3921,4 +3908,41 @@ html.mm-tactil .mona-orb svg { width: 24px !important; height: 24px !important; 
   html.mm-tactil .mona-orb svg { width: 20px !important; height: 20px !important; }
   html.mm-tactil .mm-mariposa-ind { width: 32px !important; height: 32px !important; margin: -16px 0 0 -16px !important; }
   html.mm-tactil .mm-mariposa-ind svg { width: 17px !important; height: 17px !important; }
+}
+
+
+/* =========================================================================
+   BARRA DE LA SALA QUE SE ESCONDE AL CAMINAR (teléfono y computadora)
+   Mientras caminas, la barra (número de sala, avance, flecha guía y botones) se recoge hacia arriba
+   como una persiana y te deja toda la vista. Al detenerte (~0.7 s) baja con un pequeño rebote y sus
+   partes aparecen una tras otra. Vuelve también si acercas el ratón arriba, si navegas con el teclado
+   o si tienes abierto su detalle. Con «pocas animaciones» o «nada de movimiento» no se esconde.
+   ========================================================================= */
+.mm-barra {
+  clip-path: inset(0 0 0 0);
+  transition: transform .6s cubic-bezier(.22, 1.25, .36, 1), clip-path .5s cubic-bezier(.22, 1, .36, 1), opacity .3s ease,
+              min-height .4s var(--mm-curva, ease), padding .4s var(--mm-curva, ease), background .3s ease;
+}
+.mm-barra > * { transition: opacity .4s ease, transform .5s cubic-bezier(.22, 1.3, .36, 1); }
+html.mm-andando:not(.mm-en-portada):not(.mm-barra-asomada):not(.mm-juego-abierto) .mm-barra:not(:focus-within):not(.is-abierta):not(:has(.is-abierto, [aria-expanded="true"])) {
+  transform: translateY(-34%) !important;
+  clip-path: inset(0 0 100% 0);
+  opacity: 0 !important;
+  pointer-events: none;
+  transition: transform .42s cubic-bezier(.5, 0, .75, 0), clip-path .4s cubic-bezier(.5, 0, .75, 0), opacity .25s ease .15s;
+}
+html.mm-andando:not(.mm-en-portada):not(.mm-barra-asomada):not(.mm-juego-abierto) .mm-barra:not(:focus-within):not(.is-abierta):not(:has(.is-abierto, [aria-expanded="true"])) > * {
+  opacity: 0; transform: translateY(-8px); transition-duration: .2s; transition-delay: 0s;
+}
+/* al volver, cada parte llega un poquito después de la anterior */
+html:not(.mm-andando) .mm-barra > :nth-child(1) { transition-delay: .10s; }
+html:not(.mm-andando) .mm-barra > :nth-child(2) { transition-delay: .16s; }
+html:not(.mm-andando) .mm-barra > :nth-child(3) { transition-delay: .22s; }
+html:not(.mm-andando) .mm-barra > :nth-child(4) { transition-delay: .28s; }
+html:not(.mm-andando) .mm-barra > :nth-child(n+5) { transition-delay: .34s; }
+/* sin animaciones: aparece y desaparece sin movimiento */
+html:is(.a11y-anim-nada, .a11y-anim-pocas, .a11y-sin-movimiento) .mm-barra,
+html:is(.a11y-anim-nada, .a11y-anim-pocas, .a11y-sin-movimiento) .mm-barra > * { transition: opacity .2s linear !important; transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  html:not(.a11y-anim-max) .mm-barra, html:not(.a11y-anim-max) .mm-barra > * { transition: opacity .2s linear !important; transform: none !important; }
 }

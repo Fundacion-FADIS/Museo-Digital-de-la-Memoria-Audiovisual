@@ -365,6 +365,14 @@ SalaPartes.parte('interfaz/dinamica', function* (S3D) {
         if (window.FocineAnimaciones) segunNivel(window.FocineAnimaciones.nivel());
         html.classList.toggle('mm-dinamica', activo);
         setInterval(revisarPaso, 180);
+        /* con el ratón: mientras caminas, si lo llevas arriba la barra de la sala se asoma */
+        var asomada = false;
+        document.addEventListener('mousemove', function (e) {
+          if (ESTA_TACTIL || document.pointerLockElement) { if (asomada) { asomada = false; html.classList.remove('mm-barra-asomada'); } return; }
+          var b = document.querySelector('.mm-barra'); if (!b) return;
+          var si = e.clientY < b.offsetTop + b.offsetHeight + (asomada ? 40 : 16);
+          if (si !== asomada) { asomada = si; html.classList.toggle('mm-barra-asomada', si); }
+        }, { passive: true });
         setInterval(revisarSeccion, 450);
         document.addEventListener('pointerdown', alTocar, { passive: true, capture: true });
       },

@@ -29,8 +29,45 @@ SalaPartes.parte('juegos/juegos-de-la-sala', function* (S3D) {
   var Juegos = (function () {
     var velo = null, panel = null, cuerpo = null, vivo = null, abierto = false, focoPrevio = null;
 
-    /* ---------- material de la sala ---------- */
-    function obras() { return (Museo.obras || []).filter(function (el) { return el && el.__obra && el.__obra.item; }); }
+    /* ---------- material de la sala ----------
+       Al abrir los juegos se elige CON QUÉ obras se juega:
+         · si todavía no has visto ninguna obra de la sala → solo las de la sección donde estás;
+         · si ya exploraste → las que ya viste más las de tu sección (crece mientras recorres);
+         · si tu sección no alcanza para ningún juego → toda la sala, como antes.
+       Mientras los juegos están cerrados (para saber si hay juegos), cuenta toda la sala. */
+    var material = null, alcance = '';
+    function todasLasObras() { return (Museo.obras || []).filter(function (el) { return el && el.__obra && el.__obra.item; }); }
+    function obras() { return material || todasLasObras(); }
+    function seccionActual(todas) {
+      var p = S3D.posJugador ? S3D.posJugador() : null, mejor = null, md = Infinity;
+      if (!p || typeof THREE === 'undefined' || !S3D.bloqueDe) return null;
+      var v = new THREE.Vector3();
+      todas.forEach(function (el) {
+        if (!el.object3D) return;
+        el.object3D.getWorldPosition(v);
+        var d = (v.x - p.x) * (v.x - p.x) + (v.z - p.z) * (v.z - p.z);
+        if (d < md) { md = d; mejor = el; }
+      });
+      return mejor ? S3D.bloqueDe(mejor) : null;
+    }
+    function elegirMaterial() {
+      var todas = todasLasObras(), P = S3D.Progreso, sec = seccionActual(todas);
+      var vistas = P && P.visto ? todas.filter(function (el) { return P.visto(el.__obra.item); }) : [];
+      var deSec = sec == null ? [] : todas.filter(function (el) { return S3D.bloqueDe(el) === sec; });
+      var pool = [];
+      deSec.concat(vistas).forEach(function (el) { if (pool.indexOf(el) < 0) pool.push(el); });
+      var nomSec = sec == null ? '' : (S3D.textoBloque ? limpiarTexto(S3D.textoBloque(sec)) : 'Sección ' + sec);
+      material = pool;
+      var d = disponibles();
+      if (!pool.length || !(d.rompecabezas || d.anio || d.quien)) {
+        material = null;
+        alcance = 'Juega con las obras de esta sala. Al terminar puedes ir directo a la ficha de cada una.';
+      } else if (vistas.length) {
+        alcance = 'Juega con las obras que ya viste y las de ' + (nomSec ? 'tu sección (' + esc(nomSec) + ')' : 'tu sección') + ': ' + pool.length + ' obras. Mientras más recorras, más crece el juego.';
+      } else {
+        alcance = 'Juega con las obras de la sección donde estás' + (nomSec ? ' (' + esc(nomSec) + ')' : '') + '. Cuando explores más obras de la sala, también entrarán al juego.';
+      }
+    }
     function esAudioItem(it) { return String(it.tipo || '').toLowerCase() === 'audio'; }
     function fotos() {
       return obras().filter(function (el) { var it = el.__obra.item; return tipoDeObra(it) === 'imagen' && !esAudioItem(it) && it.url; });
@@ -74,11 +111,11 @@ SalaPartes.parte('juegos/juegos-de-la-sala', function* (S3D) {
     function inicio() {
       var d = disponibles();
       var juegos = [
-        ['rompecabezas', 'Rompecabezas', 'Arma una foto del archivo pieza por pieza.', d.rompecabezas, 'Esta sala todavía no tiene fotos.'],
-        ['anio', '¿De qué año es?', 'Mira la foto y adivina de qué década es.', d.anio, 'Las fotos de esta sala todavía no tienen año.'],
-        ['quien', '¿Quién es?', 'Une cada retrato con el nombre de su personaje.', d.quien, 'Hacen falta al menos tres personajes con retrato.']
+        ['rompecabezas', 'Rompecabezas', 'Arma una foto del archivo pieza por pieza.', d.rompecabezas, material ? 'Aquí todavía no hay fotos: explora más obras.' : 'Esta sala todavía no tiene fotos.'],
+        ['anio', '¿De qué año es?', 'Mira la foto y adivina de qué década es.', d.anio, material ? 'Las fotos que tienes cerca no tienen año: explora más obras.' : 'Las fotos de esta sala todavía no tienen año.'],
+        ['quien', '¿Quién es?', 'Une cada retrato con el nombre de su personaje.', d.quien, material ? 'Hacen falta tres personajes con retrato: conoce a más personas de la sala.' : 'Hacen falta al menos tres personajes con retrato.']
       ];
-      cuerpo.innerHTML = '<p class="mm-juego__intro">Juega con las obras de esta sala. Al terminar puedes ir directo a la ficha de cada una.</p>' +
+      cuerpo.innerHTML = '<p class="mm-juego__intro">' + (alcance || 'Juega con las obras de esta sala. Al terminar puedes ir directo a la ficha de cada una.') + '</p>' +
         '<ul class="mm-juego__menu">' + juegos.map(function (j) {
           return '<li><button type="button" class="mm-juego__opcion" data-j="' + j[0] + '"' + (j[3] ? '' : ' disabled') + '>' +
             '<span class="mm-juego__ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30">' + ICONOS[j[0]] + '</svg></span>' +
@@ -350,6 +387,7 @@ SalaPartes.parte('juegos/juegos-de-la-sala', function* (S3D) {
       pausarJugador(true);
       pausarRender(true);                  /* la sala no se dibuja detrás del juego: ahorra batería y el juego va fluido */
       document.documentElement.classList.add('mm-juego-abierto');
+      elegirMaterial();
       inicio();
       requestAnimationFrame(function () {
         if (!abierto) return;
@@ -360,6 +398,7 @@ SalaPartes.parte('juegos/juegos-de-la-sala', function* (S3D) {
     function cerrar() {
       if (!abierto) return;
       abierto = false;
+      material = null;
       velo.classList.remove('is-visible'); panel.classList.remove('is-visible');
       document.documentElement.classList.remove('mm-juego-abierto');
       if (!Museo.abierto) pausarRender(false);

@@ -865,9 +865,23 @@
       '<p style="opacity:.75;font-size:.9em">Se guardan solo en este dispositivo.</p>' };
   });
 
+  /* Con qué obras juega Mar (trivia, dato curioso):
+     en la sala, si aún no has visto ninguna obra → solo las de tu sección; si ya exploraste → las que ya
+     viste más las de tu sección; si eso no alcanza → toda la sala. En la portada: todo el museo. */
+  var ALCANCE = 'sala';
+  function seccionAqui() {
+    if (SITIO || !S3D.bloqueDe) return null;
+    var el = X.cercana(1e6); return el ? S3D.bloqueDe(el) : null;
+  }
   function poolObras() {
     var todas = X.obras(), sala = X.salaActual();
     var l = todas.filter(function (o) { return o.tit && (!sala || o.sala === sala); });
+    ALCANCE = sala ? 'sala' : 'museo';
+    var sec = seccionAqui();
+    if (sala && sec != null) {
+      var sub = l.filter(function (o) { var el = X.elDeItem(o.it); return el && (X.visto(o.it) || S3D.bloqueDe(el) === sec); });
+      if (sub.length >= 4) { ALCANCE = l.some(function (o) { return X.visto(o.it); }) ? 'vistas' : 'seccion'; return sub; }
+    }
     return l.length >= 4 ? l : todas.filter(function (o) { return o.tit; });
   }
   function anioDe(o) { var m = String(o.anio || '').match(/\b(1[89]\d\d|20[0-2]\d)\b/); return m ? +m[1] : 0; }
@@ -927,7 +941,7 @@
     var qs = hacerPreguntas();
     if (qs.length < 2) return { r: '<p>Todavía no tengo suficientes datos de las obras para armar una trivia. ¡Pronto!</p>' };
     var T = { qs: qs, i: 0, aciertos: 0 }, p = pasoTrivia(T);
-    p.r = '<p>🧠 ¡Juguemos! Te hago ' + qs.length + ' preguntas sobre las obras' + (X.salaActual() ? ' de esta sala' : ' del museo') + '.</p>' + p.r;
+    p.r = '<p>🧠 ¡Juguemos! Te hago ' + qs.length + ' preguntas sobre las obras' + ({ seccion: ' de esta sección', vistas: ' que ya viste y las de esta sección', sala: ' de esta sala', museo: ' del museo' })[ALCANCE] + '.</p>' + p.r;
     return p;
   }
   regla('trivia', function (q) { return /\b(trivia|preguntame algo|hazme preguntas|hazme una pregunta|hazme unas preguntas|quiz|ponme a prueba|examiname|jugar a las preguntas|juego de preguntas|preguntas del museo|otra ronda)\b/.test(q); }, function () { return iniciarTrivia(); });
@@ -971,6 +985,9 @@
     var l = (Mu().obras || []).filter(function (el) {
       var o = el.__obra; return o && o.item && /^(cuadro|video|personaje)$/.test(o.tipoPunto || '') && (o.item.nombre || o.item.titulo) && !X.visto(o.item);
     });
+    /* si aún no has explorado nada, el tesoro se esconde en tu sección; si ya exploraste, en toda la sala */
+    var P0 = S3D.Progreso, sec0 = seccionAqui();
+    if (P0 && !P0.cuantas() && sec0 != null) { var enSec = l.filter(function (el) { return S3D.bloqueDe(el) === sec0; }); if (enSec.length) l = enSec; }
     if (!l.length) return { r: '<p>🎉 Ya viste todas las obras de esta sala: no queda ningún tesoro escondido. ¡Prueba en otra sala!</p>' };
     var el = azar(l), it = el.__obra.item;
     TES = { el: el, it: it, pistas: 1 };
