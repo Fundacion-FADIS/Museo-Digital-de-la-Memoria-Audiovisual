@@ -1052,7 +1052,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var L = []; try { L = (window.VentanasMuseo && VentanasMuseo.luces && VentanasMuseo.luces()) || []; } catch (e) {}
       return L.filter(function (v) { return v && v.tex && v.a > 0.1 && v.b > 0.1; });
     }
-    try { window.addEventListener('ventanas-listas', function () { matsVent.forEach(function (m) { m.piso.dispose(); m.haz.dispose(); }); matsVent = []; solT = 0; }); } catch (e) {}
+    try { window.addEventListener('ventanas-listas', function () { matsVent.forEach(function (m) { m.piso.dispose(); m.haz.dispose(); }); matsVent = []; solT = 0; solClave = ''; if (listo) try { revisarManchas(); } catch (e) {} }); } catch (e) {}
 
     /* el plano de caminar, como imagen suave: 1 = columna o muro, 0 = libre (para las sombras dentro de la luz) */
     function prepararEstorbos() {
@@ -1088,14 +1088,29 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         huecos = L; alTerminar();
       })(null);
     }
+    /* LA LUZ SE ARMA MIENTRAS PASA EL TREN: si todavía falta el plano de la sala o las ventanas, se vuelve a
+       intentar en un momento (no en 2 minutos); la pantalla de carga espera el aviso "focine-luz". */
+    var luzAvisada = false, esperaLuzDesde = 0;
+    function avisarLuz() {
+      if (luzAvisada) return; luzAvisada = true;
+      try { document.dispatchEvent(new CustomEvent('focine-luz')); } catch (e) {}
+    }
+    function ventanasListas() {
+      try { var V = window.VentanasMuseo; return !V || !V.listas || V.listas(); } catch (e) { return true; }
+    }
     function armarManchas() {
-      if (!on('manchasSol')) { quitarManchas(); return; }
+      if (!on('manchasSol')) { quitarManchas(); avisarLuz(); return true; }
       var sol = astroActivo();
       apuntarLuces(sol);
-      if (!mapa || !rej() || !sol) { quitarManchas(); return; }
+      if (!sol) { quitarManchas(); avisarLuz(); return true; }
+      if (!esperaLuzDesde) esperaLuzDesde = performance.now();
+      var paciencia = performance.now() - esperaLuzDesde < 20000;                  /* no esperar para siempre */
+      if (!mapa || !rej()) { if (!paciencia) avisarLuz(); return false; }
+      if (!ventanasListas() && paciencia) return false;
       ++trabajoSol;
-      if (!huecos) { medirHuecos(function () { ponerManchas(sol); }); return; }
-      ponerManchas(sol);
+      if (!huecos || (!huecos.length && enCarga())) { medirHuecos(function () { ponerManchas(sol); avisarLuz(); }); return true; }
+      ponerManchas(sol); avisarLuz();
+      return true;
     }
     function quitarManchas() {
       if (!manchas) return;
@@ -1208,10 +1223,15 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         if (g.HI.length) { var h = hacer(g.HP, g.HA, g.HD, g.HI, M.haz, 6, g.HL); manchas.vent.push(h); manchas.hazV.push(h); }
       });
       revisarManchas(true);
+      /* detrás del tren: los sombreadores se preparan ya, así al voltear a una ventana no hay tirón */
+      if (enCarga()) setTimeout(function () { try { precompilar(); } catch (e) {} }, 0);
     }
     function revisarManchas(soloColor) {
       var ahora = performance.now(), f = fase(), clave = f + ':' + clima.estado;
-      if (!soloColor && (clave !== solClave || ahora - solT > 120000)) { solClave = clave; solT = ahora; armarManchas(); }   /* el sol avanza: cada 2 minutos */
+      if (!soloColor && (clave !== solClave || ahora - solT > 120000)) {                /* el sol avanza: cada 2 minutos */
+        solClave = clave; solT = ahora;
+        if (!armarManchas()) { solClave = ''; }                                          /* faltaba algo: se reintenta en medio segundo */
+      }
       if (!manchas) return;
       var luna = manchas.astro === 'luna';
       var base = luna ? 0.11 * manchas.luz : f === 'amanecer' ? 0.3 : f === 'atardecer' ? 0.32 : f === 'dia' ? 0.24 : 0.2;
@@ -4086,6 +4106,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           try { crearLluvia(); } catch (e) { console.warn('[Sala 3D] Lluvia no disponible:', e); }
           try { if (Gama.alMenos('alta')) crearNubes(); } catch (e) { console.warn('[Sala 3D] Sombras de nubes no disponibles:', e); }
           try { crearBruma(); } catch (e) { console.warn('[Sala 3D] Bruma no disponible:', e); }
+          try { solClave = ''; revisarManchas(); } catch (e) { if (DEPURAR) console.warn('[Sala 3D] luz del sol', e); }
           if (DEPURAR) console.info('[Sala 3D] Entorno vivo: plano del techo ' + mapa.W + '×' + mapa.H + ' casillas de ' + mapa.c.toFixed(2) + ' m · gama ' + Gama.nivel());
         });
         esperarPlano();

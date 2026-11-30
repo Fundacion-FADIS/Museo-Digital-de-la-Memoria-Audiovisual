@@ -95,12 +95,19 @@
   /* LAS OBRAS: la pantalla espera también a que las fotos y videos de la sección donde apareces (y los
      retratos) ya estén colgados — carga/carga-por-zonas.js avisa con "focine-obras". Las demás secciones
      no se cargan aquí: aparecen al visitarlas. */
-  var hay = { colisiones: false, rincones: false, adornos: false, bienvenida: !conBienvenida, obras: !!window.__focineObrasListas };
+  /* LA LUZ DEL SOL (o de la luna) por puertas y ventanas: escena/entorno-vivo.js avisa con "focine-luz"
+     cuando ya está puesta, así al abrir ya se ve el dibujo de los vitrales en el piso. */
+  var hay = { colisiones: false, rincones: false, adornos: false, bienvenida: !conBienvenida, obras: !!window.__focineObrasListas, luz: false }, esperaLuz = 0;
   var esperaAdornos = 0;
   var revisar = function () {
     if (cerrado || !hay.colisiones || !hay.rincones || !hay.adornos) return;
     if (!hay.bienvenida) { poner(98, 'Preparando la recepción…'); return; }
     if (!hay.obras) { poner(98, 'Colgando las fotografías…'); return; }
+    if (!hay.luz) {
+      poner(99, 'Dejando entrar la luz por las ventanas…');
+      if (!esperaLuz) esperaLuz = setTimeout(function () { hay.luz = true; revisar(); }, 10000);   // respaldo: la luz no detiene la sala
+      return;
+    }
     /* dos cuadros dibujados (y un respiro) para que todo ya esté en pantalla al abrir */
     requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(cerrar, 150); }); });
   };
@@ -125,6 +132,11 @@
   });
   document.addEventListener('focine-obras', function () {
     hay.obras = true;
+    revisar();
+  });
+  document.addEventListener('focine-luz', function () {
+    hay.luz = true;
+    clearTimeout(esperaLuz);
     revisar();
   });
   document.addEventListener('focine-bienvenida', function () {

@@ -1114,10 +1114,11 @@
     armar: function () {
       var self = this, d = this.data, THREE = AFRAME.THREE || window.THREE;
       var malla = this.el.getObject3D('mesh');
-      this.quitar();
-      if (!d.activo || !malla) return;
+      this.quitar(); this.terminado = false;
+      if (!d.activo) { this.terminado = true; return; }
+      if (!malla) return;
       var T = triangulosDe(malla, d.excluir, THREE);
-      if (!T.length) return;
+      if (!T.length) { this.terminado = true; return; }
       var muestras = [];
       if (d.paleta !== 'fija') { try { muestras = coloresDelMuseo(malla, d.excluir, THREE); } catch (e) { muestras = []; } }
       this.paleta = armarPaleta(muestras, d.paleta);
@@ -1152,7 +1153,7 @@
         else ent.addEventListener('loaded', function () { ent.setObject3D('mesh', grupo); }, { once: true });
       };
       poner(ev, r.ventanas);
-      this.entidades = [ev]; this.luces = r.luces;
+      this.entidades = [ev]; this.luces = r.luces; this.terminado = true;
       try { window.dispatchEvent(new CustomEvent('ventanas-listas')); } catch (e) {}
       if (r.puertas.children.length) {
         var ep = document.createElement('a-entity');
@@ -1206,6 +1207,8 @@
       if (cambios) m.setAttribute('ventanas-decoradas', cambios); else m.components['ventanas-decoradas'].armar();
     },
     /* ventanas por donde entra la luz (centro, normal hacia afuera, derecha, medio ancho y medio alto, y su dibujo) */
+    /* ¿ya se pusieron las ventanas (o se sabe que esta sala no lleva)? — la luz del sol las espera mientras carga */
+    listas: function () { var m = document.getElementById('museo-modelo'); var c = m && m.components['ventanas-decoradas']; return !m || !c || !!c.terminado; },
     luces: function () { var m = document.getElementById('museo-modelo'); var c = m && m.components['ventanas-decoradas']; return (c && c.luces) || []; },
     paleta: function () { var m = document.getElementById('museo-modelo'); var c = m && m.components['ventanas-decoradas']; return c ? c.paleta : null; },
     _interno: { construir: construir, pintar: pintar, armarPaleta: armarPaleta },
