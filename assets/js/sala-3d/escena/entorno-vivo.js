@@ -4130,6 +4130,14 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       cuadro: cuadro,
       destellando: function () { return destello; },
       clima: function () { return clima; },
+      /* DEPURACIÓN: poner un clima (despejado, parcial, nublado, llovizna, lluvia, tormenta, niebla) o null para el real */
+      probarClima: function (nombre) {
+        if (!nombre) { climaPuesto = false; try { localStorage.removeItem('focine-clima'); } catch (e) {} pedirClima(); return 'real'; }
+        ponerClima(climaFijo(nombre), 'prueba');
+        return clima.estado;
+      },
+      /* la luz de puertas y ventanas se vuelve a armar ya (al cambiar la hora de prueba) */
+      refrescarLuz: function () { solClave = ''; solT = 0; try { revisarManchas(); } catch (e) {} },
       sentado: function () { return !!sentado; },
       rinconesUsados: rinconesUsados,
       rinconesListos: function () { return !!rinc.listos && !rinc.corriendo; },

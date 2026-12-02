@@ -153,8 +153,8 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       return { el: el, az: az + (+CONFIG.norteGrados || 0) * Math.PI / 180 };
     }
     function astros() {
-      var d = new Date(), h = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600 - 0.6;    /* hora solar aproximada del valle */
-      var q = (window.location.search.match(/[?&]sol=([0-9.]+)/) || [])[1]; if (q) h = +q;
+      var d = new Date(), h = horaLocal() - 0.6;                                                   /* hora solar aproximada del valle */
+      var q = (window.location.search.match(/[?&]sol=([0-9.]+)/) || [])[1]; if (q && horaPrueba == null) h = +q;
       var dia = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000), lon = 2 * Math.PI * (284 + dia) / 365;
       var Hh = (h - 12) * 15 * Math.PI / 180, f = faseLunar();
       var sol = posCielo(23.44 * Math.PI / 180 * Math.sin(lon), Hh);
@@ -174,7 +174,11 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       c.closePath(); c.fill();
     }
 
+    /* HORA DE PRUEBA (depuración con Mar): en horas (6.5 = 6:30); null = la hora real del equipo */
+    var horaPrueba = null;
+    function horaLocal() { if (horaPrueba != null) return horaPrueba; var d = new Date(); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; }
     function claveDeHora() {
+      if (horaPrueba != null) { var hp = horaPrueba; return hp >= 5.5 && hp < 8 ? 'amanecer' : hp >= 8 && hp < 17.5 ? 'dia' : hp >= 17.5 && hp < 20 ? 'atardecer' : 'noche'; }
       var forzada = (window.location.search.match(/[?&]hora=([a-zíá]+)/i) || [])[1];
       if (forzada) {
         forzada = forzada.toLowerCase().replace('í', 'i');
@@ -185,6 +189,7 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       return h >= 5.5 && h < 8 ? 'amanecer' : h >= 8 && h < 17.5 ? 'dia' : h >= 17.5 && h < 20 ? 'atardecer' : 'noche';
     }
     function horaTexto() {
+      if (horaPrueba != null) { var hh = Math.floor(horaPrueba), mm = Math.round((horaPrueba - hh) * 60); return hh + ':' + (mm < 10 ? '0' : '') + mm; }
       var d = new Date(), m = d.getMinutes();
       return d.getHours() + ':' + (m < 10 ? '0' : '') + m;
     }
@@ -2456,6 +2461,17 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       },
       estacion: estacionActual,
       faseLunar: faseLunar,
+      /* DEPURACIÓN: poner otra hora (en horas, 18.5 = 6:30 pm) o null para volver a la real. Cambia en vivo la luz,
+         el cielo, el sol, la luna y la luz que entra por puertas y ventanas. Devuelve la parte del día. */
+      probarHora: function (h) {
+        horaPrueba = h == null || !isFinite(+h) ? null : ((+h % 24) + 24) % 24;
+        ponerFase(true);
+        ASTRO.t = 0; ASTRO.uSol = -1;                                   /* el sol y la luna se recolocan en el siguiente cuadro */
+        try { if (S3D.Entorno && S3D.Entorno.refrescarLuz) S3D.Entorno.refrescarLuz(); } catch (e) {}
+        return faseClave;
+      },
+      horaPrueba: function () { return horaPrueba; },
+      horaTexto: horaTexto,
       /* el tono de la hora para la luz general (color y cuánto se mezcla; 0 = neutra) */
       tinteHora: function () { return { color: TINTE, mezcla: TINTE ? mezclaHora : 0 }; },
       /* dónde están el sol y la luna ahora (los usa el Entorno para la luz que entra por puertas y ventanas) */

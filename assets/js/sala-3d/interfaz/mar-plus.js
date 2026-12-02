@@ -36,6 +36,7 @@
       grupo y a distancia). Se conectan con window.MarPlus.regla / .botones / .vocabulario.
    8. EQUIPO
       «exporta las preguntas sin respuesta» descarga un .txt
+      Con ?debug=1: mar-depuracion.js («modo depuración»: completar la sala, hora y clima de prueba)
    Pruebas: abre cualquier página con ?probar-mar (casos «mas:…» en mar-pruebas.js).
    ====================================================================== */
 (function () {
@@ -1245,7 +1246,8 @@
       cercanas: cercanas, direccion: direccion, lado: lado, factor: factor, chips: chips, chip: chip, acomodarChips: acomodarChips, largo: largo, hacerPreguntas: hacerPreguntas, Aviso: Aviso, STOP_T: STOP_T }
   };
   /* módulos extra: se cargan después de Mar plus */
-  ['mar-experiencias.js', 'mar-compartida.js'].forEach(function (f) {
+  /* mar-depuracion.js (completar la sala, cambiar la hora y el clima) SOLO con ?debug=1: en una visita normal ni se descarga */
+  ['mar-experiencias.js', 'mar-compartida.js'].concat(/[?&]debug=1\b/.test(location.search) ? ['mar-depuracion.js'] : []).forEach(function (f) {
     var sc = document.createElement('script'); sc.src = 'assets/js/sala-3d/interfaz/' + f; sc.defer = true; document.head.appendChild(sc);
   });
 })();

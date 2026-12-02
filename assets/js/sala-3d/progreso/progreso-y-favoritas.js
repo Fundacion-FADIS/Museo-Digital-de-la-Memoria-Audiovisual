@@ -16,7 +16,7 @@ SalaPartes.parte('progreso/progreso-y-favoritas', function* (S3D) {
      PROGRESO: obras vistas en la sala (se guarda en el navegador)
      ====================================================================== */
   var Progreso = (function () {
-    var vistas = {}, clave = '', total = 0, version = 0, extras = {}, base = 0;
+    var vistas = {}, clave = '', total = 0, version = 0, extras = {}, base = 0, validosIds = [];
     function idDe(item) { return idObra(item); }
     function guardar() { try { localStorage.setItem(clave, JSON.stringify(Object.keys(vistas))); } catch (e) {} }
     function pintar(pulso) {
@@ -37,7 +37,8 @@ SalaPartes.parte('progreso/progreso-y-favoritas', function* (S3D) {
         clave = 'focine-vistas-sala-' + sala.id;
         var validos = {};
         (items || []).forEach(function (it) { validos[idDe(it)] = true; });
-        base = Object.keys(validos).length; total = base + Object.keys(extras).length;
+        validosIds = Object.keys(validos);
+        base = validosIds.length; total = base + Object.keys(extras).length;
         var guardadas = [];
         try { guardadas = JSON.parse(localStorage.getItem(clave)) || []; vistas = migrarClaves(guardadas, items); } catch (e) { vistas = {}; }
         Object.keys(extras).forEach(function (k) { if (guardadas.indexOf(k) >= 0) vistas[k] = true; });
@@ -55,6 +56,15 @@ SalaPartes.parte('progreso/progreso-y-favoritas', function* (S3D) {
       cuantas: function () { return Object.keys(vistas).length; },
       total: function () { return total; },
       reiniciar: function () { vistas = {}; version++; guardar(); pintarTodo(false); },
+      /* DEPURACIÓN (Mar con ?debug=1): todas las obras y maquetas de la sala como vistas, de un jalón y sin
+         lanzar el aviso de cada obra; al final, la felicitación de «sala completa» como si la hubieras recorrido */
+      completarTodo: function () {
+        if (!clave) return false;
+        validosIds.concat(Object.keys(extras)).forEach(function (k) { if (k) vistas[k] = true; });
+        version++; guardar(); pintarTodo(true);
+        Progreso.felicitar();
+        return true;
+      },
       visto: function (item) { return !!vistas[idDe(item)]; },
       marcar: function (item) {
         if (item && item.esPieza) return;               /* las piezas de las repisas no cuentan como obras vistas */
