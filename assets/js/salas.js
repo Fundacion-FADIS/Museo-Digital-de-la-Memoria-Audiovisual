@@ -226,7 +226,7 @@ document.addEventListener('DOMContentLoaded', function () {
             (exp ? '<span class="badge-explored">Visitada</span>' : '') +
             '</div>' +
             '<h3>' + esc(s.nombre) + '</h3>' +
-            '<p>' + esc(s.descripcion) + '</p>' +
+            /* sin la frase de descripción bajo el título (dic. 2026); sigue en «Vista rápida» y en el buscador */
             (hit ? '<p class="sala-hit">Coincide en: <strong>' + esc(hit) + '</strong></p>' : '') +
             (s.total ? '' : '<div class="sala-chips">' + conteos(s) + '</div>') +
             '</div>' +
