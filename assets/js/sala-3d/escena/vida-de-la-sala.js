@@ -210,7 +210,7 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
     /* LA HORA DEL VALLE EN LA LUZ: de mañana dorada, a mediodía clara, al atardecer naranja y de noche
        cálida (y las lámparas de los cuadros más visibles). Con contraste alto, un tema de color del menú
        o "Quitar adornos", la luz queda neutra: solo cambia su fuerza. */
-    var TINTE = null;
+    var TINTE = null, mezclaHora = 0;
     function ajustarLuces() {
       if (!escena || CONFIG.luzPorHora === false) return;
       if (typeof S3D.Entorno !== 'undefined' && S3D.Entorno.destellando && S3D.Entorno.destellando()) { setTimeout(ajustarLuces, 400); return; }   /* en medio de un relámpago no se toma su brillo como el de siempre */
@@ -221,13 +221,18 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       var nub = climaV.nubes || 0, dia = faseClave !== 'noche', luna = !dia && CONFIG.lunaReal !== false ? luzLunar() * (1 - nub) : 0;
       if (nub > 0.2 && dia) { GRIS_NUBE = GRIS_NUBE || new THREE.Color('#aab4c0'); TINTE.lerp(GRIS_NUBE, Math.min(0.75, nub * 0.8)); }
       var mezcla = neutra ? 0 : Math.max(fase.mezcla || 0, nub > 0.2 && dia ? nub * 0.3 : 0) * (S3D.MODO === 'digital' ? 0.5 : 1);   /* en Digital, un tono más discreto */
+      mezclaHora = mezcla;
       var porClima = dia ? (nub < 0.2 ? 1.05 : 1 - 0.12 * (nub - 0.2)) : 1 + 0.16 * luna;
       escena.object3D.traverse(function (o) {
         if (!o.isLight || o.userData.mmPropia) return;
         if (o.userData.mmBase == null || Math.abs(o.intensity - o.userData.mmPuesta) > 1e-4) o.userData.mmBase = o.intensity;
         var f = (o.isPointLight || o.isSpotLight) ? fase.focos : fase.ambiente * porClima;
         o.intensity = o.userData.mmPuesta = o.userData.mmBase * f;
-        if (o.color) {
+        /* la luz que tiñe cada sección (sala-habitada.js) pone ella misma el tono de la hora encima del suyo (tinteHora):
+           si aquí también se le pusiera, una de las dos borraba a la otra y el naranja del amanecer o del atardecer
+           se perdía al cambiar algo del menú de accesibilidad */
+        if (o.color && o.userData.mmTinteSeccion) { if (!o.userData.mmColor) o.userData.mmColor = o.color.clone(); }
+        else if (o.color) {
           if (!o.userData.mmColor || !o.color.equals(o.userData.mmColorPuesto || o.color)) o.userData.mmColor = o.color.clone();
           o.color.copy(o.userData.mmColor).lerp(TINTE, mezcla);
           o.userData.mmColorPuesto = o.color.clone();
@@ -2451,6 +2456,8 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       },
       estacion: estacionActual,
       faseLunar: faseLunar,
+      /* el tono de la hora para la luz general (color y cuánto se mezcla; 0 = neutra) */
+      tinteHora: function () { return { color: TINTE, mezcla: TINTE ? mezclaHora : 0 }; },
       /* dónde están el sol y la luna ahora (los usa el Entorno para la luz que entra por puertas y ventanas) */
       astros: astros,
       haciaAstro: haciaAstro,

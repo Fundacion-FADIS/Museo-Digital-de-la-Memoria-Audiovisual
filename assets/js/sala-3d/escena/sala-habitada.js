@@ -561,13 +561,17 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       if (!tinte.luz) {
         escena.object3D.traverse(function (o) { if (!tinte.luz && (o.isAmbientLight || o.isHemisphereLight)) tinte.luz = o; });
         if (!tinte.luz) return;
-        tinte.base = tinte.luz.color.clone(); tinte.meta = tinte.base.clone(); tinte.desde = tinte.base.clone();
+        /* su color ORIGINAL (sin el tono de la hora, que la Vida de la sala guarda en mmColor) */
+        tinte.base = (tinte.luz.userData.mmColor || tinte.luz.color).clone(); tinte.meta = tinte.base.clone(); tinte.desde = tinte.luz.color.clone();
+        tinte.luz.userData.mmTinteSeccion = true;          /* desde ahora el color de esta luz lo pone solo esta parte */
       }
       var meta = tinte.base.clone();
       if (sec && activo('luzPorSeccion') && !html.classList.contains('a11y-contraste-alto')) {
         var T = digital() ? TINTES_D : TINTES_A;
         meta.multiply(C1.set(T[(sec.num - 1) % T.length]));
       }
+      /* encima, el tono de la hora (dorado al amanecer, naranja al atardecer…): así nunca se borran uno al otro */
+      try { var H = S3D.Vida && S3D.Vida.tinteHora && S3D.Vida.tinteHora(); if (H && H.color && H.mezcla > 0) meta.lerp(H.color, H.mezcla); } catch (e) {}
       if (!meta.equals(tinte.meta)) { tinte.meta = meta; tinte.desde = tinte.luz.color.clone(); tinte.k = 0; }
     }
     function cuadroLuz(dt) {

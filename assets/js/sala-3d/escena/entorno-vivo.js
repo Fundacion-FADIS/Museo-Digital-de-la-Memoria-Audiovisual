@@ -909,11 +909,11 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     function uniformesSol() {
       return solU || (solU = {
         uSol: { value: new THREE.Vector3(0, 1, 1) }, uColor: { value: new THREE.Color(0, 0, 0) }, uColorH: { value: new THREE.Color(0, 0, 0) },
-        uK: { value: K }, uCap: { value: 9 * K }, uDens: { value: 0 }, uOcc: { value: null }, uOMin: { value: new THREE.Vector2() }, uOTam: { value: new THREE.Vector2(1, 1) }, uHayOcc: { value: 0 }
+        uK: { value: K }, uCap: { value: 9 * K }, uDens: { value: 0 }, uSuave: { value: 1 }, uOcc: { value: null }, uOMin: { value: new THREE.Vector2() }, uOTam: { value: new THREE.Vector2(1, 1) }, uHayOcc: { value: 0 }
       });
     }
     var GLSL_HUECO = [
-      'uniform vec3 uSol;', 'uniform float uK;',
+      'uniform vec3 uSol;', 'uniform float uK, uSuave;',
       'varying vec4 vP;', 'varying vec4 vD;',
       /* coordenadas del hueco: u = de lado a lado, s = cuánto avanzó la luz en el piso, v = altura a la que pasó por el hueco */
       'vec3 enHueco(vec3 X) { vec2 n = vP.zw, T = vec2(-n.y, n.x), L = uSol.xy; float Ln = max(dot(L, n), 0.05);',
@@ -934,7 +934,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           'float estorbo(vec2 w) { vec2 m = (w - uOMin) / uOTam; if (m.x < 0.0 || m.y < 0.0 || m.x > 1.0 || m.y > 1.0) return 0.0; return texture2D(uOcc, m).r; }',
           'void main() {',
           '  vec3 h = enHueco(vW); float mitad = vD.x * 0.5, s = h.y, v = s * uSol.z;',
-          '  float pen = uK * 0.03 + length(vec2(s, v)) * 0.055;',                          /* penumbra: crece con la distancia al borde que hace la sombra */
+          '  float pen = (uK * 0.03 + length(vec2(s, v)) * 0.055) * uSuave;',               /* penumbra: crece con la distancia al borde que hace la sombra */
           '  float a = smoothstep(-pen, pen, mitad - abs(h.x)) * smoothstep(-pen, pen, vD.y - v);',
           '  a *= smoothstep(-0.04 * uK, 0.22 * uK, s) * (1.0 - smoothstep(vD.z * 0.7, vD.z, s));',
           '  if (a < 0.004) discard;',
@@ -979,7 +979,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     var VERT_VENT = ['attribute vec4 aPuerta;', 'attribute vec4 aDim;', 'attribute vec4 aLuz;', 'varying vec4 vP;', 'varying vec4 vD;', 'varying vec4 vL;', 'varying vec3 vW;',
       'void main() { vP = aPuerta; vD = aDim; vL = aLuz; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }'].join('\n');
     var GLSL_VENT = [
-      'uniform float uK, uCap, uGrueso;', 'uniform sampler2D uVid;', 'varying vec4 vP;', 'varying vec4 vD;', 'varying vec4 vL;', 'varying vec3 vW;',
+      'uniform float uK, uCap, uGrueso, uSuave;', 'uniform sampler2D uVid;', 'varying vec4 vP;', 'varying vec4 vD;', 'varying vec4 vL;', 'varying vec3 vW;',
       /* x = de lado a lado en la ventana, y = altura del cruce con la ventana, z = cuánto avanzó la luz adentro */
       'vec3 enVent(vec3 X) { vec2 n = vP.zw, T = vec2(-n.y, n.x), L = vL.xy; float Ln = max(dot(L, n), 0.05);',
       '  vec2 rel = X.xz - vP.xy; float s = dot(rel, n) / Ln; return vec3(dot(rel - L * s, T), X.y + s * vL.z, s); }',
@@ -1001,7 +1001,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           'float estorbo(vec2 w) { vec2 m = (w - uOMin) / uOTam; if (m.x < 0.0 || m.y < 0.0 || m.x > 1.0 || m.y > 1.0) return 0.0; return texture2D(uOcc, m).r; }',
           'void main() {',
           '  vec3 h = enVent(vW); float s = h.z;',
-          '  float pen = uK * 0.02 + length(vec2(s, h.y - vD.w)) * 0.03;',
+          '  float pen = (uK * 0.02 + length(vec2(s, h.y - vD.w)) * 0.03) * uSuave;',
           '  float a = smoothstep(-pen, pen, vD.x - abs(h.x)) * smoothstep(-pen, pen, vD.y - abs(h.y - vD.z));',   /* fuera del vano: el muro tapa */
           '  a *= smoothstep(0.0, 0.3 * uK, s) * (1.0 - smoothstep(uCap * 0.7, uCap, s));',
           '  if (a < 0.004) discard;',
@@ -1015,7 +1015,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           '    a *= vis;',
           '  }',
           '  if (a < 0.004) discard;',
-          '  gl_FragColor = vec4(uColor * pasa(h, clamp(log2(1.0 + s / uK * 0.9), 0.0, 4.0)) * a * vL.w, 1.0);',
+          '  gl_FragColor = vec4(uColor * pasa(h, clamp(log2(1.0 + s / uK * 0.9) + (uSuave - 1.0) * 1.5, 0.0, 5.0)) * a * vL.w, 1.0);',
           '}'].join('\n')
       });
       var haz = new THREE.ShaderMaterial({
@@ -1238,14 +1238,20 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var base = luna ? 0.11 * manchas.luz : f === 'amanecer' ? 0.3 : f === 'atardecer' ? 0.32 : f === 'dia' ? 0.24 : 0.2;
       var cielo = clima.lluvia > 0.05 ? 0 : 1 - 0.85 * Math.min(1, clima.nubes);
       var p = pos(), nube = p ? 1 - sombraNubeEn(p.x, p.z, tNubes) * (fuerzaNubes() > 0 ? 0.55 : 0) : 1;
-      var k = base * cielo * nube * (digital() ? 0.6 : 1), ver = k > 0.01 && on('manchasSol');
+      /* CALIDAD: alta = todo (luz fuerte, haces y sombras de columnas); media = más tenue y suave, haces apenas;
+         baja = muy suave y difuminada, sin haces ni sombras de columnas (también es lo más ligero) */
+      var nivelG = Gama.alMenos('alta') ? 'alta' : Gama.alMenos('media') ? 'media' : 'baja';
+      var porNivel = nivelG === 'alta' ? 1 : nivelG === 'media' ? 0.55 : 0.3;
+      var k = base * cielo * nube * (digital() ? 0.6 : 1) * porNivel, ver = k > 0.004 && on('manchasSol');
       if (manchas.piso) manchas.piso.visible = ver;
-      var verHaz = ver && on('haces') && Gama.alMenos('media') && holgada() && !sinAdornos();
+      var verHaz = ver && on('haces') && nivelG !== 'baja' && holgada() && !sinAdornos();
       manchas.vent.forEach(function (m) { m.visible = manchas.hazV.indexOf(m) >= 0 ? verHaz : ver; });
       var col = digital() ? '#9ef5ff' : luna ? '#b9cbff' : f === 'amanecer' ? '#ffcf8a' : f === 'atardecer' ? '#ff9f55' : '#fff1d0', u = uniformesSol();
       u.uColor.value.set(col).multiplyScalar(k * 4.6);                                  /* el piso se aclara ~2 veces con sol de día, como la luz de verdad */
       u.uColorH.value.set(col).multiplyScalar(digital() ? 0.5 : 0.7);
-      u.uDens.value = 0.5 * k / K;
+      u.uDens.value = 0.5 * (k / porNivel) / K * (nivelG === 'alta' ? 1 : 0.3);        /* media: el haz apenas se nota */
+      u.uSuave.value = nivelG === 'alta' ? 1 : nivelG === 'media' ? 1.8 : 2.6;
+      u.uHayOcc.value = occ && nivelG !== 'baja' ? 1 : 0;
       if (manchas.haz) manchas.haz.visible = verHaz;
     }
 
