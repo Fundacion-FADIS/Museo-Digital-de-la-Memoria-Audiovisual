@@ -1972,7 +1972,7 @@ const museoData = crearMuseo({
                     /* LOS 12 PUEBLOS ORIGINARIOS DE TECÁMAC: cada cuadro es un pueblo, con las mujeres que participaron ahí
                        (tomado del documento AVANCE.xlsx, hoja SALUD y libro de San Jerónimo).
                        Las colonias van con su pueblo y llevan la nota entre paréntesis:
-                       San Martín Azcatepec → Tecámac de Felipe Villanueva · Ampliación Ozumbilla → Santa María Ozumbilla.
+                       Ampliación Ozumbilla → Santa María Ozumbilla. (San Martín Azcatepec tiene su propio cuadro, en lugar de Santo Domingo.)
                        En "mujeres" va un nombre por renglón, entre comillas y separados por coma:
                            mujeres: ["Doña María López — partera (años 50)", "Juana Pérez — huesera"]
                        Los pueblos que todavía no tienen nombres llevan "mujeres: []" y un mensaje en "descripcion"
@@ -1988,15 +1988,7 @@ const museoData = crearMuseo({
                             "Doña Celia (Flores) — partera y curandera tradicional en La Nopalera y el centro; curaba de hueso, espanto y empacho (años 70 y 80)",
                             "Julia Suárez Velázquez — partera tradicional (desde los años 60)",
                             "Casimira Coyote «Casimirita» — sobadora tradicional",
-                            "Lupita — curandera, sabía curar de espanto",
-                            "Juana — partera en los ejidos de Tecámac (antes de los años 40, San Martín Azcatepec)",
-                            "Doña Santa — de las primeras parteras (San Martín Azcatepec)",
-                            "María Luisa — enfermera, en la calle Chilpancingo (años 40, San Martín Azcatepec)",
-                            "Bernardina Cortés Murillo — sobadora (años 50, San Martín Azcatepec)",
-                            "Doña Chela — partera y sobadora; daba remedios con «hierbitas» (años 80, San Martín Azcatepec)",
-                            "María del Carmen Campos Murillo — sobadora; curaba de espanto (años 80, San Martín Azcatepec)",
-                            "Belén Cabrera — curandera y sobadora en los ejidos de Tecámac (San Martín Azcatepec)",
-                            "Virginia — sobadora por más de 30 años, por la lechería de la calle Benito Juárez (San Martín Azcatepec)"
+                            "Lupita — curandera, sabía curar de espanto"
                         ] },
                         { nombre: "Los Reyes Acozac", anio: "", punto: "cuadro2", rol: "Pueblo originario", mujeres: [
                             "Tiburcia Rodríguez — partera (desde 1920)",
@@ -2019,7 +2011,8 @@ const museoData = crearMuseo({
                             "Elena Rojas — sobadora (años 90)",
                             "Sra. Cristina — sobadora (años 90)",
                             "Doña Teresa Maldonado — inyectaba",
-                            "Margarita Pereda Acosta — enfermera"
+                            "Margarita Pereda Acosta — enfermera",
+                            "Sra. Nicol — sobadora; todavía soba (años 80)"
                         ] },
                         { nombre: "San Jerónimo Xonacahuacan", anio: "", punto: "cuadro4", rol: "Pueblo originario", mujeres: [
                             "Neri Buendía González — partera y curandera tradicional, conocida como «la doctora»; a ella acudían personas con todo tipo de males y enfermedades",
@@ -2039,6 +2032,16 @@ const museoData = crearMuseo({
                             "Doña Betita — curandera, sobadora y partera; iba de pueblo en pueblo y atendía en casa (años 40 y 50)",
                             "Doña Gudelia González — curandera y partera (años 40 y 50)",
                             "Nieves Torres — de las primeras parteras; atendía todo Xolox e iba hasta San Juan (años 50 y 60)"
+                        ] },
+                        { nombre: "San Martín Azcatepec", anio: "", punto: "cuadro12", rol: "Pueblo originario", mujeres: [
+                            "Juana — partera en los ejidos de Tecámac (antes de los años 40)",
+                            "Doña Santa — de las primeras parteras",
+                            "María Luisa — enfermera, en la calle Chilpancingo (años 40)",
+                            "Bernardina Cortés Murillo — sobadora (años 50)",
+                            "Doña Chela — partera y sobadora; daba remedios con «hierbitas» (años 80)",
+                            "María del Carmen Campos Murillo — sobadora; curaba de espanto (años 80)",
+                            "Belén Cabrera — curandera y sobadora en los ejidos de Tecámac",
+                            "Virginia — sobadora por más de 30 años, por la lechería de la calle Benito Juárez"
                         ] },
                         { nombre: "San Pablo Tecalco", anio: "", punto: "cuadro7", rol: "Pueblo originario", mujeres: [
                             "Gregoria Martínez Buendía — curó con hierbas a muchas generaciones (años 20)",
@@ -2083,11 +2086,9 @@ const museoData = crearMuseo({
                             "Guadalupe — curaba de empacho y de ojo, en Ampliación Ozumbilla (años 70 y 80)",
                             "Luz — doctora, en Ampliación Ozumbilla",
                             "Goya — sobadora (años 80)",
-                            "Doña Emma — sobadora (años 80)"
-                        ] },
-                        { nombre: "Santo Domingo Ajoloapan", anio: "", punto: "cuadro12", rol: "Pueblo originario", descripcion: [
-                            "La historia de Tecámac se teje entre sus doce pueblos originarios, y este espacio guarda el lugar que legítimamente le pertenece a esta comunidad. El recorrido de nuestra investigación se construyó a partir de los vínculos vivos de la región, lo que nos permitió confirmar que sus lazos con los pueblos vecinos fueron profundos y constantes. Sus historias ya laten en esta sala a través de las voces de mujeres originarias de este pueblo que, al habitar o convivir en otras localidades, nos compartieron sus recuerdos y el papel fundamental de su tierra. Dejamos este espacio abierto y nombrado como un acto de respeto: la memoria de sus mujeres sigue viva y en movimiento en cada familia, lista para sumarse cuando nuevas manos desde la comunidad o en futuros encuentros decidan registrarla."
-                        ], mujeres: [] }
+                            "Doña Emma — sobadora (años 80)",
+                            "Librada — sobadora; todavía soba, en Ampliación Ozumbilla (años 70 y 80)"
+                        ] }
                     ]
                 },
 
@@ -2115,7 +2116,7 @@ const museoData = crearMuseo({
                     /* LOS 12 PUEBLOS ORIGINARIOS DE TECÁMAC: cada cuadro es un pueblo, con las mujeres que participaron ahí
                        (tomado del documento AVANCE.xlsx, hojas COMERCIO y LIBRO de San Jerónimo).
                        Las colonias van con su pueblo y llevan la nota entre paréntesis:
-                       San Martín Azcatepec → Tecámac de Felipe Villanueva · Ampliación Ozumbilla → Santa María Ozumbilla.
+                       Ampliación Ozumbilla → Santa María Ozumbilla. (San Martín Azcatepec tiene su propio cuadro, en lugar de Santo Domingo.)
                        En "mujeres" va un nombre por renglón, entre comillas y separados por coma:
                            mujeres: ["Doña María López — partera (años 50)", "Juana Pérez — huesera"]
                        Los pueblos que todavía no tienen nombres llevan "mujeres: []" y un mensaje en "descripcion"
@@ -2128,11 +2129,7 @@ const museoData = crearMuseo({
                             "Srta. Maru — tienda en el centro, cerca de los arcos (años 40 y 50)",
                             "Rosita — Papelería Rosita (1960)",
                             "Carmelita Granados — vendía servilletas (años 60)",
-                            "Lulú Villegas — atendía la primera tienda (1975 y antes)",
-                            "Lencha — vendió pan por más de 45 años (San Martín Azcatepec)",
-                            "Anselma Murillo Hernández — tienda (San Martín Azcatepec)",
-                            "Petra Hernández Pérez — tallaba el maguey y se dedicaba al pastoreo (San Martín Azcatepec)",
-                            "Leonor Zepeda — costurera, hacía vestidos (San Martín Azcatepec)"
+                            "Lulú Villegas — atendía la primera tienda (1975 y antes)"
                         ] },
                         { nombre: "Los Reyes Acozac", anio: "", punto: "cuadro16", rol: "Pueblo originario", descripcion: "Tianguis y plaza grande de Reyes.", mujeres: [
                             "Doña Reyes — tenía un mesón en los arcos del centro: quienes llegaban en caballo, mula o burro dejaban ahí sus animales con confianza mientras hacían sus compras",
@@ -2168,6 +2165,12 @@ const museoData = crearMuseo({
                             "Clementina Anaya — vendía en el tren (años 50 y 60)",
                             "Teresa de Solares — vendía gasolina (años 60 y 70)",
                             "Dolores Rosales — vendía pulque"
+                        ] },
+                        { nombre: "San Martín Azcatepec", anio: "", punto: "cuadro30", rol: "Pueblo originario", mujeres: [
+                            "Lencha — vendió pan por más de 45 años",
+                            "Anselma Murillo Hernández — tienda",
+                            "Petra Hernández Pérez — tallaba el maguey y se dedicaba al pastoreo",
+                            "Leonor Zepeda — costurera, hacía vestidos"
                         ] },
                         { nombre: "San Pablo Tecalco", anio: "", punto: "cuadro21", rol: "Pueblo originario", descripcion: "Las mujeres iban a raspar el maguey en tierras que se conocían por su nombre y en burro iban a traer el aguamiel.", mujeres: [
                             "Doña Genoveva López — vendía pulque desde su casa porque no había mercado; lo daba en xioma o en jícaras de madera (años 40)",
@@ -2226,10 +2229,7 @@ const museoData = crearMuseo({
                             "Doña Taide Rivero — expendio de pan (Ampliación Ozumbilla)",
                             "Rosa — atendía la tortillería (Ampliación Ozumbilla)",
                             "Liliana Ávila — tenía su estética (Ampliación Ozumbilla)"
-                        ] },
-                        { nombre: "Santo Domingo Ajoloapan", anio: "", punto: "cuadro30", rol: "Pueblo originario", descripcion: [
-                            "La historia de Tecámac se teje entre sus doce pueblos originarios, y este espacio guarda el lugar que legítimamente le pertenece a esta comunidad. El recorrido de nuestra investigación se construyó a partir de los vínculos vivos de la región, lo que nos permitió confirmar que sus lazos con los pueblos vecinos fueron profundos y constantes. Sus historias ya laten en esta sala a través de las voces de mujeres originarias de este pueblo que, al habitar o convivir en otras localidades, nos compartieron sus recuerdos y el papel fundamental de su tierra. Dejamos este espacio abierto y nombrado como un acto de respeto: la memoria de sus mujeres sigue viva y en movimiento en cada familia, lista para sumarse cuando nuevas manos desde la comunidad o en futuros encuentros decidan registrarla."
-                        ], mujeres: [] }
+                        ] }
                     ]
                 },
 
@@ -2257,7 +2257,7 @@ const museoData = crearMuseo({
                     /* LOS 12 PUEBLOS ORIGINARIOS DE TECÁMAC: cada cuadro es un pueblo, con las mujeres que participaron ahí
                        (tomado del documento AVANCE.xlsx, hojas EDUCACIÓN y LIBRO de San Jerónimo).
                        Las colonias van con su pueblo y llevan la nota entre paréntesis:
-                       San Martín Azcatepec → Tecámac de Felipe Villanueva · Ampliación Ozumbilla → Santa María Ozumbilla.
+                       Ampliación Ozumbilla → Santa María Ozumbilla. (San Martín Azcatepec tiene su propio cuadro, en lugar de Santo Domingo.)
                        En "mujeres" va un nombre por renglón, entre comillas y separados por coma:
                            mujeres: ["Doña María López — partera (años 50)", "Juana Pérez — huesera"]
                        Los pueblos que todavía no tienen nombres llevan "mujeres: []" y un mensaje en "descripcion"
@@ -2276,15 +2276,7 @@ const museoData = crearMuseo({
                             "Candelaria — maestra y activista política; fundadora del Frente Democrático Nacional (PRD) en 1988–1989",
                             "Margarita Chincoya — jardín de niños, educación, trabajo comunitario y movimientos sociales",
                             "Rosa — maestra de belleza",
-                            "Galdina Encizo — maestra de belleza",
-                            "Adelina — educaba estrictamente (1954, San Martín Azcatepec)",
-                            "Ofelia Ortiz — maestra (años 70, San Martín Azcatepec)",
-                            "Olga — maestra (años 90, San Martín Azcatepec)",
-                            "Josefina — maestra, regalaba libros (San Martín Azcatepec)",
-                            "Nancy Pérez — maestra de activación y manualidades (San Martín Azcatepec)",
-                            "Isabel — maestra (San Martín Azcatepec)",
-                            "Angélica — maestra (San Martín Azcatepec)",
-                            "Consuelo — maestra (San Martín Azcatepec)"
+                            "Galdina Encizo — maestra de belleza"
                         ] },
                         { nombre: "Los Reyes Acozac", anio: "", punto: "cuadro34", rol: "Pueblo originario", mujeres: [
                             "Lourdes — maestra, la primera comprometida con el pueblo (años 70)",
@@ -2321,6 +2313,16 @@ const museoData = crearMuseo({
                             "Juana Rojas — organizaba la kermés",
                             "Consuelo Álvarez — organizaba la kermés"
                         ] },
+                        { nombre: "San Martín Azcatepec", anio: "", punto: "cuadro44", rol: "Pueblo originario", mujeres: [
+                            "Adelina — educaba estrictamente (1954)",
+                            "Ofelia Ortiz — maestra (años 70)",
+                            "Olga — maestra (años 90)",
+                            "Josefina — maestra, regalaba libros",
+                            "Nancy Pérez — maestra de activación y manualidades",
+                            "Isabel — maestra",
+                            "Angélica — maestra",
+                            "Consuelo — maestra"
+                        ] },
                         { nombre: "San Pablo Tecalco", anio: "", punto: "cuadro39", rol: "Pueblo originario", descripcion: [
                             "La historia de Tecámac se teje entre sus doce pueblos originarios, y este espacio guarda el lugar que legítimamente le pertenece a esta comunidad. El recorrido de nuestra investigación se construyó a partir de los vínculos vivos de la región, lo que nos permitió confirmar que sus lazos con los pueblos vecinos fueron profundos y constantes. Sus historias ya laten en esta sala a través de las voces de mujeres originarias de este pueblo que, al habitar o convivir en otras localidades, nos compartieron sus recuerdos y el papel fundamental de su tierra. Dejamos este espacio abierto y nombrado como un acto de respeto: la memoria de sus mujeres sigue viva y en movimiento en cada familia, lista para sumarse cuando nuevas manos desde la comunidad o en futuros encuentros decidan registrarla."
                         ], mujeres: [] },
@@ -2356,10 +2358,7 @@ const museoData = crearMuseo({
                             "Aurelia Velázquez — maestra de corte y confección (años 60 y 70, Ampliación Ozumbilla)",
                             "Guadalupe Germán — maestra en la Ramón Morales y en la Revolución (Ampliación Ozumbilla)",
                             "Lupita — maestra del primer kínder particular de Ampliación Ozumbilla"
-                        ] },
-                        { nombre: "Santo Domingo Ajoloapan", anio: "", punto: "cuadro44", rol: "Pueblo originario", descripcion: [
-                            "La historia de Tecámac se teje entre sus doce pueblos originarios, y este espacio guarda el lugar que legítimamente le pertenece a esta comunidad. El recorrido de nuestra investigación se construyó a partir de los vínculos vivos de la región, lo que nos permitió confirmar que sus lazos con los pueblos vecinos fueron profundos y constantes. Sus historias ya laten en esta sala a través de las voces de mujeres originarias de este pueblo que, al habitar o convivir en otras localidades, nos compartieron sus recuerdos y el papel fundamental de su tierra. Dejamos este espacio abierto y nombrado como un acto de respeto: la memoria de sus mujeres sigue viva y en movimiento en cada familia, lista para sumarse cuando nuevas manos desde la comunidad o en futuros encuentros decidan registrarla."
-                        ], mujeres: [] }
+                        ] }
                     ]
                 },
 
@@ -2387,7 +2386,7 @@ const museoData = crearMuseo({
                     /* LOS 12 PUEBLOS ORIGINARIOS DE TECÁMAC: cada cuadro es un pueblo, con las mujeres que participaron ahí
                        (tomado del documento AVANCE.xlsx, hoja IGLESIA).
                        Las colonias van con su pueblo y llevan la nota entre paréntesis:
-                       San Martín Azcatepec → Tecámac de Felipe Villanueva · Ampliación Ozumbilla → Santa María Ozumbilla.
+                       Ampliación Ozumbilla → Santa María Ozumbilla. (San Martín Azcatepec tiene su propio cuadro, en lugar de Santo Domingo.)
                        En "mujeres" va un nombre por renglón, entre comillas y separados por coma:
                            mujeres: ["Doña María López — partera (años 50)", "Juana Pérez — huesera"]
                        Los pueblos que todavía no tienen nombres llevan "mujeres: []" y un mensaje en "descripcion"
@@ -2400,14 +2399,7 @@ const museoData = crearMuseo({
                             "Luisa Pineda — primera catequista destacada desde su juventud (1942)",
                             "Doña Soledad — catequista en la calle Tabasco, en los ejidos de Tecámac (años 40, también en San Martín Azcatepec)",
                             "Gabriela Rodríguez «Gaby» y Lucila Espejal — grupo «Las Carmelitas»: organización religiosa y comunitaria de la iglesia (1970)",
-                            "Gloria — catequista (también en San Martín Azcatepec)",
-                            "Bernardina Cortés Murillo — catequista y rezaba los novenarios (años 50, San Martín Azcatepec)",
-                            "Reyna — catequista; preparaba a las demás (años 60, San Martín Azcatepec)",
-                            "Ermelinda Juárez — catequista; veía a la Virgen de Guadalupe (años 70, San Martín Azcatepec)",
-                            "Verónica — catequista (años 70, San Martín Azcatepec)",
-                            "Guadalupe Estrada Ríos y Prisca Velázquez — llevaban comida a quienes construían la iglesia: chicharrón en salsa, aguas de sabores, frijoles, arroz, café y té (años 80, San Martín Azcatepec)",
-                            "Ines — catequista de la parroquia en San Martín y San Mateo; rezaba rosarios (San Martín Azcatepec)",
-                            "Gloria Agustina Cruz — organizaba la alimentación de los padres (San Martín Azcatepec)"
+                            "Gloria — catequista (también en San Martín Azcatepec)"
                         ] },
                         { nombre: "Los Reyes Acozac", anio: "", punto: "cuadro46", rol: "Pueblo originario", descripcion: "En 1974 la capilla de Reyes Acozac se declaró formalmente parroquia.", mujeres: [
                             "Esperanza Hernández — catequista; daba el catecismo en las casas (años 70)",
@@ -2441,6 +2433,17 @@ const museoData = crearMuseo({
                             "Guillermina Gutiérrez — daba catecismo",
                             "Yolanda Villalobos Pérez — dio clases por un año; enseñaba a persignarse, las primeras oraciones, el Padre Nuestro y los mandamientos (1978–1980)"
                         ] },
+                        { nombre: "San Martín Azcatepec", anio: "", punto: "cuadro56", rol: "Pueblo originario", mujeres: [
+                            "Doña Soledad — catequista en la calle Tabasco, en los ejidos de Tecámac (años 40)",
+                            "Gloria — catequista",
+                            "Bernardina Cortés Murillo — catequista y rezaba los novenarios (años 50)",
+                            "Reyna — catequista; preparaba a las demás (años 60)",
+                            "Ermelinda Juárez — catequista; veía a la Virgen de Guadalupe (años 70)",
+                            "Verónica — catequista (años 70)",
+                            "Guadalupe Estrada Ríos y Prisca Velázquez — llevaban comida a quienes construían la iglesia: chicharrón en salsa, aguas de sabores, frijoles, arroz, café y té (años 80)",
+                            "Ines — catequista de la parroquia en San Martín y San Mateo; rezaba rosarios",
+                            "Gloria Agustina Cruz — organizaba la alimentación de los padres"
+                        ] },
                         { nombre: "San Pablo Tecalco", anio: "", punto: "cuadro51", rol: "Pueblo originario", mujeres: [
                             "Olivia — ayudaba al padre en los desfiles y eventos",
                             "Prisca — ayudaba al padre en los desfiles y eventos"
@@ -2465,7 +2468,8 @@ const museoData = crearMuseo({
                             "Silvia — rosarios (años 90)",
                             "Verónica Sandoval — secretaria",
                             "Licha",
-                            "Magdalena"
+                            "Magdalena",
+                            "Lupita — catequista (años 2000)"
                         ] },
                         { nombre: "Santa María Ozumbilla", anio: "", punto: "cuadro55", rol: "Pueblo originario", mujeres: [
                             "Teresa Chávez — catequista (años 60 y 70)",
@@ -2473,10 +2477,7 @@ const museoData = crearMuseo({
                             "Hortensia — catequista (años 90)",
                             "Chabela Suárez y Esperanza Monroy — apoyaron la construcción del auditorio (Ampliación Ozumbilla)",
                             "Doña Chepita — se encargaba de llevar el dinero para la construcción del auditorio (Ampliación Ozumbilla)"
-                        ] },
-                        { nombre: "Santo Domingo Ajoloapan", anio: "", punto: "cuadro56", rol: "Pueblo originario", descripcion: [
-                            "La historia de Tecámac se teje entre sus doce pueblos originarios, y este espacio guarda el lugar que legítimamente le pertenece a esta comunidad. El recorrido de nuestra investigación se construyó a partir de los vínculos vivos de la región, lo que nos permitió confirmar que sus lazos con los pueblos vecinos fueron profundos y constantes. Sus historias ya laten en esta sala a través de las voces de mujeres originarias de este pueblo que, al habitar o convivir en otras localidades, nos compartieron sus recuerdos y el papel fundamental de su tierra. Dejamos este espacio abierto y nombrado como un acto de respeto: la memoria de sus mujeres sigue viva y en movimiento en cada familia, lista para sumarse cuando nuevas manos desde la comunidad o en futuros encuentros decidan registrarla."
-                        ], mujeres: [] }
+                        ] }
                     ]
                 },
 
