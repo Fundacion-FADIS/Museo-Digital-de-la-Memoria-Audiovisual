@@ -47,27 +47,30 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
     try { forzada = (window.location.search.match(/[?&]gama=(alta|media|baja)\b/) || [])[1] || null; } catch (e) {}
     /* qué apaga cada calidad y cada interruptor del menú (claves de CONFIG; se leen en vivo) */
     var CLAVES = {
-      haces: ['luces', 'baja'], polvoSeccion: ['luces', 'baja'], manchasSol: ['luces'], bruma: ['luces'], sombrasNubes: ['luces', 'media', 'baja'],
+      /* dic. 2026: en BAJA también se apagan las manchas de sol, la bruma, los animales, la gente de época y la lluvia
+         que se ve (el sonido de la lluvia se queda): en gráficas integradas viejas eran lo que más trababa */
+      haces: ['luces', 'baja'], polvoSeccion: ['luces', 'baja'], manchasSol: ['luces', 'baja'], bruma: ['luces', 'baja'], sombrasNubes: ['luces', 'media', 'baja'],
       barniz: ['brillos', 'media', 'baja'], profundidad: ['brillos', 'media', 'baja'], neon: ['brillos', 'baja'], revelado: ['brillos', 'baja'],
       visitantesEpoca: ['visitantes', 'baja'], sombraVisitante: ['visitantes', 'baja'],
-      golondrinas: ['animales'], gato: ['animales'], vidaAfuera: ['animales', 'baja'],
-      genteEpoca: ['visitantes'], gentePasa: ['visitantes', 'baja'], animalesSala: ['animales'], vientoMueve: ['baja'],
-      climaActivo: ['clima'], lluviaVisible: ['clima'], lluviaSonido: ['clima'], relampagos: ['clima']
+      golondrinas: ['animales', 'baja'], gato: ['animales', 'baja'], vidaAfuera: ['animales', 'baja'],
+      genteEpoca: ['visitantes', 'baja'], gentePasa: ['visitantes', 'baja'], animalesSala: ['animales', 'baja'], vientoMueve: ['baja'],
+      climaActivo: ['clima'], lluviaVisible: ['clima', 'baja'], lluviaSonido: ['clima'], relampagos: ['clima', 'baja']
     };
     var FACTOR = {          /* distancias y cupos: se multiplican por esto */
-      distanciaVisible: { alta: 1, media: 0.85, baja: 0.7 },
-      distanciaDetalle: { alta: 1, media: 0.8, baja: 0.6 },
-      distanciaPlaca: { alta: 1, media: 0.85, baja: 0.7 },
-      nitidasMax: { alta: 1, media: 0.75, baja: 0.5 }
+      distanciaVisible: { alta: 1, media: 0.85, baja: 0.65 },
+      distanciaDetalle: { alta: 1, media: 0.8, baja: 0.5 },
+      distanciaPlaca: { alta: 1, media: 0.85, baja: 0.65 },
+      nitidasMax: { alta: 1, media: 0.75, baja: 0.4 }
     };
-    var RESOLUCION = { alta: 1, media: 0.85, baja: 0.7 }, POLVO = { alta: 1, media: 0.5, baja: 0 }, HACES = { alta: 0, media: 3, baja: 0 };
+    var RESOLUCION = { alta: 1, media: 0.85, baja: 0.65 }, POLVO = { alta: 1, media: 0.5, baja: 0 }, HACES = { alta: 0, media: 3, baja: 0 };
     var BASE = {};
     Object.keys(CLAVES).forEach(function (k) { BASE[k] = CONFIG[k]; });
     Object.keys(FACTOR).forEach(function (k) { BASE[k] = CONFIG[k]; });
     var quitar = { luces: false, brillos: false, visitantes: false, animales: false, clima: false, plantas: false }, verFps = false;
 
     /* ---------- el equipo: memoria, núcleos, tarjeta de video, pantalla y ahorro de datos ---------- */
-    var tarjetaTxt = '';
+    var tarjetaTxt = '', debil = false;
+    try { var rD = JSON.parse(localStorage.getItem('focine-gama-equipo-v2') || 'null'); if (rD && rD.debil) debil = true; } catch (e) {}
     function tarjetaDe(gl) {
       try {
         var t = String(gl.getParameter(gl.RENDERER) || '');
@@ -77,7 +80,8 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
     }
     function porEquipo(gl) {
       var pts = 0, mem = +navigator.deviceMemory || 0, nuc = +navigator.hardwareConcurrency || 0;
-      if (mem && mem <= 2) pts += 2; else if (mem && mem <= 4) pts += 1;
+      /* dic. 2026: 4 GB ya es poco para la sala (la gráfica integrada usa la misma memoria) */
+      if (mem && mem <= 4) pts += 2;
       if (nuc && nuc <= 2) pts += 2; else if (nuc && nuc <= 4) pts += 1;
       if (ESTA_TACTIL) pts += 1;
       try { if (navigator.connection && navigator.connection.saveData) pts += 1; } catch (e) {}
@@ -86,11 +90,14 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
       if (gl) {
         var t = tarjetaDe(gl); tarjetaTxt = t;
         if (/swiftshader|llvmpipe|software|basic render/i.test(t)) pts += 4;                      /* sin tarjeta de video de verdad */
-        else if (/mali-[234]\d\d|mali-t[678]|mali-g(31|51|52|57)\b|adreno[^0-9]*[2-5]\d\d\b|powervr|\bgma\b|intel\(r\) hd graphics( [2-5]\d{3})?\s*$|hd graphics [2-5]\d\d\b/i.test(t)) pts += 2;   /* modestas */
+        /* dic. 2026: las Intel HD / UHD de 4.ª a 9.ª generación (HD 4xx–6xx, UHD 6xx: casi todas las laptops de
+           2015–2020, como la del i5-7300U con HD 620) rinden la mitad que una Radeon Vega: son «modestas» */
+        else if (/mali-[234]\d\d|mali-t[678]|mali-g(31|51|52|57)\b|adreno[^0-9]*[2-5]\d\d\b|powervr|\bgma\b|intel\(r\) hd graphics( [2-5]\d{3})?\s*$|hd graphics( p)?\s*\d{3,4}\b|uhd graphics [56]\d\d\b|intel\(r\) hd graphics\b(?! \d)|iris\(r\)? (graphics )?[45]\d\d\b|iris plus graphics 6\d\d\b|radeon r[2-7]\b/i.test(t)) pts += 2;   /* modestas */
         else if (/intel|uhd|iris|radeon\(tm\) graphics|radeon graphics|vega \d|adreno[^0-9]*6\d\d|mali-g/i.test(t)) pts += 1;              /* integradas */
         else if (/rtx|gtx|geforce|quadro|radeon (rx|pro)|apple m\d|arc\(tm\)|arc a\d|adreno[^0-9]*7\d\d/i.test(t)) pts -= 1;              /* dedicadas */
         try { if ((gl.getParameter(gl.MAX_TEXTURE_SIZE) || 0) < 4096) pts += 1; } catch (e) {}
       }
+      debil = pts >= 5;                                                    /* muy justo (4 GB y gráfica modesta…): baja «ligerísima» */
       var n = pts >= 3 ? 'baja' : pts >= 2 ? 'media' : 'alta';
       if (ESTA_TACTIL && n === 'alta') n = 'media';                        /* en teléfono se empieza prudente: sube sola si va holgado */
       return n;
@@ -149,7 +156,7 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
       if (r && r.dprBase) {
         if (r.__dprOriginal == null) r.__dprOriginal = r.dprBase;
         /* en el teléfono la resolución ya es la mínima legible: la calidad baja quita efectos, no nitidez */
-        var dpr = r.movil ? r.__dprOriginal : Math.max(0.6, r.__dprOriginal * RESOLUCION[n]);
+        var dpr = r.movil ? r.__dprOriginal : Math.max(debil && n === 'baja' ? 0.5 : 0.6, r.__dprOriginal * RESOLUCION[n] * (debil && n === 'baja' ? 0.85 : 1));
         try { window.S3D_GAMA_NIVEL = n; } catch (e) {}
         if (Math.abs(dpr - r.dprBase) > 0.01) { r.dprBase = dpr; try { r.aplicar(); } catch (e) {} }
       }
@@ -241,7 +248,14 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
         motivo = muy ? 'muy lenta' : tirM > 0.15 ? 'se trababa' : 'iba lenta';
         muestras.length = 0;
         poner(ORDEN[Math.max(0, i - (muy && i === 2 ? 2 : 1))], 'baja');
-        recuerdo({ nivel: nivel });
+        recuerdo({ nivel: nivel, debil: debil });
+        return;
+      }
+      /* dic. 2026: YA EN BAJA y aún lenta → «ligerísima»: menos resolución (hasta 50 %) y se recuerda para este equipo */
+      if (nivel === 'baja' && lenta && !debil) {
+        debil = true; motivo = 'ligerísima'; muestras.length = 0; cambioT = ahora;
+        aplicar(); recuerdo({ nivel: 'baja', debil: true });
+        console.info('[Sala 3D] Calidad baja ligerísima (resolución hasta 50 %): el equipo seguía lento en baja');
         return;
       }
       /* estable un minuto: se recuerda para la próxima visita */

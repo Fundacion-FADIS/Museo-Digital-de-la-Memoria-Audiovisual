@@ -508,6 +508,38 @@
       </div>
     </div>
 
+    <script>
+      /* EQUIPOS MODESTOS (dic. 2026): en gráficas integradas viejas (Intel HD/UHD de laptops 2015–2020), con 4 GB o en un
+         equipo que en otra visita terminó en calidad «baja», la sala arranca SIN suavizado de bordes (en esas gráficas
+         cuesta casi lo mismo que dibujar todo dos veces) y con el lienzo topado a 1280×720. Se decide aquí porque solo
+         se puede elegir antes de que arranque la sala. ?gama=alta o ?gama=media lo evitan; ?gama=baja lo fuerza. */
+      (function () {
+        try {
+          var q = location.search, debil = /[?&]gama=baja\b/.test(q);
+          if (/[?&]gama=(alta|media)\b/.test(q)) return;
+          var r = null; try { r = JSON.parse(localStorage.getItem('focine-gama-equipo-v2') || 'null'); } catch (e) {}
+          if (r && (r.debil || r.nivel === 'baja')) debil = true;
+          var mem = +navigator.deviceMemory || 0, nuc = +navigator.hardwareConcurrency || 0;
+          if (!debil && mem && mem <= 4) debil = true;
+          if (!debil && (!nuc || nuc <= 8)) {
+            var cv = document.createElement('canvas'), gl = cv.getContext('webgl');
+            if (gl) {
+              var ext = gl.getExtension('WEBGL_debug_renderer_info'), t = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+              if (/swiftshader|llvmpipe|software|hd graphics( p)?\s*\d{3,4}\b|uhd graphics [56]\d\d\b|intel\(r\) hd graphics\b(?! \d)|iris\(r\)? (graphics )?[45]\d\d\b|iris plus graphics 6\d\d\b|radeon r[2-7]\b|\bgma\b/i.test(t)) debil = true;
+              var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+            }
+          }
+          if (!debil) return;
+          window.FOCINE_EQUIPO_MODESTO = true;
+          document.addEventListener('DOMContentLoaded', function () {
+            var esc = document.querySelector('a-scene'); if (!esc) return;
+            var raw = Element.prototype.getAttribute.call(esc, 'renderer') || '';
+            raw = raw.replace(/antialias:\s*\w+/, 'antialias: false').replace(/maxCanvasWidth:\s*\d+/, 'maxCanvasWidth: 1280').replace(/maxCanvasHeight:\s*\d+/, 'maxCanvasHeight: 720');
+            Element.prototype.setAttribute.call(esc, 'renderer', raw);
+          });
+        } catch (e) {}
+      })();
+    </script>
     <a-scene renderer="antialias: auto; maxCanvasWidth: 1920; maxCanvasHeight: 1080; powerPreference: high-performance"
              loading-screen="enabled: false"
              vr-mode-ui="enabled: false"
