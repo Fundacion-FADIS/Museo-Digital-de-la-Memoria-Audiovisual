@@ -47,7 +47,6 @@ SalaPartes.parte('obras/prologo-y-epilogo', function* (S3D) {
        assets/css/apoyo-institucional.css). Si una imagen no carga, se quita sola. */
     function apoyoHTML(i) {
       return '<div class="tx__apoyo" style="--i:' + i + '" role="group" aria-label="Apoyo institucional">' +
-        '<p class="tx__apoyo-eti">Agradecimiento</p>' +
         '<span class="tx__apoyo-placa">' +
           '<img class="tx__logo-inst" src="assets/images/Logo/logos-cultura-imcine-focine.png" alt="Secretaría de Cultura, Instituto Mexicano de Cinematografía (IMCINE) y Programa de Fomento al Cine Mexicano (FOCINE)" width="497" height="107" decoding="async" onerror="this.remove()">' +
         '</span>' +

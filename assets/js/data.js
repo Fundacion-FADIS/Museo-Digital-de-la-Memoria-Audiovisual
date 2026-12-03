@@ -1333,8 +1333,7 @@ const museoData = crearMuseo({
                     "Te damos la bienvenida a la sala 2, “Elementos culturales en peligro de desaparecer”. Para comenzar, queremos hacerte una pregunta: ¿Qué importancia tienen las tradiciones en la unión y la identidad de un pueblo?",
                     "Esta sala muestra prácticas que dan identidad a Santa Ana Tlachiahualpa, desde la Danza del Torito Pinto, los rezos del Día de Muertos y el Recorrido de la Preciosa Sangre de Cristo. También reconoce a Buscando Nuestras Raíces, grupo independiente de la comunidad que, mediante el diálogo y el registro de audiovisual, trabaja para que estas historias, tradiciones y costumbres no queden en el olvido. La labor del grupo nos invita a preguntarnos por qué, a veces, valoramos más los modelos de vida ajenos que los saberes construidos por nuestros antecesores. Adéntrate en el espacio y conoce los detalles reunidos sobre 3 prácticas comunitarias características del pueblo. ",
                     "Durante décadas, la vida cotidiana de Santa Ana Tlachiahualpa estuvo estrechamente ligada al trabajo agrícola, la ganadería y la convivencia comunitaria. Fue a partir de esas dinámicas diarias y de la interacción constante con la tierra que nacieron y toman sentido las celebraciones que reflejan gratitud por las cosechas, reunían a distintas generaciones y fortalecían de manera profunda los lazos colectivos.",
-                    "Deseamos que este espacio sea un punto de encuentro entre generaciones, donde podamos descubrir la riqueza cultural que nos rodea y pensar en nuevas maneras de cuidarla, reconstruir esta historia es un esfuerzo que apenas comienza, pero nos ayuda a conocer de dónde venimos y a decidir hacia dónde queremos ir. Esperamos que, al recorrerla, descubras de otra manera lo que tienes cerca y despiertes el interés por acercarse a las personas mayores para escuchar sus relatos. Esta experiencia también nos lleva a preguntarnos: ¿Qué estamos haciendo hoy por conocer y conservar nuestras tradiciones? ",
-                    "Proyecto realizado con el apoyo del Instituto Mexicano de Cinematografía (Imcine), a través del Programa de Fomento al Cine Mexicano (Focine)."
+                    "Deseamos que este espacio sea un punto de encuentro entre generaciones, donde podamos descubrir la riqueza cultural que nos rodea y pensar en nuevas maneras de cuidarla, reconstruir esta historia es un esfuerzo que apenas comienza, pero nos ayuda a conocer de dónde venimos y a decidir hacia dónde queremos ir. Esperamos que, al recorrerla, descubras de otra manera lo que tienes cerca y despiertes el interés por acercarse a las personas mayores para escuchar sus relatos. Esta experiencia también nos lleva a preguntarnos: ¿Qué estamos haciendo hoy por conocer y conservar nuestras tradiciones? "
                 ],
                 firma: "Fundación Xilu Xahui y Fundación FADIS",
                 logos: true
@@ -1593,11 +1592,11 @@ const museoData = crearMuseo({
                                         /* VIDEOS: 1, 2 y 3 en sus pantallas (Punto_video8, 9 y 10); el 4 en Punto_cuadro.008 */
                     videos: [
                         {
-                            titulo: "Descanso en Recorrido de la Espiga",
+                            titulo: "Descanso en Recorrido de la Preciosa Sangre de Cristo",
                             lugar: 1,
                             anio: "2016",
                             archivo: "https://youtu.be/D6JiOhcQHLI?si=R6GKad4xvNaMI8At",
-                            descripcion: "Se trata de una pequeña parada durante el recorrido de la espiga. En esta pausa la familia Balderas Tenorio reparte un refrigerio a las personas asistentes del recorrido, esto en consonancia con la intención del recorrido: dar gracias por los beneficios obtenidos a lo largo del año. También se observa la quema de pirotecnia. ",
+                            descripcion: "Se trata de una pequeña parada durante el recorrido de la Preciosa Sangre de Cristo. En esta pausa la familia Balderas Tenorio reparte un refrigerio a las personas asistentes del recorrido, esto en consonancia con la intención del recorrido: dar gracias por los beneficios obtenidos a lo largo del año. También se observa la quema de pirotecnia. ",
                             fuente: "Grupo Buscando Nuestras Raíces ",
                             punto: "video8"
                         },
@@ -1615,7 +1614,7 @@ const museoData = crearMuseo({
                             lugar: 3,
                             anio: "2016",
                             archivo: "https://youtu.be/2JThJMXEkFg?si=y-RgO_04B1_rVgsL",
-                            descripcion: "Se trata de una toma del cortejo que realiza el Recorrido de la espiga, previo a la pausa en la que se compartirán alimentos por parte de la familia Balderas Tenorio. ",
+                            descripcion: "Se trata de una toma del cortejo que realiza el Recorrido de la Preciosa Sangre de Cristo, previo a la pausa en la que se compartirán alimentos por parte de la familia Balderas Tenorio. ",
                             fuente: "Grupo Buscando Nuestras Raíces",
                             punto: "video10"
                         },
@@ -1631,27 +1630,27 @@ const museoData = crearMuseo({
 
                     fotos: [
                         {
-                            titulo: "Recibimiento de la imagen de la Preciosa sangre de Cristo en el Recorrido de la espiga",
+                            titulo: "Recibimiento de la imagen de la Preciosa sangre de Cristo en el Recorrido de la Preciosa Sangre de Cristo",
                             lugar: 4,
                             anio: "2016",
                             foto: "assets/images/Imagenes/Sala 2/Preciosa_sangre/1.webp",
-                            descripcion: "Se trata de una toma del cortejo que realiza el Recorrido de la espiga, es recibido por el sacerdote que realizará la misa de acción de gracias.",
+                            descripcion: "Se trata de una toma del cortejo que realiza el Recorrido de la Preciosa Sangre de Cristo, es recibido por el sacerdote que realizará la misa de acción de gracias.",
                             fuente: "Grupo Buscando Nuestras Raíces"
                         },
                         {
-                            titulo: "Recibimiento de la imagen de la Preciosa sangre de Cristo en el Recorrido de la espiga 2",
+                            titulo: "Recibimiento de la imagen de la Preciosa sangre de Cristo en el Recorrido de la Preciosa Sangre de Cristo 2",
                             lugar: 6,
                             anio: "2016",
                             foto: "assets/images/Imagenes/Sala 2/Preciosa_sangre/2.webp",
-                            descripcion: "Se trata de una toma del cortejo que realiza el Recorrido de la espiga, es recibido por el sacerdote que realizará la misa de acción de gracias.",
+                            descripcion: "Se trata de una toma del cortejo que realiza el Recorrido de la Preciosa Sangre de Cristo, es recibido por el sacerdote que realizará la misa de acción de gracias.",
                             fuente: "Grupo Buscando Nuestras Raíces"
                         },
                         {
-                            titulo: "Salida del recorrido de la espiga en el atrio de la iglesia",
+                            titulo: "Salida del recorrido de la Preciosa Sangre de Cristo en el atrio de la iglesia",
                             lugar: 7,
                             anio: "Sin fecha",
                             foto: "assets/images/Imagenes/Sala 2/Preciosa_sangre/3.webp",
-                            descripcion: "Se trata de una toma del cortejo que realizará el Recorrido de la espiga, que se encuentra en el atrio de la iglesia de Santa Ana Tlachiahualpa, previo a partir.",
+                            descripcion: "Se trata de una toma del cortejo que realizará el Recorrido de la Preciosa Sangre de Cristo, que se encuentra en el atrio de la iglesia de Santa Ana Tlachiahualpa, previo a partir.",
                             fuente: "Grupo Buscando Nuestras Raíces"
                         },
                         {
@@ -1711,8 +1710,7 @@ const museoData = crearMuseo({
                     "Entre 1950 y 1990, en el corazón de Tecámac y sus pueblos originarios, cientos de mujeres transformaron su entorno desde las labores cotidianas. Durante generaciones, la historia se ha contado a medias, dejando fuera sus vivencias y saberes como si los pueblos se hubieran levantado solos, por ello, los testimonios obtenidos en esta investigación recuperan sus nombres, los quehaceres y los espacios más allá del doméstico desde los que sostuvieron la vida mientras nuestras comunidades crecían. En este sentido, mirar nuestro pasado desde las voces de las mujeres no ha sido únicamente una decisión metodológica; ha sido un acto necesario de convicción, justicia y ternura hacía nuestras raíces.",
                     "La investigación se realizó de manera conjunta con más de 250 personas adultas mayores participantes de los Centros Comunitarios del Bienestar (CCB) pertenecientes al Sistema Nacional para el Desarrollo Integral de la Familia del municipio de Tecámac, algunos grupos independientes de adultas mayores, vecinas, amigas, tías, abuelas y madres quienes a través de un ejercicio de diálogo colectivo recuperaron los nombres, años y actividades presentes en esta sala.",
                     "Deseamos que este espacio dignifique a las mujeres al sacar del silencio su trabajo diario y reconocerlas como el pilar que ha sostenido a nuestros territorios, al mismo tiempo, buscamos que todas las personas puedan reconocerse en el ejemplo de sus abuelas, madres, tías, hermanas y vecinas, descubriendo en sus raíces un motivo de orgullo y certeza de que también pueden transformar su entorno.",
-                    "Sabemos que este esfuerzo pionero en visibilizar sus nombres es apenas un paso para crear una historia más igualitaria, es por ello que, te invitamos a recorrer la sala desde este enfoque y preguntarte: ¿Qué mujeres sostienen tu historia y la de tu comunidad hoy, y qué se ha hecho por reconocerlas?",
-                    "Proyecto realizado con el apoyo del Instituto Mexicano de Cinematografía (Imcine), a través del Programa de Fomento al Cine Mexicano (Focine)."
+                    "Sabemos que este esfuerzo pionero en visibilizar sus nombres es apenas un paso para crear una historia más igualitaria, es por ello que, te invitamos a recorrer la sala desde este enfoque y preguntarte: ¿Qué mujeres sostienen tu historia y la de tu comunidad hoy, y qué se ha hecho por reconocerlas?"
                 ],
                 firma: "Fundación Xilu Xahui y Fundación FADIS",
                 logos: true

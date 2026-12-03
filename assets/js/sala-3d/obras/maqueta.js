@@ -2069,7 +2069,7 @@ SalaPartes.parte('obras/maqueta', function* (S3D) {
           [-0.12, 0.12].forEach(function (u, j) { this.en(u, 0, -0.012, Math.PI, function () { infante(this, NIN[(k * 2 + j) % NIN.length], 'frente', 0.12, 0.04); }); }, this);   /* sentados */
         });
       });
-      letrero(K, anim, -1.45, -0.12, 0, 'LA FIGURA', 'catequista');
+      letrero(K, anim, -1.45, -0.12, 0, 'CATEQUISTAS', '');
       letrero(K, anim, 1.45, -0.12, 0, 'PARROQUIA', 'de la Santa Cruz');
       letrero(K, anim, 1.6, -2.05, -Math.PI / 2, 'CUIDADO', 'de la parroquia');
       /* señoras que llegan a misa */
@@ -2715,9 +2715,9 @@ SalaPartes.parte('obras/maqueta', function* (S3D) {
       'La maestra de secundaria': { nombre: 'El acceso de las mujeres a la educación secundaria', corto: '', ico: 'libro' },
       'La maestra de primaria': { nombre: 'Maestras de primaria', corto: '', ico: 'pizarron' },
       'La maestra de pueblo en pueblo': { nombre: 'Las maestras itinerantes o viajeras', corto: '', ico: 'camino' },
-      'La catequista de la parroquia': { nombre: 'La figura catequista', corto: '', ico: 'cruz' },
+      'La catequista de la parroquia': { nombre: 'Catequistas', corto: '', ico: 'cruz' },
       'La catequesis en los hogares': { nombre: 'Catequesis en el hogar', corto: '', ico: 'casa' },
-      'Las señoras del rosario': { nombre: 'Rezos en el hogar', corto: '', ico: 'rosario' },
+      'Las señoras del rosario': { nombre: 'Espiritualidad compartida', corto: '', ico: 'rosario' },
       'Las bancas de madera': { nombre: 'Cuidado de la parroquia', corto: '', ico: 'banca', vista: { el: 1.08, dist: 3.4, az: 0.45 } },
       /* Actualidad: el nombre es el título de cada área (AREAS_HOY) */
       'Mujeres en la salud': { nombre: 'Mujeres en la salud', corto: 'Salud', ico: 'estetoscopio' },
@@ -2782,7 +2782,7 @@ SalaPartes.parte('obras/maqueta', function* (S3D) {
       iglesia: {
         aviso: 'para verla cobrar vida, girarla, asomarte dentro de la parroquia y conocer la participación de las mujeres en la vida parroquial: la catequesis, el rezo del rosario y el cuidado del templo.',
         lista: 'CATEQUISTAS', listaAria: 'Catequistas', cuenta: 'Catequistas',
-        enLista: 'En la lista están: La figura catequista, Catequesis en el hogar, Rezos en el hogar y Cuidado de la parroquia.',
+        enLista: 'En la lista están: Catequistas, Catequesis en el hogar, Espiritualidad compartida y Cuidado de la parroquia.',
         noche: { eti: 'DE NOCHE · EL ROSARIO', titulo: 'El rosario de casa en casa',
           texto: 'Ya anocheció en el pueblo. Las señoras salen con su farol y sus velas a rezar el rosario a la siguiente casa, donde la Virgen peregrina las espera en su altar. En la parroquia arden las velas del altar.',
           mira: [-1.4, 0.3, 4.6] }
