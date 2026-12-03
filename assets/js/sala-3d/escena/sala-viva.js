@@ -309,7 +309,16 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
         /* dur: si se da, el sonido es protagonista y espera su turno (grupo y prioridad opcionales) */
         function cada(a, b, fn, dur, grupo, prio) { EVENTOS.push({ a: a, b: b, fn: fn, dur: dur, grupo: grupo || 'evento', prio: prio == null ? 1 : prio, sig: ctx.currentTime + azar(a * 0.3, b * 0.6) }); }
         function noche() { var f = Vida.fase && Vida.fase(); return f === 'noche'; }
-        switch (tema) {
+        /* dic. 2026: el fondo de cada sección hecho con código sonaba a «aire» y no a una iglesia, un tianguis o un salón.
+           Ahora suena la GRABACIÓN REAL assets/audio/sonidos/tema-<tema>.mp3 en bucle (con la misma distancia y lado de
+           siempre); sin ella, esa sección no tiene fondo. Para volver a la versión de código: CONFIG.fondoSeccionConCodigo = true */
+        var FAr = window.FocineAudio;
+        if (FAr && FAr.realPromesa) FAr.realPromesa('tema-' + tema).then(function (b) {
+          if (!b || !vivo) return;
+          var x = ctx.createBufferSource(), gx = ctx.createGain(); x.buffer = b; x.loop = true; gx.gain.value = 0.8 / PAREJO;
+          x.connect(gx); gx.connect(sal); x.start(ctx.currentTime, Math.random() * b.duration); fuentes.push(x);
+        });
+        if (CONFIG.fondoSeccionConCodigo === true) switch (tema) {
           case 'iglesia': {
             capa([['lowpass', 160]], 0.16);                                  /* la nave: aire grave y quieto */
             var rezo = capa([['bandpass', 260, 1.2], ['lowpass', 900]], 0.05), rezo2 = capa([['bandpass', 600, 1.6], ['lowpass', 1100]], 0.022);

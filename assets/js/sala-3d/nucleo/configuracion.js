@@ -88,6 +88,7 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     huellasEnSeccion: true,
     // SALA HABITADA (cada una se apaga con false)
     visitantesEpoca: true,   // siluetas tenues de visitantes de otra época viendo algunas obras
+    fondoSeccionConCodigo: false, // dic. 2026: el fondo de cada sección suena con grabación real (assets/audio/sonidos/tema-<tema>.mp3); true = la versión hecha con código
     radioSecciones: true,    // "radio de época" con la melodía de cada sección junto a su semblanza
     musicaSilencio: [6, 16],  // segundos de silencio (mín, máx) entre una pieza y otra (dic. 2026: la música casi siempre suena, como en Minecraft; antes [35, 90])
     luzPorSeccion: true,     // la luz general toma un tono distinto en cada sección

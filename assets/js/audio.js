@@ -402,6 +402,33 @@
   }
   function liberarTodo(fade) { voces.slice().forEach(function (v) { v.detener(fade == null ? 0.05 : fade); }); escenas = {}; }
 
+  /* ---------- 9 bis. GRABACIONES REALES (dic. 2026) ----------
+     Lo que con código no se puede imitar bien (perros, gallo, gente, truenos, el fondo de cada sección…) suena con
+     una GRABACIÓN de verdad: basta poner el archivo en  assets/audio/sonidos/<nombre>.mp3  (los nombres están en el
+     panel de depuración → 🔊 Sonidos → Biblioteca, y en assets/audio/sonidos/LEEME.txt). Si el archivo no está, cada
+     sonido decide: o usa su versión hecha con código, o se queda callado (para no sonar a algo que no es).
+     Se carga solo cuando hace falta (la primera vez que suena) y se guarda para las siguientes. */
+  var REAL_DIR = 'assets/audio/sonidos/', reales = {};
+  function realUrl(id) { return REAL_DIR + id + '.mp3'; }
+  function realPromesa(id) {
+    var r = reales[id] || (reales[id] = { estado: '?' });
+    if (r.prom) return r.prom;
+    if (!contexto()) return Promise.resolve(null);
+    r.estado = 'cargando';
+    r.prom = cargar(realUrl(id)).then(function (b) { r.estado = 'si'; r.buf = b; return b; }, function () { r.estado = 'no'; return null; });
+    return r.prom;
+  }
+  /* el búfer si ya está; si no, empieza a cargarlo y devuelve null */
+  function real(id) { var r = reales[id]; if (r && r.buf) return r.buf; if (!r || !r.prom) realPromesa(id); return null; }
+  function realEstado(id) { return (reales[id] || {}).estado || '?'; }
+  /* ¿existe el archivo? (sin descargarlo: para el panel de depuración) */
+  function existeReal(id) {
+    var r = reales[id] || (reales[id] = { estado: '?' });
+    if (r.estado === 'si' || r.estado === 'no') return Promise.resolve(r.estado === 'si');
+    if (!r.head) r.head = fetch(realUrl(id), { method: 'HEAD', cache: 'no-store' }).then(function (x) { if (!x.ok && r.estado === '?') r.estado = 'no'; return x.ok; }, function () { return false; });
+    return r.head;
+  }
+
   /* ---------- 10. PARA PROBAR Y MEDIR ---------- */
   function estado() {
     var porCanal = {}; Object.keys(CANALES).forEach(function (k) { porCanal[k] = voces.filter(function (v) { return v.canal === k && v.vivo && !v.muriendo; }).length; });
@@ -415,6 +442,7 @@
     reproducir: reproducir, cargar: cargar, soltarBufer: soltarBufer, ruido: ruido, golpe: golpe,
     cupo: cupo, hueco: hueco, hablar: hablar, hablando: hablando,
     volumen: volumen, silenciar: silenciar, liberar: liberar, liberarTodo: liberarTodo, alTerminar: alTerminar,
-    estado: estado, CANALES: CANALES
+    estado: estado, CANALES: CANALES,
+    real: real, realPromesa: realPromesa, realEstado: realEstado, existeReal: existeReal, realUrl: realUrl
   };
 })();

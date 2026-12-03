@@ -1,0 +1,61 @@
+GRABACIONES REALES DEL MUSEO  (assets/audio/sonidos/)
+=====================================================
+
+Los sonidos que con código no se pueden imitar bien suenan con una grabación de verdad.
+Pon aquí el archivo con EXACTAMENTE el nombre de la lista y el museo lo usa solo
+(no hay que tocar el código). Mientras falte, ese sonido se queda callado (para no
+sonar a algo que no es) o usa su versión hecha con código (los «opcionales»).
+
+En la sala, con ?debug=1: panel de depuración → 🔊 Sonidos → Biblioteca. Junto a cada
+sonido dice «🎙 grabación real», «🎛 hecho con código» o «⛔ sin grabación: no suena»,
+y el botón «📋 Grabaciones que faltan» copia esta lista con lo que aún no está.
+
+FORMATO
+  · .mp3, de preferencia MONO, 44.1 kHz, 96–128 kbps.
+  · Volumen parejo entre todos (normaliza a unos -16 LUFS o con el pico a -3 dB).
+  · Sonidos cortos (perro, tos, trueno…): de 1 a 8 s, sin silencio al principio.
+  · Fondos en bucle (tema-…, paisaje-…, edi-ronron): de 30 a 90 s, que el final empate
+    con el principio sin un corte (se repiten sin parar). Mono: ocupan la mitad de memoria.
+
+SIN ELLAS NO SUENAN
+  cot-perros.mp3        perros ladrando a lo lejos, en un pueblo
+  cot-gallo.mp3         un gallo cantando (de preferencia a cierta distancia)
+  cot-murmullo.mp3      gente platicando en voz baja, en español, sin que se entiendan las palabras
+  cot-tos.mp3           una tos (persona adulta)
+  cot-risa.mp3          una risa corta de varias personas
+  cot-banda.mp3         banda de viento de pueblo tocando, oída a lo lejos
+  edi-crujir.mp3        una viga o piso de madera vieja que cruje
+  edi-rechinar.mp3      puerta de madera con bisagra que rechina al abrirse
+  edi-maullar.mp3       un gato que maúlla
+  edi-ronron.mp3        un gato ronroneando (en bucle)
+  cli-trueno.mp3        trueno cercano (con su retumbo)
+  cli-trueno-l.mp3      trueno lejano
+  tema-iglesia.mp3      interior de iglesia: eco, pasos, murmullo y campanas a lo lejos   (fondo, bucle)
+  tema-tianguis.mp3     tianguis / mercado mexicano: gente y pregones                    (fondo, bucle)
+  tema-campo.mp3        campo: viento, pájaros, gallos y burros a lo lejos               (fondo, bucle)
+  tema-escuela.mp3      salón de clases o recreo de una escuela                          (fondo, bucle)
+  tema-salud.mp3        fogón: leña que crepita, una olla hirviendo                       (fondo, bucle)
+  tema-fiesta.mp3       fiesta de pueblo: cohetes, banda y gente                         (fondo, bucle)
+  tema-archivo.mp3      proyector de cine de 16 mm funcionando                           (fondo, bucle)
+  paisaje-campo.mp3     campo de día                                                     (Mar, bucle)
+  paisaje-fiesta.mp3    fiesta de pueblo                                                 (Mar, bucle)
+  paisaje-iglesia.mp3   iglesia con campanas                                             (Mar, bucle)
+  paisaje-agua.mp3      arroyo o río                                                     (Mar, bucle)
+  paisaje-noche.mp3     noche de campo con grillos                                       (Mar, bucle)
+  paisaje-escuela.mp3   niñas y niños en la escuela                                      (Mar, bucle)
+  paisaje-mercado.mp3   mercado                                                          (Mar, bucle)
+
+OPCIONALES (hoy suenan hechas con código; con el archivo suenan reales)
+  cot-afilador.mp3      el silbato (chiflo) del afilador de cuchillos
+  cot-camotero.mp3      el silbido de vapor del carrito del camotero
+  cot-tren.mp3          un tren de vapor con su silbato, a lo lejos
+  cot-pasos.mp3         pasos de gente caminando
+  edi-trinar.mp3        golondrinas en su nido
+
+DE DÓNDE SACARLAS (revisa siempre la licencia de cada archivo)
+  · Lo mejor: grabarlas en el valle (teléfono en modo avión, sin viento en el micrófono).
+    Son de la Fundación y suenan a este lugar.
+  · freesound.org: busca y filtra por licencia «Creative Commons 0» (sin pedir crédito).
+    Las que son «Attribution» (CC BY) sí se pueden usar, poniendo el crédito en creditos.html.
+  · pixabay.com/sound-effects: licencia propia de Pixabay, gratis y sin crédito obligatorio.
+  · NO uses BBC Sound Effects en el sitio público: su licencia no permite este uso.
