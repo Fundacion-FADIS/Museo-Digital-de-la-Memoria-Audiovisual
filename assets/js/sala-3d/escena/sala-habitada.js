@@ -583,18 +583,103 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
     }
 
     /* Radio de época: un solo aparato de sonido, que se "muda" a la sección más cercana */
-    var radio = { nodo: null, sec: null, prog: null, sig: 0, nota: 0, crujido: null, vol: 0, tMuro: 0, muro: false, muroSec: null, muroK: 1, muroVotos: 0 };
-    function melodia(num, dig) {
-      /* escala pentatónica; cada sección arma su frase con su número (siempre la misma) */
-      var base = dig ? [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33] : [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25];
-      var compas = dig ? 4 : 3, bpm = (dig ? 84 : 96) + (num * 7) % 18, frase = [];
-      var h = num * 31.7, nota = 3;
-      for (var i = 0; i < compas * 4; i++) {
-        var r = azar(h + i * 1.37);
-        nota = Math.max(0, Math.min(base.length - 1, nota + (r < 0.35 ? -1 : r < 0.7 ? 1 : r < 0.85 ? 2 : -2)));
-        frase.push(azar(h + i * 5.1) < (dig ? 0.12 : 0.18) ? 0 : base[nota]);          /* 0 = silencio */
+    var radio = { nodo: null, sec: null, pieza: null, t0: 0, ev: 0, proxima: 0, crujido: null, vol: 0, tMuro: 0, muro: false, muroSec: null, muroK: 1, muroVotos: 0 };
+    /* COMPOSITOR (dic. 2026): antes cada sección repetía SIEMPRE la misma frase de 12–16 notas. Ahora compone
+       piezas completas al estilo de la música de Minecraft (lentas, notas sueltas, acordes que respiran):
+         · cada sección tiene su repertorio: la pieza 1, 2, 3… de una sección son distintas entre sí y de las de
+           otras secciones (se arman con una semilla: sección + número de pieza + modo + hora), y nunca se acaban;
+         · forma A A' B A: un motivo que vuelve con variaciones, un puente distinto y un final en la tónica;
+         · escalas y tempo según la hora del valle (data-mm-hora): más luminosa de día, más tranquila de noche;
+         · instrumentos según el modo: Antiguo = piano viejo, cajita de música o guitarra (con crujido de disco);
+           Digital = colchón suave, campanitas o sintetizador;
+         · entre pieza y pieza, un SILENCIO de 35 a 90 s (CONFIG.musicaSilencio = [mín, máx]) con solo el ambiente:
+           la música aparece, se va y vuelve distinta, y así no cansa.
+       Todo se sintetiza en el navegador: no hay archivos de audio ni datos que descargar. */
+    function semilla(n) { var a = n >>> 0; return function () { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+    var MODOS_M = { mayor: [0, 2, 4, 5, 7, 9, 11], lidio: [0, 2, 4, 6, 7, 9, 11], mixo: [0, 2, 4, 5, 7, 9, 10], dorico: [0, 2, 3, 5, 7, 9, 10], eolio: [0, 2, 3, 5, 7, 8, 10] };
+    var PROGS_M = [[0, 5, 3, 4], [0, 3, 0, 4], [5, 3, 0, 4], [0, 4, 5, 3], [0, 2, 3, 0], [3, 0, 4, 0], [0, 5, 1, 4], [5, 4, 3, 4], [0, 3, 5, 4]];
+    var RITMOS_4 = [[4], [2, 2], [3, 1], [1, 1, 2], [2, 1, 1], [1.5, 0.5, 2], [1, 2, 1], [2, 1.5, 0.5]];
+    var RITMOS_3 = [[3], [2, 1], [1, 1, 1], [1, 2], [1.5, 0.5, 1]];
+    var cuentaPiezas = {};
+    function horaValle() { return document.documentElement.getAttribute('data-mm-hora') || 'dia'; }
+    function componer(num, idx, dig, hora) {
+      var R = semilla(num * 7919 + idx * 104729 + (dig ? 31337 : 0) + ({ amanecer: 1, dia: 2, atardecer: 3, noche: 4 }[hora] || 0) * 977);
+      function uno(a) { return a[Math.floor(R() * a.length)]; }
+      var modo = hora === 'noche' ? uno(['eolio', 'dorico', 'mayor']) : hora === 'atardecer' ? uno(['dorico', 'mixo', 'mayor'])
+        : hora === 'amanecer' ? uno(['mayor', 'lidio', 'mixo']) : uno(['mayor', 'lidio', 'mixo', 'dorico']);
+      var esc = MODOS_M[modo], tonica = uno([-5, -3, -2, 0, 2, 3, 5]);
+      var tres = !dig && R() < 0.3, tiempos = tres ? 3 : 4;                        /* en Antiguo, a veces un vals */
+      var bpm = (hora === 'noche' ? 54 : hora === 'dia' ? 72 : 63) + Math.floor(R() * 14) - (dig ? 4 : 0);
+      var prog = uno(PROGS_M), compases = uno([8, 12, 12, 16]);
+      var instr = dig ? uno(['colchon', 'campana', 'sinte']) : uno(['piano', 'piano', 'cajita', 'guitarra']);
+      function grado(g, oct) { var n = esc.length, o = Math.floor(g / n); g = ((g % n) + n) % n; return tonica + esc[g] + 12 * (o + (oct || 0)); }
+      var ev = [], ritmoM = uno(tres ? RITMOS_3 : RITMOS_4), motivo = [], g = uno([0, 2, 4]), gm = 4;
+      for (var i = 0; i < ritmoM.length; i++) { motivo.push(g); g += uno([-2, -1, 1, 1, 2, 0]); }
+      for (var c = 0; c < compases; c++) {
+        var t0 = c * tiempos, ac = prog[c % prog.length], acorde = [ac, ac + 2, ac + 4], parte = Math.floor(c / 4) % 4;   /* A A' B A */
+        ev.push({ t: t0, s: grado(ac, -1), d: tiempos * 0.95, v: 0.55, k: 'bajo' });
+        if (R() < 0.55) {                                                            /* acorde quebrado */
+          [0, tres ? 1 : 1.5, tres ? 2 : 3].forEach(function (b, j) { if (R() < 0.8) ev.push({ t: t0 + b, s: grado(acorde[j % 3], 0), d: tiempos - b, v: 0.32, k: 'acorde' }); });
+        } else acorde.forEach(function (x, j) { ev.push({ t: t0 + j * 0.07, s: grado(x, 0), d: tiempos, v: 0.25, k: 'acorde' }); });
+        if (c % 4 === 3 && R() < 0.3) continue;                                      /* la melodía respira */
+        var ritmo = parte === 2 ? uno(tres ? RITMOS_3 : RITMOS_4) : ritmoM, tt = t0;
+        for (var k = 0; k < ritmo.length; k++) {
+          var dur = ritmo[k];
+          if (R() < 0.16) { tt += dur; continue; }
+          var meta = parte !== 2 && k < motivo.length ? ac + motivo[k] + (parte === 1 ? uno([0, 0, 1, -1]) : 0) : gm + uno([-2, -1, 1, 2, 0]);
+          if (k === 0) {                                                               /* en el tiempo fuerte, una nota del acorde */
+            var mejor = meta, md = 99;
+            acorde.concat(acorde.map(function (x) { return x + 7; })).forEach(function (x) { var dd = Math.abs(x - meta); if (dd < md) { md = dd; mejor = x; } });
+            meta = mejor;
+          }
+          gm = Math.max(3, Math.min(13, meta));
+          ev.push({ t: tt, s: grado(gm, 0), d: dur, v: 0.75, k: 'mel' });
+          if (instr === 'cajita' && dur >= 1 && R() < 0.25) ev.push({ t: tt + dur / 2, s: grado(gm + 2, 0), d: dur / 2, v: 0.4, k: 'mel' });   /* adorno */
+          tt += dur;
+        }
       }
-      return { frase: frase, compas: compas, beat: 60 / bpm, bajo: base[0] / 2, dig: dig };
+      var tf = compases * tiempos;                                                   /* final en la tónica */
+      ev.push({ t: tf, s: grado(0, -1), d: tiempos * 2, v: 0.5, k: 'bajo' }, { t: tf, s: grado(0, 0), d: tiempos * 2, v: 0.3, k: 'acorde' }, { t: tf, s: grado(R() < 0.5 ? 7 : 9, 0), d: tiempos * 2, v: 0.6, k: 'mel' });
+      ev.sort(function (a, b) { return a.t - b.t; });
+      return { ev: ev, beat: 60 / bpm, largo: (tf + tiempos * 2) * 60 / bpm + 2.5, instr: instr, dig: dig, modo: modo };
+    }
+    /* una nota con el instrumento de la pieza (unos pocos osciladores; se apagan solos) */
+    function tocar(r, t, semis, durS, vol, instr, tipo) {
+      var ctx = r.ctx, f = 261.63 * Math.pow(2, semis / 12), fin;
+      function voz(tipoO, fr, v, ataque, caida) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = tipoO; o.frequency.setValueAtTime(fr, t);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v), t + ataque);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + ataque + caida);
+        o.connect(g); g.connect(r.entrada); o.start(t); o.stop(t + ataque + caida + 0.05);
+        return o;
+      }
+      if (tipo === 'bajo') { voz(instr === 'colchon' ? 'sine' : 'triangle', f, vol, instr === 'colchon' ? 0.3 : 0.02, Math.min(4, durS * 1.1 + 0.4)); return; }
+      if (instr === 'piano') {
+        var o1 = voz('triangle', f, vol, 0.008, Math.min(3.2, durS * 1.3 + 0.7));
+        voz('sine', f * 2.003, vol * 0.28, 0.008, Math.min(1.6, durS * 0.7 + 0.3));
+        o1.frequency.setValueAtTime(f * 1.003, t + 0.35);                           /* el disco "llora" un poquito */
+      } else if (instr === 'cajita') {
+        voz('sine', f * 2, vol * 0.9, 0.004, 1.3); voz('sine', f * 6.01, vol * 0.12, 0.003, 0.35);
+      } else if (instr === 'guitarra') {
+        voz('triangle', f, vol, 0.004, Math.min(1.8, durS * 0.8 + 0.5)); voz('sine', f * 3.01, vol * 0.1, 0.003, 0.4);
+      } else if (instr === 'colchon') {
+        fin = Math.min(5, durS + 1.4);
+        voz('sine', f, vol * 0.8, Math.min(0.7, durS * 0.4), fin); voz('sine', f * 1.006, vol * 0.5, Math.min(0.8, durS * 0.45), fin);
+      } else if (instr === 'campana') {
+        voz('sine', f * 2, vol * 0.8, 0.005, 2.6); voz('sine', f * 2 * 2.76, vol * 0.18, 0.004, 1.1);
+      } else {                                                                     /* sinte */
+        voz('triangle', f, vol * 0.8, 0.06, Math.min(3, durS * 1.4)); voz('sine', f * 2, vol * 0.2, 0.1, Math.min(2.4, durS * 1.2));
+      }
+    }
+    function silencioMusica() {
+      var c = CONFIG.musicaSilencio, a = c && c.length === 2 ? +c[0] : 35, b = c && c.length === 2 ? +c[1] : 90;
+      return a + Math.random() * Math.max(0, b - a);
+    }
+    function empezarPieza(t) {
+      var sec = radio.sec; if (!sec) return;
+      var k = cuentaPiezas[sec.num] || 0; cuentaPiezas[sec.num] = k + 1;
+      radio.pieza = componer(sec.num, k, radio.modo, horaValle()); radio.t0 = t; radio.ev = 0;
     }
     function armarRadio(n) {
       if (radio.nodo) return radio.nodo;
@@ -624,32 +709,25 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         setTimeout(function () { try { cs.disconnect(); cg.disconnect(); } catch (e) {} }, 600);
       }
     }
-    function tocarNota(r, t, f, dur, vol, dig) {
-      var ctx = r.ctx, o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = dig ? 'sine' : 'triangle'; o.frequency.setValueAtTime(f, t);
-      if (!dig) { o.frequency.setValueAtTime(f * 1.004, t + dur * 0.4); }         /* el disco "llora" un poquito */
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(vol, t + (dig ? 0.08 : 0.015));
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur * (dig ? 1.6 : 1.1));
-      o.connect(g); g.connect(r.entrada); o.start(t); o.stop(t + dur * (dig ? 1.7 : 1.2));
-      if (dig) {                                                                   /* una octava arriba, muy suave: brillo del sintetizador */
-        var o2 = ctx.createOscillator(), g2 = ctx.createGain(); o2.type = 'sine'; o2.frequency.value = f * 2;
-        g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(vol * 0.25, t + 0.1); g2.gain.exponentialRampToValueAtTime(0.0001, t + dur * 1.4);
-        o2.connect(g2); g2.connect(r.entrada); o2.start(t); o2.stop(t + dur * 1.5);
-      }
-    }
     var MOVIL_AUDIO = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
-    /* se programan las notas de los próximos 0.6 s (2.5 s en teléfonos); solo corre mientras el radio se oye */
+    /* se programan las notas de los próximos 0.6 s (2.5 s en teléfonos); solo corre mientras el radio se oye.
+       Al terminar una pieza viene un silencio y luego otra pieza nueva de la misma sección. */
     function programar() {
-      var r = radio.nodo; if (!r || !radio.prog) return;
-      var ctx = r.ctx, m = radio.prog, hasta = ctx.currentTime + (MOVIL_AUDIO ? 2.5 : 0.6);   /* en el teléfono, más colchón: el 3D ya no la traba */
-      if (radio.sig < ctx.currentTime) radio.sig = ctx.currentTime + 0.05;
-      while (radio.sig < hasta) {
-        var i = radio.nota % m.frase.length, f = m.frase[i];
-        if (f) tocarNota(r, radio.sig, f, m.beat * 0.95, m.dig ? 0.05 : 0.07, m.dig);
-        if (i % m.compas === 0) tocarNota(r, radio.sig, m.bajo * (i % (m.compas * 2) === 0 ? 1 : 1.5), m.beat * 1.6, m.dig ? 0.035 : 0.045, m.dig);
-        radio.nota++; radio.sig += m.beat;
+      var r = radio.nodo; if (!r || !radio.sec) return;
+      var ctx = r.ctx, ahora = ctx.currentTime, hasta = ahora + (MOVIL_AUDIO ? 2.5 : 0.6);   /* en el teléfono, más colchón: el 3D ya no la traba */
+      if (!radio.pieza) {
+        if (ahora < radio.proxima) return;
+        empezarPieza(ahora + 0.15);
+        if (!radio.pieza) return;
       }
+      var p = radio.pieza, base = p.dig ? 0.05 : 0.065;
+      while (radio.ev < p.ev.length) {
+        var e = p.ev[radio.ev], te = radio.t0 + e.t * p.beat;
+        if (te > hasta) break;
+        if (te >= ahora - 0.05) tocar(r, Math.max(te, ahora), e.s, e.d * p.beat, base * e.v, p.instr, e.k);
+        radio.ev++;
+      }
+      if (radio.ev >= p.ev.length && ahora > radio.t0 + p.largo) { radio.pieza = null; radio.proxima = ahora + silencioMusica(); }
     }
     var reloj = null;
     function revisarRadio(pj) {
@@ -692,7 +770,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         if (cerca && pisoR) oye = Math.max(oye, Math.sqrt(pisoR) * 0.8);   /* el piso de "sonido siempre" se respeta también tras un muro */
       }
       if (!n) {                                   /* sonido apagado: el radio se calla y deja de programar notas */
-        if (reloj) { clearInterval(reloj); reloj = null; radio.prog = null; radio.sec = null; }
+        if (reloj) { clearInterval(reloj); reloj = null; radio.pieza = null; radio.sec = null; }
         if (radio.nodo) { var sg = radio.nodo.salida.gain, ts = radio.nodo.ctx.currentTime; sg.cancelScheduledValues(ts); sg.setValueAtTime(sg.value, ts); sg.setTargetAtTime(0, ts, 0.03); crujidoOn(radio.nodo, false); }   /* se calla con fundido, no de golpe */
         return;
       }
@@ -708,11 +786,11 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         r.pan.pan.setTargetAtTime(Math.max(-0.8, Math.min(0.8, -lado * 0.8)), t, 0.25);
       }
       r.salida.gain.setTargetAtTime(vol, t, 0.5);
-      Museo.__radioOye = oye;                   /* el sonido de la sección baja cuando el radio está cerca */
+      Museo.__radioOye = radio.pieza ? oye : 0;  /* el sonido de la sección baja cuando el radio suena cerca (en el silencio, no) */
       var dig = digital();
       if (oye > 0 && cerca) {
         if (radio.sec !== cerca || radio.modo !== dig) {
-          radio.sec = cerca; radio.modo = dig; radio.prog = melodia(cerca.num, dig); radio.nota = 0;
+          radio.sec = cerca; radio.modo = dig; radio.pieza = null; radio.proxima = r.ctx.currentTime + 1.2;   /* pieza nueva de esa sección en un momento */
           /* cambiar el tipo de filtro con sonido pasando truena: se baja un instante, se cambia y vuelve */
           (function (rr, d, v) {
             var ta = rr.ctx.currentTime; rr.salida.gain.cancelScheduledValues(ta); rr.salida.gain.setValueAtTime(rr.salida.gain.value, ta); rr.salida.gain.setTargetAtTime(0, ta, 0.015);
@@ -722,11 +800,11 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
             }, 90);
           })(r, dig, vol);
         }
-        crujidoOn(r, !dig);
+        crujidoOn(r, !dig && !!radio.pieza);             /* el disco cruje solo mientras suena una pieza (en el silencio, nada) */
         if (!reloj) { programar(); reloj = setInterval(programar, 200); }
       } else if (reloj) {
         /* ya no se oye: se apaga todo (ningún nodo trabajando de lejos) */
-        clearInterval(reloj); reloj = null; radio.prog = null; radio.sec = null;
+        clearInterval(reloj); reloj = null; radio.pieza = null; radio.sec = null;
         setTimeout(function () { if (!reloj) crujidoOn(r, false); }, 1500);
       }
     }

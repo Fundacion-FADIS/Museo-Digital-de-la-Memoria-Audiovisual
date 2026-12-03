@@ -89,6 +89,7 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     // SALA HABITADA (cada una se apaga con false)
     visitantesEpoca: true,   // siluetas tenues de visitantes de otra época viendo algunas obras
     radioSecciones: true,    // "radio de época" con la melodía de cada sección junto a su semblanza
+    musicaSilencio: [35, 90], // segundos de silencio (mín, máx) entre una pieza y otra del radio (como en Minecraft); [5, 15] = casi seguida
     luzPorSeccion: true,     // la luz general toma un tono distinto en cada sección
     sombraVisitante: true,   // tu sombra suave en el piso
     focoTeatro: true,        // al quedarte frente a una obra, lo demás baja como en un teatro
