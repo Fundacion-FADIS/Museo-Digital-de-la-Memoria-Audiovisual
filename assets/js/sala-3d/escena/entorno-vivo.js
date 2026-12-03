@@ -3594,7 +3594,8 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     VOL_DE.pueblo = 'volumenPueblo'; VOL_DE.visitantes = 'volumenVisitantes'; VOL_DE.objetos = 'volumenObjetos';
     function env(g, t, a, s, r, v) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v), t + a); g.gain.setValueAtTime(Math.max(0.0002, v), t + a + s); g.gain.exponentialRampToValueAtTime(0.0001, t + a + s + r); }
     function osc(ctx, tipo, f, t, fin) { var o = ctx.createOscillator(); o.type = tipo; o.frequency.setValueAtTime(f, t); o.start(t); o.stop(fin); return o; }
-    function ruido(ctx, t, fin) { var s = ctx.createBufferSource(); s.buffer = ruidoBlanco(ctx); s.loop = true; s.start(t, Math.random() * 1.5); s.stop(fin); return s; }
+    /* se llamaba «ruido», igual que la textura de ruido de arriba (var ruido): esa la tapaba y fallaba cada sonido de la vida cotidiana */
+    function ruidoFuente(ctx, t, fin) { var s = ctx.createBufferSource(); s.buffer = ruidoBlanco(ctx); s.loop = true; s.start(t, Math.random() * 1.5); s.stop(fin); return s; }
     function filtro(ctx, tipo, f, q) { var b = ctx.createBiquadFilter(); b.type = tipo; b.frequency.value = f; b.Q.value = q || 0.7; return b; }
     function ladoAzar() { return Math.random() * 1.6 - 0.8; }
     /* el afilador: su flauta de pan, sube y baja (dos veces) */
@@ -3605,7 +3606,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         var t = ctx.currentTime + 0.1 + t0, o = ctx.createOscillator(), e = ctx.createGain(); o.type = 'triangle';
         seq.forEach(function (sm, i) { o.frequency.setValueAtTime(base * Math.pow(2, sm / 12), t + i * paso); });
         env(e, t, 0.02, dur - 0.08, 0.12, 0.05);
-        var r = ruido(ctx, t, t + dur + 0.2), bp = filtro(ctx, 'bandpass', 3200, 1.2), eg = ctx.createGain(); env(eg, t, 0.02, dur - 0.08, 0.12, 0.012);
+        var r = ruidoFuente(ctx, t, t + dur + 0.2), bp = filtro(ctx, 'bandpass', 3200, 1.2), eg = ctx.createGain(); env(eg, t, 0.02, dur - 0.08, 0.12, 0.012);
         o.connect(e); e.connect(d); r.connect(bp); bp.connect(eg); eg.connect(d);
         o.start(t); o.stop(t + dur + 0.25);
       });
@@ -3617,7 +3618,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var o = osc(ctx, 'sine', f, t, t + dur + 0.8), vib = osc(ctx, 'sine', 5.5, t, t + dur + 0.8), vg = ctx.createGain(); vg.gain.value = f * 0.008; vib.connect(vg); vg.connect(o.frequency);
       o.frequency.linearRampToValueAtTime(f * 0.97, t + dur);
       var e = ctx.createGain(); env(e, t, 0.25, dur - 0.25, 0.6, 0.03);
-      var r = ruido(ctx, t, t + dur + 0.8), bp = filtro(ctx, 'bandpass', f, 5), eg = ctx.createGain(); env(eg, t, 0.2, dur - 0.2, 0.6, 0.03);
+      var r = ruidoFuente(ctx, t, t + dur + 0.8), bp = filtro(ctx, 'bandpass', f, 5), eg = ctx.createGain(); env(eg, t, 0.2, dur - 0.2, 0.6, 0.03);
       o.connect(e); e.connect(d); r.connect(bp); bp.connect(eg); eg.connect(d);
       return dur + 1;
     }
@@ -3724,7 +3725,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     function sonTos(n) {
       var ctx = n.ctx, t = ctx.currentTime + 0.1, d = salida(n, ladoAzar(), 0.7, 0.6, 'visitantes');
       [0, 0.26].forEach(function (dt, i) {
-        var tt = t + dt, r = ruido(ctx, tt, tt + 0.3), bp = filtro(ctx, 'bandpass', 900 - i * 120, 0.9), e = ctx.createGain(); env(e, tt, 0.012, 0.03, 0.17, 0.05 * (1 - i * 0.35));
+        var tt = t + dt, r = ruidoFuente(ctx, tt, tt + 0.3), bp = filtro(ctx, 'bandpass', 900 - i * 120, 0.9), e = ctx.createGain(); env(e, tt, 0.012, 0.03, 0.17, 0.05 * (1 - i * 0.35));
         r.connect(bp); bp.connect(e); e.connect(d);
         var o = osc(ctx, 'sawtooth', 170, tt, tt + 0.12), e2 = ctx.createGain(), lpv = filtro(ctx, 'lowpass', 900, 0.7); env(e2, tt, 0.01, 0.02, 0.07, 0.012); o.connect(lpv); lpv.connect(e2); e2.connect(d);
       });
@@ -3736,7 +3737,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         var tt = t + i * 0.17, o = osc(ctx, 'sawtooth', f * (1 - i * 0.03), tt, tt + 0.13), e = ctx.createGain(), b1 = filtro(ctx, 'bandpass', 900, 4), b2 = filtro(ctx, 'bandpass', 1400, 5);
         o.frequency.linearRampToValueAtTime(f * (0.93 - i * 0.03), tt + 0.11);
         env(e, tt, 0.015, 0.05, 0.05, 0.022 * (1 - i * 0.1)); o.connect(b1); o.connect(b2); b1.connect(e); b2.connect(e); e.connect(d);
-        var r = ruido(ctx, tt, tt + 0.1), hp = filtro(ctx, 'highpass', 2500, 0.7), eg = ctx.createGain(); env(eg, tt, 0.01, 0.02, 0.05, 0.005); r.connect(hp); hp.connect(eg); eg.connect(d);
+        var r = ruidoFuente(ctx, tt, tt + 0.1), hp = filtro(ctx, 'highpass', 2500, 0.7), eg = ctx.createGain(); env(eg, tt, 0.01, 0.02, 0.05, 0.005); r.connect(hp); hp.connect(eg); eg.connect(d);
       }
       return k * 0.17 + 0.6;
     }
@@ -3798,7 +3799,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var ctx = n.ctx, t = ctx.currentTime, v = 0.03 * Math.pow(1 - d / (7 * K), 1.4);
       if (!cot.escoba || cot.escoba.ctx !== ctx) {
         pararEscoba();
-        var w = f.u.w.value, src = ruido(ctx, t, t + 3600), bp = filtro(ctx, 'bandpass', 3000, 0.9), hp = filtro(ctx, 'highpass', 1200, 0.7);
+        var w = f.u.w.value, src = ruidoFuente(ctx, t, t + 3600), bp = filtro(ctx, 'bandpass', 3000, 0.9), hp = filtro(ctx, 'highpass', 1200, 0.7);
         var g = ctx.createGain(), mod = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain(), dest = desde(n, f.x, f.z, 0.2, 8);
         g.gain.value = 0.0001; mod.gain.value = 0.5; lg.gain.value = 0.5; lfo.frequency.value = w / Math.PI;      /* un golpe por cada pasada (ida y vuelta) */
         /* que el sonido caiga cuando la escoba va más rápido sobre el piso */
@@ -3842,7 +3843,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       wow.connect(wg);
       /* el crujido del disco (ya dentro de la grabación) */
       for (var tc = t; tc < t + 13.4; tc += 0.2) { var kc = 2 + Math.floor(Math.random() * 4); for (var ic = 0; ic < kc; ic++) clic(n, tc + Math.random() * 0.2, d, 0.004 + Math.random() * 0.006, 2500 + Math.random() * 3000, 1, 0.006); }
-      var sis = ruido(ctx, t, t + 13.8), sbp = filtro(ctx, 'bandpass', 4200, 0.7), sg = ctx.createGain(); env(sg, t, 0.3, 12.6, 0.8, 0.004); sis.connect(sbp); sbp.connect(sg); sg.connect(d);
+      var sis = ruidoFuente(ctx, t, t + 13.8), sbp = filtro(ctx, 'bandpass', 4200, 0.7), sg = ctx.createGain(); env(sg, t, 0.3, 12.6, 0.8, 0.004); sis.connect(sbp); sbp.connect(sg); sg.connect(d);
       return 14;
     }
     /* la máquina de coser: el traqueteo de la aguja y el pedal */

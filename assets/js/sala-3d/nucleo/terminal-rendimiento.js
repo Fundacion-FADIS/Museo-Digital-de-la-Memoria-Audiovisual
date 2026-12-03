@@ -308,9 +308,13 @@ SalaPartes.parte('nucleo/terminal-rendimiento', function* (S3D) {
       if (e.code !== 'Backquote' && e.code !== 'F9') return;
       if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
       e.preventDefault();
+      /* dic. 2026: la terminal vive dentro del panel de depuración (pestaña «Fluidez»); esta caja solo queda de respaldo */
+      var P = window.MarDepuracion && window.MarDepuracion.panel;
+      if (P) { if (caja) cerrar(); P.alternar('fluidez'); return; }
       if (caja && caja.style.display !== 'none') cerrar(); else abrir();
     }, true);
-    console.info('%c[Depuración] Pulsa º (la tecla a la izquierda del 1) o F9 para abrir la terminal de rendimiento.', 'color:#2f9e5c;font-weight:bold');
-    return { activo: true, enganchar: enganchar, abrir: abrir, texto: texto };
+    console.info('%c[Depuración] Pulsa º (la tecla a la izquierda del 1), F9 o Ctrl+Shift+D para abrir el panel de depuración.', 'color:#2f9e5c;font-weight:bold');
+    function limpiar() { marcos.length = 0; tirones.length = 0; largas.length = 0; }
+    return { activo: true, enganchar: enganchar, abrir: abrir, texto: texto, limpiar: limpiar };
   })(); S3D.Perf = Perf;
 });

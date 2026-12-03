@@ -181,9 +181,11 @@
          lo que responde «listo/estado/…».
        · Ajustes: todo CONFIG, editable; «Guardar y recargar» lo deja puesto
          (solo con ?debug=1) hasta que lo quites.
-       · Errores: todo error o aviso de la consola desde que abrió la página.
+       · 🚀 Fluidez: la terminal de rendimiento (antes ventana aparte) con Pausar, Limpiar y Copiar.
+       · Errores: todo error o aviso de la consola desde que abrió la página; los repetidos se
+         juntan (×N) y se pueden copiar todos o uno por uno.
        · «Copiar informe»: un texto con todo, para pegarlo donde haga falta.
-     Abrir: Ctrl + Shift + D, el botón 🛠 de la orilla, o dile a Mar
+     Abrir: Ctrl + Shift + D, º o F9, el botón 🛠 de la orilla, o dile a Mar
      «panel completo», «diagnóstico» o «qué hay de nuevo».
      ===================================================================== */
   var Panel = (function () {
@@ -191,7 +193,7 @@
     var RE_ESTADO = /^(listo|lista|listas|disponible|activo|estado|total|cuantas|cuantos|version|horaTexto|horaPrueba|clima|calidad|nivel|fase)$/;
     var NO_GLOBALES = /^(AFRAME|THREE|YT|YTConfig|Hls|NAF|CANNON|Ammo|TWEEN|SalaPartes|MarDepuracion|webkit|on|__|_)/;
     var CLAVE_VISTO = 'mm-dep-visto', CLAVE_CONFIG = 'mm-dep-config';
-    var raiz = null, abierto = false, pestana = 'estado', cache = null, reloj = null, fps = 0, cuadros = 0, tFps = 0, rafId = 0, cambiosConfig = {};
+    var raiz = null, abierto = false, pestana = 'fluidez', cache = null, reloj = null, fps = 0, cuadros = 0, tFps = 0, rafId = 0, cambiosConfig = {};
 
     /* ---------- descubrir ---------- */
     function esPesado(o) { return !o || o === window || o === document || o.nodeType || o.isObject3D || o.isMaterial || o.isTexture || o.isBufferGeometry || o.isVector3 || o.isColor || o.isMatrix4 || o instanceof Event; }
@@ -440,17 +442,58 @@
       c.appendChild(t);
       busca.addEventListener('input', function () { var q = busca.value.trim().toLowerCase(); t.querySelectorAll('tr').forEach(function (tr) { tr.hidden = q && tr.getAttribute('data-busca').indexOf(q) < 0; }); });
     }
+    /* ---------- 🚀 Fluidez: la terminal de rendimiento (antes una ventana aparte, º / F9) ---------- */
+    var fluPausa = false, fluPre = null;
+    function perf() { var P = S3D().Perf; return P && P.activo && P.texto ? P : null; }
+    function pintarFluidez(c) {
+      var P = perf();
+      if (!P) { c.appendChild(h('p', { text: 'La medición de fluidez solo existe dentro de una sala (con ?debug=1).' })); return; }
+      c.appendChild(h('div', { class: 'mmdep-linea' }, [
+        h('button', { type: 'button', on: { click: function (e) { fluPausa = !fluPausa; e.currentTarget.textContent = fluPausa ? '▶ Seguir' : '⏸ Pausar'; } } }, [fluPausa ? '▶ Seguir' : '⏸ Pausar']),
+        h('button', { type: 'button', on: { click: function () { if (P.limpiar) P.limpiar(); refrescarFluidez(); } } }, ['🧹 Limpiar']),
+        h('button', { type: 'button', on: { click: function (e) { copiar(P.texto(), e.currentTarget); } } }, ['📋 Copiar informe'])]));
+      fluPre = h('pre', { class: 'mmdep-pre' }); c.appendChild(fluPre); refrescarFluidez();
+    }
+    function refrescarFluidez() { var P = perf(); if (fluPre && P && !fluPausa) fluPre.textContent = P.texto(); }
+
+    /* ---------- ⚠ Errores: los repetidos se juntan en una sola línea (×N) ---------- */
+    function agrupados() {
+      var g = {}, orden = [];
+      errores().forEach(function (x) { var k = x.tipo + '|' + x.msg + '|' + x.donde; if (!g[k]) { g[k] = { tipo: x.tipo, msg: x.msg, donde: x.donde, n: 0, t0: x.t, t: x.t }; orden.push(k); } g[k].n++; g[k].t = x.t; });
+      return orden.map(function (k) { return g[k]; }).sort(function (a, b) { return b.t - a.t; });
+    }
+    function textoErrores() {
+      var G = agrupados();
+      return G.length ? G.map(function (x) { return '[' + x.tipo + (x.n > 1 ? ' ×' + x.n + ', de ' + x.t0 + ' s a ' + x.t + ' s' : ' · ' + x.t + ' s') + (x.donde ? ' · ' + x.donde : '') + '] ' + x.msg; }).join('\n') : 'Sin errores.';
+    }
+    var errPintados = -1;
     function pintarErrores(c) {
-      var E = errores();
+      var E = errores(), G = agrupados(); errPintados = E.length;
       if (!E.length) { c.appendChild(h('p', { text: 'Sin errores ni avisos desde que abrió la página. ✅' })); return; }
-      c.appendChild(h('button', { type: 'button', on: { click: function () { E.length = 0; pintar(); } } }, ['🧹 Limpiar']));
-      E.slice().reverse().forEach(function (x) { c.appendChild(h('div', { class: 'mmdep-err mmdep-err--' + x.tipo }, [h('small', { text: x.t + ' s · ' + x.tipo + (x.donde ? ' · ' + x.donde : '') }), h('div', { text: x.msg })])); });
+      c.appendChild(h('div', { class: 'mmdep-linea' }, [
+        h('button', { type: 'button', on: { click: function (e) { copiar(textoErrores(), e.currentTarget); } } }, ['📋 Copiar errores']),
+        h('button', { type: 'button', on: { click: function () { E.length = 0; pintar(); } } }, ['🧹 Limpiar']),
+        h('small', { class: 'mmdep-nota', text: E.length + ' en total · ' + G.length + ' distintos' })]));
+      G.forEach(function (x) {
+        c.appendChild(h('div', { class: 'mmdep-err mmdep-err--' + x.tipo }, [
+          h('small', { text: (x.n > 1 ? '×' + x.n + ' · ' + x.t0 + '–' + x.t + ' s' : x.t + ' s') + ' · ' + x.tipo + (x.donde ? ' · ' + x.donde : '') }),
+          h('div', { class: 'mmdep-errtxt', text: x.msg }),
+          h('button', { type: 'button', class: 'mmdep-mini', title: 'Copiar este error', on: { click: function (e) { copiar('[' + x.tipo + (x.donde ? ' · ' + x.donde : '') + (x.n > 1 ? ' ×' + x.n : '') + '] ' + x.msg, e.currentTarget); } } }, ['📋'])]));
+      });
+    }
+    function copiar(t, b) {
+      var antes = b ? b.textContent : '';
+      var ok = function () { if (b) { b.textContent = '✓ Copiado'; setTimeout(function () { b.textContent = antes; }, 1400); } };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { prompt('Copia el texto:', t); });
+      else prompt('Copia el texto:', t);
     }
     function pintar() {
       if (!raiz || !abierto) return;
       var cuerpo = raiz.querySelector('.mmdep-cuerpo'), y = cuerpo.scrollTop;
       cuerpo.innerHTML = '';
-      ({ estado: pintarEstado, nuevo: pintarNuevo, acciones: pintarAcciones, ajustes: pintarAjustes, errores: pintarErrores })[pestana](cuerpo);
+      if (pestana !== 'fluidez') fluPre = null;
+      raiz.classList.toggle('mmdep--ancho', pestana === 'fluidez');
+      ({ fluidez: pintarFluidez, estado: pintarEstado, nuevo: pintarNuevo, acciones: pintarAcciones, ajustes: pintarAjustes, errores: pintarErrores })[pestana](cuerpo);
       cuerpo.scrollTop = y;
       etiquetas();
     }
@@ -476,6 +519,8 @@
       '.mmdep-tag{background:#c9a227;color:#111;border-radius:999px;padding:0 7px;font-size:11px;font-weight:700;margin-left:4px}.mmdep-nueva{background:rgba(201,162,39,.08)}' +
       '.mmdep-alerta{background:#3a2020;border:1px solid #7a3a3a;border-radius:8px;padding:6px 8px;margin:6px 0}.mmdep-nota{color:#aab;font-size:12px}.mmdep h4{margin:10px 0 4px;font-size:13px;color:#cfd6ff}' +
       '.mmdep-err{border-left:3px solid #e05252;padding:4px 8px;margin:5px 0;background:#1d1a1f;word-break:break-word}.mmdep-err--aviso{border-color:#d9a43a}.mmdep-err small{color:#99a}' +
+      '.mmdep--ancho{width:min(780px,96vw)}.mmdep-pre{margin:0;font:12px/1.35 ui-monospace,Consolas,monospace;color:#7dffa8;white-space:pre-wrap;word-break:break-word}' +
+      '.mmdep-err{position:relative;padding-right:34px!important}.mmdep-mini{position:absolute;top:4px;right:4px;padding:0 5px!important;font-size:12px!important}.mmdep-errtxt{user-select:text}' +
       '.mmdep-boton{position:fixed;left:8px;top:50%;z-index:2147483599;width:34px;height:34px;border-radius:50%;border:1px solid #444b5c;background:rgba(20,22,28,.75);color:#fff;font-size:16px;cursor:pointer;opacity:.6}.mmdep-boton:hover,.mmdep-boton:focus-visible{opacity:1}' +
       '.mmdep-boton[data-n]:after{content:attr(data-n);position:absolute;top:-8px;left:26px;white-space:nowrap;background:#c9a227;color:#111;border-radius:999px;font:700 10px system-ui;padding:1px 5px}';
     var btn = null;
@@ -495,7 +540,7 @@
       if (!raiz) {
         raiz = h('section', { class: 'mmdep', role: 'dialog', 'aria-label': 'Panel de depuración' }, [
           h('div', { class: 'mmdep-cab' }, [h('strong', { text: '🛠 Depuración' }), h('small', { text: 'Ctrl+Shift+D' }), h('button', { type: 'button', 'aria-label': 'Cerrar', on: { click: cerrar } }, ['✕'])]),
-          h('div', { class: 'mmdep-tabs', role: 'tablist' }, [['estado', '📊 Estado'], ['nuevo', '🆕 Lo nuevo'], ['acciones', '▶ Pruebas'], ['ajustes', '⚙ Ajustes'], ['errores', '⚠ Errores']].map(function (x) {
+          h('div', { class: 'mmdep-tabs', role: 'tablist' }, [['fluidez', '🚀 Fluidez'], ['estado', '📊 Estado'], ['nuevo', '🆕 Lo nuevo'], ['acciones', '▶ Pruebas'], ['ajustes', '⚙ Ajustes'], ['errores', '⚠ Errores']].map(function (x) {
             return h('button', { type: 'button', role: 'tab', 'data-p': x[0], on: { click: function () { pestana = x[0]; pintar(); } } }, [x[1]]); })),
           h('div', { class: 'mmdep-cuerpo' })]);
         /* lo que se escribe aquí no mueve a la persona en la sala (W, A, S, D, flechas…) */
@@ -506,7 +551,15 @@
       descubrir(); pintar(); boton();
       tFps = performance.now(); cuadros = 0; cancelAnimationFrame(rafId); rafId = requestAnimationFrame(medirFps);
       clearInterval(reloj);
-      reloj = setInterval(function () { if (!abierto) return; if (pestana === 'estado' || pestana === 'errores') { if (!raiz.contains(document.activeElement) || document.activeElement.tagName === 'BUTTON') pintar(); } else etiquetas(); boton(); }, 1500);
+      var vuelta = 0;
+      reloj = setInterval(function () {
+        if (!abierto) return;
+        vuelta++;
+        if (pestana === 'fluidez') refrescarFluidez();
+        else if (pestana === 'errores') { if (errores().length !== errPintados) pintar(); }
+        else if (pestana === 'estado' && vuelta % 3 === 0 && !(raiz.contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON')) pintar();
+        if (vuelta % 2 === 0) { etiquetas(); boton(); }
+      }, 700);
     }
     function cerrar() { if (raiz) raiz.hidden = true; abierto = false; clearInterval(reloj); cancelAnimationFrame(rafId); }
     function alternar(p) { if (abierto && (!p || p === pestana)) cerrar(); else abrir(p); }
@@ -518,16 +571,12 @@
       L.push('', '— Estado —'); leerEstado().forEach(function (f) { L.push(f[0] + ' = ' + f[1]); });
       if (Object.keys(cache.nuevas).length) L.push('', '— Nuevo desde la última vez —', Object.keys(cache.nuevas).join(', '));
       if (cache.faltan.length) L.push('', '— Ya no aparecen —', cache.faltan.join(', '));
-      L.push('', '— Errores (' + errores().length + ') —'); errores().slice(-40).forEach(function (x) { L.push('[' + x.t + ' s ' + x.tipo + '] ' + x.msg + (x.donde ? ' @' + x.donde : '')); });
+      L.push('', '— Errores (' + errores().length + ') —', textoErrores());
+      if (perf()) L.push('', perf().texto());
       L.push('', '— Módulos —'); Object.keys(cache.mods).sort().forEach(function (m) { L.push(m + ': ' + cache.mods[m].map(function (f) { return f.nombre; }).join(', ')); });
       return L.join('\n');
     }
-    function copiarInforme(ev) {
-      var t = informe(), b = ev && ev.currentTarget;
-      var ok = function () { if (b) { b.textContent = '✓ Copiado'; setTimeout(function () { b.textContent = '📋 Copiar informe'; }, 1500); } };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { prompt('Copia el informe:', t); });
-      else prompt('Copia el informe:', t);
-    }
+    function copiarInforme(ev) { copiar(informe(), ev && ev.currentTarget); }
     function pruebasMar() {
       if (window.Mar && window.Mar.resultadoPruebas) delete window.Mar.resultadoPruebas;
       var sc = document.createElement('script'); sc.src = 'assets/js/sala-3d/interfaz/mar-pruebas.js?' + Date.now(); document.head.appendChild(sc);
