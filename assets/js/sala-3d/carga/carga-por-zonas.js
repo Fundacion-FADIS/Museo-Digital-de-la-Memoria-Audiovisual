@@ -503,7 +503,14 @@ SalaPartes.parte('carga/carga-por-zonas', function* (S3D) {
         col.x = cx / col.lista.length; col.z = cz / col.lista.length;
       });
       /* la línea empieza en la columna del lugar de la primera obra de data.js y sigue a la más cercana */
-      var p0 = L[0].c.punto, inicio = 0;
+      /* dic. 2026: la línea empieza en el lugar de la primera PLACA de data.js (Tecámac), no en el de la primera obra:
+         las fotos grandes de la sección van antes en data.js y están a media pared, así que la línea arrancaba en
+         medio y Tecámac quedaba corrido (San Francisco ocupaba su lugar). Se toma la clase con más obras (las placas). */
+      var claseDe = function (it) { return it && it.esCreditos ? 'creditos' : it && it.esPlaca ? 'placa' : 'foto'; };
+      var cuenta = {}; L.forEach(function (x) { var k = claseDe(x.c.item); cuenta[k] = (cuenta[k] || 0) + 1; });
+      var mayor = Object.keys(cuenta).sort(function (a, b) { return cuenta[b] - cuenta[a]; })[0];
+      var primero = L.filter(function (x) { return claseDe(x.c.item) === mayor; })[0] || L[0];
+      var p0 = primero.c.punto, inicio = 0;
       cols.forEach(function (col, i) { if (col.lista.indexOf(p0) >= 0) inicio = i; });
       var ruta = [cols[inicio]], quedan = cols.filter(function (_, i) { return i !== inicio; });
       while (quedan.length) {
