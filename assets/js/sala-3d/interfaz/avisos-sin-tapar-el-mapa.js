@@ -34,11 +34,22 @@ SalaPartes.parte('interfaz/avisos-sin-tapar-el-mapa', function () {
     if (altoTxt !== ultAlto) { ultAlto = altoTxt; html.style.setProperty('--mm-alto-mapa', altoTxt); }
     if (html.classList.contains('mm-aviso-sobre-mapa') !== arriba) html.classList.toggle('mm-aviso-sobre-mapa', arriba);
   }
-  function pedir() { if (!pend) { pend = true; requestAnimationFrame(medir); } }
+  /* dic. 2026: se mide en un rato libre, no al empezar el cuadro siguiente: justo después de un cambio de clase la
+     página está a medio recalcular y medir ahí costaba ~15 ms (tirones al echar a andar) */
+  function pedir() { if (!pend) { pend = true; if (window.requestIdleCallback) requestIdleCallback(medir, { timeout: 300 }); else setTimeout(medir, 50); } }
+  /* de las clases de <html> solo importan las que mueven o esconden el mapa (no «caminando», «barra asomada»…) */
+  var CLASES_MAPA = /^(mm-mapa|mm-en-portada|mm-tactil|mm-guiado|mm-dinamica|mm-ficha|mm-cine|a11y-|is-movil|mm-movil|mm-acostado|mm-pantalla)/;
+  function clasesQueImportan(lista) {
+    for (var i = 0; i < lista.length; i++) {
+      var m = lista[i], antes = ' ' + (m.oldValue || '') + ' ', ahora = ' ' + html.className + ' ';
+      var dif = (antes + ahora).split(' ').filter(function (c) { return c && (antes.indexOf(' ' + c + ' ') < 0) !== (ahora.indexOf(' ' + c + ' ') < 0); });
+      if (dif.some(function (c) { return CLASES_MAPA.test(c); })) { pedir(); return; }
+    }
+  }
   function iniciar() {
     pedir();
     window.addEventListener('resize', pedir);
-    new MutationObserver(pedir).observe(html, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(clasesQueImportan).observe(html, { attributes: true, attributeOldValue: true, attributeFilter: ['class'] });
     var vigilar = function () {
       var m = document.querySelector('.mm-mapa');
       if (!m) return false;

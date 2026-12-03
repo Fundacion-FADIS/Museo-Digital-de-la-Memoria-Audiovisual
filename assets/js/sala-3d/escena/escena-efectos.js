@@ -1490,7 +1490,13 @@ SalaPartes.parte('escena/escena-efectos', function* (S3D) {
       /* la orilla de la barra de arriba se mide como mucho una vez por segundo: medirla en cada cuadro obligaba al
          navegador a recalcular la página (picos de 5–15 ms en «Escena viva.mariposa») */
       var W = window.innerWidth, H = window.innerHeight, tB = performance.now();
-      if (tB - indBarraT > 1000) { var barra = document.querySelector('.mm-barra'); indBarraT = tB; indBarra = barra ? barra.getBoundingClientRect().bottom + 30 : 120; }
+      /* dic. 2026: y ya no en medio del cuadro: se mide en un rato libre (ahí la página ya está calculada y medir no
+         cuesta nada). Al echar a andar, la barra se esconde, la página se recalcula y esta medida pagaba ~17 ms */
+      if (tB - indBarraT > 1000) {
+        indBarraT = tB;
+        var medirBarra = function () { var barra = document.querySelector('.mm-barra'); indBarra = barra ? barra.getBoundingClientRect().bottom + 30 : 120; };
+        if (window.requestIdleCallback) requestIdleCallback(medirBarra, { timeout: 500 }); else setTimeout(medirBarra, 60);
+      }
       var arriba = Math.max(70, indBarra), abajo = H - 110, izq = 34, der = W - 34;
       var cxp = W / 2, cyp = (arriba + abajo) / 2, ax = x, ay = -y;
       var kx = ax ? (ax > 0 ? (der - cxp) : (cxp - izq)) / Math.abs(ax) : Infinity, ky = ay ? (ay > 0 ? (abajo - cyp) : (cyp - arriba)) / Math.abs(ay) : Infinity;
