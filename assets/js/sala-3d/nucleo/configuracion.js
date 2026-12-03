@@ -90,6 +90,9 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     visitantesEpoca: true,   // siluetas tenues de visitantes de otra época viendo algunas obras
     radioSecciones: true,    // "radio de época" con la melodía de cada sección junto a su semblanza
     musicaSilencio: [6, 16],  // segundos de silencio (mín, máx) entre una pieza y otra (dic. 2026: la música casi siempre suena, como en Minecraft; antes [35, 90])
+    musicaPorHora: true,      // dic. 2026: música distinta en la mañana, la tarde (las piezas de siempre), el atardecer, la noche y la madrugada
+    musicaPorClima: true,     // dic. 2026: con lluvia, tormenta o niebla suena su propia música (manda sobre la hora)
+    avisoMusica: true,        // dic. 2026: un aviso corto dice qué música suena cuando cambia (♪ Ahora suena «…»)
     luzPorSeccion: true,     // la luz general toma un tono distinto en cada sección
     sombraVisitante: true,   // tu sombra suave en el piso
     focoTeatro: true,        // al quedarte frente a una obra, lo demás baja como en un teatro

@@ -604,7 +604,91 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
     var RITMOS_3 = [[3], [2, 1], [1, 1, 1], [1, 2], [1.5, 0.5, 1]];
     var cuentaPiezas = {};
     function horaValle() { return document.documentElement.getAttribute('data-mm-hora') || 'dia'; }
+    /* MÚSICA SEGÚN LA HORA Y EL CLIMA (dic. 2026). Las piezas de siempre ("Tarde de sol") quedan para el día después
+       de las 12. Las demás horas y climas tienen su propio estilo: otros instrumentos, otro tempo, otras escalas y
+       otra textura. La hora es la misma que pinta la luz de la sala (data-mm-hora y la hora de prueba de Mar);
+       el clima, el mismo que hace llover en la sala (el real del valle, la temporada o el de prueba).
+       Para probar: ?musica=manana | tarde | atardecer | noche | madrugada | amanecer | lluvia | tormenta | niebla */
+    var ESTILOS = {
+      manana:    { nombre: 'Mañana en el valle',       modos: ['mayor', 'lidio', 'mixo'], bpm: [80, 92], antiguo: ['cajita', 'guitarra', 'marimba'], digital: ['marimba', 'cristal', 'campana'], compases: [8, 12, 16], respiro: 0.1, arpegio: 0.8, oct: 0 },
+      tarde:     { nombre: 'Tarde de sol' },             /* las de siempre (componer original) */
+      amanecer:  { nombre: 'Amanecer',                 modos: ['mayor', 'lidio'], bpm: [60, 70], antiguo: ['flauta', 'arpa'], digital: ['cristal', 'colchon'], compases: [8, 12], respiro: 0.2, arpegio: 0.65, oct: 0 },
+      atardecer: { nombre: 'Atardecer de campanas',    modos: ['dorico', 'mixo', 'mayor'], bpm: [58, 68], antiguo: ['arpa', 'guitarra', 'piano'], digital: ['campana', 'colchon'], compases: [12, 16], respiro: 0.2, arpegio: 0.6, oct: 0, campanas: true },
+      noche:     { nombre: 'Noche de luciérnagas',     modos: ['eolio', 'dorico'], bpm: [48, 58], antiguo: ['piano', 'arpa'], digital: ['colchon', 'cristal'], compases: [8, 12], respiro: 0.32, arpegio: 0.5, oct: -1, destellos: true },
+      madrugada: { nombre: 'Madrugada',                modos: ['eolio', 'frigio'], bpm: [40, 48], antiguo: ['arpa', 'cajita'], digital: ['colchon', 'cristal'], compases: [8], respiro: 0.45, arpegio: 0.3, oct: -1 },
+      lluvia:    { nombre: 'Lluvia sobre el tejado',   modos: ['eolio', 'dorico'], bpm: [56, 66], antiguo: ['piano', 'arpa'], digital: ['cristal', 'campana'], compases: [8, 12], respiro: 0.25, arpegio: 0.7, oct: 0, gotas: true },
+      tormenta:  { nombre: 'Tormenta en el valle',     modos: ['eolio', 'frigio'], bpm: [50, 58], antiguo: ['organillo', 'piano'], digital: ['sinte', 'colchon'], compases: [8, 12], respiro: 0.3, arpegio: 0.4, oct: -1, pedal: true, tambor: true },
+      niebla:    { nombre: 'Niebla en el cerro',       modos: ['lidio', 'dorico'], bpm: [44, 54], antiguo: ['flauta', 'arpa'], digital: ['colchon', 'cristal'], compases: [8, 12], respiro: 0.4, arpegio: 0.25, oct: 0, pedal: true }
+    };
+    function horaNumero() {
+      try { var hp = S3D.Vida && S3D.Vida.horaPrueba && S3D.Vida.horaPrueba(); if (hp != null) return +hp; } catch (e) {}
+      var d = new Date(); return d.getHours() + d.getMinutes() / 60;
+    }
+    function estiloMusica() {
+      var f = (location.search.match(/[?&]musica=([a-zñ]+)/i) || [])[1];
+      if (f) { f = f.toLowerCase().replace('ñ', 'n'); if (ESTILOS[f]) return f; }
+      if (CONFIG.musicaPorClima !== false) {
+        try {
+          var c = S3D.Entorno && S3D.Entorno.clima && S3D.Entorno.clima();
+          if (c) { if (c.tormenta) return 'tormenta'; if (c.lluvia > 0.25) return 'lluvia'; if (c.niebla > 0.35) return 'niebla'; }
+        } catch (e) {}
+      }
+      if (CONFIG.musicaPorHora === false) return 'tarde';
+      var clave = horaValle(), h = horaNumero();
+      if (clave === 'amanecer') return 'amanecer';
+      if (clave === 'atardecer') return 'atardecer';
+      if (clave === 'noche') return h >= 0 && h < 5.5 ? 'madrugada' : 'noche';
+      return h >= 5 && h < 12 ? 'manana' : 'tarde';
+    }
+    MODOS_M.frigio = [0, 1, 3, 5, 7, 8, 10];
+    /* los estilos nuevos: la misma forma A A' B A que las de siempre, con sus propios ingredientes */
+    function componerEstilo(num, idx, dig, clave) {
+      var E = ESTILOS[clave];
+      var R = semilla(num * 7919 + idx * 104729 + (dig ? 31337 : 0) + (5 + Object.keys(ESTILOS).indexOf(clave)) * 977);
+      function uno(a) { return a[Math.floor(R() * a.length)]; }
+      var modo = uno(E.modos), esc = MODOS_M[modo], tonica = uno([-5, -3, -2, 0, 2, 3]);
+      var tres = !dig && R() < 0.3, tiempos = tres ? 3 : 4;
+      var bpm = E.bpm[0] + Math.floor(R() * (E.bpm[1] - E.bpm[0] + 1));
+      var prog = uno(PROGS_M), compases = uno(E.compases), instr = uno(dig ? E.digital : E.antiguo), oct = E.oct || 0;
+      function grado(g, o2) { var n = esc.length, o = Math.floor(g / n); g = ((g % n) + n) % n; return tonica + esc[g] + 12 * (o + (o2 || 0)); }
+      var ev = [], ritmoM = uno(tres ? RITMOS_3 : RITMOS_4), motivo = [], g = uno([0, 2, 4]), gm = 4;
+      for (var i = 0; i < ritmoM.length; i++) { motivo.push(g); g += uno([-2, -1, 1, 1, 2, 0]); }
+      for (var c = 0; c < compases; c++) {
+        var t0 = c * tiempos, ac = prog[c % prog.length], acorde = [ac, ac + 2, ac + 4], parte = Math.floor(c / 4) % 4;
+        if (E.pedal) ev.push({ t: t0, s: grado(0, -2), d: tiempos * 1.05, v: 0.45, k: 'pedal' });   /* nota grave que no se mueve */
+        else ev.push({ t: t0, s: grado(ac, -1 + Math.min(0, oct)), d: tiempos * 0.95, v: 0.55, k: 'bajo' });
+        if (R() < E.arpegio) {
+          var pasos = clave === 'manana' ? [0, 1, 2, 3] : [0, tres ? 1 : 1.5, tres ? 2 : 3];
+          pasos.forEach(function (b, j) { if (R() < 0.85) ev.push({ t: t0 + b, s: grado(acorde[j % 3] + (j === 3 ? 7 : 0), 0), d: tiempos - b, v: 0.3, k: 'acorde' }); });
+        } else acorde.forEach(function (x, j) { ev.push({ t: t0 + j * 0.09, s: grado(x, 0), d: tiempos, v: 0.22, k: 'acorde' }); });
+        if (E.tambor && c % 2 === 0) ev.push({ t: t0, s: grado(0, -2), d: 1, v: 0.5, k: 'tambor' });
+        if (E.campanas && c % 4 === 0) ev.push({ t: t0, s: grado(0, 1), d: tiempos, v: 0.35, k: 'campana' }, { t: t0 + 1.5, s: grado(4, 1), d: tiempos, v: 0.22, k: 'campana' });
+        if (E.gotas) for (var gg = 0; gg < 3; gg++) if (R() < 0.6) ev.push({ t: t0 + R() * tiempos, s: grado(uno([7, 9, 11, 14]), 1), d: 0.3, v: 0.18 + R() * 0.12, k: 'gota' });
+        if (E.destellos && R() < 0.4) ev.push({ t: t0 + R() * tiempos, s: grado(uno([9, 11, 14]), 1), d: 0.5, v: 0.16, k: 'gota' });
+        if (c % 4 === 3 && R() < 0.35) continue;
+        var ritmo = parte === 2 ? uno(tres ? RITMOS_3 : RITMOS_4) : ritmoM, tt = t0;
+        for (var k = 0; k < ritmo.length; k++) {
+          var dur = ritmo[k];
+          if (R() < E.respiro) { tt += dur; continue; }
+          var meta = parte !== 2 && k < motivo.length ? ac + motivo[k] + (parte === 1 ? uno([0, 0, 1, -1]) : 0) : gm + uno([-2, -1, 1, 2, 0]);
+          if (k === 0) {
+            var mejor = meta, md = 99;
+            acorde.concat(acorde.map(function (x) { return x + 7; })).forEach(function (x) { var dd = Math.abs(x - meta); if (dd < md) { md = dd; mejor = x; } });
+            meta = mejor;
+          }
+          gm = Math.max(3, Math.min(13, meta));
+          ev.push({ t: tt, s: grado(gm, oct > 0 ? 1 : 0), d: dur, v: 0.72, k: 'mel' });
+          tt += dur;
+        }
+      }
+      var tf = compases * tiempos;
+      ev.push({ t: tf, s: grado(0, -1), d: tiempos * 2, v: 0.5, k: E.pedal ? 'pedal' : 'bajo' }, { t: tf, s: grado(0, 0), d: tiempos * 2, v: 0.3, k: 'acorde' }, { t: tf, s: grado(R() < 0.5 ? 7 : 9, 0), d: tiempos * 2, v: 0.55, k: 'mel' });
+      ev.sort(function (a, b) { return a.t - b.t; });
+      return { ev: ev, beat: 60 / bpm, largo: (tf + tiempos * 2) * 60 / bpm + 3, instr: instr, dig: dig, modo: modo, estilo: clave, nombre: E.nombre };
+    }
     function componer(num, idx, dig, hora) {
+      if (ESTILOS[hora] && hora !== 'tarde') return componerEstilo(num, idx, dig, hora);
+      if (hora === 'tarde') hora = 'dia';
       var R = semilla(num * 7919 + idx * 104729 + (dig ? 31337 : 0) + ({ amanecer: 1, dia: 2, atardecer: 3, noche: 4 }[hora] || 0) * 977);
       function uno(a) { return a[Math.floor(R() * a.length)]; }
       var modo = hora === 'noche' ? uno(['eolio', 'dorico', 'mayor']) : hora === 'atardecer' ? uno(['dorico', 'mixo', 'mayor'])
@@ -643,7 +727,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       var tf = compases * tiempos;                                                   /* final en la tónica */
       ev.push({ t: tf, s: grado(0, -1), d: tiempos * 2, v: 0.5, k: 'bajo' }, { t: tf, s: grado(0, 0), d: tiempos * 2, v: 0.3, k: 'acorde' }, { t: tf, s: grado(R() < 0.5 ? 7 : 9, 0), d: tiempos * 2, v: 0.6, k: 'mel' });
       ev.sort(function (a, b) { return a.t - b.t; });
-      return { ev: ev, beat: 60 / bpm, largo: (tf + tiempos * 2) * 60 / bpm + 2.5, instr: instr, dig: dig, modo: modo };
+      return { ev: ev, beat: 60 / bpm, largo: (tf + tiempos * 2) * 60 / bpm + 2.5, instr: instr, dig: dig, modo: modo, estilo: 'tarde', nombre: ESTILOS.tarde.nombre };
     }
     /* una nota con el instrumento de la pieza (unos pocos osciladores; se apagan solos) */
     function tocar(r, t, semis, durS, vol, instr, tipo) {
@@ -656,6 +740,21 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         o.connect(g); g.connect(r.entrada); o.start(t); o.stop(t + ataque + caida + 0.05);
         return o;
       }
+      if (tipo === 'pedal') { voz('sine', f, vol * 0.9, 0.6, Math.min(6, durS + 1.5)); voz('sine', f * 2.004, vol * 0.25, 0.8, Math.min(5, durS + 1)); return; }
+      if (tipo === 'tambor') {                                                     /* golpe grave y apagado, como un tambor lejano */
+        var ot = voz('sine', f * 2, vol, 0.004, 0.9); ot.frequency.exponentialRampToValueAtTime(Math.max(20, f), t + 0.4); return;
+      }
+      if (tipo === 'gota') { voz('sine', f * 2, vol, 0.002, 0.35); voz('sine', f * 5.03, vol * 0.15, 0.002, 0.12); return; }
+      if (tipo === 'campana') { voz('sine', f, vol, 0.004, 3.2); voz('sine', f * 2.76, vol * 0.25, 0.003, 1.4); voz('sine', f * 5.4, vol * 0.08, 0.002, 0.6); return; }
+      if (instr === 'marimba' && tipo !== 'bajo') { voz('sine', f, vol, 0.003, Math.min(0.9, durS * 0.6 + 0.25)); voz('sine', f * 4, vol * 0.18, 0.002, 0.15); return; }
+      if (instr === 'arpa' && tipo !== 'bajo') { voz('triangle', f, vol * 0.9, 0.004, Math.min(2.4, durS + 0.9)); voz('sine', f * 2.002, vol * 0.3, 0.004, Math.min(1.4, durS * 0.6 + 0.4)); return; }
+      if (instr === 'flauta' && tipo !== 'bajo') {
+        var fl = voz('sine', f * 2, vol * 0.75, Math.min(0.18, durS * 0.3), Math.min(3.2, durS + 0.5)); voz('triangle', f * 4, vol * 0.06, 0.2, Math.min(2.4, durS));
+        fl.frequency.setValueAtTime(f * 2, t + 0.3); fl.frequency.linearRampToValueAtTime(f * 2.008, t + 0.6); fl.frequency.linearRampToValueAtTime(f * 1.996, t + 0.9);   /* vibrato suave */
+        return;
+      }
+      if (instr === 'cristal' && tipo !== 'bajo') { voz('sine', f * 2, vol * 0.7, 0.01, 2.2); voz('sine', f * 4.2, vol * 0.14, 0.008, 0.9); return; }
+      if (instr === 'organillo' && tipo !== 'bajo') { var dd2 = Math.min(3.5, durS + 0.4); voz('triangle', f, vol * 0.7, 0.04, dd2); voz('triangle', f * 2, vol * 0.25, 0.05, dd2); voz('sine', f * 3, vol * 0.1, 0.05, dd2 * 0.8); return; }
       if (tipo === 'bajo') { voz(instr === 'colchon' ? 'sine' : 'triangle', f, vol, instr === 'colchon' ? 0.3 : 0.02, Math.min(4, durS * 1.1 + 0.4)); return; }
       if (instr === 'piano') {
         var o1 = voz('triangle', f, vol, 0.008, Math.min(3.2, durS * 1.3 + 0.7));
@@ -680,7 +779,20 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
     }
     function siguientePieza(sec) {
       var k = cuentaPiezas[sec.num] || 0; cuentaPiezas[sec.num] = k + 1;
-      return componer(sec.num, k, radio.modo, horaValle());
+      return componer(sec.num, k, radio.modo, estiloMusica());
+    }
+    /* se menciona qué música suena cuando cambia (por la hora o por el clima); una vez por cambio, aviso corto */
+    var estiloDicho = null;
+    function mencionar(p) {
+      if (!p || !p.estilo || p.estilo === estiloDicho) return;
+      var antes = estiloDicho; estiloDicho = p.estilo;
+      if (CONFIG.avisoMusica === false || Museo.enPortada || Museo.abierto) return;
+      var porQue = { lluvia: 'porque llueve en el valle', tormenta: 'porque hay tormenta en el valle', niebla: 'porque hay niebla en el valle',
+        manana: 'para la mañana', tarde: 'para la tarde', amanecer: 'para el amanecer', atardecer: 'para el atardecer', noche: 'para la noche', madrugada: 'para la madrugada' }[p.estilo] || '';
+      try {
+        var av = S3D.mostrarAviso;
+        if (typeof av === 'function') av('♪ Ahora suena «' + p.nombre + '»' + (porQue ? ', ' + porQue : '') + '.', 4200, { titulo: antes ? 'Cambió la música' : 'Música de la sala', icono: 'info', etiqueta: 'Música', prio: 1 });
+      } catch (e) {}
     }
     function empezarPieza(t) {
       var sec = radio.sec; if (!sec) return;
@@ -771,6 +883,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         var t0 = ahora + 0.08; src.start(t0);
         src.onended = function () { try { src.disconnect(); } catch (e) {} if (radio.fuente === src) radio.fuente = null; };
         radio.fuente = src; radio.pieza = L.p; radio.finPieza = t0 + L.buf.duration;
+        mencionar(L.p);
       }
       if (radio.pieza && ahora > radio.finPieza) { radio.pieza = null; radio.fuente = null; radio.proxima = ahora + silencioMusica(); }
     }
@@ -781,6 +894,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         if (ahora < radio.proxima) return;
         empezarPieza(ahora + 0.15);
         if (!radio.pieza) return;
+        mencionar(radio.pieza);
       }
       var p = radio.pieza, base = p.dig ? 0.05 : 0.065;
       while (radio.ev < p.ev.length) {
@@ -816,6 +930,12 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
                 tocar: function () { return oirPieza(componer(num, idx, d, horaValle())); } });
             })(1 + (k % 3), 900 + k, dig, p.instr);
           }
+        });
+        Object.keys(ESTILOS).forEach(function (e) {
+          [false, true].forEach(function (d) {
+            S.push({ id: 'mus-est-' + e + (d ? '-d' : '-a'), grupo: 'Música por hora y clima (sala-habitada.js)', nombre: ESTILOS[e].nombre + ' · ' + (d ? 'Digital' : 'Antiguo'),
+              tocar: function () { return oirPieza(componer(1 + Math.floor(Math.random() * 4), Math.floor(Math.random() * 50), d, e)); } });
+          });
         });
         S.push({ id: 'mus-crujido', grupo: 'Música · radio de época (sala-habitada.js)', nombre: 'Crujido del disco (8 s)', tocar: function () {
           var n = Sonido.nucleo ? Sonido.nucleo() : null; if (!n || !n.ruido) return; var ctx = n.ctx, src = ctx.createBufferSource(); src.buffer = n.ruido; src.loop = true;
@@ -1045,6 +1165,9 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         return anima;
       },
       /* para "un visitante recuerda": quiénes se ven ahora (posición, transparencia, obra que miran) */
+      /* qué música toca ahora (estilo por hora y clima) y la lista de estilos */
+      musica: function () { var e = estiloMusica(); return { estilo: e, nombre: ESTILOS[e].nombre, sonando: radio.pieza ? radio.pieza.nombre : null }; },
+      estilosMusica: function () { return Object.keys(ESTILOS).map(function (k) { return { id: k, nombre: ESTILOS[k].nombre }; }); },
       visitantes: function () { return (vis.activos || []).filter(function (l) { return l.a > 0.55 && l.ok; }); },
       /* ¿hay muro entre dos puntos? (para que los globos de diálogo no se vean a través de las paredes) */
       muroEntre: function (ax, az, bx, bz, y) { return listo ? muroEntre(ax, az, bx, bz, y) : false; },
