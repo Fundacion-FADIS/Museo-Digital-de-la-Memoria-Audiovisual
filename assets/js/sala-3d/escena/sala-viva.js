@@ -450,6 +450,19 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
           }
         };
       }
+      function sonoteca(grupo, lista) {   /* BIBLIOTECA DE SONIDOS (solo ?debug=1): el panel de depuración → 🔊 Sonidos los lista y los toca */
+        if (!/[?&]debug=1\b/.test(location.search)) return;
+        var S = window.SONOTECA = window.SONOTECA || [];
+        lista.forEach(function (x) { x.grupo = grupo; for (var i = 0; i < S.length; i++) if (S[i].id === x.id) { S[i] = x; return; } S.push(x); });
+      }
+      sonoteca('Fondo de cada sección (sala-viva.js)', REGLAS.map(function (r) { return r[0]; }).concat(['archivo']).map(function (tema) {
+        return { id: 'tema-' + tema, nombre: 'Tema «' + tema + '» (15 s)', tocar: function () {
+          var n = Sonido.nucleo && Sonido.nucleo(); if (!n) return;
+          var m = crearMotor(tema, n); m.volumen(1); if (m.lugar) m.lugar(0, 0.1);
+          var t = setTimeout(function () { m.parar(); }, 15000);
+          return { parar: function () { clearTimeout(t); m.parar(); } };
+        } };
+      }));
       var DIR = new THREE.Vector3();
       function revisar() {
         var n = Sonido.nucleo && Sonido.nucleo();

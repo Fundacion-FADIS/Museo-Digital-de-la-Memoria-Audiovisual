@@ -673,7 +673,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       }
     }
     function silencioMusica() {
-      var c = CONFIG.musicaSilencio, a = c && c.length === 2 ? +c[0] : 35, b = c && c.length === 2 ? +c[1] : 90;
+      var c = CONFIG.musicaSilencio, a = c && c.length === 2 ? +c[0] : 6, b = c && c.length === 2 ? +c[1] : 16;
       return a + Math.random() * Math.max(0, b - a);
     }
     function siguientePieza(sec) {
@@ -715,7 +715,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
     function armarRadio(n) {
       if (radio.nodo) return radio.nodo;
       var ctx = n.ctx, entrada = ctx.createGain(), filtro = ctx.createBiquadFilter(), salida = ctx.createGain(), pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-      filtro.type = 'bandpass'; filtro.frequency.value = 1300; filtro.Q.value = 0.6;
+      filtro.type = 'bandpass'; filtro.frequency.value = 1200; filtro.Q.value = 0.32;   /* dic. 2026: más abierto (Q 0.6 la dejaba delgada y se perdía bajo los demás sonidos) */
       salida.gain.value = 0;
       entrada.connect(filtro);
       if (pan) { filtro.connect(pan); pan.connect(salida); } else filtro.connect(salida);
@@ -789,6 +789,37 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       }
       if (radio.ev >= p.ev.length && ahora > radio.t0 + p.largo) { radio.pieza = null; radio.proxima = ahora + silencioMusica(); }
     }
+    /* BIBLIOTECA DE SONIDOS (solo ?debug=1): una pieza de muestra de cada instrumento, y «siguiente pieza ya» */
+    if (/[?&]debug=1\b/.test(location.search)) (function () {
+      var muestra = null;
+      function oirPieza(p) {
+        var n = Sonido.nucleo ? Sonido.nucleo() : null; if (!n) return null;
+        var pr = grabarPieza(p); if (!pr) return null;
+        var ctx = n.ctx, f = ctx.createBiquadFilter(), g = ctx.createGain(), vivo = true, src = null;
+        f.type = p.dig ? 'lowpass' : 'bandpass'; f.frequency.value = p.dig ? 2600 : 1200; f.Q.value = p.dig ? 0.5 : 0.32;
+        g.gain.value = 1.6; f.connect(g); g.connect(n.musica || n.destino);
+        pr.then(function (buf) { if (!vivo) return; src = ctx.createBufferSource(); src.buffer = buf; src.connect(f); src.start(ctx.currentTime + 0.05); src.onended = function () { try { g.disconnect(); } catch (e) {} }; });
+        var h = { parar: function () { vivo = false; try { if (src) src.stop(); } catch (e) {} try { g.disconnect(); } catch (e) {} } };
+        if (muestra) muestra.parar(); muestra = h;
+        return h;
+      }
+      function registrar() {
+        var S = window.SONOTECA = window.SONOTECA || [], vistos = {};
+        [false, true].forEach(function (dig) {
+          for (var k = 0; k < 120; k++) {
+            var p = componer(1 + (k % 3), 900 + k, dig, horaValle()), clave = (dig ? 'd' : 'a') + p.instr;
+            if (vistos[clave]) continue; vistos[clave] = 1;
+            (function (num, idx, d, instr) {
+              S.push({ id: 'mus-' + clave, grupo: 'Música · radio de época (sala-habitada.js)', nombre: (d ? 'Digital' : 'Antiguo') + ' · ' + instr + ' (pieza de muestra)',
+                tocar: function () { return oirPieza(componer(num, idx, d, horaValle())); } });
+            })(1 + (k % 3), 900 + k, dig, p.instr);
+          }
+        });
+        S.push({ id: 'mus-siguiente', grupo: 'Música · radio de época (sala-habitada.js)', nombre: '⏭ Pasar ya a la siguiente pieza del radio',
+          tocar: function () { pararFuente(radio.nodo); radio.pieza = null; radio.proxima = 0; } });
+      }
+      setTimeout(function () { if (window.requestIdleCallback) requestIdleCallback(registrar, { timeout: 3000 }); else registrar(); }, 4000);
+    })();
     var reloj = null;
     function revisarRadio(pj) {
       var n = Sonido.nucleo ? Sonido.nucleo() : null;
@@ -802,7 +833,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       /* SONIDO SIEMPRE: el radio de la sección más cercana nunca se calla del todo; lejos queda bajito */
       var pisoR = CONFIG.pisoRadio == null ? 0.3 : Math.max(0, Math.min(1, +CONFIG.pisoRadio || 0));
       if (cerca && pisoR) oye = Math.max(oye, Math.sqrt(pisoR));
-      if (cerca && Museo.abierto) oye *= 0.6;
+      if (cerca && Museo.abierto) oye *= 0.85;
       if (oye > 0) {                              /* detrás de un muro se oye apagado (se revisa como mucho 1 vez por segundo) */
         var ahora = performance.now();
         if (ahora - radio.tMuro > 1000 || radio.muroSec !== cerca) {
@@ -824,7 +855,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
           });
         }
         /* el muro apaga un poco (no a un tercio) y el cambio es gradual, nunca de golpe */
-        var metaMuro = radio.muro ? 0.6 : 1;
+        var metaMuro = radio.muro ? 0.85 : 1;   /* dic. 2026: la música es de toda la sala; el muro apenas la apaga */
         radio.muroK += (metaMuro - radio.muroK) * 0.35;
         oye *= radio.muroK;
         if (cerca && pisoR) oye = Math.max(oye, Math.sqrt(pisoR) * 0.8);   /* el piso de "sonido siempre" se respeta también tras un muro */
@@ -843,20 +874,26 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         Museo.escena.camera.getWorldDirection(V1);
         var dx = cerca.voz.x - pj.x, dz = cerca.voz.z - pj.z, L2 = Math.hypot(dx, dz) || 1;
         var lado = (V1.z * dx - V1.x * dz) / L2;                                   /* producto cruz: + derecha */
-        r.pan.pan.setTargetAtTime(Math.max(-0.8, Math.min(0.8, -lado * 0.8)), t, 0.25);
+        var cuanto = Math.max(0, Math.min(1, 1 - (dc - 2.5 * K) / (5 * K))) * 0.6;   /* lejos: al centro, como banda sonora */
+        r.pan.pan.setTargetAtTime(Math.max(-0.6, Math.min(0.6, -lado * cuanto)), t, 0.4);
       }
       r.salida.gain.setTargetAtTime(vol, t, 0.5);
       Museo.__radioOye = radio.pieza ? oye : 0;  /* el sonido de la sección baja cuando el radio suena cerca (en el silencio, no) */
       var dig = digital();
       if (oye > 0 && cerca) {
-        if (radio.sec !== cerca || radio.modo !== dig) {
+        if (radio.sec && radio.sec !== cerca && radio.modo === dig) {
+          /* MÚSICA CONTINUA (dic. 2026): al pasar a otra sección la pieza que suena NO se corta (antes se callaba y
+             empezaba otra); termina sola y la que sigue ya es de la sección nueva. Si estaba en silencio, empieza pronto. */
+          radio.sec = cerca; olvidarSiguiente();
+          if (!radio.pieza) radio.proxima = Math.min(radio.proxima, r.ctx.currentTime + 2.5);
+        } else if (radio.sec !== cerca || radio.modo !== dig) {
           radio.sec = cerca; radio.modo = dig; radio.pieza = null; radio.proxima = r.ctx.currentTime + 1.2;   /* pieza nueva de esa sección en un momento */
           pararFuente(r); olvidarSiguiente();
           /* cambiar el tipo de filtro con sonido pasando truena: se baja un instante, se cambia y vuelve */
           (function (rr, d, v) {
             var ta = rr.ctx.currentTime; rr.salida.gain.cancelScheduledValues(ta); rr.salida.gain.setValueAtTime(rr.salida.gain.value, ta); rr.salida.gain.setTargetAtTime(0, ta, 0.015);
             setTimeout(function () {
-              var tb = rr.ctx.currentTime; rr.filtro.type = d ? 'lowpass' : 'bandpass'; rr.filtro.frequency.setValueAtTime(d ? 1900 : 1300, tb);
+              var tb = rr.ctx.currentTime; rr.filtro.type = d ? 'lowpass' : 'bandpass'; rr.filtro.frequency.setValueAtTime(d ? 2600 : 1200, tb); rr.filtro.Q.setValueAtTime(d ? 0.5 : 0.32, tb);
               rr.salida.gain.setTargetAtTime(v, tb, 0.08);
             }, 90);
           })(r, dig, vol);

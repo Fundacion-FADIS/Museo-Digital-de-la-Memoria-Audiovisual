@@ -133,6 +133,9 @@ SalaPartes.parte('escena/puerta-recompensa', function* (S3D) {
     } catch (e) {}
   }
 
+  if (/[?&]debug=1\b/.test(location.search)) (window.SONOTECA = window.SONOTECA || []).push(
+    { id: 'puerta-rechinido', grupo: 'Puerta de recompensa (puerta-recompensa.js)', nombre: 'Bisagra que rechina y golpe al abrir', tocar: function () { rechinido(1800); } });
+
   /* ---------- abrir / cerrar ---------- */
   function abrir(conFanfarria) {
     if (!P.hojas.length || P.abierta) return;

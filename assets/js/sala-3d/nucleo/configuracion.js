@@ -89,7 +89,7 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     // SALA HABITADA (cada una se apaga con false)
     visitantesEpoca: true,   // siluetas tenues de visitantes de otra época viendo algunas obras
     radioSecciones: true,    // "radio de época" con la melodía de cada sección junto a su semblanza
-    musicaSilencio: [35, 90], // segundos de silencio (mín, máx) entre una pieza y otra del radio (como en Minecraft); [5, 15] = casi seguida
+    musicaSilencio: [6, 16],  // segundos de silencio (mín, máx) entre una pieza y otra (dic. 2026: la música casi siempre suena, como en Minecraft; antes [35, 90])
     luzPorSeccion: true,     // la luz general toma un tono distinto en cada sección
     sombraVisitante: true,   // tu sombra suave en el piso
     focoTeatro: true,        // al quedarte frente a una obra, lo demás baja como en un teatro
@@ -160,7 +160,7 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     // SONIDO SIEMPRE: el ambiente de las secciones y el radio de época ya no se apagan del todo al alejarte;
     // lejos se quedan bajitos (este piso) y al acercarte suben. 0 = como antes (silencio entre secciones).
     pisoSonidoSecciones: 0.35,       // ambiente de la sección más cercana: fracción de su volumen que siempre se oye
-    pisoRadio: 0.5,                  // radio de época: fracción de su volumen que siempre se oye (antes 0.3: lejos casi no se oía)
+    pisoRadio: 0.8,                  // música: fracción de su volumen que SIEMPRE se oye, estés donde estés (dic. 2026: 0.8, banda sonora de toda la sala; antes 0.5)
     volumenMusica: 2.2,              // MÚSICA de época (el radio de cada sección): 1 = como estaba (muy bajita), 2.2 = se oye bien, 3 = más fuerte.
                                      //   El control «Música de época» del menú de accesibilidad sigue funcionando encima de este.
     // Secciones por vitrina: si el edificio solo trae Punto_cuadro (sin Punto_personaje ni Punto_video), cada

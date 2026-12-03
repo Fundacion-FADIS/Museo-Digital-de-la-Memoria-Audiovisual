@@ -111,6 +111,11 @@
       }
     };
   })();
+  /* BIBLIOTECA DE SONIDOS (solo ?debug=1): los sonidos de la portada se toman solos de Sonido */
+  if (/[?&]debug=1\b/.test(location.search)) Object.keys(Sonido).forEach(function (k) {
+    if (typeof Sonido[k] !== 'function' || /^(activo|contexto|poner|alternar|puede)$/.test(k)) return;
+    (window.SONOTECA = window.SONOTECA || []).push({ id: 'portada-' + k, grupo: 'Portada (portada-wow.js)', nombre: k, tocar: function () { var era = Sonido.activo(); if (!era) Sonido.poner(true); Sonido[k](); if (!era) setTimeout(function () { Sonido.poner(false); }, 4000); } });
+  });
   /* SONIDOS DE LA PORTADA: ya no hay botón flotante (se encimaba con "Atajos de teclado").
      Se encienden y apagan desde el menú de accesibilidad → pestaña Sonido → "Sonidos de la portada",
      junto a "Silenciar sonidos". El menú usa esta función. La tecla S también los cambia. */

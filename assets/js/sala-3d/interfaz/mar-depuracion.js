@@ -216,7 +216,7 @@
       var st = ''; try { st = new Error().stack || ''; } catch (e) {}
       var lineas = st.split('\n').slice(2), primero = null;
       for (var i = 0; i < lineas.length; i++) {
-        var m = /at (?:new )?([^\s(]+) \((.*?):(\d+):\d+\)/.exec(lineas[i]) || /^\s*([^@\s]*)@(.*?):(\d+):\d+/.exec(lineas[i]);
+        var m = /at (?:async )?(?:new )?([^\s(]+)(?: \[as [^\]]+\])? \((.*?):(\d+):\d+\)/.exec(lineas[i]) || /^\s*([^@\s]*)@(.*?):(\d+):\d+/.exec(lineas[i]);
         var nombre = m ? m[1].split('.').pop() : '', archivo = m ? m[2].split('/').pop().split('?')[0] : '';
         if (!m || /mar-depuracion|terminal-rendimiento/.test(archivo)) continue;
         if (!primero && archivo) primero = { nombre: nombre || '(sin nombre)', archivo: archivo };
@@ -562,6 +562,65 @@
         h('button', { type: 'button', on: { click: function (e) { copiar(Escucha.texto(), e.currentTarget); } } }, ['📋 Copiar']),
         h('small', { class: 'mmdep-nota', text: 'Se actualiza solo. Un sonido nuevo del código aparece con el nombre de su función.' })]));
       sonCaja = h('div'); c.appendChild(sonCaja); refrescarSonidos();
+      c.appendChild(biblioteca());
+    }
+    /* ---------- biblioteca: todos los sonidos, con buscador y ▶ para oírlos ----------
+       Cada archivo agrega los suyos a window.SONOTECA (solo con ?debug=1), casi siempre leyéndolos de sus propias
+       listas: lo que se agregue a esas listas aparece solo. Además, cualquier función pública que empiece con
+       «son» (sonAlgo) y no esté en la biblioteca aparece en «Encontrados solos». */
+    var muestras = [];
+    function catalogo() {
+      var L = (window.SONOTECA || []).slice(), ids = {};
+      L.forEach(function (x) { ids[x.id] = 1; });
+      L.push({ id: 'fondo-mp3', grupo: 'Archivos de audio', nombre: 'fondo.mp3 · «ambiente pueblo otoño-estorninos» (portada y salas.html)', tocar: function () {
+        var a = new Audio('assets/audio/fondo/fondo.mp3'); a.volume = 0.6; a.play().catch(function () {});
+        var t = setTimeout(function () { a.pause(); }, 20000); return { parar: function () { clearTimeout(t); a.pause(); } }; } });
+      if (!cache) try { descubrir(); } catch (e) {}
+      if (cache) Object.keys(cache.mods).forEach(function (m) { cache.mods[m].forEach(function (f) {
+        if (!/^son[A-Z]/.test(f.nombre) || f.params.length) return;
+        var id = 'auto-' + f.mod + '.' + f.nombre; if (ids[id]) return;
+        L.push({ id: id, grupo: 'Encontrados solos (sin registrar)', nombre: f.mod + '.' + f.nombre, tocar: function () { return f.fn.call(f.dueno); } });
+      }); });
+      return L;
+    }
+    function oir(x, b) {
+      var S = S3D().Sonido;
+      if (S && S.nucleo && !S.nucleo() && !/^(fondo-mp3|portada-)/.test(x.id)) { b.textContent = '🔇'; b.title = 'El sonido de la sala está apagado: enciéndelo (tecla M) y vuelve a intentar'; return; }
+      var r; try { r = x.tocar(); } catch (e) { b.textContent = '✖'; b.title = e.message; return; }
+      if (r && r.parar) muestras.push(r);
+      b.textContent = '✓'; setTimeout(function () { b.textContent = '▶'; }, 900);
+    }
+    function pararMuestras() { muestras.forEach(function (m) { try { m.parar(); } catch (e) {} }); muestras = []; }
+    function biblioteca() {
+      var L = catalogo(), cont = h('div', { class: 'mmdep-biblio' });
+      cont.appendChild(h('h4', { text: '🎧 Biblioteca de sonidos (' + L.length + ')' }));
+      var S = S3D().Sonido;
+      if (S && S.nucleo && !S.nucleo()) cont.appendChild(h('div', { class: 'mmdep-alerta' }, ['El sonido de la sala está apagado o aún no arranca: haz clic en la sala o pulsa M para encenderlo. ',
+        S.alternar ? h('button', { type: 'button', on: { click: function () { try { S.iniciar && S.iniciar(); S.alternar(); } catch (e) {} setTimeout(pintar, 400); } } }, ['🔈 Encender']) : null]));
+      var busca = h('input', { type: 'search', class: 'mmdep-busca', placeholder: 'Buscar sonido (tren, campana, lluvia, piano…)', 'aria-label': 'Buscar sonido' });
+      cont.appendChild(h('div', { class: 'mmdep-linea' }, [busca, h('button', { type: 'button', on: { click: pararMuestras } }, ['⏹ Parar muestras'])]));
+      var grupos = {}, orden = [];
+      L.forEach(function (x) { if (!grupos[x.grupo]) { grupos[x.grupo] = []; orden.push(x.grupo); } grupos[x.grupo].push(x); });
+      var lista = h('div');
+      orden.forEach(function (g) {
+        var d = h('details', { class: 'mmdep-mod', open: '' }, [h('summary', null, [h('strong', { text: g }), ' ', h('small', { text: grupos[g].length + '' })])]);
+        grupos[g].forEach(function (x) {
+          var b = h('button', { type: 'button', class: 'mmdep-run', title: 'Escuchar' }, ['▶']);
+          b.addEventListener('click', function () { oir(x, b); });
+          d.appendChild(h('div', { class: 'mmdep-fn', 'data-busca': (x.nombre + ' ' + g + ' ' + x.id).toLowerCase() }, [h('div', { class: 'mmdep-fila' }, [b, h('span', { text: x.nombre })])]));
+        });
+        lista.appendChild(d);
+      });
+      cont.appendChild(lista);
+      busca.addEventListener('input', function () {
+        var q = busca.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        lista.querySelectorAll('details').forEach(function (d) {
+          var alguno = false;
+          d.querySelectorAll('.mmdep-fn').forEach(function (f) { var ok = !q || f.getAttribute('data-busca').normalize('NFD').replace(/[\u0300-\u036f]/g, '').indexOf(q) >= 0; f.hidden = !ok; alguno = alguno || ok; });
+          d.hidden = !alguno;
+        });
+      });
+      return cont;
     }
     function refrescarSonidos() {
       if (!sonCaja) return;

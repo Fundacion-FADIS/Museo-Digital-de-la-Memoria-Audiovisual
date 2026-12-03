@@ -537,6 +537,23 @@ SalaPartes.parte('audio/sonido-ambiental', function* (S3D) {
         else if (ctx.state === 'suspended') ctx.resume();
       } catch (e) {}
     });
+    function sonoteca(grupo, lista) {   /* BIBLIOTECA DE SONIDOS (solo ?debug=1): el panel de depuración → 🔊 Sonidos los lista y los toca */
+      if (!/[?&]debug=1\b/.test(location.search)) return;
+      var S = window.SONOTECA = window.SONOTECA || [];
+      lista.forEach(function (x) { x.grupo = grupo; for (var i = 0; i < S.length; i++) if (S[i].id === x.id) { S[i] = x; return; } S.push(x); });
+    }
+    sonoteca('Ambiente del lugar (sonido-ambiental.js)', [
+      { id: 'amb-pajaro', nombre: 'Pájaro', tocar: function () { pajaro(0); } },
+      { id: 'amb-tortola', nombre: 'Tórtola', tocar: function () { tortola(); } },
+      { id: 'amb-grillos', nombre: 'Grillos', tocar: function () { grillos(); } },
+      { id: 'amb-tecolote', nombre: 'Tecolote', tocar: function () { tecolote(); } },
+      { id: 'amb-rafaga', nombre: 'Ráfaga de viento', tocar: function () { rafaga(); } },
+      { id: 'amb-campana', nombre: 'Campanadas (3)', tocar: function () { campana(3); } },
+      { id: 'pasos-tuyos', nombre: 'Tus pasos (según el piso donde estás)', tocar: function () { paso(1); setTimeout(function () { paso(0.9); }, 420); setTimeout(function () { paso(1); }, 840); } },
+      { id: 'desp-pagina', nombre: 'Despertar: hoja que se pasa', tocar: function () { despierta('pagina'); } },
+      { id: 'desp-proyector', nombre: 'Despertar: proyector que arranca', tocar: function () { despierta('proyector'); } },
+      { id: 'desp-otro', nombre: 'Despertar: otro', tocar: function () { despierta('otro'); } }
+    ]);
     return {
       iniciar: iniciar, paso: paso, barrido: barrido, alternar: alternar, atenuar: atenuar, despierta: despierta, acustica: acustica,
       turno: turno, hablaAlguien: hablaAlguien,
@@ -582,4 +599,14 @@ SalaPartes.parte('audio/sonido-ambiental', function* (S3D) {
       vista: function () { tono([783.99, 1046.5, 1318.5], 0.028, 0.7); } // obra nueva conocida
     };
   })(); S3D.Sonido = Sonido;
+  /* avisos e interfaz: se toman solos de lo que Sonido ofrece (si se agrega otro aviso a la lista, aparece) */
+  (function () {
+    if (!/[?&]debug=1\b/.test(location.search)) return;
+    var N = { acercarse: 'Cerca de una obra', seccion: 'Sección nueva', sello: 'Sección completa', barrido: 'Barrido (abrir ficha)', ui: 'Clic de interfaz',
+              tecla: 'Tecla de máquina de escribir', cerrar: 'Cerrar', favorita: 'Favorita', vista: 'Obra vista' };
+    var S = window.SONOTECA = window.SONOTECA || [];
+    Object.keys(N).forEach(function (k) { if (typeof Sonido[k] === 'function') S.push({ id: 'aviso-' + k, grupo: 'Avisos e interfaz (sonido-ambiental.js)', nombre: N[k], tocar: function () { Sonido[k](); } }); });
+    S.push({ id: 'aviso-huella-a', grupo: 'Avisos e interfaz (sonido-ambiental.js)', nombre: 'Huella (Antiguo)', tocar: function () { Sonido.huella(false); } });
+    S.push({ id: 'aviso-huella-d', grupo: 'Avisos e interfaz (sonido-ambiental.js)', nombre: 'Huella (Digital)', tocar: function () { Sonido.huella(true); } });
+  })();
 });

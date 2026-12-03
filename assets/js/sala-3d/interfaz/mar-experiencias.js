@@ -576,6 +576,18 @@
 
   /* arranque: el paisaje sonoro sigue encendido si lo dejaste así */
   if (!SITIO && u.ls('mar-paisaje') === '1') setTimeout(function () { PS.encender(); }, 2500);
+  /* BIBLIOTECA DE SONIDOS (solo ?debug=1): un paisaje de cada ambiente. Los ambientes se leen de PS.crear,
+     así que uno nuevo (otro «k === '…'») aparece solo. */
+  if (!SITIO && /[?&]debug=1\b/.test(location.search)) {
+    var ambientes = []; String(PS.crear).replace(/k === '([a-z]+)'/g, function (_, k) { if (ambientes.indexOf(k) < 0) ambientes.push(k); });
+    ambientes.forEach(function (k) {
+      (window.SONOTECA = window.SONOTECA || []).push({ id: 'paisaje-' + k, grupo: 'Paisaje sonoro de Mar (mar-experiencias.js)', nombre: 'Ambiente «' + k + '» (15 s)', tocar: function () {
+        var c = PS.crear([k, k]); if (!c) return;
+        var t = setTimeout(function () { c.parar(); }, 15000);
+        return { parar: function () { clearTimeout(t); c.parar(); } };
+      } });
+    });
+  }
 
   window.MarExperiencias = { paisaje: PS, emociones: Emo, narrar: narrar, retos: retosDeSala, diploma: dibujarDiploma };
 })();

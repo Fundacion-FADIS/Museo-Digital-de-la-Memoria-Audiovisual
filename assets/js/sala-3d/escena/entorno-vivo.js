@@ -3566,6 +3566,27 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         enCalma(function () { grabarUna(it, function () { setTimeout(sig, 120); }); });
       })();
     }
+    function sonoteca(grupo, lista) {   /* BIBLIOTECA DE SONIDOS (solo ?debug=1): el panel de depuración → 🔊 Sonidos los lista y los toca */
+      if (!/[?&]debug=1\b/.test(location.search)) return;
+      var S = window.SONOTECA = window.SONOTECA || [];
+      lista.forEach(function (x) { x.grupo = grupo; for (var i = 0; i < S.length; i++) if (S[i].id === x.id) { S[i] = x; return; } S.push(x); });
+    }
+    function nucleoS() { return Sonido.nucleo && Sonido.nucleo(); }
+    function frente() { var j = document.getElementById('player'), p = j && j.object3D ? j.object3D.position : { x: 0, z: 0 }; return { x: p.x + 2, z: p.z + 2 }; }
+    var NOMBRE_COT = { afilador: 'Afilador', camotero: 'Camotero', tren: 'Tren', perros: 'Perros', gallo: 'Gallo', banda: 'Banda', pasos: 'Pasos de gente', murmullo: 'Murmullo de gente', tos: 'Tos', risa: 'Risa' };
+    sonoteca('Vida cotidiana del valle (entorno-vivo.js)', catalogoGrab().map(function (it) {
+      return { id: 'cot-' + it[0], nombre: NOMBRE_COT[it[0]] || it[0], tocar: function () { var n = nucleoS(); if (n) tocarGrabado(n, it[0]); } };
+    }).concat([
+      { id: 'obj-vitrola', nombre: 'Vitrola', tocar: function () { var n = nucleoS(); if (n) tocarGrabado(n, 'vitrola', frente()); } },
+      { id: 'obj-coser', nombre: 'Máquina de coser', tocar: function () { var n = nucleoS(); if (n) tocarGrabado(n, 'coser', frente()); } }
+    ]));
+    sonoteca('Edificio y clima (entorno-vivo.js)', [
+      { id: 'edi-crujir', nombre: 'Crujido de vigas', tocar: function () { var n = nucleoS(), f = frente(); if (n) crujir(n, f.x, f.z, 0.6); } },
+      { id: 'edi-rechinar', nombre: 'Puerta que rechina', tocar: function () { var n = nucleoS(), f = frente(); if (n) rechinar(n, f.x, f.z); } },
+      { id: 'cli-trueno', nombre: 'Trueno cercano', tocar: function () { trueno(false); } },
+      { id: 'cli-trueno-l', nombre: 'Trueno lejano', tocar: function () { trueno(true); } },
+      { id: 'cli-lluvia', nombre: 'Lluvia (12 s, luego vuelve el clima real)', tocar: function () { if (!Entorno.probarClima) return; Entorno.probarClima('lluvia'); var t = setTimeout(function () { Entorno.probarClima(null); }, 12000); return { parar: function () { clearTimeout(t); Entorno.probarClima(null); } }; } }
+    ]);
     /* tocar una grabación: una sola pieza, con su lado, su distancia, su eco y su volumen */
     function tocarGrabado(n, nombre, o) {
       var c = GRAB[nombre];
