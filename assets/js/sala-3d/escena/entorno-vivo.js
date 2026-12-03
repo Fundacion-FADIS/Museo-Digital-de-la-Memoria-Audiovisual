@@ -682,7 +682,8 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       /* (antes el trueno apartaba 4–5 s a todos los demás sonidos; ahora suena encima y nadie se calla) */
       var ctx = n.ctx, t = ctx.currentTime + 0.02, pan = Math.random() * 1.2 - 0.6, g = salida(n, pan, 0.7, lejos ? 0.6 : 0.25, 'truenos'), vol = lejos ? 0.1 : 0.19;   /* eran lo más fuerte de todo */
       /* dic. 2026: el trueno hecho con código no sonaba a trueno: solo con grabación (cli-trueno.mp3 / cli-trueno-l.mp3) */
-      if (sonarReal(lejos ? 'cli-trueno-l' : 'cli-trueno', n, g, LLUVIA_MOVIL ? 0.55 : 1) || true) return;
+      if (sonarReal(lejos ? 'cli-trueno-l' : 'cli-trueno', n, g, LLUVIA_MOVIL ? 0.55 : 1)) return;
+      var S0 = SI(); if (S0) { S0.trueno(ctx, g, t, { lejos: lejos, vol: (lejos ? 0.35 : 0.6) * (LLUVIA_MOVIL ? 0.55 : 1) }); return; }
       if (LLUVIA_MOVIL) vol *= 0.55;                                    /* en el teléfono el retumbo grave solo saturaba la bocina */
       /* cerca: el chasquido inicial, seco */
       if (!lejos) clic(n, t, g, vol * 0.5, 900, 0.5, 0.25);
@@ -1716,7 +1717,11 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         if (panR) { gR.connect(panR); panR.connect(destR); } else gR.connect(destR);
         var ponerR = function (b) { if (!b) return; var x = c0.createBufferSource(); x.buffer = b; x.loop = true; x.connect(gR); x.start(c0.currentTime, Math.random() * b.duration); r0.s = x; };
         var r0 = { ctx: c0, s: sR, lfo: nada, g: gR, lfoG: c0.createGain(), pan: panR, rl: null };
-        if (bufR) ponerR(bufR); else if (FA && FA.realPromesa) FA.realPromesa('edi-ronron').then(function (b) { if (ronron === r0) ponerR(b); });
+        var sintR = function () { var S = SI(); if (!S) return; var sr = S.ronroneo(c0, gR); sr.g.gain.value = 0.25; r0.s = { stop: sr.parar }; };
+        if (bufR) ponerR(bufR);
+        else if (FA && FA.realEstado && FA.realEstado('edi-ronron') === 'no') sintR();
+        else if (FA && FA.realPromesa) FA.realPromesa('edi-ronron').then(function (b) { if (ronron !== r0 && r0.vista !== true) return; if (b) ponerR(b); else sintR(); });
+        else sintR();
         return r0;
       }
       var ctx = n.ctx, s = ctx.createBufferSource(); s.buffer = n.ruido; s.loop = true; s.start(ctx.currentTime, Math.random());
@@ -1742,7 +1747,9 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     }
     function maullar(x, z) {
       var n = Sonido.nucleo && Sonido.nucleo(); if (!n || !on('sonidosEdificio') || !turnoDe('evento', 1, 1)) return;
-      if (sonarReal('edi-maullar', n, desde(n, x, z, 0.25, 8, 'gato'), 0.8) || true) return;   /* solo con grabación (dic. 2026) */
+      var gM = desde(n, x, z, 0.25, 8, 'gato');
+      if (sonarReal('edi-maullar', n, gM, 0.8)) return;
+      var S0 = SI(); if (S0) { S0.maullido(n.ctx, gM, n.ctx.currentTime + 0.05, { vol: 0.12 }); return; }
       var ctx = n.ctx, t = ctx.currentTime + 0.05, dur = 0.55 + Math.random() * 0.25, o = ctx.createOscillator(), e = ctx.createGain(), g = desde(n, x, z, 0.25, 8, 'gato');
       var f0 = 520 + Math.random() * 120;
       o.type = 'sawtooth'; o.frequency.setValueAtTime(f0 * 0.9, t); o.frequency.linearRampToValueAtTime(f0 * 1.25, t + dur * 0.35); o.frequency.linearRampToValueAtTime(f0 * 0.8, t + dur);
@@ -1809,14 +1816,16 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     function crujir(n, x, z, vol) {
       if (vol <= 0.002 || !turnoDe('evento', 1.3, 1)) return;
       var t = n.ctx.currentTime + 0.02, g = desde(n, x, z, 0.5, 12, 'vigas'), dur = 0.5 + Math.random() * 0.8;
-      if (sonarReal('edi-crujir', n, g, Math.min(1, vol * 20)) || true) return;   /* solo con grabación (dic. 2026) */
+      if (sonarReal('edi-crujir', n, g, Math.min(1, vol * 20))) return;
+      var S0 = SI(); if (S0) { S0.crujido(n.ctx, g, t, { vol: Math.min(0.8, vol * 25) }); return; }
       /* la madera se tensa: golpecitos lentos que se aceleran y se sueltan */
       friccion(n, t, g, dur, 25 + Math.random() * 20, 70 + Math.random() * 50, vol * 27, [[240, 5, 1], [610, 6, 0.6], [1350, 7, 0.25]]);
     }
     function rechinar(n, x, z) {
       if (!turnoDe('evento', 1.2, 1)) return;
       var t = n.ctx.currentTime + 0.02, g = desde(n, x, z, 0.45, 8, 'puertas'), dur = 0.7 + Math.random() * 0.5;
-      if (sonarReal('edi-rechinar', n, g, 0.8) || true) return;                    /* solo con grabación (dic. 2026) */
+      if (sonarReal('edi-rechinar', n, g, 0.8)) return;
+      var S0 = SI(); if (S0) { S0.rechinido(n.ctx, g, t, { vol: 0.3 }); return; }
       /* la bisagra: fricción muy rápida (cientos por segundo) que suena casi como una nota que tiembla */
       friccion(n, t, g, dur, 160 + Math.random() * 60, 230 + Math.random() * 80, 0.22, [[1100, 9, 1], [2300, 10, 0.5], [3500, 10, 0.2]]);
     }
@@ -3563,7 +3572,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
                         /* primero lo que se toca a mano */
         ['afilador', sonAfilador, 4.8, 1, 1], ['camotero', sonCamotero, 5.2, 1, 1], ['tren', sonTren, 7.6, 1, 1], ['perros', sonPerros, 6.5, 1, 2],
         ['gallo', sonGallo, 2.6, 1, 1], ['banda', sonBanda, 9.4, 1, 1], ['pasos', sonPasos, 7.4, 2, 1], ['murmullo', sonMurmullo, 8.5, 1, 1],
-        ['tos', sonTos, 1.2, 2, 1], ['risa', sonRisa, 1.8, 2, 1]
+        ['tos', sonTos, 1.7, 2, 1], ['risa', sonRisa, 2.3, 2, 1]
       ];
     }
     function grabarUna(item, fin) {
@@ -3600,7 +3609,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       { id: 'edi-trinar', nombre: 'Golondrinas del nido («trinar»)', tocar: function () { var p = pos(); if (p) trinar(p.x + 1, p.z + 1); } },
       { id: 'edi-maullar', nombre: 'Gato que maúlla', tocar: function () { var p = pos(); if (p) maullar(p.x + 1, p.z + 1); } },
       { id: 'edi-ronron', nombre: 'Gato que ronronea (10 s)', tocar: function () {
-        var n = nucleoS(); if (!n) return; var r = crearRonron(n), t0 = n.ctx.currentTime; ronron = ronron || r; r.g.gain.setTargetAtTime(0.6, t0, 0.4);
+        var n = nucleoS(); if (!n) return; var r = crearRonron(n), t0 = n.ctx.currentTime; r.vista = true; r.g.gain.setTargetAtTime(0.6, t0, 0.4);
         var fin = function () { try { r.g.gain.setTargetAtTime(0, r.ctx.currentTime, 0.3); setTimeout(function () { try { r.s.stop(); r.g.disconnect(); } catch (e) {} if (ronron === r) ronron = null; }, 1500); } catch (e) {} };
         var t = setTimeout(fin, 10000); return { parar: function () { clearTimeout(t); fin(); } };
       } },
@@ -3638,8 +3647,10 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       if (FA.realEstado(id) === 'cargando') { var t0 = performance.now(); FA.realPromesa(id).then(function (buf) { if (buf && performance.now() - t0 < 2500) poner(buf); }); return -1; }
       return 0;
     }
-    /* SOLO CON GRABACIÓN: hechos con código sonaban a cualquier cosa menos a lo que son; sin su archivo, callan */
-    var SOLO_REAL = { perros: 1, gallo: 1, murmullo: 1, tos: 1, risa: 1, banda: 1 };
+    /* dic. 2026: los que sonaban a cualquier cosa ahora usan FocineAudio.sintetiza (audio.js), hecha para acercarse a lo
+       real (voces con formantes, garganta del perro y del gallo…). Ninguno se queda callado: con grabación, la grabación. */
+    var SOLO_REAL = {};
+    function SI() { return window.FocineAudio && window.FocineAudio.sintetiza; }
     var TIPO_COT = { pasos: 'visitantes', murmullo: 'visitantes', tos: 'visitantes', risa: 'visitantes' };
     /* tocar una grabación: una sola pieza, con su lado, su distancia, su eco y su volumen */
     function tocarGrabado(n, nombre, o) {
@@ -3748,6 +3759,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     }
     /* perros que se contestan de un lado y del otro */
     function sonPerros(n) {
+      var S = SI(); if (S) { var c0 = n.ctx; return S.perros(c0, salida(n, ladoAzar(), 0.5, 0.6, 'pueblo'), c0.currentTime + 0.1, { vol: 0.5 }) + 0.4; }   /* dic. 2026: más parecido a lo real (audio.js → sintetiza) */
       var ctx = n.ctx, t = ctx.currentTime + 0.1, lado = ladoAzar(), d1 = salida(n, lado, 0.5, 0.6, 'pueblo'), d2 = salida(n, -lado, 0.6, 0.78, 'pueblo'), f1 = 380 + Math.random() * 120, f2 = 520 + Math.random() * 120;
       var k = 3 + Math.floor(Math.random() * 3), tt = t;
       for (var i = 0; i < k; i++) { ladrido(n, tt, d1, f1 * (0.96 + Math.random() * 0.08), 0.045); tt += 0.32 + Math.random() * 0.2; }
@@ -3757,6 +3769,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     }
     /* el gallo al amanecer */
     function sonGallo(n) {
+      var S = SI(); if (S) { var c0 = n.ctx; return S.gallo(c0, salida(n, ladoAzar(), 0.45, 0.6, 'pueblo'), c0.currentTime + 0.1, { vol: 0.45 }) + 0.3; }   /* dic. 2026: más parecido a lo real (audio.js → sintetiza) */
       var ctx = n.ctx, t = ctx.currentTime + 0.1, d = salida(n, ladoAzar(), 0.45, 0.6, 'pueblo'), o = ctx.createOscillator(), e = ctx.createGain(); o.type = 'sawtooth';
       var seg = [[620, 0.12], [700, 0.12], [650, 0.16], [930, 0.75], [700, 0.25]], tt = t;
       var fAnt = seg[0][0];
@@ -3772,6 +3785,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     }
     /* una banda de pueblo a lo lejos (días de fiesta y domingos en la tarde) */
     function sonBanda(n) {
+      var S = SI(); if (S) { var c0 = n.ctx, lp0 = filtro(c0, 'lowpass', 1500, 0.5); lp0.connect(salida(n, ladoAzar(), 0.65, 0.9, 'pueblo')); return S.banda(c0, lp0, c0.currentTime + 0.15, { vol: 0.4 }); }   /* dic. 2026: más parecido a lo real (audio.js → sintetiza) */
       var ctx = n.ctx, t = ctx.currentTime + 0.15, d = salida(n, ladoAzar(), 0.65, 0.9, 'pueblo'), lp = filtro(ctx, 'lowpass', 1100, 0.5); lp.connect(d);
       var b = 0.5, NT = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
       var acordes = [[43, [59, 62, 67]], [43, [59, 62, 67]], [50, [57, 62, 66]], [50, [57, 62, 66]], [48, [60, 64, 67]], [50, [57, 62, 66]], [43, [59, 62, 67]], [43, [59, 62, 67]]];
@@ -3822,6 +3836,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       return tt - t;
     }
     function sonMurmullo(n) {
+      var S = SI(); if (S) { var c0 = n.ctx; return S.murmullo(c0, salida(n, ladoAzar(), 0.7, 0.78, 'visitantes'), c0.currentTime + 0.1, { dur: 8, voces: 4, vol: 0.4 }) + 0.2; }   /* dic. 2026: más parecido a lo real (audio.js → sintetiza) */
       var ctx = n.ctx, t = ctx.currentTime + 0.1, lado = ladoAzar(), d = salida(n, lado, 0.7, 0.78, 'visitantes'), v = 0.03;
       var a = voz(n, t, d, 130 + Math.random() * 30, 2 + Math.random(), v);
       var b = voz(n, t + a + 0.3, d, 200 + Math.random() * 40, 1.6 + Math.random(), v * 0.9);
@@ -3829,6 +3844,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       return a + b + c + 1.2;
     }
     function sonTos(n) {
+      var S = SI(); if (S) { var c0 = n.ctx; return S.tos(c0, salida(n, ladoAzar(), 0.7, 0.6, 'visitantes'), c0.currentTime + 0.05, { vol: 0.5 }); }   /* dic. 2026: más parecido a lo real (audio.js → sintetiza) */
       var ctx = n.ctx, t = ctx.currentTime + 0.1, d = salida(n, ladoAzar(), 0.7, 0.6, 'visitantes');
       [0, 0.26].forEach(function (dt, i) {
         var tt = t + dt, r = ruidoFuente(ctx, tt, tt + 0.3), bp = filtro(ctx, 'bandpass', 900 - i * 120, 0.9), e = ctx.createGain(); env(e, tt, 0.012, 0.03, 0.17, 0.05 * (1 - i * 0.35));
@@ -3838,6 +3854,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       return 1;
     }
     function sonRisa(n) {
+      var S = SI(); if (S) { var c0 = n.ctx; return S.risa(c0, salida(n, ladoAzar(), 0.65, 0.66, 'visitantes'), c0.currentTime + 0.05, { vol: 0.45 }); }   /* dic. 2026: más parecido a lo real (audio.js → sintetiza) */
       var ctx = n.ctx, t = ctx.currentTime + 0.1, d = salida(n, ladoAzar(), 0.65, 0.66, 'visitantes'), f = 430 + Math.random() * 60, k = 4 + Math.floor(Math.random() * 3);
       for (var i = 0; i < k; i++) {
         var tt = t + i * 0.17, o = osc(ctx, 'sawtooth', f * (1 - i * 0.03), tt, tt + 0.13), e = ctx.createGain(), b1 = filtro(ctx, 'bandpass', 900, 4), b2 = filtro(ctx, 'bandpass', 1400, 5);

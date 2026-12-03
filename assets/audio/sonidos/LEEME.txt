@@ -3,11 +3,12 @@ GRABACIONES REALES DEL MUSEO  (assets/audio/sonidos/)
 
 Los sonidos que con código no se pueden imitar bien suenan con una grabación de verdad.
 Pon aquí el archivo con EXACTAMENTE el nombre de la lista y el museo lo usa solo
-(no hay que tocar el código). Mientras falte, ese sonido se queda callado (para no
-sonar a algo que no es) o usa su versión hecha con código (los «opcionales»).
+(no hay que tocar el código). Mientras falte, suena su versión hecha con código, que
+se acerca a lo real (voces con formantes, garganta del perro y del gallo, retumbo del
+trueno…) pero nunca será igual a una grabación.
 
 En la sala, con ?debug=1: panel de depuración → 🔊 Sonidos → Biblioteca. Junto a cada
-sonido dice «🎙 grabación real», «🎛 hecho con código» o «⛔ sin grabación: no suena»,
+sonido dice «🎙 grabación real» o «🎛 hecho con código»,
 y el botón «📋 Grabaciones que faltan» copia esta lista con lo que aún no está.
 
 FORMATO
@@ -17,7 +18,7 @@ FORMATO
   · Fondos en bucle (tema-…, paisaje-…, edi-ronron): de 30 a 90 s, que el final empate
     con el principio sin un corte (se repiten sin parar). Mono: ocupan la mitad de memoria.
 
-SIN ELLAS NO SUENAN
+LAS QUE MÁS SE NOTAN (hoy suenan con su versión de código)
   cot-perros.mp3        perros ladrando a lo lejos, en un pueblo
   cot-gallo.mp3         un gallo cantando (de preferencia a cierta distancia)
   cot-murmullo.mp3      gente platicando en voz baja, en español, sin que se entiendan las palabras

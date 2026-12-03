@@ -692,7 +692,7 @@
     /* GRABACIONES REALES: qué sonido usa archivo de verdad (assets/audio/sonidos/<id>.mp3), cuál está hecho con código
        y cuál no suena porque le falta su grabación */
     var ACEPTA_REAL = /^(cot-|edi-|cli-trueno|tema-|paisaje-)/;
-    var SOLO_REAL = /^(cot-(perros|gallo|murmullo|tos|risa|banda)$|edi-(crujir|rechinar|maullar|ronron)$|cli-trueno|tema-|paisaje-)/;
+    var SOLO_REAL = /^$/;   /* dic. 2026: ya ninguno se queda callado; sin grabación suenan con la versión de código «a lo real» */
     var faltantes = {};
     function estadoReal(id, el) {
       var FA = window.FocineAudio; if (!ACEPTA_REAL.test(id) || !FA || !FA.existeReal) return;
