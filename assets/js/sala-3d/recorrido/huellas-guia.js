@@ -165,8 +165,11 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
       /* SIN HUELLAS GIGANTES: si la huella cae bajo la orilla de una vitrina o un mueble, el rayo chocaba con su
          tapa y la huella quedaba flotando casi a la altura de los ojos (se veía enorme y dorada). Un piso más de
          35 cm arriba del tuyo no es piso: se mide otra vez desde abajo del mueble y, si no, se usa el tuyo. */
-      var ref = pisoCache != null ? pisoCache : pisoY();
-      if (r != null && r > ref + 0.35) {
+      /* dic. 2026: la referencia es el piso donde de verdad caminas (alturaSuelo del caminante), NO otro rayo: antes era
+         pisoCache, que se medía desde tus ojos; parada junto a un atril, ese rayo pegaba en su tapa inclinada, la «altura
+         de tu piso» quedaba en el atril y TODAS las huellas salían flotando frente a la cara, gigantes. */
+      var ref = pisoY();
+      if (r != null && (r > ref + 0.35 || r < ref - 1.5)) {
         var r2 = pisoRealRayo(x, z, ref + 0.3);
         r = r2 != null && Math.abs(r2 - ref) < 0.6 ? r2 : ref;
       }
@@ -174,6 +177,9 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
       pisoMem.set(clave, r);
       return r;
     }
+    /* tu piso medido con rayo solo vale si está cerca del piso del caminante (el del modelo puede ir unos cm más arriba;
+       la tapa de un mueble va más de 1 m arriba) */
+    function pisoSano(y) { var b = pisoY(); return y > b - 0.8 && y < b + 0.8 ? y : b; }
     function pisoRealRayo(x, z, techo) {
       if (RayoRapido.listo()) { var hr = RayoRapido.lanzar(x, techo, z, 0, -1, 0, techo - pisoY() + 3); return hr ? hr.point.y : null; }
       var m = document.getElementById('museo-modelo'), o3 = m && m.getObject3D('mesh');
@@ -3337,6 +3343,11 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
         var esc = calma || entra >= 1 ? 1 : 1.35 - 0.35 * (1 - Math.pow(1 - entra, 3));
         if (pisa >= 0 && pisa < 260) esc *= 1 + 0.1 * (1 - pisa / 260);   /* se "aprieta" un poco al pisarla */
         if (sale) esc = 1 + sale * 0.12;
+        /* NUNCA HUELLAS GIGANTES (dic. 2026): pase lo que pase con los rayos, una huella no se dibuja más de 80 cm
+           arriba de tu piso, y si quedara a menos de 1.2 m de la cámara se apaga (de cerca solo se vería enorme) */
+        var pisoTu = pisoY();
+        if (p.y > pisoTu + 0.8 || p.y < pisoTu - 1.5) p.y = pisoCache != null ? pisoCache : pisoTu;
+        if (vP && Math.hypot(p.x - vP.x, p.y - vP.y, p.z - vP.z) < 1.2) a = 0;
         var firma = a.toFixed(3) + esc.toFixed(3) + p.x + p.z + p.y + p.yaw;
         if (firma !== p.firma) { p.firma = firma; ponerInstancia(mallaH, p.slot, p.x, p.y + 0.015, p.z, p.yaw, p.lado * esc * p.tam, esc * p.tam, a); cambiaH = true; }
         /* polvo al estamparse */
@@ -3399,7 +3410,7 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
         var F = S3D.Fluidez, andando = F && typeof F.caminando === 'function' && F.caminando();
         if ((andando || Museo.cuadroOcupado) && performance.now() - rehacerDesde < 3000) { ocio(intentar); return; }
         rehaciendo = false;
-        var pyR = vP ? pisoReal(vP.x, vP.z, vP.y - 0.3) : null; if (pyR != null) pisoCache = pyR;
+        var pyR = vP ? pisoReal(vP.x, vP.z, vP.y - 0.3) : null; if (pyR != null) pisoCache = pisoSano(pyR);
         pisoMem.clear(); rej = construir(sis); rejVer = sis.version; zonas = {}; campo = null; ultCalc = 0;
       };
       ocio(intentar);
@@ -3423,7 +3434,7 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
           /* mientras ves la portada se prepara el plano: al entrar, las huellas ya están listas */
           if (Museo.enPortada && !rej && t - ultCalc > 400) {
             ultCalc = t;
-            var pyP = pisoReal(vP.x, vP.z, vP.y - 0.3); if (pyP != null) pisoCache = pyP;
+            var pyP = pisoReal(vP.x, vP.z, vP.y - 0.3); if (pyP != null) pisoCache = pisoSano(pyP);
             pisoMem.clear(); rej = construir(sis); rejVer = sis.version; zonas = {}; campo = null;
           }
         }
@@ -3431,7 +3442,7 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
           /* ~7 veces por segundo, y solo si te moviste o cambió algo */
           var py0 = null;
           if (!rej) {
-            py0 = pisoReal(vP.x, vP.z, vP.y - 0.3); if (py0 != null) pisoCache = py0;
+            py0 = pisoReal(vP.x, vP.z, vP.y - 0.3); if (py0 != null) pisoCache = pisoSano(py0);
             pisoMem.clear(); rej = construir(sis); rejVer = sis.version; zonas = {}; campo = null;
           } else if (rejVer !== sis.version) rehacerPlano(sis);
           if (!rej) return;
@@ -3459,7 +3470,7 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
             else {
               var cambio = el !== metaEl;
               if (cambio || movido || !vis) {
-                if (py0 == null && movido) { var py = pisoReal(vP.x, vP.z, vP.y - 0.3); if (py != null) pisoCache = py; }
+                if (py0 == null && movido) { var py = pisoReal(vP.x, vP.z, vP.y - 0.3); if (py != null) pisoCache = pisoSano(py); }
                 var modo = document.documentElement.getAttribute('data-mode') === 'digital' ? 'd' : 'a';
                 if (modo !== texModo) dibujarTextura();
                 var i0 = campo && campo.malo && campo.el === el && campo.ver === rejVer ? -1 : prepararCampo(el, i);
