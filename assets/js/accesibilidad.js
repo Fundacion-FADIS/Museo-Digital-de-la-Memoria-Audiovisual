@@ -1116,12 +1116,17 @@
   /* QUÉ LLEVA VIDRIO, SIN PREGUNTARLE AL NAVEGADOR: se leen una vez las hojas de estilo y se juntan los selectores
      que ponen backdrop-filter. Comparar contra esa lista (matches) no obliga a recalcular estilos; getComputedStyle
      sí, y con la página cambiando al caminar daba picos de ~14 ms. Se vuelve a leer si llegan hojas nuevas. */
-  var selVidrioC = null, selVidrioN = -1;
+  var selVidrioC = null, selVidrioN = -1, selVidrioFrag = null;
   function selVidrio() {
     var n = document.styleSheets.length;
     if (selVidrioC !== null && n === selVidrioN) return selVidrioC;
+    /* dic. 2026: si solo llegaron hojas nuevas al final (lo normal: un globo o un aviso que trae sus estilos),
+       se leen SOLO esas; y los selectores se validan contra un fragmento vacío, no buscando en toda la página.
+       Antes se releía todo al llegar una hoja y daba picos de ~15 ms al caminar («marcarNuevas»). */
+    var desde = (selVidrioC !== null && n > selVidrioN) ? selVidrioN : 0;
     selVidrioN = n;
-    var lista = [];
+    var lista = desde ? (selVidrioC ? [selVidrioC] : []) : [];
+    var vacio = selVidrioFrag || (selVidrioFrag = document.createDocumentFragment());
     function recorrer(reglas) {
       for (var i = 0; i < reglas.length; i++) {
         var r = reglas[i];
@@ -1132,11 +1137,11 @@
         r.selectorText.split(',').forEach(function (x) {
           x = x.replace(/::?(before|after|backdrop|marker|placeholder|selection)\b.*$/i, '').trim();   /* el vidrio de un ::before cuenta para su dueño */
           if (!x) return;
-          try { document.querySelector(x); lista.push(x); } catch (e) {}                               /* solo selectores que el navegador entiende */
+          try { vacio.querySelector(x); lista.push(x); } catch (e) {}                               /* solo selectores que el navegador entiende */
         });
       }
     }
-    for (var k = 0; k < n; k++) { try { recorrer(document.styleSheets[k].cssRules || []); } catch (e) {} }   /* hojas de otro dominio: no se pueden leer */
+    for (var k = desde; k < n; k++) { try { recorrer(document.styleSheets[k].cssRules || []); } catch (e) {} }   /* hojas de otro dominio: no se pueden leer */
     selVidrioC = lista.join(',');
     return selVidrioC;
   }

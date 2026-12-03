@@ -144,7 +144,9 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       if (ocioCorre) return;
       ocioCorre = true;
       var pedir = window.requestIdleCallback ? function (f) { window.requestIdleCallback(f, { timeout: 1200 }); } : function (f) { setTimeout(f, 60); };
-      var uno = function () {
+      var uno = function (dl) {
+        /* si el rato libre ya casi se acaba, se espera al siguiente (así un rayo largo no se come el cuadro) */
+        if (dl && dl.timeRemaining && !dl.didTimeout && dl.timeRemaining() < 8) { pedir(uno); return; }
         var q = ocioCola.shift();
         if (q) { try { q.fn(); } catch (e) {} }
         if (ocioCola.length) pedir(uno); else ocioCorre = false;

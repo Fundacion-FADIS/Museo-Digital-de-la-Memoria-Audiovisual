@@ -1594,7 +1594,8 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
 
     /* ------------------------------------------------------------------ 4. UN VISITANTE RECUERDA */
     var Recuerdos = (function () {
-      var globo = null, ultimo = 0, siguiente = 0, actual = null, raf = 0, hastaT = 0, dichas = {}, muroT = 0, tapado = false;
+      var globo = null, ultimo = 0, siguiente = 0, actual = null, raf = 0, hastaT = 0, dichas = {}, muroT = 0, tapado = false,
+          muroPend = false, visAnt = '', trAnt = '', tamGlobo = { w: 0, h: 0 }, medidor = null;
       /* ¿hay un muro entre tus ojos y la cabeza de quien recuerda? (lo mide la sala habitada con sus rayos) */
       function hayMuro(l) {
         var p = pos(); if (!p || !Habitada || !Habitada.muroEntre) return false;
@@ -1618,6 +1619,12 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
         globo.className = 'mm-recuerdo'; globo.setAttribute('role', 'status'); globo.setAttribute('aria-live', 'polite');
         globo.innerHTML = '<small class="mm-recuerdo__eti">Un visitante recuerda</small><span class="mm-recuerdo__txt"></span>';
         document.body.appendChild(globo);
+        /* su tamaño se conoce sin preguntarle al navegador en cada cuadro (ResizeObserver avisa solo cuando cambia) */
+        if (window.ResizeObserver) {
+          medidor = new ResizeObserver(function (e) { var b = e[0] && e[0].borderBoxSize && e[0].borderBoxSize[0];
+            if (b) { tamGlobo.w = b.inlineSize; tamGlobo.h = b.blockSize; } else { var r = globo.getBoundingClientRect(); tamGlobo.w = r.width; tamGlobo.h = r.height; } });
+          medidor.observe(globo);
+        }
         if (!document.getElementById('mm-recuerdo-estilos')) {
           var st = document.createElement('style'); st.id = 'mm-recuerdo-estilos';
           st.textContent = [
@@ -1644,14 +1651,23 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
         var K = escala(), l = actual;
         /* el globo nunca se ve a través de un muro: si una pared se pone entre tú y quien recuerda, se esconde
            (el rayo se lanza unas 3 veces por segundo, no en cada cuadro) */
-        if (ahoraT - muroT > 450) { muroT = ahoraT; tapado = hayMuro(l); }
+        /* dic. 2026: el rayo contra los muros va en un rato libre (antes, en medio del cuadro, daba tirones de
+           ~18 ms al caminar) y el tamaño del globo se mide aparte, nunca justo después de moverlo */
+        if (ahoraT - muroT > 450 && !muroPend) {
+          muroT = ahoraT; muroPend = true;
+          (window.requestIdleCallback || function (f) { return setTimeout(f, 30); })(function () {
+            muroPend = false; if (actual === l) tapado = hayMuro(l);
+          }, { timeout: 600 });
+        }
         V.set(l.x, l.y + 2.0 * K * 1.05, l.z).project(cam);
         var fuera = tapado || V.z > 1 || Math.abs(V.x) > 1.1 || Math.abs(V.y) > 1.1 || l.a < 0.3;
-        globo.style.visibility = fuera ? 'hidden' : 'visible';
-        if (!fuera) {
-          var r = globo.getBoundingClientRect(), x = (V.x + 1) / 2 * innerWidth - r.width / 2, y = (1 - V.y) / 2 * innerHeight - r.height - 12;
-          x = Math.max(12, Math.min(innerWidth - r.width - 12, x)); y = Math.max(70, y);
-          globo.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+        var vis = fuera ? 'hidden' : 'visible';
+        if (vis !== visAnt) { globo.style.visibility = vis; visAnt = vis; }
+        if (!fuera && tamGlobo.w) {
+          var x = (V.x + 1) / 2 * innerWidth - tamGlobo.w / 2, y = (1 - V.y) / 2 * innerHeight - tamGlobo.h - 12;
+          x = Math.max(12, Math.min(innerWidth - tamGlobo.w - 12, x)); y = Math.max(70, y);
+          var tr = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+          if (tr !== trAnt) { globo.style.transform = tr; trAnt = tr; }
         }
         raf = requestAnimationFrame(seguir);
       }
@@ -1685,6 +1701,8 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
         dichas[clave] = true;
         if (!globo) crearGlobo();
         globo.querySelector('.mm-recuerdo__txt').textContent = txt;
+        visAnt = ''; trAnt = '';
+        if (!window.ResizeObserver) (window.requestIdleCallback || setTimeout)(function () { var r = globo.getBoundingClientRect(); tamGlobo.w = r.width; tamGlobo.h = r.height; });
         actual = l; tapado = false; muroT = ahoraT; hastaT = ahoraT + 7000 * (typeof factorTiempo === 'function' ? factorTiempo() : 1);
         siguiente = ahoraT + (+CONFIG.recuerdoCada || 80) * 1000 * (0.8 + Math.random() * 0.5);
         globo.style.visibility = 'hidden';
