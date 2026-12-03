@@ -666,14 +666,27 @@
       if (b.__mu && Escucha.viva(b.__mu)) { Escucha.pararMuestra(b.__mu); b.__mu = null; marcar(b, false); return; }
       var S = S3D().Sonido;
       if (S && S.nucleo && !S.nucleo() && !/^(fondo-mp3|portada-|port-|salas-|modo-|tut-)/.test(x.id)) { b.textContent = '🔇'; b.title = 'El sonido de la sala está apagado: enciéndelo (tecla M) y vuelve a intentar'; setTimeout(function () { marcar(b, false); }, 1500); return; }
+      /* SILENCIO AUTOMÁTICO: al probar, la página se calla (antes de tocar, para que la muestra salga por su propio camino) */
+      if (autoSilencio() && !Escucha.enSolo()) { Escucha.solo(true); soloAuto = true; pintarSilencio(); }
       try { b.__mu = Escucha.tocarMuestra(x); } catch (e) { b.textContent = '✖'; b.title = e.message; return; }
       if (botonesMuestra.indexOf(b) < 0) botonesMuestra.push(b);
       marcar(b, true);
     }
     function marcar(b, sonando) { b.textContent = sonando ? '⏹' : '▶'; b.title = sonando ? 'Detener' : 'Escuchar'; b.classList.toggle('mmdep-sonando', !!sonando); }
     function revisarBotones() {
-      Escucha.muestras(); Escucha.sostenerSolo();
+      var vivas = Escucha.muestras(); Escucha.sostenerSolo();
       botonesMuestra = botonesMuestra.filter(function (b) { if (b.__mu && Escucha.viva(b.__mu)) return true; b.__mu = null; if (b.isConnected) marcar(b, false); return false; });
+      /* ya no suena ninguna prueba: si el silencio lo puso la prueba (no el botón), la página vuelve a oírse */
+      if (soloAuto && !vivas.length) { soloAuto = false; Escucha.solo(false); pintarSilencio(); }
+    }
+    var soloAuto = false, btnSilencio = null;
+    function autoSilencio() { try { return localStorage.getItem('mm-dep-autosilencio') !== 'no'; } catch (e) { return true; } }
+    function pintarSilencio() {
+      if (!btnSilencio || !btnSilencio.isConnected) return;
+      var on = Escucha.enSolo();
+      btnSilencio.textContent = on ? (soloAuto ? '🔇 Página callada mientras pruebas — tocar para volver a oírla' : '🔊 Volver a oír los sonidos de la página') : '🔇 Silenciar los sonidos de la página (solo se oye lo que pruebo)';
+      btnSilencio.classList.toggle('mmdep-sonando', on);
+      btnSilencio.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
     function pararMuestras() { Escucha.muestras().forEach(Escucha.pararMuestra); botonesMuestra.forEach(function (b) { b.__mu = null; marcar(b, false); }); botonesMuestra = []; }
     function biblioteca() {
@@ -683,9 +696,14 @@
       if (S && S.nucleo && !S.nucleo()) cont.appendChild(h('div', { class: 'mmdep-alerta' }, ['El sonido de la sala está apagado o aún no arranca: haz clic en la sala o pulsa M para encenderlo. ',
         S.alternar ? h('button', { type: 'button', on: { click: function () { try { S.iniciar && S.iniciar(); S.alternar(); } catch (e) {} setTimeout(pintar, 400); } } }, ['🔈 Encender']) : null]));
       var busca = h('input', { type: 'search', class: 'mmdep-busca', placeholder: 'Buscar sonido (tren, campana, lluvia, piano…)', 'aria-label': 'Buscar sonido' });
-      var solo = h('input', { type: 'checkbox' }); solo.checked = Escucha.enSolo();
-      solo.addEventListener('change', function () { Escucha.solo(solo.checked); });
-      cont.appendChild(h('label', { class: 'mmdep-linea mmdep-solo' }, [solo, ' 🎧 Solo: silenciar todos los demás sonidos y oír únicamente el que pruebo']));
+      /* botón grande: calla la página (música, ambiente, lluvia, gente, videos…) y deja oír solo las pruebas */
+      btnSilencio = h('button', { type: 'button', class: 'mmdep-silencio', on: { click: function () {
+        var on = !Escucha.enSolo(); soloAuto = false; Escucha.solo(on); pintarSilencio();
+      } } });
+      cont.appendChild(btnSilencio); pintarSilencio();
+      var auto = h('input', { type: 'checkbox' }); auto.checked = autoSilencio();
+      auto.addEventListener('change', function () { try { localStorage.setItem('mm-dep-autosilencio', auto.checked ? 'si' : 'no'); } catch (e) {} });
+      cont.appendChild(h('label', { class: 'mmdep-linea mmdep-solo' }, [auto, ' Al tocar ▶, callar la página sola mientras suena la prueba']));
       cont.appendChild(h('div', { class: 'mmdep-linea' }, [busca, h('button', { type: 'button', on: { click: pararMuestras } }, ['⏹ Parar todas'])]));
       var grupos = {}, orden = [];
       L.forEach(function (x) { if (!grupos[x.grupo]) { grupos[x.grupo] = []; orden.push(x.grupo); } grupos[x.grupo].push(x); });
@@ -816,6 +834,7 @@
       '.mmdep-vu{height:8px;background:#232733;border-radius:4px;overflow:hidden;margin:2px 0 6px}.mmdep-vu i{display:block;height:100%;transition:width .2s}' +
       '.mmdep-son{padding:5px 8px;margin:4px 0;background:#1b1e27;border-radius:6px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.mmdep-son small{color:#aab}.mmdep-son code{font-size:11px;color:#8aa;margin-left:auto}' +
       '.mmdep-sonando{background:#8a2a2a!important;border-color:#c04848!important}.mmdep-solo{padding:6px 8px;background:#1f2a3a;border-radius:8px;cursor:pointer}' +
+      '.mmdep-silencio{display:block;width:100%;margin:6px 0;padding:9px 10px!important;font-weight:700!important;text-align:left;background:#1f2a3a!important;border-color:#3b5a85!important}' +
       '.mmdep--ancho{width:min(780px,96vw)}.mmdep-pre{margin:0;font:12px/1.35 ui-monospace,Consolas,monospace;color:#7dffa8;white-space:pre-wrap;word-break:break-word}' +
       '.mmdep-err{position:relative;padding-right:34px!important}.mmdep-mini{position:absolute;top:4px;right:4px;padding:0 5px!important;font-size:12px!important}.mmdep-errtxt{user-select:text}' +
       '.mmdep-boton{position:fixed;left:8px;top:50%;z-index:2147483599;width:34px;height:34px;border-radius:50%;border:1px solid #444b5c;background:rgba(20,22,28,.75);color:#fff;font-size:16px;cursor:pointer;opacity:.6}.mmdep-boton:hover,.mmdep-boton:focus-visible{opacity:1}' +
@@ -859,7 +878,7 @@
         if (vuelta % 2 === 0) { etiquetas(); boton(); }
       }, 700);
     }
-    function cerrar() { if (raiz) raiz.hidden = true; abierto = false; clearInterval(reloj); cancelAnimationFrame(rafId); pararMuestras(); if (Escucha.enSolo()) Escucha.solo(false); }   /* al cerrar: nada de prueba sonando y todo se vuelve a oír */
+    function cerrar() { if (raiz) raiz.hidden = true; abierto = false; clearInterval(reloj); cancelAnimationFrame(rafId); pararMuestras(); if (Escucha.enSolo()) Escucha.solo(false); soloAuto = false; }   /* al cerrar: nada de prueba sonando y todo se vuelve a oír */
     function alternar(p) { if (abierto && (!p || p === pestana)) cerrar(); else abrir(p); }
 
     function informe() {
