@@ -238,10 +238,14 @@ SalaPartes.parte('obras/secciones-por-vitrina', function* (S3D) {
       return -2;
     }
 
-    // 1) Obras con punto fijo
-    items.forEach(function (item, k) {
+    // 1) Obras con punto fijo. Primero las que lo piden en data.js; después las que la sala acomodó sola
+    //    (orden por «lugar»): si su punto ya lo pidió otra obra, toman uno libre sin aviso.
+    var turno = items.map(function (_, k) { return k; }).sort(function (a, b) { return ((items[a] && items[a].puntoAuto) ? 1 : 0) - ((items[b] && items[b].puntoAuto) ? 1 : 0) || a - b; });
+    turno.forEach(function (k) {
+      var item = items[k];
       var i = buscarPedido(item.punto, item);
       if (i === -1) return;
+      if (i >= 0 && ocupado[i] && item.puntoAuto) return;
       if (i === -2) {
         console.warn('[Sala 3D] No existe el punto "' + item.punto + '" pedido por "' + limpiarTexto(item.titulo) + '"; se usará uno libre.');
       } else if (ocupado[i]) {

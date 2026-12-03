@@ -306,6 +306,7 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
   if (DEPURAR) {
     var ERR = S3D.ERRORES = [];
     var anotar = function (tipo, msg, donde) {
+      if (/^THREE\.\w+: .*(deprecated|obsoleto)/i.test(String(msg))) return;   /* aviso interno de A-Frame/three (useLegacyLights…), no del museo */
       if (ERR.length >= 200) ERR.shift();
       ERR.push({ t: Math.round(performance.now() / 100) / 10, tipo: tipo, msg: String(msg || '').slice(0, 400), donde: donde || '' });
     };

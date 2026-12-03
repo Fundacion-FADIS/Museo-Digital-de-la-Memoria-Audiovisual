@@ -484,8 +484,12 @@
     function copiar(t, b) {
       var antes = b ? b.textContent : '';
       var ok = function () { if (b) { b.textContent = '✓ Copiado'; setTimeout(function () { b.textContent = antes; }, 1400); } };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { prompt('Copia el texto:', t); });
-      else prompt('Copia el texto:', t);
+      var viejo = function () {                                       /* sin ventana de diálogo: no detiene la sala */
+        var ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+        document.body.appendChild(ta); ta.select(); var hecho = false; try { hecho = document.execCommand('copy'); } catch (e) {} ta.remove();
+        if (hecho) ok(); else if (b) { b.textContent = '✖ No se pudo copiar'; setTimeout(function () { b.textContent = antes; }, 1800); }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, viejo); else viejo();
     }
     function pintar() {
       if (!raiz || !abierto) return;

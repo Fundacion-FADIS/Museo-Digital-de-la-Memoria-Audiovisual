@@ -299,8 +299,13 @@ SalaPartes.parte('navegacion/fluidez-al-caminar', function* (S3D) {
         antes = ahora;
         if (d > 160 && !document.hidden && ahora - ultimos > 1000) {
           ultimos = ahora;
-          console.warn('[Fluidez] tirón de ' + Math.round(d) + ' ms' + (caminando() ? ' (caminando)' : '') +
-            ' · texturas por subir: ' + porSubir.length + ' · resolución: ' + Math.round(((escena.systems.rendimiento || {}).escala || 1) * 100) + '%');
+          var carga = document.getElementById('carga'), enCarga = carga && !carga.classList.contains('is-lista');
+          var detalle = ' · texturas por subir: ' + porSubir.length + ' · resolución: ' + Math.round(((escena.systems.rendimiento || {}).escala || 1) * 100) + '%';
+          /* más de 5 s sin cuadros no es un tirón: la página estuvo detenida (otra ventana encima, un diálogo,
+             las herramientas del navegador en pausa…). Y lo que pasa con la pantalla del tren puesta es la carga. */
+          if (d > 5000) console.info('[Fluidez] pausa de ' + Math.round(d / 1000) + ' s (la página estuvo detenida: otra ventana, un diálogo o la consola en pausa; no es un tirón)');
+          else if (enCarga) console.info('[Fluidez] durante la carga (tren): ' + Math.round(d) + ' ms' + detalle);
+          else console.warn('[Fluidez] tirón de ' + Math.round(d) + ' ms' + (caminando() ? ' (caminando)' : '') + detalle + ' · detalle en Depuración → 🚀 Fluidez');
         }
         requestAnimationFrame(bucle);
       })();

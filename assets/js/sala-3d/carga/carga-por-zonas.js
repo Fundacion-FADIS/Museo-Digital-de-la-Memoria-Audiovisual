@@ -532,7 +532,7 @@ SalaPartes.parte('carga/carga-por-zonas', function* (S3D) {
         var p = lugares[clase(x.c.item)].shift();
         if (p !== x.c.punto) cambios.push(limpiarNombre(x.c.item) + ' → ' + String(p.nombre).replace(/^Punto_/i, ''));
         x.c.punto = p; p.seccion = parseInt(s, 10);
-        if (x.c.item) x.c.item.punto = p.nombre;
+        if (x.c.item) { x.c.item.punto = p.nombre; x.c.item.puntoAuto = true; }
         x.c.ordenLinea = base + linea.indexOf(p);                           /* 3) orden de visita = la línea */
       });
       hubo = true;
@@ -654,9 +654,9 @@ SalaPartes.parte('carga/carga-por-zonas', function* (S3D) {
       L.forEach(function (x, j) {
         var p = fila[j]; if (!p) return;
         /* si ese lugar lo tenía otra obra (de otra sección), se le da el lugar que deja esta */
-        colocadas.forEach(function (c2) { if (c2 !== x.c && c2.punto === p) { c2.punto = x.c.punto; if (c2.item && x.c.punto) c2.item.punto = x.c.punto.nombre; } });
+        colocadas.forEach(function (c2) { if (c2 !== x.c && c2.punto === p) { c2.punto = x.c.punto; if (c2.item && x.c.punto) { c2.item.punto = x.c.punto.nombre; c2.item.puntoAuto = true; } } });
         x.c.punto = p; p.seccion = n;
-        x.c.item.punto = p.nombre;
+        x.c.item.punto = p.nombre; x.c.item.puntoAuto = true;
         x.c.ordenLinea = base + j; x.c.enFila = true;
       });
       /* el índice y la ficha también van en este orden */
