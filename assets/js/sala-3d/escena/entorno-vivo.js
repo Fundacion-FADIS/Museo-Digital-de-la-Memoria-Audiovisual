@@ -3577,7 +3577,6 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     sonoteca('Vida cotidiana del valle (entorno-vivo.js)', catalogoGrab().map(function (it) {
       return { id: 'cot-' + it[0], nombre: NOMBRE_COT[it[0]] || it[0], tocar: function () { var n = nucleoS(); if (n) tocarGrabado(n, it[0]); } };
     }).concat([
-      { id: 'obj-vitrola', nombre: 'Vitrola', tocar: function () { var n = nucleoS(); if (n) tocarGrabado(n, 'vitrola', frente()); } },
       { id: 'obj-coser', nombre: 'Máquina de coser', tocar: function () { var n = nucleoS(); if (n) tocarGrabado(n, 'coser', frente()); } }
     ]));
     sonoteca('Edificio y clima (entorno-vivo.js)', [
@@ -3862,6 +3861,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     }
     /* la vitrola: un vals de la época (melodía original), con su crujido de disco y su bocina */
     function sonVitrola(o) {
+      return 0;                                                          /* la vitrola se quitó (dic. 2026) */
       var n = Sonido.nucleo && Sonido.nucleo(); if (!n || !turnoDe('objeto', 14, 2)) return 14;
       tocarGrabado(n, 'vitrola', o);
       return 14;

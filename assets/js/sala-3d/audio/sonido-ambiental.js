@@ -593,7 +593,8 @@ SalaPartes.parte('audio/sonido-ambiental', function* (S3D) {
         }
       },
       ui: function () { tono([880], 0.03, 0.25); },
-      tecla: function () {                    // golpecito de máquina de escribir (placa que se escribe sola)
+      tecla: function () {                    // golpecito de máquina de escribir: QUITADO (dic. 2026); se deja mudo por si alguien lo llama
+        return;
         if (!listo()) return;
         var t = ctx.currentTime, src = ctx.createBufferSource(); src.buffer = ruido;
         var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2.5; f.frequency.value = 2600 + Math.random() * 900;
@@ -611,7 +612,7 @@ SalaPartes.parte('audio/sonido-ambiental', function* (S3D) {
   (function () {
     if (!/[?&]debug=1\b/.test(location.search)) return;
     var N = { acercarse: 'Cerca de una obra', seccion: 'Sección nueva', sello: 'Sección completa', barrido: 'Barrido (abrir ficha)', ui: 'Clic de interfaz',
-              tecla: 'Tecla de máquina de escribir', cerrar: 'Cerrar', favorita: 'Favorita', vista: 'Obra vista' };
+              cerrar: 'Cerrar', favorita: 'Favorita', vista: 'Obra vista' };
     var S = window.SONOTECA = window.SONOTECA || [];
     Object.keys(N).forEach(function (k) { if (typeof Sonido[k] === 'function') S.push({ id: 'aviso-' + k, grupo: 'Avisos e interfaz (sonido-ambiental.js)', nombre: N[k], tocar: function () { Sonido[k](); } }); });
     S.push({ id: 'aviso-huella-a', grupo: 'Avisos e interfaz (sonido-ambiental.js)', nombre: 'Huella (Antiguo)', tocar: function () { Sonido.huella(false); } });

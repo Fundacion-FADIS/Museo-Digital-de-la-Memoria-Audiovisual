@@ -1853,7 +1853,7 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
           var avanza = Math.max(1, Math.floor(e.acum / e.paso));
           e.acum -= avanza * e.paso; e.n += avanza;
           if (e.n >= e.total || !e.comp.partes) terminarEscritura();
-          else { pintarPlaca(e.cv, e.item, e.n); e.tex.needsUpdate = true; if (e.n % 2 === 0) Sonido.tecla(); }
+          else { pintarPlaca(e.cv, e.item, e.n); e.tex.needsUpdate = true; }   /* (sin el sonido de máquina de escribir, dic. 2026) */
         }
         vivo = true;
       }

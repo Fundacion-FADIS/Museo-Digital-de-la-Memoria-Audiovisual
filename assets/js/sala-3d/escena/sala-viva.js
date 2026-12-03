@@ -414,7 +414,7 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
             var mo = ctx.createOscillator(), mg = ctx.createGain(); mo.type = 'sine'; mo.frequency.value = 120; mg.gain.value = 0.004; mo.connect(mg); mg.connect(sal); mo.start(); fuentes.push(mo);
             capa([['lowpass', 500]], 0.05);
             cada(14, 28, function (t) { hoja(t, 0.014); });
-            cada(25, 50, function (t) {                                      /* una máquina de escribir en la oficina de al lado */
+            if (false) cada(25, 50, function (t) {                           /* (la máquina de escribir se quitó, dic. 2026) */
               var k = 10 + Math.floor(Math.random() * 25), tt = t;
               for (var i = 0; i < k; i++) { golpe(tt, 0.014 * azar(0.6, 1), azar(1800, 2600), 2, 0.012, 0.5, 4000); sordo(tt, 0.02, 250, 0.03, 0.5); tt += azar(0.09, 0.22) + (Math.random() < 0.12 ? 0.4 : 0); }
               if (Math.random() < 0.5) { metal(tt + 0.1, 2900, MONEDA, 0.008, 0.5); friccion(tt + 0.25, 0.35, 70, 50, 0.02, [[600, 4, 1]], 0.5); }   /* fin de renglón: "tin" y el carro que regresa */
