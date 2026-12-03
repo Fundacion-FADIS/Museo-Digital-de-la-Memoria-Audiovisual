@@ -99,6 +99,29 @@
      cuando ya está puesta, así al abrir ya se ve el dibujo de los vitrales en el piso. */
   var hay = { colisiones: false, rincones: false, adornos: false, bienvenida: !conBienvenida, obras: !!window.__focineObrasListas, luz: false }, esperaLuz = 0;
   var esperaAdornos = 0;
+  /* CALENTAR LA TARJETA DE VIDEO (dic. 2026): justo antes de abrir se dibuja la sala COMPLETA una vez, sin dejar nada
+     fuera de cuadro (lo de atrás de ti, las otras secciones…). Así todos los modelos, texturas y sombreadores suben a la
+     tarjeta de video ahora, con esta pantalla puesta, y no en tu primer vistazo alrededor: ahí era un tirón de hasta 4 s.
+     Se dibuja en el mismo lienzo (tapado por esta pantalla), para que los sombreadores sean exactamente los de la sala. */
+  hay.calentado = false;
+  var calentar = function () {
+    if (hay.calentando) return; hay.calentando = true;
+    var hecho = function () { hay.calentado = true; hay.calentando = false; setTimeout(revisar, 60); };
+    /* se espera un cuadro para que el texto «Preparando la vista…» alcance a verse */
+    requestAnimationFrame(function () { setTimeout(function () {
+      var r = escena.renderer, cam = escena.camera, sc = escena.object3D, quitados = [];
+      try {
+        if (r && cam && sc) {
+          sc.traverse(function (o) { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.frustumCulled) { o.frustumCulled = false; quitados.push(o); } });
+          var t0 = performance.now();
+          r.render(sc, cam);
+          if (window.console && /[?&]debug=1\b/.test(location.search)) console.info('[Carga] sala calentada: ' + quitados.length + ' piezas subidas a la tarjeta de video en ' + Math.round(performance.now() - t0) + ' ms');
+        }
+      } catch (e) {}
+      quitados.forEach(function (o) { o.frustumCulled = true; });
+      hecho();
+    }, 30); });
+  };
   var revisar = function () {
     if (cerrado || !hay.colisiones || !hay.rincones || !hay.adornos) return;
     if (!hay.bienvenida) { poner(98, 'Preparando la recepción…'); return; }
@@ -108,6 +131,7 @@
       if (!esperaLuz) esperaLuz = setTimeout(function () { hay.luz = true; revisar(); }, 10000);   // respaldo: la luz no detiene la sala
       return;
     }
+    if (!hay.calentado) { poner(99, 'Preparando la vista…'); calentar(); return; }
     /* dos cuadros dibujados (y un respiro) para que todo ya esté en pantalla al abrir */
     requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(cerrar, 150); }); });
   };

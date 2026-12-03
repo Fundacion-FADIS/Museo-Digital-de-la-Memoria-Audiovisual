@@ -69,6 +69,16 @@ SalaPartes.parte('nucleo/terminal-rendimiento', function* (S3D) {
         return original.call(window, function envuelto() { return medir(et, fn, this, args); }, ms);
       };
     });
+    /* dic. 2026: también los RATOS LIBRES (requestIdleCallback): mucho trabajo pesado se mandó ahí para no caer en
+       medio del dibujo (rehacer planos, medir la página…), y no se medía: salía como «tarjeta de video/navegador» */
+    if (window.requestIdleCallback) {
+      var ricOriginal = window.requestIdleCallback.bind(window);
+      window.requestIdleCallback = function (fn, op) {
+        if (typeof fn !== 'function') return ricOriginal(fn, op);
+        var et = nombreDe(fn, 'rato libre');
+        return ricOriginal(function envuelto(d) { return medir(et, fn, this, [d]); }, op);
+      };
+    }
     var rafOriginal = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = function (fn) {
       if (typeof fn !== 'function') return rafOriginal(fn);
