@@ -15,6 +15,7 @@
      pon lluvia · que llueva · tormenta · niebla · nublado · parcial · llovizna
      despejado · clima real
      quita la depuración                     → hora y clima reales otra vez
+     panel completo · diagnóstico · qué hay de nuevo · errores → panel que se arma solo (Ctrl+Shift+D)
 
    La hora de prueba cambia en vivo la luz, el cielo, el sol, la luna y la luz
    que entra por puertas y ventanas (S3D.Vida.probarHora). El clima de prueba
@@ -30,7 +31,7 @@
   var M = MP.M, u = MP.u, esc = M.esc, regla = MP.regla, SITIO = MP.SITIO;
   function S3D() { return window.S3D || MP.S3D || {}; }
 
-  MP.vocabulario('depuracion depurar debug completa completar completala marca todo reinicia reiniciar borra progreso amanecer atardecer mediodia ' +
+  MP.vocabulario('depuracion depurar debug panel completo diagnostico revisa nuevo errores informe completa completar completala marca todo reinicia reiniciar borra progreso amanecer atardecer mediodia ' +
     'noche madrugada tarde hora horas clima despejado soleado parcial nublado nubes llovizna lluvia llueva llover tormenta niebla neblina real quita');
 
   var CLIMAS = [['despejado', '☀️ Despejado'], ['parcial', '⛅ Parcial'], ['nublado', '☁️ Nublado'], ['llovizna', '🌦️ Llovizna'],
@@ -112,7 +113,7 @@
     var estado = 'Ahora: <strong>' + (h != null ? textoHora(h) + ' (de prueba)' : (V && V.horaTexto ? V.horaTexto() : 'hora real')) + '</strong> · clima <strong>' +
       esc(climaPuesto ? climaPuesto + ' (de prueba)' : ((S3D().Entorno && S3D().Entorno.clima && S3D().Entorno.clima().estado) || 'real')) + '</strong>';
     var P = S3D().Progreso, avance = P && P.total && P.total() ? Math.floor(P.cuantas() / P.total() * 100) + ' %' : '—';
-    var op = [{ txt: '✅ Completar la sala (' + avance + ')', fn: function () { return completar() ? { r: '<p>✅ Sala completa: marqué todas las obras como vistas.</p>' } : { r: '<p>No pude completar la sala.</p>' }; } },
+    var op = [{ txt: '🧰 Panel completo (todo lo de la sala, se actualiza solo)', fn: function () { Panel.abrir('estado'); return { r: '<p>🛠 Abrí el panel completo.</p>' }; } }, { txt: '✅ Completar la sala (' + avance + ')', fn: function () { return completar() ? { r: '<p>✅ Sala completa: marqué todas las obras como vistas.</p>' } : { r: '<p>No pude completar la sala.</p>' }; } },
       { txt: '↺ Reiniciar la sala (0 %)', fn: function () { return reiniciar() ? { r: '<p>↺ La sala volvió a 0 %.</p>' } : { r: '<p>No pude reiniciar la sala.</p>' }; } }];
     HORAS.forEach(function (x) { op.push({ txt: x[1], fn: function () { var f = ponerHora(x[0]); return { r: '<p>🕐 Son las <strong>' + textoHora(x[0]) + '</strong> (' + (NOMBRE_FASE[f] || f) + ').</p>' }; } }); });
     op.push({ txt: '🕐 Hora real', fn: function () { ponerHora(null); return { r: '<p>🕐 Volví a la hora real del equipo.</p>' }; } });
@@ -152,6 +153,398 @@
     return { r: '<p>Clima de prueba: <strong>' + c + '</strong>.</p>', noGuardar: true };
   }, true);
 
-  window.MarDepuracion = { hora: ponerHora, clima: ponerClima, completar: completar, reiniciar: reiniciar, quitar: quitarTodo };
+
+  /* =====================================================================
+     PANEL QUE SE ARMA SOLO (dic. 2026)
+     ---------------------------------------------------------------------
+     Ya no hay que venir a este archivo a agregar cada cosa nueva. Cada vez que
+     se abre, el panel REVISA lo que la sala tiene cargado (todo S3D y las
+     variables globales que crea el museo) y arma los botones con lo que
+     encuentra. Por eso, lo que se agregue después aparece solo, siempre que
+     siga estas costumbres de nombre (las mismas que ya usa el código):
+
+       probarX / completarX / reiniciarX / refrescarX / forzarX / simularX /
+       recalcularX / rehacerX / limpiarX / jugarX / demoX        → «Pruebas» (botón ▶)
+       listo / lista / listas / disponible / activo / estado /
+       total / cuantas / version / horaTexto / clima (sin datos) → «Estado» (se leen solas)
+       cualquier otra función pública                           → «Otras» (avanzado)
+       nombres que empiezan con _                                → no se muestran
+
+     Si una función pide datos (p. ej. probarClima(nombre)), sale una cajita
+     para escribirlos: 'lluvia' · 18.5 · true · null · varios separados por coma.
+
+     Además:
+       · 🆕 Lo nuevo: compara con la última vez que abriste el panel en este
+         equipo y marca las funciones y módulos que no estaban; y avisa si algo
+         que antes estaba ya NO aparece (señal de que un archivo no cargó).
+       · Estado: cuadros por segundo, memoria, errores, y la lectura de todo
+         lo que responde «listo/estado/…».
+       · Ajustes: todo CONFIG, editable; «Guardar y recargar» lo deja puesto
+         (solo con ?debug=1) hasta que lo quites.
+       · Errores: todo error o aviso de la consola desde que abrió la página.
+       · «Copiar informe»: un texto con todo, para pegarlo donde haga falta.
+     Abrir: Ctrl + Shift + D, el botón 🛠 de la orilla, o dile a Mar
+     «panel completo», «diagnóstico» o «qué hay de nuevo».
+     ===================================================================== */
+  var Panel = (function () {
+    var RE_PRUEBA = /^(probar|completar|reiniciar|refrescar|forzar|simular|recalcular|rehacer|limpiar|jugar|demo|celebrar|lanzar|saltar)/i;
+    var RE_ESTADO = /^(listo|lista|listas|disponible|activo|estado|total|cuantas|cuantos|version|horaTexto|horaPrueba|clima|calidad|nivel|fase)$/;
+    var NO_GLOBALES = /^(AFRAME|THREE|YT|YTConfig|Hls|NAF|CANNON|Ammo|TWEEN|SalaPartes|MarDepuracion|webkit|on|__|_)/;
+    var CLAVE_VISTO = 'mm-dep-visto', CLAVE_CONFIG = 'mm-dep-config';
+    var raiz = null, abierto = false, pestana = 'estado', cache = null, reloj = null, fps = 0, cuadros = 0, tFps = 0, rafId = 0, cambiosConfig = {};
+
+    /* ---------- descubrir ---------- */
+    function esPesado(o) { return !o || o === window || o === document || o.nodeType || o.isObject3D || o.isMaterial || o.isTexture || o.isBufferGeometry || o.isVector3 || o.isColor || o.isMatrix4 || o instanceof Event; }
+    function propias(o) {
+      var out = [];
+      try {
+        Object.getOwnPropertyNames(o).forEach(function (k) {
+          if (k[0] === '_' || k === 'constructor' || k === 'prototype' || k === 'length' || k === 'name' || k === 'caller' || k === 'arguments') return;
+          var d = Object.getOwnPropertyDescriptor(o, k);
+          if (d && 'value' in d) out.push([k, d.value]);
+        });
+      } catch (e) {}
+      return out;
+    }
+    function params(fn) {
+      try { var m = Function.prototype.toString.call(fn).match(/^[^(]*\(([^)]*)\)/); return m ? m[1].replace(/\/\*.*?\*\//g, '').split(',').map(function (x) { return x.trim().split('=')[0].trim(); }).filter(Boolean) : []; } catch (e) { return []; }
+    }
+    function tipo(nombre, fn) {
+      if (RE_PRUEBA.test(nombre)) return 'prueba';
+      if (RE_ESTADO.test(nombre) && fn.length === 0) return 'estado';
+      return 'otra';
+    }
+    function modulo(nombre, obj, mods) {
+      var fns = [];
+      propias(obj).forEach(function (kv) {
+        var k = kv[0], v = kv[1];
+        if (typeof v === 'function') fns.push({ mod: nombre, nombre: k, fn: v, dueno: obj, tipo: tipo(k, v), params: params(v) });
+        else if (v && typeof v === 'object' && !Array.isArray(v) && !esPesado(v) && Object.getPrototypeOf(v) === Object.prototype)
+          propias(v).forEach(function (kv2) { if (typeof kv2[1] === 'function') fns.push({ mod: nombre + '.' + k, nombre: kv2[0], fn: kv2[1], dueno: v, tipo: tipo(kv2[0], kv2[1]), params: params(kv2[1]) }); });
+      });
+      if (fns.length) mods[nombre] = fns;
+    }
+    function globalesDelMuseo() {
+      var limpias = {};
+      try {
+        var ifr = document.createElement('iframe'); ifr.style.display = 'none'; document.body.appendChild(ifr);
+        Object.getOwnPropertyNames(ifr.contentWindow).forEach(function (k) { limpias[k] = 1; }); ifr.remove();
+      } catch (e) {}
+      return Object.getOwnPropertyNames(window).filter(function (k) {
+        if (limpias[k] || NO_GLOBALES.test(k) || !/^[A-Z]/.test(k)) return false;
+        var d = Object.getOwnPropertyDescriptor(window, k); return d && 'value' in d && d.value && (typeof d.value === 'object' || typeof d.value === 'function') && !esPesado(d.value);
+      });
+    }
+    function descubrir() {
+      var mods = {}, S = S3D(), sueltas = [];
+      propias(S).forEach(function (kv) {
+        var k = kv[0], v = kv[1];
+        if (typeof v === 'function' && !/^[A-Z]/.test(k)) { sueltas.push({ mod: 'S3D', nombre: k, fn: v, dueno: S, tipo: tipo(k, v), params: params(v) }); return; }
+        if (!v || (typeof v !== 'object' && typeof v !== 'function') || Array.isArray(v) || esPesado(v)) return;
+        modulo(k, v, mods);
+      });
+      if (sueltas.length) mods.S3D = sueltas;
+      var vistos = new Set(); Object.keys(mods).forEach(function (m) { mods[m].forEach(function (f) { vistos.add(f.fn); }); });
+      globalesDelMuseo().forEach(function (g) {
+        if (g === 'S3D') return;
+        var v = window[g];
+        var tmp = {}; modulo('window.' + g, v, tmp);
+        var L = tmp['window.' + g]; if (!L) return;
+        L = L.filter(function (f) { return !vistos.has(f.fn); });                 /* lo que ya está en S3D no se repite */
+        if (L.length) mods['window.' + g] = L;
+      });
+      var claves = []; Object.keys(mods).forEach(function (m) { claves.push('#' + m); mods[m].forEach(function (f) { claves.push(f.mod + '.' + f.nombre); }); });
+      var antes = null; try { antes = JSON.parse(localStorage.getItem(CLAVE_VISTO) || 'null'); } catch (e) {}
+      var nuevas = {}, faltan = [];
+      if (antes) {
+        var setA = {}; antes.forEach(function (k) { setA[k] = 1; });
+        var setH = {}; claves.forEach(function (k) { setH[k] = 1; if (!setA[k]) nuevas[k] = 1; });
+        faltan = antes.filter(function (k) { return !setH[k]; });
+      } else { try { localStorage.setItem(CLAVE_VISTO, JSON.stringify(claves)); } catch (e) {} }
+      cache = { mods: mods, claves: claves, nuevas: nuevas, faltan: faltan, primera: !antes };
+      return cache;
+    }
+    function marcarVisto() { if (!cache) return; try { localStorage.setItem(CLAVE_VISTO, JSON.stringify(cache.claves)); } catch (e) {} cache.nuevas = {}; cache.faltan = []; pintar(); boton(); }
+
+    /* ---------- correr ---------- */
+    function leerArgs(txt) {
+      txt = (txt || '').trim(); if (!txt) return [];
+      try { return JSON.parse('[' + txt.replace(/'/g, '"') + ']'); } catch (e) {}
+      return txt.split(',').map(function (x) { x = x.trim(); if (/^-?\d+(\.\d+)?$/.test(x)) return +x; if (x === 'true') return true; if (x === 'false') return false; if (x === 'null') return null; return x.replace(/^['"]|['"]$/g, ''); });
+    }
+    function mostrar(v) {
+      if (v === undefined) return '✓ hecho';
+      if (typeof v === 'function') return 'ƒ ' + (v.name || 'función');
+      if (v && typeof v === 'object') {
+        if (esPesado(v)) return '[' + (v.type || v.constructor && v.constructor.name || 'objeto') + ']';
+        var visto = [];
+        try { return JSON.stringify(v, function (k, x) { if (x && typeof x === 'object') { if (visto.indexOf(x) >= 0 || esPesado(x)) return '…'; visto.push(x); } return typeof x === 'number' ? Math.round(x * 1000) / 1000 : x; }); } catch (e) { return String(v); }
+      }
+      return String(v);
+    }
+    function correr(f, txt, salida) {
+      var r;
+      try { r = f.fn.apply(f.dueno, leerArgs(txt)); }
+      catch (e) { salida.textContent = '✖ ' + e.message; salida.className = 'mmdep-sal mmdep-mal'; return; }
+      var poner = function (v) { var s = mostrar(v); salida.textContent = s.length > 400 ? s.slice(0, 400) + '…' : s; salida.className = 'mmdep-sal'; };
+      if (r && typeof r.then === 'function') { salida.textContent = '…'; r.then(poner, function (e) { salida.textContent = '✖ ' + (e && e.message || e); salida.className = 'mmdep-sal mmdep-mal'; }); }
+      else poner(r);
+      pintarChip();
+    }
+    function leerEstado() {
+      var out = [];
+      Object.keys(cache.mods).forEach(function (m) {
+        cache.mods[m].forEach(function (f) {
+          if (f.tipo !== 'estado') return;
+          var v; try { v = mostrar(f.fn.call(f.dueno)); } catch (e) { v = '✖ ' + e.message; }
+          out.push([f.mod + '.' + f.nombre, v.length > 160 ? v.slice(0, 160) + '…' : v]);
+        });
+      });
+      return out;
+    }
+
+    /* ---------- pintar ---------- */
+    function h(tag, attrs, hijos) {
+      var e = document.createElement(tag);
+      if (attrs) Object.keys(attrs).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else if (k === 'on') Object.keys(attrs.on).forEach(function (ev) { e.addEventListener(ev, attrs.on[ev]); }); else e.setAttribute(k, attrs[k]); });
+      (hijos || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+      return e;
+    }
+    function errores() { return S3D().ERRORES || []; }
+    function filaFuncion(f) {
+      var clave = f.mod + '.' + f.nombre, sal = h('div', { class: 'mmdep-sal' });
+      var caja = f.params.length ? h('input', { type: 'text', class: 'mmdep-arg', placeholder: f.params.join(', '), 'aria-label': 'Datos para ' + clave }) : null;
+      var b = h('button', { type: 'button', class: 'mmdep-run', title: 'Correr ' + clave, on: { click: function () { correr(f, caja && caja.value, sal); } } }, ['▶']);
+      if (caja) caja.addEventListener('keydown', function (e) { if (e.key === 'Enter') b.click(); });
+      return h('div', { class: 'mmdep-fn' + (cache.nuevas[clave] ? ' mmdep-nueva' : ''), 'data-busca': clave.toLowerCase() }, [
+        h('div', { class: 'mmdep-fila' }, [b, h('code', { text: f.nombre + '(' + f.params.join(', ') + ')' }), cache.nuevas[clave] ? h('span', { class: 'mmdep-tag', text: 'nuevo' }) : null, caja]), sal]);
+    }
+    function bloqueModulo(m, abiertoPorDefecto) {
+      var L = cache.mods[m], pr = L.filter(function (f) { return f.tipo === 'prueba'; }), otras = L.filter(function (f) { return f.tipo !== 'prueba'; });
+      var nNuevas = L.filter(function (f) { return cache.nuevas[f.mod + '.' + f.nombre]; }).length;
+      var d = h('details', { class: 'mmdep-mod', 'data-busca': m.toLowerCase() }, [
+        h('summary', null, [h('strong', { text: m }), ' ', h('small', { text: pr.length + ' prueba' + (pr.length === 1 ? '' : 's') + ' · ' + L.length + ' funciones' }), cache.nuevas['#' + m] ? h('span', { class: 'mmdep-tag', text: 'módulo nuevo' }) : nNuevas ? h('span', { class: 'mmdep-tag', text: nNuevas + ' nueva' + (nNuevas > 1 ? 's' : '') }) : null])]);
+      if (abiertoPorDefecto) d.open = true;
+      pr.forEach(function (f) { d.appendChild(filaFuncion(f)); });
+      if (otras.length) {
+        var d2 = h('details', { class: 'mmdep-otras' }, [h('summary', { text: 'Otras (' + otras.length + ') — avanzado' })]);
+        var lleno = false;
+        d2.addEventListener('toggle', function () { if (d2.open && !lleno) { lleno = true; otras.forEach(function (f) { d2.appendChild(filaFuncion(f)); }); } });
+        d.appendChild(d2);
+      }
+      return d;
+    }
+    function rapidas() {
+      var V = hayVida(), E = hayEntorno(), cont = h('div', { class: 'mmdep-rapidas' });
+      if (V) {
+        var hp = V.horaPrueba ? V.horaPrueba() : null, val = hp != null ? hp : (new Date().getHours() + new Date().getMinutes() / 60);
+        var et = h('span', { text: hp != null ? textoHora(hp) : 'real' });
+        var r = h('input', { type: 'range', min: '0', max: '24', step: '0.25', value: String(val), 'aria-label': 'Hora de prueba' });
+        r.addEventListener('input', function () { ponerHora(+r.value % 24); et.textContent = textoHora(+r.value % 24); });
+        cont.appendChild(h('label', { class: 'mmdep-linea' }, ['🕐 Hora ', r, ' ', et, ' ', h('button', { type: 'button', on: { click: function () { ponerHora(null); et.textContent = 'real'; } } }, ['real'])]));
+      }
+      if (E) {
+        var sel = h('select', { 'aria-label': 'Clima de prueba' }, [h('option', { value: '', text: '🌍 real' })].concat(CLIMAS.map(function (c) { var o = h('option', { value: c[0], text: c[1] }); if (climaPuesto === c[0]) o.selected = true; return o; })));
+        sel.addEventListener('change', function () { ponerClima(sel.value || null); });
+        cont.appendChild(h('label', { class: 'mmdep-linea' }, ['Clima ', sel]));
+      }
+      var P = S3D().Progreso;
+      if (P) cont.appendChild(h('div', { class: 'mmdep-linea' }, [
+        h('button', { type: 'button', on: { click: function () { completar(); pintar(); } } }, ['✅ Completar sala']),
+        h('button', { type: 'button', on: { click: function () { reiniciar(); pintar(); } } }, ['↺ Reiniciar sala'])]));
+      return cont;
+    }
+    function infoGeneral() {
+      var S = S3D(), mem = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) + ' MB' : '—';
+      var nMods = Object.keys(cache.mods).length, nFn = 0, nPr = 0;
+      Object.keys(cache.mods).forEach(function (m) { nFn += cache.mods[m].length; nPr += cache.mods[m].filter(function (f) { return f.tipo === 'prueba'; }).length; });
+      var sala = (location.search.match(/[?&]sala=(\d+)/) || [])[1];
+      return [['Página', SITIO ? location.pathname.split('/').pop() || 'index' : 'Sala ' + (sala || '?')],
+        ['Cuadros por segundo', fps ? fps + ' fps' : 'midiendo…'], ['Memoria JS', mem],
+        ['Módulos encontrados', nMods + ' (' + nFn + ' funciones, ' + nPr + ' de prueba)'],
+        ['Errores / avisos', String(errores().length)],
+        ['Ajustes de prueba guardados', S.CONFIG_PRUEBA ? Object.keys(S.CONFIG_PRUEBA).join(', ') : 'ninguno'],
+        ['Navegador', navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 90)]];
+    }
+    function tabla(filas) { return h('table', { class: 'mmdep-tabla' }, filas.map(function (f) { return h('tr', null, [h('th', { text: f[0] }), h('td', { text: f[1] })]); })); }
+
+    function pintarEstado(c) {
+      c.appendChild(tabla(infoGeneral()));
+      if (cache.faltan.length) c.appendChild(h('div', { class: 'mmdep-alerta' }, ['⚠ Antes estaban y ahora no aparecen (¿un archivo no cargó?): ', h('code', { text: cache.faltan.slice(0, 30).join(' · ') + (cache.faltan.length > 30 ? ' …' : '') })]));
+      var est = leerEstado();
+      if (est.length) { c.appendChild(h('h4', { text: 'Lo que responde cada parte' })); c.appendChild(tabla(est)); }
+      c.appendChild(h('div', { class: 'mmdep-linea' }, [
+        h('button', { type: 'button', on: { click: copiarInforme } }, ['📋 Copiar informe']),
+        h('button', { type: 'button', on: { click: pruebasMar } }, ['🧪 Correr pruebas de Mar']),
+        h('button', { type: 'button', on: { click: function () { descubrir(); pintar(); } } }, ['🔄 Volver a revisar'])]));
+    }
+    function pintarNuevo(c) {
+      if (cache.primera) { c.appendChild(h('p', { text: 'Es la primera vez que abres el panel en este equipo: ya tomé nota de todo lo que hay. Desde ahora, lo que se agregue al código aparecerá aquí solo.' })); return; }
+      var ks = Object.keys(cache.nuevas).filter(function (k) { return k[0] !== '#'; });
+      if (!ks.length && !cache.faltan.length) { c.appendChild(h('p', { text: 'Nada nuevo desde la última vez. Todo lo que estaba sigue ahí. ✅' })); return; }
+      if (ks.length) {
+        c.appendChild(h('p', { text: ks.length + ' cosa' + (ks.length > 1 ? 's' : '') + ' nueva' + (ks.length > 1 ? 's' : '') + ' desde la última vez:' }));
+        var porMod = {};
+        Object.keys(cache.mods).forEach(function (m) { cache.mods[m].forEach(function (f) { if (cache.nuevas[f.mod + '.' + f.nombre] || cache.nuevas['#' + m]) (porMod[m] = porMod[m] || []).push(f); }); });
+        Object.keys(porMod).forEach(function (m) {
+          c.appendChild(h('h4', { text: m + (cache.nuevas['#' + m] ? ' · módulo nuevo' : '') }));
+          porMod[m].forEach(function (f) { c.appendChild(filaFuncion(f)); });
+        });
+      }
+      if (cache.faltan.length) c.appendChild(h('div', { class: 'mmdep-alerta' }, ['⚠ Ya no aparecen: ', h('code', { text: cache.faltan.join(' · ') })]));
+      c.appendChild(h('button', { type: 'button', on: { click: marcarVisto } }, ['✔ Marcar todo como visto']));
+    }
+    function pintarAcciones(c) {
+      c.appendChild(rapidas());
+      var busca = h('input', { type: 'search', class: 'mmdep-busca', placeholder: 'Buscar función o módulo…', 'aria-label': 'Buscar' });
+      c.appendChild(busca);
+      var lista = h('div');
+      var ms = Object.keys(cache.mods).sort(function (a, b) {
+        var pa = cache.mods[a].some(function (f) { return f.tipo === 'prueba'; }), pb = cache.mods[b].some(function (f) { return f.tipo === 'prueba'; });
+        return pa !== pb ? (pa ? -1 : 1) : a.localeCompare(b);
+      });
+      ms.forEach(function (m) { lista.appendChild(bloqueModulo(m, false)); });
+      c.appendChild(lista);
+      busca.addEventListener('input', function () {
+        var q = busca.value.trim().toLowerCase();
+        lista.querySelectorAll('.mmdep-mod').forEach(function (d) {
+          if (!q) { d.hidden = false; d.open = false; return; }
+          var m = d.getAttribute('data-busca').indexOf(q) >= 0;
+          if (!m) { var otras = d.querySelector('.mmdep-otras'); if (otras && !otras.open) otras.open = true; }
+          var algunas = false;
+          d.querySelectorAll('.mmdep-fn').forEach(function (f) { var ok = m || f.getAttribute('data-busca').indexOf(q) >= 0; f.hidden = !ok; algunas = algunas || ok; });
+          d.hidden = !algunas && !m; d.open = algunas;
+        });
+      });
+    }
+    function pintarAjustes(c) {
+      var CF = S3D().CONFIG; if (!CF) { c.appendChild(h('p', { text: 'Esta página no tiene CONFIG (solo las salas).' })); return; }
+      var guardado = S3D().CONFIG_PRUEBA || {};
+      c.appendChild(h('p', { class: 'mmdep-nota', text: 'Los cambios se aplican al momento, pero varias partes solo leen CONFIG al arrancar: para verlos completos usa «Guardar y recargar». Solo funciona con ?debug=1.' }));
+      c.appendChild(h('div', { class: 'mmdep-linea' }, [
+        h('button', { type: 'button', on: { click: function () { var g = {}; try { g = JSON.parse(localStorage.getItem(CLAVE_CONFIG) || '{}'); } catch (e) {} Object.keys(cambiosConfig).forEach(function (k) { g[k] = cambiosConfig[k]; }); try { localStorage.setItem(CLAVE_CONFIG, JSON.stringify(g)); } catch (e) {} location.reload(); } } }, ['💾 Guardar y recargar']),
+        h('button', { type: 'button', on: { click: function () { try { localStorage.removeItem(CLAVE_CONFIG); } catch (e) {} location.reload(); } } }, ['↺ Quitar lo guardado'])]));
+      var busca = h('input', { type: 'search', class: 'mmdep-busca', placeholder: 'Buscar ajuste…', 'aria-label': 'Buscar ajuste' });
+      c.appendChild(busca);
+      var t = h('table', { class: 'mmdep-tabla' });
+      Object.keys(CF).sort().forEach(function (k) {
+        var v = CF[k], ctl;
+        if (typeof v === 'function') return;
+        var fijar = function (nv) { CF[k] = nv; cambiosConfig[k] = nv; tr.classList.add('mmdep-cambiado'); };
+        if (typeof v === 'boolean') { ctl = h('input', { type: 'checkbox' }); ctl.checked = v; ctl.addEventListener('change', function () { fijar(ctl.checked); }); }
+        else if (typeof v === 'number') { ctl = h('input', { type: 'number', step: 'any', value: String(v) }); ctl.addEventListener('change', function () { if (ctl.value !== '' && isFinite(+ctl.value)) fijar(+ctl.value); }); }
+        else { var txt; try { txt = JSON.stringify(v); } catch (e) { return; } if (txt == null || txt.length > 300) return; ctl = h('input', { type: 'text', value: txt }); ctl.addEventListener('change', function () { try { fijar(JSON.parse(ctl.value)); ctl.classList.remove('mmdep-malo'); } catch (e) { ctl.classList.add('mmdep-malo'); } }); }
+        var tr = h('tr', { 'data-busca': k.toLowerCase(), class: k in guardado ? 'mmdep-cambiado' : '' }, [h('th', { text: k }), h('td', null, [ctl])]);
+        t.appendChild(tr);
+      });
+      c.appendChild(t);
+      busca.addEventListener('input', function () { var q = busca.value.trim().toLowerCase(); t.querySelectorAll('tr').forEach(function (tr) { tr.hidden = q && tr.getAttribute('data-busca').indexOf(q) < 0; }); });
+    }
+    function pintarErrores(c) {
+      var E = errores();
+      if (!E.length) { c.appendChild(h('p', { text: 'Sin errores ni avisos desde que abrió la página. ✅' })); return; }
+      c.appendChild(h('button', { type: 'button', on: { click: function () { E.length = 0; pintar(); } } }, ['🧹 Limpiar']));
+      E.slice().reverse().forEach(function (x) { c.appendChild(h('div', { class: 'mmdep-err mmdep-err--' + x.tipo }, [h('small', { text: x.t + ' s · ' + x.tipo + (x.donde ? ' · ' + x.donde : '') }), h('div', { text: x.msg })])); });
+    }
+    function pintar() {
+      if (!raiz || !abierto) return;
+      var cuerpo = raiz.querySelector('.mmdep-cuerpo'), y = cuerpo.scrollTop;
+      cuerpo.innerHTML = '';
+      ({ estado: pintarEstado, nuevo: pintarNuevo, acciones: pintarAcciones, ajustes: pintarAjustes, errores: pintarErrores })[pestana](cuerpo);
+      cuerpo.scrollTop = y;
+      etiquetas();
+    }
+    function etiquetas() {
+      if (!raiz) return;
+      var n = Object.keys(cache ? cache.nuevas : {}).length + (cache ? cache.faltan.length : 0), e = errores().length;
+      raiz.querySelector('[data-p="nuevo"]').textContent = '🆕 Lo nuevo' + (n ? ' (' + n + ')' : '');
+      raiz.querySelector('[data-p="errores"]').textContent = '⚠ Errores' + (e ? ' (' + e + ')' : '');
+      raiz.querySelectorAll('.mmdep-tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-p') === pestana ? 'true' : 'false'); });
+    }
+    var CSS = '.mmdep{position:fixed;right:12px;top:12px;z-index:2147483600;width:min(440px,94vw);max-height:calc(100vh - 24px);display:flex;flex-direction:column;background:#14161c;color:#e8e8ec;border:1px solid #3a3f4c;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.55);font:13px/1.4 system-ui,sans-serif}' +
+      '.mmdep *{box-sizing:border-box}.mmdep button,.mmdep input,.mmdep select{font:inherit;color:inherit;background:#232733;border:1px solid #444b5c;border-radius:6px;padding:3px 8px}.mmdep button{cursor:pointer}.mmdep button:hover{background:#2f3545}' +
+      '.mmdep button:focus-visible,.mmdep input:focus-visible,.mmdep summary:focus-visible{outline:2px solid #7cc4ff;outline-offset:1px}' +
+      '.mmdep-cab{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #2c313c}.mmdep-cab strong{flex:1}' +
+      '.mmdep-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px;border-bottom:1px solid #2c313c}.mmdep-tabs button[aria-selected=true]{background:#3b6ea8;border-color:#5a8fd0}' +
+      '.mmdep-cuerpo{overflow:auto;padding:10px;flex:1}.mmdep-tabla{width:100%;border-collapse:collapse;margin:6px 0}.mmdep-tabla th{text-align:left;font-weight:600;color:#aab;padding:3px 6px 3px 0;vertical-align:top;width:42%;word-break:break-word}.mmdep-tabla td{padding:3px 0;word-break:break-word;font-family:ui-monospace,monospace;font-size:12px}' +
+      '.mmdep-tabla input[type=text],.mmdep-tabla input[type=number]{width:100%}.mmdep-cambiado th{color:#ffd27a}.mmdep-malo{border-color:#e05252!important}' +
+      '.mmdep-linea{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}.mmdep-linea input[type=range]{flex:1;min-width:120px}.mmdep-rapidas{padding:6px 8px;margin-bottom:8px;background:#1b1e27;border-radius:8px}' +
+      '.mmdep-busca{width:100%;margin:4px 0 8px}.mmdep-mod{border:1px solid #2c313c;border-radius:8px;margin:5px 0;padding:4px 8px}.mmdep-mod summary{cursor:pointer}.mmdep-mod small{color:#99a}' +
+      '.mmdep-otras{margin:6px 0 2px}.mmdep-otras summary{color:#99a;cursor:pointer}.mmdep-fn{padding:4px 0;border-top:1px dashed #2a2e38}.mmdep-fila{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mmdep-fila code{font-size:12px;word-break:break-all}' +
+      '.mmdep-arg{flex:1;min-width:110px;font-size:12px!important}.mmdep-run{padding:1px 8px!important;background:#24563a!important;border-color:#3b8a5c!important}' +
+      '.mmdep-sal{font-family:ui-monospace,monospace;font-size:11.5px;color:#9fd8a8;white-space:pre-wrap;word-break:break-word}.mmdep-sal:empty{display:none}.mmdep-mal{color:#ff8a8a}' +
+      '.mmdep-tag{background:#c9a227;color:#111;border-radius:999px;padding:0 7px;font-size:11px;font-weight:700;margin-left:4px}.mmdep-nueva{background:rgba(201,162,39,.08)}' +
+      '.mmdep-alerta{background:#3a2020;border:1px solid #7a3a3a;border-radius:8px;padding:6px 8px;margin:6px 0}.mmdep-nota{color:#aab;font-size:12px}.mmdep h4{margin:10px 0 4px;font-size:13px;color:#cfd6ff}' +
+      '.mmdep-err{border-left:3px solid #e05252;padding:4px 8px;margin:5px 0;background:#1d1a1f;word-break:break-word}.mmdep-err--aviso{border-color:#d9a43a}.mmdep-err small{color:#99a}' +
+      '.mmdep-boton{position:fixed;left:8px;top:50%;z-index:2147483599;width:34px;height:34px;border-radius:50%;border:1px solid #444b5c;background:rgba(20,22,28,.75);color:#fff;font-size:16px;cursor:pointer;opacity:.6}.mmdep-boton:hover,.mmdep-boton:focus-visible{opacity:1}' +
+      '.mmdep-boton[data-n]:after{content:attr(data-n);position:absolute;top:-8px;left:26px;white-space:nowrap;background:#c9a227;color:#111;border-radius:999px;font:700 10px system-ui;padding:1px 5px}';
+    var btn = null;
+    function boton() {
+      if (!btn) {
+        var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+        btn = h('button', { type: 'button', class: 'mmdep-boton', title: 'Panel de depuración (Ctrl+Shift+D)', 'aria-label': 'Abrir el panel de depuración', on: { click: function () { alternar(); } } }, ['🛠']);
+        document.body.appendChild(btn);
+      }
+      var n = cache ? Object.keys(cache.nuevas).length + cache.faltan.length : 0, e = errores().length;
+      if (n || e) btn.setAttribute('data-n', (n ? '🆕' + n : '') + (n && e ? ' ' : '') + (e ? '⚠' + e : '')); else btn.removeAttribute('data-n');
+    }
+    function medirFps(t) { cuadros++; if (t - tFps >= 1000) { fps = Math.round(cuadros * 1000 / (t - tFps)); cuadros = 0; tFps = t; } if (abierto) rafId = requestAnimationFrame(medirFps); }
+    function abrir(p) {
+      boton();
+      if (p) pestana = p;
+      if (!raiz) {
+        raiz = h('section', { class: 'mmdep', role: 'dialog', 'aria-label': 'Panel de depuración' }, [
+          h('div', { class: 'mmdep-cab' }, [h('strong', { text: '🛠 Depuración' }), h('small', { text: 'Ctrl+Shift+D' }), h('button', { type: 'button', 'aria-label': 'Cerrar', on: { click: cerrar } }, ['✕'])]),
+          h('div', { class: 'mmdep-tabs', role: 'tablist' }, [['estado', '📊 Estado'], ['nuevo', '🆕 Lo nuevo'], ['acciones', '▶ Pruebas'], ['ajustes', '⚙ Ajustes'], ['errores', '⚠ Errores']].map(function (x) {
+            return h('button', { type: 'button', role: 'tab', 'data-p': x[0], on: { click: function () { pestana = x[0]; pintar(); } } }, [x[1]]); })),
+          h('div', { class: 'mmdep-cuerpo' })]);
+        /* lo que se escribe aquí no mueve a la persona en la sala (W, A, S, D, flechas…) */
+        ['keydown', 'keyup', 'keypress'].forEach(function (ev) { raiz.addEventListener(ev, function (e) { if (e.key === 'Escape' && ev === 'keydown') cerrar(); e.stopPropagation(); }); });
+        document.body.appendChild(raiz);
+      }
+      raiz.hidden = false; abierto = true;
+      descubrir(); pintar(); boton();
+      tFps = performance.now(); cuadros = 0; cancelAnimationFrame(rafId); rafId = requestAnimationFrame(medirFps);
+      clearInterval(reloj);
+      reloj = setInterval(function () { if (!abierto) return; if (pestana === 'estado' || pestana === 'errores') { if (!raiz.contains(document.activeElement) || document.activeElement.tagName === 'BUTTON') pintar(); } else etiquetas(); boton(); }, 1500);
+    }
+    function cerrar() { if (raiz) raiz.hidden = true; abierto = false; clearInterval(reloj); cancelAnimationFrame(rafId); }
+    function alternar(p) { if (abierto && (!p || p === pestana)) cerrar(); else abrir(p); }
+
+    function informe() {
+      if (!cache) descubrir();
+      var L = ['INFORME DE DEPURACIÓN · ' + new Date().toLocaleString(), location.href, ''];
+      infoGeneral().forEach(function (f) { L.push(f[0] + ': ' + f[1]); });
+      L.push('', '— Estado —'); leerEstado().forEach(function (f) { L.push(f[0] + ' = ' + f[1]); });
+      if (Object.keys(cache.nuevas).length) L.push('', '— Nuevo desde la última vez —', Object.keys(cache.nuevas).join(', '));
+      if (cache.faltan.length) L.push('', '— Ya no aparecen —', cache.faltan.join(', '));
+      L.push('', '— Errores (' + errores().length + ') —'); errores().slice(-40).forEach(function (x) { L.push('[' + x.t + ' s ' + x.tipo + '] ' + x.msg + (x.donde ? ' @' + x.donde : '')); });
+      L.push('', '— Módulos —'); Object.keys(cache.mods).sort().forEach(function (m) { L.push(m + ': ' + cache.mods[m].map(function (f) { return f.nombre; }).join(', ')); });
+      return L.join('\n');
+    }
+    function copiarInforme(ev) {
+      var t = informe(), b = ev && ev.currentTarget;
+      var ok = function () { if (b) { b.textContent = '✓ Copiado'; setTimeout(function () { b.textContent = '📋 Copiar informe'; }, 1500); } };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { prompt('Copia el informe:', t); });
+      else prompt('Copia el informe:', t);
+    }
+    function pruebasMar() {
+      if (window.Mar && window.Mar.resultadoPruebas) delete window.Mar.resultadoPruebas;
+      var sc = document.createElement('script'); sc.src = 'assets/js/sala-3d/interfaz/mar-pruebas.js?' + Date.now(); document.head.appendChild(sc);
+    }
+
+    document.addEventListener('keydown', function (e) { if (e.ctrlKey && e.shiftKey && (e.key === 'D' || e.key === 'd')) { e.preventDefault(); alternar(); } }, true);
+    /* al cargar: botón 🛠 y, si hay cosas nuevas o que faltan, se avisa con el numerito (se revisa ya con la sala armada) */
+    function alInicio() { try { descubrir(); boton(); if (Object.keys(cache.nuevas).length || cache.faltan.length) console.info('[Depuración] Hay ' + Object.keys(cache.nuevas).length + ' cosas nuevas y ' + cache.faltan.length + ' que faltan: Ctrl+Shift+D'); } catch (e) {} }
+    if (document.readyState === 'complete') setTimeout(alInicio, 4000); else window.addEventListener('load', function () { setTimeout(alInicio, 6000); });
+    return { abrir: abrir, cerrar: cerrar, alternar: alternar, informe: informe, descubrir: descubrir };
+  })();
+
+  regla('dep-panel-completo', function (q) { return /^(panel (completo|de depuracion completo)|diagnostico|haz (un )?diagnostico|revisa todo|que hay de nuevo|lo nuevo|errores|ver errores|informe de depuracion)$/.test(q); }, function (q) {
+    Panel.abrir(/nuevo/.test(q) ? 'nuevo' : /error/.test(q) ? 'errores' : 'estado');
+    return { r: '<p>🛠 Abrí el panel de depuración. Se arma solo con todo lo que tiene la sala, así que lo nuevo aparece sin tocar el código (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> también lo abre).</p>', noGuardar: true };
+  }, true);
+
+  window.MarDepuracion = { hora: ponerHora, clima: ponerClima, completar: completar, reiniciar: reiniciar, quitar: quitarTodo, panel: Panel };
   try { console.info('[Mar] Modo depuración listo: dile a Mar «modo depuración».'); } catch (e) {}
 })();

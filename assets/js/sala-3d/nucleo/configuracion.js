@@ -298,4 +298,26 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
   // Agrega ?debug=1 a la URL (ej. sala-3d.html?sala=1&debug=1) para ver
   // sobre cada cuadro su número en data.js y el empty donde quedó.
   var DEPURAR = /[?&]debug=1\b/.test(window.location.search); S3D.DEPURAR = DEPURAR;
+
+  /* MODO DEPURACIÓN AUTOMÁTICO (dic. 2026): con ?debug=1, desde el primer momento
+     · se anotan los errores (el panel de depuración los muestra en «Errores»);
+     · se aplican los ajustes de CONFIG que se hayan guardado desde el panel («Guardar y recargar»).
+     Sin ?debug=1 no pasa nada de esto. */
+  if (DEPURAR) {
+    var ERR = S3D.ERRORES = [];
+    var anotar = function (tipo, msg, donde) {
+      if (ERR.length >= 200) ERR.shift();
+      ERR.push({ t: Math.round(performance.now() / 100) / 10, tipo: tipo, msg: String(msg || '').slice(0, 400), donde: donde || '' });
+    };
+    window.addEventListener('error', function (e) { anotar('error', e.message || (e.target && (e.target.src || e.target.href) ? 'No cargó: ' + (e.target.src || e.target.href) : 'error'), e.filename ? e.filename.split('/').pop() + ':' + e.lineno : ''); }, true);
+    window.addEventListener('unhandledrejection', function (e) { var r = e.reason; anotar('promesa', r && (r.message || r) || 'rechazada', r && r.stack ? String(r.stack).split('\n')[1] || '' : ''); });
+    ['error', 'warn'].forEach(function (k) {
+      var orig = console[k]; if (!orig) return;
+      console[k] = function () { try { anotar(k === 'warn' ? 'aviso' : 'consola', Array.prototype.map.call(arguments, function (x) { return x && x.message ? x.message : typeof x === 'object' ? (function () { try { return JSON.stringify(x); } catch (e2) { return String(x); } })() : String(x); }).join(' ')); } catch (e) {} return orig.apply(console, arguments); };
+    });
+    try {
+      var guardados = JSON.parse(localStorage.getItem('mm-dep-config') || 'null');
+      if (guardados) { Object.keys(guardados).forEach(function (k) { if (k in CONFIG) CONFIG[k] = guardados[k]; }); S3D.CONFIG_PRUEBA = guardados; }
+    } catch (e) {}
+  }
 });
