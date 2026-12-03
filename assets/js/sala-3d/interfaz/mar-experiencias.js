@@ -259,23 +259,6 @@
       function campana(t) { [1, 2.76, 5.4].forEach(function (k, i) { tono(392 * k, 392 * k * 0.998, 3.2 - i, 0.028 / (i + 1), 'sine', t); }); }
       function grillo(t) { for (var i = 0; i < 3; i++) tono(4400, 4300, 0.05, 0.01, 'triangle', t + i * 0.09); }
       var k = tema[0];
-      /* dic. 2026: los ambientes hechos con código sonaban a «aire» y no a lo que dicen. Ahora suena la grabación real
-         assets/audio/sonidos/paisaje-<ambiente>.mp3 en bucle; sin ella, ese ambiente se queda callado. */
-      var FAp = window.FocineAudio, vivoP = true, kP = k;
-      function enBucleP(b, v) {
-        if (!b || !vivoP) return;
-        var x = ctx.createBufferSource(); x.buffer = b; x.loop = true; var gx = ctx.createGain(); gx.gain.value = v; x.connect(gx); gx.connect(out);
-        x.start(ctx.currentTime, Math.random() * b.duration); fuentes.push(x);
-      }
-      /* sin grabación: el mismo ambiente hecho con código «a lo real» (audio.js → sintetiza), en bucle, y sus sonidos sueltos */
-      function sinteticoP() {
-        var S = FAp && FAp.sintetiza; if (!S || !vivoP) return;
-        S.cama(kP).then(function (b) { enBucleP(b, 0.9); });
-        S.eventos(kP).forEach(function (e) { cada(e.a, e.b, function (t) { if (vivoP) e.fn(ctx, out, t); }); });
-      }
-      if (FAp && FAp.realPromesa) FAp.realPromesa('paisaje-' + k).then(function (b) { if (b) enBucleP(b, 0.7); else sinteticoP(); });
-      else sinteticoP();
-      if (window.MAR_PAISAJE_CON_CODIGO !== true) k = '(' + k + ')';      /* la versión de código queda apagada */
       if (k === 'campo') { lazo(450, 'lowpass', 0.5, 0.05, 0.07); cada(1.2, 4, pajaro); }
       else if (k === 'fiesta') { lazo(600, 'bandpass', 0.8, 0.045, 0.25); cada(4, 9, function (t) { tono(1400, 3200, 0.7, 0.012, 'sine', t); estallido(t + 0.75, 0.12); }); }
       else if (k === 'iglesia') { lazo(380, 'lowpass', 0.5, 0.03, 0.05); cada(6, 11, campana); }
@@ -285,7 +268,7 @@
       else if (k === 'mercado') { lazo(520, 'bandpass', 0.9, 0.05, 0.3); lazo(1800, 'bandpass', 1.5, 0.012, 0.6); }
       return {
         parar: function () {
-          vivoP = false; timers.forEach(clearTimeout);
+          timers.forEach(clearTimeout);
           try { out.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.5); } catch (e) {}
           setTimeout(function () { fuentes.forEach(function (f) { try { f.stop(); } catch (e) {} }); try { out.disconnect(); } catch (e) {} }, 2500);
         }

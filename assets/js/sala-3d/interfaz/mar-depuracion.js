@@ -689,28 +689,6 @@
       btnSilencio.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
     function pararMuestras() { Escucha.muestras().forEach(Escucha.pararMuestra); botonesMuestra.forEach(function (b) { b.__mu = null; marcar(b, false); }); botonesMuestra = []; }
-    /* GRABACIONES REALES: qué sonido usa archivo de verdad (assets/audio/sonidos/<id>.mp3), cuál está hecho con código
-       y cuál no suena porque le falta su grabación */
-    var ACEPTA_REAL = /^(cot-|edi-|cli-trueno|tema-|paisaje-)/;
-    var SOLO_REAL = /^$/;   /* dic. 2026: ya ninguno se queda callado; sin grabación suenan con la versión de código «a lo real» */
-    var faltantes = {};
-    function estadoReal(id, el) {
-      var FA = window.FocineAudio; if (!ACEPTA_REAL.test(id) || !FA || !FA.existeReal) return;
-      var archivo = 'assets/audio/sonidos/' + id + '.mp3';
-      FA.existeReal(id).then(function (si) {
-        if (si) { delete faltantes[id]; el.textContent = '🎙 grabación real'; el.className = 'mmdep-real mmdep-real--si'; return; }
-        faltantes[id] = SOLO_REAL.test(id);
-        el.textContent = SOLO_REAL.test(id) ? '⛔ sin grabación: no suena' : '🎛 hecho con código';
-        el.title = (SOLO_REAL.test(id) ? 'Para que suene, pon el archivo ' : 'Para que suene real, pon el archivo ') + archivo;
-        el.className = 'mmdep-real ' + (SOLO_REAL.test(id) ? 'mmdep-real--no' : 'mmdep-real--codigo');
-      });
-    }
-    function listaFaltantes() {
-      var ids = Object.keys(faltantes).sort();
-      return 'Grabaciones para poner en assets/audio/sonidos/ (mp3, de preferencia mono, 44.1 kHz, volumen parejo):\n\n' +
-        'SIN ELLAS NO SUENAN:\n' + ids.filter(function (k) { return faltantes[k]; }).map(function (k) { return '  ' + k + '.mp3'; }).join('\n') +
-        '\n\nOPCIONALES (hoy suenan hechas con código):\n' + ids.filter(function (k) { return !faltantes[k]; }).map(function (k) { return '  ' + k + '.mp3'; }).join('\n');
-    }
     function biblioteca() {
       var L = catalogo(), cont = h('div', { class: 'mmdep-biblio' });
       cont.appendChild(h('h4', { text: '🎧 Biblioteca de sonidos (' + L.length + ')' }));
@@ -726,8 +704,7 @@
       var auto = h('input', { type: 'checkbox' }); auto.checked = autoSilencio();
       auto.addEventListener('change', function () { try { localStorage.setItem('mm-dep-autosilencio', auto.checked ? 'si' : 'no'); } catch (e) {} });
       cont.appendChild(h('label', { class: 'mmdep-linea mmdep-solo' }, [auto, ' Al tocar ▶, callar la página sola mientras suena la prueba']));
-      cont.appendChild(h('div', { class: 'mmdep-linea' }, [busca, h('button', { type: 'button', on: { click: pararMuestras } }, ['⏹ Parar todas']),
-        h('button', { type: 'button', title: 'Copia la lista de archivos de audio que faltan', on: { click: function (e) { copiar(listaFaltantes(), e.currentTarget); } } }, ['📋 Grabaciones que faltan'])]));
+      cont.appendChild(h('div', { class: 'mmdep-linea' }, [busca, h('button', { type: 'button', on: { click: pararMuestras } }, ['⏹ Parar todas'])]));
       var grupos = {}, orden = [];
       L.forEach(function (x) { if (!grupos[x.grupo]) { grupos[x.grupo] = []; orden.push(x.grupo); } grupos[x.grupo].push(x); });
       var lista = h('div');
@@ -736,9 +713,7 @@
         grupos[g].forEach(function (x) {
           var b = h('button', { type: 'button', class: 'mmdep-run', title: 'Escuchar' }, ['▶']);
           b.addEventListener('click', function () { oir(x, b); });
-          var est = h('small', { class: 'mmdep-real' });
-          d.appendChild(h('div', { class: 'mmdep-fn', 'data-busca': (x.nombre + ' ' + g + ' ' + x.id).toLowerCase() }, [h('div', { class: 'mmdep-fila' }, [b, h('span', { text: x.nombre }), est])]));
-          estadoReal(x.id, est);
+          d.appendChild(h('div', { class: 'mmdep-fn', 'data-busca': (x.nombre + ' ' + g + ' ' + x.id).toLowerCase() }, [h('div', { class: 'mmdep-fila' }, [b, h('span', { text: x.nombre })])]));
         });
         lista.appendChild(d);
       });
@@ -860,7 +835,6 @@
       '.mmdep-son{padding:5px 8px;margin:4px 0;background:#1b1e27;border-radius:6px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.mmdep-son small{color:#aab}.mmdep-son code{font-size:11px;color:#8aa;margin-left:auto}' +
       '.mmdep-sonando{background:#8a2a2a!important;border-color:#c04848!important}.mmdep-solo{padding:6px 8px;background:#1f2a3a;border-radius:8px;cursor:pointer}' +
       '.mmdep-silencio{display:block;width:100%;margin:6px 0;padding:9px 10px!important;font-weight:700!important;text-align:left;background:#1f2a3a!important;border-color:#3b5a85!important}' +
-      '.mmdep-fila>span{flex:1;min-width:0}.mmdep-real{margin-left:auto;font-size:11px;padding:0 6px;border-radius:999px;white-space:nowrap}.mmdep-real--si{background:#1f5134;color:#bff0cf}.mmdep-real--no{background:#5a2222;color:#ffc9c9}.mmdep-real--codigo{background:#2c3242;color:#c3c9d8}' +
       '.mmdep--ancho{width:min(780px,96vw)}.mmdep-pre{margin:0;font:12px/1.35 ui-monospace,Consolas,monospace;color:#7dffa8;white-space:pre-wrap;word-break:break-word}' +
       '.mmdep-err{position:relative;padding-right:34px!important}.mmdep-mini{position:absolute;top:4px;right:4px;padding:0 5px!important;font-size:12px!important}.mmdep-errtxt{user-select:text}' +
       '.mmdep-boton{position:fixed;left:8px;top:50%;z-index:2147483599;width:34px;height:34px;border-radius:50%;border:1px solid #444b5c;background:rgba(20,22,28,.75);color:#fff;font-size:16px;cursor:pointer;opacity:.6}.mmdep-boton:hover,.mmdep-boton:focus-visible{opacity:1}' +

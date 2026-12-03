@@ -309,25 +309,7 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
         /* dur: si se da, el sonido es protagonista y espera su turno (grupo y prioridad opcionales) */
         function cada(a, b, fn, dur, grupo, prio) { EVENTOS.push({ a: a, b: b, fn: fn, dur: dur, grupo: grupo || 'evento', prio: prio == null ? 1 : prio, sig: ctx.currentTime + azar(a * 0.3, b * 0.6) }); }
         function noche() { var f = Vida.fase && Vida.fase(); return f === 'noche'; }
-        /* dic. 2026: el fondo de cada sección hecho con código sonaba a «aire» y no a una iglesia, un tianguis o un salón.
-           Ahora suena la GRABACIÓN REAL assets/audio/sonidos/tema-<tema>.mp3 en bucle (con la misma distancia y lado de
-           siempre); sin ella, esa sección no tiene fondo. Para volver a la versión de código: CONFIG.fondoSeccionConCodigo = true */
-        var FAr = window.FocineAudio;
-        function enBucle(b, k) {
-          if (!b || !vivo) return;
-          var x = ctx.createBufferSource(), gx = ctx.createGain(); x.buffer = b; x.loop = true; gx.gain.value = k / PAREJO;
-          x.connect(gx); gx.connect(sal); x.start(ctx.currentTime, Math.random() * b.duration); fuentes.push(x);
-        }
-        /* sin grabación: el fondo hecho con código «a lo real» (audio.js → sintetiza: murmullo con voces, fogón, campo…),
-           grabado una vez en bucle, y encima lo que suena de vez en cuando (campanas, pregones, gallo, cohetes…) */
-        function sintetico() {
-          var S = FAr && FAr.sintetiza; if (!S || !vivo) return;
-          S.cama(tema).then(function (b) { enBucle(b, 1.6); });
-          S.eventos(tema).forEach(function (e) { cada(e.a, e.b, function (t) { e.fn(ctx, salida(e.eco || 0.3), t); }); });
-        }
-        if (FAr && FAr.realPromesa) FAr.realPromesa('tema-' + tema).then(function (b) { if (b) enBucle(b, 0.8); else if (CONFIG.fondoSeccionConCodigo !== true) sintetico(); });
-        else if (CONFIG.fondoSeccionConCodigo !== true) sintetico();
-        if (CONFIG.fondoSeccionConCodigo === true) switch (tema) {
+        switch (tema) {
           case 'iglesia': {
             capa([['lowpass', 160]], 0.16);                                  /* la nave: aire grave y quieto */
             var rezo = capa([['bandpass', 260, 1.2], ['lowpass', 900]], 0.05), rezo2 = capa([['bandpass', 600, 1.6], ['lowpass', 1100]], 0.022);
