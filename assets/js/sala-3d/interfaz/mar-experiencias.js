@@ -7,7 +7,7 @@
                          una a otra y narra cada capítulo en voz alta.
    7. LÍNEA DEL TIEMPO   «llévame por los años»: recorre la sala de la obra más
                          antigua a la más reciente, con el año en grande.
-   8. PAISAJE SONORO     «activa el paisaje sonoro»: frente a cada obra suena su
+   8. PAISAJE SONORO     (QUITADO por el momento, dic. 2026) «activa el paisaje sonoro»: frente a cada obra suena su
                          ambiente (fiesta, campo, iglesia, agua, noche, escuela…),
                          sintetizado en el navegador, sin archivos de audio.
    9. MAR CON EMOCIONES  la mariposa aplaude, salta, escucha y se duerme.
@@ -305,23 +305,10 @@
       this.actual = ''; if (this.chip) { this.chip.quitar(); this.chip = null; }
     }
   };
-  regla('paisaje-off', function (q) { return /\b(paisaje sonoro|paisajes sonoros|sonidos de las fotos|sonido de las obras|sonidos de las obras|ambiente de las fotos)\b/.test(q) && u.esOff(q); }, function () {
-    if (SITIO) return u.soloSala();
-    if (!PS.on) return { r: '<p>El paisaje sonoro no está encendido.</p>', orden: true };
-    PS.apagar();
-    return u.listo('Apagué el paisaje sonoro de las obras.', function () { PS.encender(); });
-  }, true);
-  regla('paisaje-on', function (q) { return /\b(paisaje sonoro|paisajes sonoros|sonidos de las fotos|sonido de las obras|sonidos de las obras|ambiente de las fotos)\b/.test(q) && !u.esPregunta(q) && !u.esOff(q); }, function () {
-    if (SITIO) return u.soloSala();
-    if (PS.on) return { r: '<p>El paisaje sonoro ya está encendido 🎧.</p>', orden: true };
-    PS.encender();
-    var aviso = PS.nucleo() ? '' : ' Ojo: el sonido de la sala está apagado; enciéndelo con la bocina para escucharlo.';
-    return u.listo('Encendí el <strong>paisaje sonoro</strong> 🎧: frente a cada obra escucharás su ambiente (fiesta, campo, campanas, agua, noche, escuela o plaza).' + aviso, function () { PS.apagar(); });
-  }, true);
-  regla('que-suena', function (q) { return /^(que suena|que se escucha|que es ese sonido|que estoy escuchando)$/.test(q); }, function () {
-    if (!PS.on) return { r: '<p>El paisaje sonoro está apagado. Dime «activa el paisaje sonoro» para escuchar el ambiente de cada obra.</p>' };
-    var t = TEMAS_SON.filter(function (x) { return x[0] === PS.actual; })[0];
-    return { r: t ? '<p>🎧 Es el ambiente <strong>' + t[1].toLowerCase() + '</strong> de la obra que tienes enfrente. Lo genera tu navegador para que sientas la escena.</p>' : '<p>Ahora no suena ningún ambiente: acércate a una obra.</p>' };
+  /* dic. 2026: el PAISAJE SONORO se quitó por el momento (los ambientes hechos con código no sonaban a lo que dicen).
+     El código de PS se queda arriba por si vuelve con grabaciones reales; ya no se enciende ni se ofrece. */
+  regla('paisaje-no', function (q) { return /\b(paisaje sonoro|paisajes sonoros|sonidos de las fotos|sonido de las obras|sonidos de las obras|ambiente de las fotos)\b/.test(q); }, function () {
+    return { r: '<p>El paisaje sonoro de las obras no está disponible por ahora. Mientras, en la sala sigues escuchando la música de cada sección y los sonidos del lugar.</p>', orden: true };
   }, true);
 
   /* ====================================================================
@@ -574,20 +561,7 @@
     }, 2000);
   }
 
-  /* arranque: el paisaje sonoro sigue encendido si lo dejaste así */
-  if (!SITIO && u.ls('mar-paisaje') === '1') setTimeout(function () { PS.encender(); }, 2500);
-  /* BIBLIOTECA DE SONIDOS (solo ?debug=1): un paisaje de cada ambiente. Los ambientes se leen de PS.crear,
-     así que uno nuevo (otro «k === '…'») aparece solo. */
-  if (!SITIO && /[?&]debug=1\b/.test(location.search)) {
-    var ambientes = []; String(PS.crear).replace(/k === '([a-z]+)'/g, function (_, k) { if (ambientes.indexOf(k) < 0) ambientes.push(k); });
-    ambientes.forEach(function (k) {
-      (window.SONOTECA = window.SONOTECA || []).push({ id: 'paisaje-' + k, grupo: 'Paisaje sonoro de Mar (mar-experiencias.js)', nombre: 'Ambiente «' + k + '» (15 s)', tocar: function () {
-        var c = PS.crear([k, k]); if (!c) return;
-        var t = setTimeout(function () { c.parar(); }, 15000);
-        return { parar: function () { clearTimeout(t); c.parar(); } };
-      } });
-    });
-  }
-
+  /* el paisaje sonoro se quitó por el momento: si alguien lo había dejado encendido, se olvida */
+  if (u.ls('mar-paisaje')) u.ls('mar-paisaje', null);
   window.MarExperiencias = { paisaje: PS, emociones: Emo, narrar: narrar, retos: retosDeSala, diploma: dibujarDiploma };
 })();

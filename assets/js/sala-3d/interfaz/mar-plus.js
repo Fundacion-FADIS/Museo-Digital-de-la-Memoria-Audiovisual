@@ -597,7 +597,7 @@
       html += g('🧭 Recorrido guiado', ['activa el recorrido guiado', 'siguiente', 'anterior', 'pausa', 'avance automático', '¿en qué parada voy?', 'recorrido corto', 'recorrido sobre las fiestas', 'sal del recorrido']) +
         g('🚶 Moverte', ['llévame a la siguiente obra', 'la más cercana que no he visto', '¿qué hay a mi alrededor?', 'apaga las huellas', 'quita la flecha']) +
         g('🖼️ Las obras', ['¿qué es esto?', 'lee la ficha', 'describe esta foto', 'guarda esta obra en favoritas', 'mis favoritas', 'comparte esta obra', 'cierra la ficha']) +
-        g('✨ Experiencias', ['cuéntame la historia de las parteras', 'historias', 'llévame por los años', 'activa el paisaje sonoro'].concat(edad() === 'joven' ? ['activa el modo explorador', 'mis misiones', 'mi diploma'] : edad() === 'mayor' ? ['¿lo reconoces?'] : [])) +
+        g('✨ Experiencias', ['cuéntame la historia de las parteras', 'historias', 'llévame por los años'].concat(edad() === 'joven' ? ['activa el modo explorador', 'mis misiones', 'mi diploma'] : edad() === 'mayor' ? ['¿lo reconoces?'] : [])) +
         g('👥 Visita compartida', ['crea una visita en grupo', 'unirme a la visita K7Q2M', 'mira esto', 'dile al grupo que…', 'trivia para el grupo', 'deja de seguir']);
     } else {
       html += g('🏛️ El museo', ['¿qué salas hay?', 'llévame a la sala 1', '¿cuál es la próxima fiesta?', 'agrega la Navidad a mi calendario', 'fotos de los años 50']);

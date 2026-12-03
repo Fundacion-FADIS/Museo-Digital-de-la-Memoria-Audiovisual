@@ -3544,7 +3544,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     function catalogoGrab() {
       return [
                         /* primero lo que se toca a mano */
-        ['afilador', sonAfilador, 4.2, 1, 1], ['camotero', sonCamotero, 5.2, 1, 1], ['tren', sonTren, 7.6, 1, 1], ['perros', sonPerros, 6.5, 1, 2],
+        /* (el afilador se quitó por el momento, dic. 2026) */ ['camotero', sonCamotero, 5.2, 1, 1], ['tren', sonTren, 7.6, 1, 1], ['perros', sonPerros, 6.5, 1, 2],
         ['gallo', sonGallo, 2.6, 1, 1], ['banda', sonBanda, 9.4, 1, 1], ['pasos', sonPasos, 7.4, 2, 1], ['murmullo', sonMurmullo, 8.5, 1, 1],
         ['tos', sonTos, 1.2, 2, 1], ['risa', sonRisa, 1.8, 2, 1]
       ];
@@ -3811,7 +3811,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var f = fase(), k = (SalaViva.temporada && SalaViva.temporada()) || '', hoy = new Date(), fiesta = !!k || (hoy.getDay() === 0 && hoy.getHours() >= 12 && hoy.getHours() < 19);
       var op = [];
       if (f === 'amanecer') op.push([sonGallo, 4], [sonTren, 1]);
-      else if (f === 'dia') op.push([sonAfilador, 3], [sonTren, 1.2], [sonPerros, 0.6]);
+      else if (f === 'dia') op.push([sonTren, 1.2], [sonPerros, 0.6]);   /* (sin el afilador, dic. 2026) */
       else if (f === 'atardecer') op.push([sonCamotero, 2], [sonPerros, 1], [sonTren, 1]);
       else op.push([sonCamotero, 3], [sonPerros, 2], [sonTren, 0.8]);
       if (fiesta && f !== 'noche') op.push([sonBanda, 2.5]);

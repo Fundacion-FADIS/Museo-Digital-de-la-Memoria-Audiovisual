@@ -243,7 +243,8 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     calendarioPared: true,           // calendario de la casa con la fecha de hoy y una efeméride ("efemerides" en data.js)
     objetosSuenan: true,             // vitrola y máquina de coser de pedal que se pueden usar (tecla E o el botón)
     vientoMueve: true,               // el papel picado de las vigas y los pirules del jardín se mecen con el viento real
-    sonidosPueblo: true,             // a lo lejos: afilador, camotero, tren de vapor, perros, gallos y banda en días de fiesta
+    sonidosPueblo: true,             // a lo lejos: camotero, tren de vapor, perros, gallos y banda en días de fiesta (el afilador se quitó por el momento)
+    sonidoSecciones: false,          // fondo de cada sección (iglesia, tianguis, campo…): quitado por el momento (dic. 2026); true lo regresa
     murmulloVisitantes: true,        // pasos, murmullo, una tos o una risa de otros visitantes en otro cuarto
     volumenPueblo: 1,                //   volumen de los sonidos del pueblo (0 = sin ellos)
     volumenVisitantes: 1,            //   volumen de los otros visitantes (0 = sin ellos)
