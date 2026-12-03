@@ -148,7 +148,9 @@ SalaPartes.parte('navegacion/minimapa', function* (S3D) {
     var tenidoPend = false;
     function planoListo(L, m) {
       var vigente = tenido && tenido.width === L && tenidoColor === colores.firma + colores.fondo + m.y && tenidoVersion === planoVersion;
-      if (vigente || !tenido || tenido.width !== L) return planoTenido(L, m);
+      /* dic. 2026: si solo cambió el TAMAÑO (la barra se esconde al correr y el mapa cambia de medida) también se
+         sigue con el anterior, estirado, y el nuevo se arma en un rato libre: armarlo al momento daba picos de ~27 ms */
+      if (vigente || !tenido) return planoTenido(L, m);
       if (!tenidoPend) {
         tenidoPend = true;
         var hacer = function () { tenidoPend = false; try { planoTenido(L, m); } catch (e) {} ultimo = 0; ant.S = 0; };
@@ -299,7 +301,7 @@ SalaPartes.parte('navegacion/minimapa', function* (S3D) {
       ctx.save(); ctx.translate(dx, dy);
 
       /* papel, cuadrícula y muros (ya horneados: un solo pegado) */
-      ctx.drawImage(planoListo(L, M), 0, 0);
+      var pl = planoListo(L, M); if (pl.width === L) ctx.drawImage(pl, 0, 0); else ctx.drawImage(pl, 0, 0, L, L);
       ctx.translate(M.x, M.y);
 
       var yo = aPantalla(v.x, v.z, Li);

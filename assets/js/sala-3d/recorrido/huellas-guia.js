@@ -3408,7 +3408,7 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
       var intentar = function () {
         if (rejVer === sis.version) { rehaciendo = false; return; }
         var F = S3D.Fluidez, andando = F && typeof F.caminando === 'function' && F.caminando();
-        if ((andando || Museo.cuadroOcupado) && performance.now() - rehacerDesde < 3000) { ocio(intentar); return; }
+        if ((andando || Museo.cuadroOcupado) && performance.now() - rehacerDesde < 12000) { ocio(intentar); return; }   /* dic. 2026: antes 3 s; al correr se rehacía en plena carrera (tirón) */
         rehaciendo = false;
         var pyR = vP ? pisoReal(vP.x, vP.z, vP.y - 0.3) : null; if (pyR != null) pisoCache = pisoSano(pyR);
         pisoMem.clear(); rej = construir(sis); rejVer = sis.version; zonas = {}; campo = null; ultCalc = 0;
@@ -3416,7 +3416,28 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
       ocio(intentar);
     }
 
+    /* PASOS MEDIBLES (dic. 2026): con ?debug=1 la pestaña Fluidez muestra cuánto tarda cada parte de las huellas
+       («Huellas paso.campo», «.pisadas»…), igual que «Escena viva». Además, lo que puede esperar sale del cuadro:
+       el aviso al entrar a una sección y la voz se hacen en un rato libre (al correr cruzabas secciones y
+       el aviso, que mueve la página, caía en medio del dibujo). */
+    var tarde = window.requestIdleCallback ? function (fn) { requestIdleCallback(fn, { timeout: 400 }); } : function (fn) { setTimeout(fn, 30); };
+    var PH = {
+      zonas: function (ms) { return avanzarZonas(ms); },
+      piso: function (x, z, techo) { return pisoReal(x, z, techo); },
+      vigilar: function (sc, t, i) { return vigilarSalida(sc, t, i); },
+      campo: function (el, i) { return prepararCampo(el, i); },
+      trazar: function (i0) { return trazar(i0); },
+      pisadas: function (t, entrada) { return actualizarPisadas(t, entrada); },
+      aro: function (t, entrada) { return colocarAro(t, entrada); },
+      animar: function (t) { return animar(t); },
+      marcas: function (t) { return marcasSecciones(t); },
+      mapa: function (t, cam) { return mapaVivo(t, cam); },
+      extra: function (t) { return guiaExtra(t); },
+      aviso: function (el) { tarde(function () { try { avisarSeccion(el); } catch (e) {} }); },
+      voz: function (txt) { tarde(function () { try { if (typeof S3D.Voz !== 'undefined' && !S3D.Voz.leyendo()) S3D.Voz.anunciar(txt); } catch (e) {} }); }
+    };
     return {
+      _perf: PH,
       paso: function (t, cam) {
         if (CONFIG.huellasGuia === false) return;
         var sis = escena || Museo.escena || document.querySelector('a-scene');
@@ -3425,7 +3446,7 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
         vP = vP || new THREE.Vector3(); vO = vO || new THREE.Vector3(); vD = vD || new THREE.Vector3();
         cam.getWorldPosition(vP);
         /* las zonas de las secciones se van calculando en segundo plano (en la pantalla de carga, de prisa) */
-        if (rej) { var cargaZ = document.getElementById('carga'); avanzarZonas(cargaZ && !cargaZ.classList.contains('is-lista') ? 14 : 2.5); }
+        if (rej) { var cargaZ = document.getElementById('carga'); PH.zonas(cargaZ && !cargaZ.classList.contains('is-lista') ? 14 : 2.5); }
         if (pAnt && Math.abs(pAnt[0] - vP.x) + Math.abs(pAnt[1] - vP.z) > 0.02) ultMov = t;
         pAnt = [vP.x, vP.z];
         var apagada = !Rumbo.activo() || !(Museo.obras || []).length || Museo.abierto || Museo.enPortada || (typeof Recorrido !== 'undefined' && Recorrido.activo());
@@ -3434,7 +3455,7 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
           /* mientras ves la portada se prepara el plano: al entrar, las huellas ya están listas */
           if (Museo.enPortada && !rej && t - ultCalc > 400) {
             ultCalc = t;
-            var pyP = pisoReal(vP.x, vP.z, vP.y - 0.3); if (pyP != null) pisoCache = pisoSano(pyP);
+            var pyP = PH.piso(vP.x, vP.z, vP.y - 0.3); if (pyP != null) pisoCache = pisoSano(pyP);
             pisoMem.clear(); rej = construir(sis); rejVer = sis.version; zonas = {}; campo = null;
           }
         }
@@ -3442,7 +3463,7 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
           /* ~7 veces por segundo, y solo si te moviste o cambió algo */
           var py0 = null;
           if (!rej) {
-            py0 = pisoReal(vP.x, vP.z, vP.y - 0.3); if (py0 != null) pisoCache = pisoSano(py0);
+            py0 = PH.piso(vP.x, vP.z, vP.y - 0.3); if (py0 != null) pisoCache = pisoSano(py0);
             pisoMem.clear(); rej = construir(sis); rejVer = sis.version; zonas = {}; campo = null;
           } else if (rejVer !== sis.version) rehacerPlano(sis);
           if (!rej) return;
@@ -3452,7 +3473,7 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
           if (!sc) apagar(true);
           else {
             var i = idx(vP.x, vP.z);
-            vigilarSalida(sc, t, i);
+            PH.vigilar(sc, t, i);
             sc = seccionMeta();                                 /* pudo cambiar si la saltaste */
             aroSec = sc ? sc.num : aroSec;
             var el = sc && sc.personaje, semblanzaVista = el && Progreso.visto(el.__obra.item);
@@ -3470,29 +3491,29 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
             else {
               var cambio = el !== metaEl;
               if (cambio || movido || !vis) {
-                if (py0 == null && movido) { var py = pisoReal(vP.x, vP.z, vP.y - 0.3); if (py != null) pisoCache = pisoSano(py); }
+                if (py0 == null && movido) { var py = PH.piso(vP.x, vP.z, vP.y - 0.3); if (py != null) pisoCache = pisoSano(py); }
                 var modo = document.documentElement.getAttribute('data-mode') === 'digital' ? 'd' : 'a';
                 if (modo !== texModo) dibujarTextura();
-                var i0 = campo && campo.malo && campo.el === el && campo.ver === rejVer ? -1 : prepararCampo(el, i);
+                var i0 = campo && campo.malo && campo.el === el && campo.ver === rejVer ? -1 : PH.campo(el, i);
                 if (i0 === -2) { ultCalc = t - 141; }          /* calculando en pasos: se sigue en el próximo cuadro (las huellas de antes se quedan) */
                 else if (i0 < 0) { apagar(false); metaEl = el; }     /* sin camino: no inventar uno a través de los muros */
                 else {
-                  ruta = trazar(i0); Ljug = ruta.L;
+                  ruta = PH.trazar(i0); Ljug = ruta.L;
                   if (Ljug < LLEGADA) { apagar(true); metaEl = el; }
                   else {
                     var entrada = cambio || !vis;
                     if (entrada) vaciar();
-                    actualizarPisadas(t, entrada);
-                    colocarAro(t, entrada);
-                    if (cambio && !suave) avisarSeccion(el);
+                    PH.pisadas(t, entrada);
+                    PH.aro(t, entrada);
+                    if (cambio && !suave) PH.aviso(el);
                     /* voz: cuánto falta, en tramos (30, 20, 10 y 5 m) */
                     if (cambio) tramoVoz = 0;
                     var tramo = Ljug <= 5 ? 5 : Ljug <= 10 ? 10 : Ljug <= 20 ? 20 : Ljug <= 30 ? 30 : 0;
                     if (!suave && tramo && tramo !== tramoVoz && (!tramoVoz || tramo < tramoVoz)) {
-                      if (tramoVoz && S3D.A11Y.audio && typeof S3D.Voz !== 'undefined' && !S3D.Voz.leyendo()) S3D.Voz.anunciar('Faltan ' + tramo + ' metros para la sección ' + aroSec + '.');
+                      if (tramoVoz && S3D.A11Y.audio) PH.voz('Faltan ' + tramo + ' metros para la sección ' + aroSec + '.');
                       tramoVoz = tramo;
                     }
-                    if (cambio && !suave && !entrada0 && S3D.A11Y.audio && typeof S3D.Voz !== 'undefined' && !S3D.Voz.leyendo()) S3D.Voz.anunciar('Sigue las huellas del piso hacia la sección ' + aroSec + '.');
+                    if (cambio && !suave && !entrada0 && S3D.A11Y.audio) PH.voz('Sigue las huellas del piso hacia la sección ' + aroSec + '.');
                     entrada0 = false;
                     metaEl = el; vis = true;
                   }
@@ -3502,7 +3523,7 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
             }
           }
         }
-        if (grupo) { animar(t); marcasSecciones(t); if (mapaP) mapaVivo(t, cam); guiaExtra(t); }
+        if (grupo) { PH.animar(t); PH.marcas(t); if (mapaP) PH.mapa(t, cam); PH.extra(t); }
       },
       /* número de la sección donde estás, si tiene obras sin ver (null si estás en un pasillo o ya la terminaste) */
       aqui: function () { var s = seccionAqui(); return s ? s.num : null; },

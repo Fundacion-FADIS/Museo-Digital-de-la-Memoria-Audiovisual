@@ -139,6 +139,7 @@ SalaPartes.parte('nucleo/terminal-rendimiento', function* (S3D) {
       [['Huellas', S3D.Huellas, ['paso']], ['Rumbo (flecha)', S3D.Rumbo, ['paso']], ['Escena viva', S3D.Escena, ['cuadro', 'revisar']],
        /* lo de adentro de Escena viva, paso por paso (para saber cuál da los picos) */
        ['Escena viva', S3D.Escena && S3D.Escena._perf, ['revelado', 'haces', 'cercana', 'avivar', 'sellos', 'proyector', 'afuera', 'marca', 'mariposa']],
+       ['Huellas paso', S3D.Huellas && S3D.Huellas._perf, ['zonas', 'piso', 'vigilar', 'campo', 'trazar', 'pisadas', 'aro', 'animar', 'marcas', 'mapa', 'extra']],
        ['Sala habitada', S3D.Habitada, ['cuadro', 'revisar']], ['Vida de la sala', S3D.Vida, ['cuadro', 'tick']],
        ['Nitidez', S3D.Nitidez, ['revisar']], ['Zonas', S3D.Zonas, ['revisar']], ['Entorno vivo', S3D.Entorno, ['cuadro']],
        /* la sala de bienvenida: cada pieza por separado (animación, vigía, mira, televisor, saludo, sonido, letrero, polvo) */
