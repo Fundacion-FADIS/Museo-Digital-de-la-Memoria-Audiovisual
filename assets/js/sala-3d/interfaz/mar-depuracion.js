@@ -816,7 +816,8 @@
       raiz.querySelector('[data-p="errores"]').textContent = '⚠ Errores' + (e ? ' (' + e + ')' : '');
       raiz.querySelectorAll('.mmdep-tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-p') === pestana ? 'true' : 'false'); });
     }
-    var CSS = '.mmdep{position:fixed;right:12px;top:12px;z-index:2147483600;width:min(440px,94vw);max-height:calc(100vh - 24px);display:flex;flex-direction:column;background:#14161c;color:#e8e8ec;border:1px solid #3a3f4c;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.55);font:13px/1.4 system-ui,sans-serif}' +
+    var CSS = '.mmdep[hidden],.mmdep [hidden]{display:none!important}' +   /* dic. 2026: sin esto, display:flex le ganaba a «hidden» y la ✕ no cerraba */
+      '.mmdep{position:fixed;right:12px;top:12px;z-index:2147483600;width:min(440px,94vw);max-height:calc(100vh - 24px);display:flex;flex-direction:column;background:#14161c;color:#e8e8ec;border:1px solid #3a3f4c;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.55);font:13px/1.4 system-ui,sans-serif}' +
       '.mmdep *{box-sizing:border-box}.mmdep button,.mmdep input,.mmdep select{font:inherit;color:inherit;background:#232733;border:1px solid #444b5c;border-radius:6px;padding:3px 8px}.mmdep button{cursor:pointer}.mmdep button:hover{background:#2f3545}' +
       '.mmdep button:focus-visible,.mmdep input:focus-visible,.mmdep summary:focus-visible{outline:2px solid #7cc4ff;outline-offset:1px}' +
       '.mmdep-cab{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #2c313c}.mmdep-cab strong{flex:1}' +
