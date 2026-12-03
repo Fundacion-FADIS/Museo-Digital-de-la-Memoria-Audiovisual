@@ -299,6 +299,9 @@
           });
         } catch (x) {}
       }
+      if (/[?&]debug=1\b/.test(location.search)) (window.SONOTECA = window.SONOTECA || []).push({ id: 'salas-clac', grupo: 'Página de salas (salas-pro.js)', nombre: '«Clac» del proyector al elegir sala', tocar: function () {
+        var antes = null; try { antes = localStorage.getItem('focine-sonido-portada'); localStorage.setItem('focine-sonido-portada', 'si'); } catch (x) {}
+        clac(); try { if (antes == null) localStorage.removeItem('focine-sonido-portada'); else localStorage.setItem('focine-sonido-portada', antes); } catch (x) {} } });
       sw.addEventListener('click', function () {
         if (!pasar && nivel() >= 2 && tactil && navigator.vibrate) { try { navigator.vibrate(14); } catch (x) {} }
         clac();

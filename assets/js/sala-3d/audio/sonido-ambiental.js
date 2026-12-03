@@ -543,6 +543,14 @@ SalaPartes.parte('audio/sonido-ambiental', function* (S3D) {
       lista.forEach(function (x) { x.grupo = grupo; for (var i = 0; i < S.length; i++) if (S[i].id === x.id) { S[i] = x; return; } S.push(x); });
     }
     sonoteca('Ambiente del lugar (sonido-ambiental.js)', [
+      { id: 'amb-lazo', nombre: 'Viento y aire de fondo («lazo», continuo; aquí más fuerte para oírlo)', tocar: function () {
+        var vi = lazo(ruido, 0.9), f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = 0.6; g.gain.value = 0.0001;
+        var ai = lazo(ruido), fa = ctx.createBiquadFilter(), ga = ctx.createGain(); fa.type = 'lowpass'; fa.frequency.value = 240; ga.gain.value = 0.04;
+        vi.connect(f); f.connect(g); ai.connect(fa); fa.connect(ga); ga.connect(g); g.connect(ambiente || maestro); g.gain.setTargetAtTime(0.08, ctx.currentTime, 0.4);
+        var lfo = respirar(f.frequency, 0.15, 90);
+        var fin = function () { try { g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.3); setTimeout(function () { try { vi.stop(); ai.stop(); lfo.stop(); g.disconnect(); } catch (e) {} }, 1200); } catch (e) {} };
+        var t = setTimeout(fin, 12000); return { parar: function () { clearTimeout(t); fin(); } };
+      } },
       { id: 'amb-pajaro', nombre: 'Pájaro', tocar: function () { pajaro(0); } },
       { id: 'amb-tortola', nombre: 'Tórtola', tocar: function () { tortola(); } },
       { id: 'amb-grillos', nombre: 'Grillos', tocar: function () { grillos(); } },

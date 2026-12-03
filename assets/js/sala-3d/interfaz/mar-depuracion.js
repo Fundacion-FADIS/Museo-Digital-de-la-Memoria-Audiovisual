@@ -207,11 +207,69 @@
       acercarse: 'Aviso: cerca de una obra', seccion: 'Aviso: sección nueva', sello: 'Aviso: sección completa', ui: 'Interfaz', tecla: 'Interfaz (tecla)',
       cerrar: 'Interfaz (cerrar)', favorita: 'Interfaz (favorita)', vista: 'Interfaz (obra vista)', barrido: 'Barrido', despierta: 'Despertar del sonido',
       trueno: 'Trueno', vientoNubes: 'Viento', 'sala-habitada.js:programar': 'Radio de época', programarVivo: 'Radio de época', crujidoOn: 'Crujido del disco',
-      sonarFoco: 'Foco', proyector: 'Proyector (portada)', tic: 'Tic (portada)', sonidoVestibulo: 'Recepción', sonidoSalaOn: 'Recepción'
+      sonarFoco: 'Foco', proyector: 'Proyector (portada)', 'portada-wow.js:tic': 'Tic (portada)', sonidoVestibulo: 'Recepción', sonidoSalaOn: 'Recepción',
+      'sonido-ambiental.js:lazo': 'Viento y aire de fondo', 'sonido-ambiental.js:iniciarPaisaje': 'Viento y aire de fondo', 'mar-experiencias.js:lazo': 'Paisaje sonoro de Mar (fondo)',
+      'mar-experiencias.js:crear': 'Paisaje sonoro de Mar', trinar: 'Golondrinas del nido', maullar: 'Gato que maúlla', crearRonron: 'Gato que ronronea',
+      revisarEscoba: 'Escoba de quien barre', revisarEdificio: 'Tic-tac del reloj / edificio', crujir: 'Crujido de vigas', rechinar: 'Puerta que rechina',
+      crearSonLluvia: 'Lluvia', revisarSonLluvia: 'Lluvia', 'sala-de-bienvenida.js:arrancarSonido': 'Proyector de la recepción', 'sala-de-bienvenida.js:tic': 'Tic-tac de la recepción',
+      'sala-de-bienvenida.js:timbre': 'Timbre de la recepción', clac: '«Clac» del proyector', rechinido: 'Puerta de recompensa', 'sala-habitada.js:voz': 'Radio de época (en vivo)',
+      'sala-habitada.js:oirPieza': 'Radio de época (muestra)', 'tutorial-videojuego.js:tono': 'Tutorial', 'portada-wow.js:arrancar': 'Viento de la portada',
+      'portada-wow.js:pajaro': 'Pájaro (portada)', 'portada-wow.js:grillo': 'Grillo (portada)', campanaLejos: 'Campana lejana (portada)', crearMotor: 'Fondo de la sección',
+      'sala-viva.js:pajaro': 'Fondo de la sección: pájaro', 'sala-viva.js:grillos': 'Fondo de la sección: grillos', 'sala-viva.js:noche': 'Fondo de la sección: noche', 'sala-viva.js:hoja': 'Fondo de la sección: hojas'
     };
     /* funciones «de herramienta» que no dicen qué suena: se sigue buscando hacia afuera */
-    var GENERICAS = /^(ruido|ruidoFuente|ruidoBlanco|osc|env|tocar|tocarGrabado|tono|filtro|golpe\w*|impulso\w*|crear\w*|start|envuelto|medir|w|anonymous|forEach|map|sig|turno|lazo|evento|azar|voz|suena|hacer\w*|uno|nota|disparar|(?:.*\.)?<anonymous>|then|setTimeout|setInterval|requestAnimationFrame|bucle|cuadro|tick|tock|paso2|programar)$/;
+    var GENERICAS = /^(ruido|ruidoFuente|ruidoBlanco|osc|env|tocar|tocarGrabado|tono|filtro|golpe\w*|impulso\w*|crear\w*|start|envuelto|medir|w|anonymous|forEach|map|sig|turno|lazo|evento|azar|voz|suena|hacer\w*|uno|nota|disparar|(?:.*\.)?<anonymous>|then|setTimeout|setInterval|requestAnimationFrame|bucle|cuadro|tick|tock|paso2|programar|clic|friccion|capa|golpe|sordo|metal|desde|salida|go|cada|con|tocarMuestra)$/;
     var activos = new Map(), medios = new Set(), recientes = {}, analizador = null, datos = null, instalada = false;
+    /* MUESTRAS (biblioteca): qué nodos son de cada muestra, para pararla y para oírla sola */
+    var propios = new WeakMap(), enMuestra = null, soloOn = false, solos = new WeakMap(), muestrasVivas = [], maestroAntes = null, mediosCallados = [];
+    function busSolo(ctx) {
+      var b = solos.get(ctx);
+      if (!b) { b = ctx.createGain(); b.gain.value = 1; AudioNode.prototype.connect.call(b, ctx.destination); solos.set(ctx, b); }
+      return b;
+    }
+    /* tocar una muestra: todo lo que cree queda marcado como suyo */
+    function tocarMuestra(x) {
+      var mu = { id: x.id, fuentes: new Set(), nodos: [], mano: null, desde: performance.now(), cambio: performance.now(), tuvo: false, parada: false };
+      enMuestra = mu;
+      try { mu.mano = x.tocar() || null; } finally { enMuestra = null; }
+      muestrasVivas.push(mu);
+      return mu;
+    }
+    function viva(mu) {
+      if (mu.parada) return false;
+      if (mu.fuentes.size) return true;
+      var t = performance.now();
+      if (!mu.tuvo) return t - mu.desde < (mu.mano ? 20000 : 3000);      /* aún no suena (se graba, o arranca en un rato) */
+      return t - mu.cambio < 1200;                                       /* margen: algunas suenan en tandas */
+    }
+    function pararMuestra(mu) {
+      mu.parada = true;
+      try { if (mu.mano && mu.mano.parar) mu.mano.parar(); } catch (e) {}
+      mu.fuentes.forEach(function (f) { try { f.stop(); } catch (e) {} });
+      mu.fuentes.clear();
+    }
+    /* al terminar, sus nodos dejan de ser «de la muestra»: algunos módulos guardan y reusan salidas compartidas */
+    function soltar(mu) { if (mu.cerrada) return; mu.cerrada = true; mu.nodos.forEach(function (n) { propios.delete(n); }); mu.nodos = []; }
+    function limpiarMuestras() { muestrasVivas = muestrasVivas.filter(function (mu) { var v = viva(mu); if (!v) setTimeout(function () { soltar(mu); }, 3000); return v; }); return muestrasVivas; }
+    /* silenciar todo lo demás: el volumen general del museo a 0 (la muestra sale por su propio camino) y los <audio>/<video> callados */
+    function solo(si) {
+      soloOn = !!si;
+      var FA = window.FocineAudio, M = null; try { M = FA && FA.maestro ? FA.maestro() : null; } catch (e) {}
+      if (soloOn) {
+        if (M) { if (maestroAntes == null) maestroAntes = M.gain.value; M.gain.cancelScheduledValues(M.context.currentTime); M.gain.setTargetAtTime(0, M.context.currentTime, 0.05); }
+        document.querySelectorAll('audio, video').forEach(function (m) { if (!m.muted && !m.__muestra) { m.muted = true; mediosCallados.push(m); } });
+      } else {
+        if (M) { M.gain.cancelScheduledValues(M.context.currentTime); M.gain.setTargetAtTime(maestroAntes == null ? 1 : maestroAntes, M.context.currentTime, 0.1); }
+        maestroAntes = null;
+        mediosCallados.forEach(function (m) { m.muted = false; }); mediosCallados = [];
+      }
+    }
+    /* el museo a veces vuelve a subir su volumen (al reanudar el audio): mientras dure el solo, se vuelve a bajar */
+    function sostenerSolo() {
+      if (!soloOn) return;
+      var FA = window.FocineAudio, M = null; try { M = FA && FA.maestro ? FA.maestro() : null; } catch (e) {}
+      if (M && M.gain.value > 0.001) { M.gain.cancelScheduledValues(M.context.currentTime); M.gain.setTargetAtTime(0, M.context.currentTime, 0.05); }
+    }
     function quien() {
       var st = ''; try { st = new Error().stack || ''; } catch (e) {}
       var lineas = st.split('\n').slice(2), primero = null;
@@ -242,7 +300,8 @@
         SN.start = function (cuando) {
           var ctx = this.context;
           if (!(OFF && ctx instanceof OFF)) {                         /* lo que se graba aparte (radio) no suena todavía */
-            var q = quien(), nodo = this, fin = function () { activos.delete(nodo); };
+            var q = quien(), nodo = this, mu = propios.get(this), fin = function () { activos.delete(nodo); if (mu) { mu.fuentes.delete(nodo); mu.cambio = performance.now(); } };
+            if (mu) { mu.fuentes.add(this); mu.cambio = performance.now(); mu.tuvo = true; }
             activos.set(nodo, { q: q, desde: Math.max(+cuando || 0, ctx.currentTime), ctx: ctx, bucle: !!this.loop, dur: this.buffer ? this.buffer.duration : 0, osc: this instanceof OscillatorNode });
             anotar(q); medidor(ctx);
             try { this.addEventListener('ended', fin); } catch (e) {}
@@ -250,8 +309,26 @@
           return start0.apply(this, arguments);
         };
       }
+      /* lo que se crea MIENTRAS se toca una muestra es de esa muestra */
+      var BAC = (window.BaseAudioContext || window.AudioContext || {}).prototype;
+      if (BAC) ['createGain', 'createOscillator', 'createBufferSource', 'createBiquadFilter', 'createStereoPanner', 'createPanner', 'createDelay', 'createConvolver',
+        'createDynamicsCompressor', 'createWaveShaper', 'createConstantSource', 'createChannelMerger', 'createChannelSplitter'].forEach(function (k) {
+        var f0 = BAC[k]; if (typeof f0 !== 'function') return;
+        BAC[k] = function () { var nodo = f0.apply(this, arguments); if (enMuestra) try { propios.set(nodo, enMuestra); enMuestra.nodos.push(nodo); } catch (e) {} return nodo; };
+      });
       var conn0 = AudioNode.prototype.connect;
       AudioNode.prototype.connect = function (dest) {
+        try {
+          if (dest && dest instanceof AudioNode) {
+            var mio = propios.get(this), suyo = propios.get(dest);
+            /* lo que se conecta DENTRO de una muestra también es de ella (aunque se haya creado después, p. ej. en un temporizador) */
+            if (!mio && suyo && !suyo.cerrada) { propios.set(this, suyo); suyo.nodos.push(this); mio = suyo; }
+            /* SOLO: la salida de la muestra va directo a las bocinas; lo demás está callado */
+            if (mio && !suyo && soloOn && !(dest instanceof AudioDestinationNode) && !(OFF && this.context instanceof OFF)) {
+              return conn0.call(this, busSolo(this.context));
+            }
+          }
+        } catch (e) {}
         var r = conn0.apply(this, arguments);
         try { if (dest && dest instanceof AudioDestinationNode && !(OFF && this.context instanceof OFF)) { medidor(this.context); if (analizador && this !== analizador && analizador.context === this.context) conn0.call(this, analizador); } } catch (e) {}
         return r;
@@ -296,7 +373,8 @@
       L.push('', 'Se oyó en los últimos 20 s:'); A.recientes.forEach(function (r) { L.push('  ' + etiqueta(r.q) + ' ×' + r.n + ' · hace ' + ((performance.now() - r.t) / 1000).toFixed(0) + ' s · ' + r.q.nombre + ' @' + r.q.archivo); });
       return L.join('\n');
     }
-    return { instalar: instalar, ahora: ahora, nivel: nivel, texto: texto, contexto: ctxPrincipal, nombres: NOMBRES, etiqueta: etiqueta };
+    return { instalar: instalar, ahora: ahora, nivel: nivel, texto: texto, contexto: ctxPrincipal, nombres: NOMBRES, etiqueta: etiqueta,
+      tocarMuestra: tocarMuestra, viva: viva, pararMuestra: pararMuestra, muestras: limpiarMuestras, solo: solo, enSolo: function () { return soloOn; }, sostenerSolo: sostenerSolo };
   })();
   Escucha.instalar();
 
@@ -568,12 +646,11 @@
        Cada archivo agrega los suyos a window.SONOTECA (solo con ?debug=1), casi siempre leyéndolos de sus propias
        listas: lo que se agregue a esas listas aparece solo. Además, cualquier función pública que empiece con
        «son» (sonAlgo) y no esté en la biblioteca aparece en «Encontrados solos». */
-    var muestras = [];
     function catalogo() {
       var L = (window.SONOTECA || []).slice(), ids = {};
       L.forEach(function (x) { ids[x.id] = 1; });
       L.push({ id: 'fondo-mp3', grupo: 'Archivos de audio', nombre: 'fondo.mp3 · «ambiente pueblo otoño-estorninos» (portada y salas.html)', tocar: function () {
-        var a = new Audio('assets/audio/fondo/fondo.mp3'); a.volume = 0.6; a.play().catch(function () {});
+        var a = new Audio('assets/audio/fondo/fondo.mp3'); a.__muestra = true; a.volume = 0.6; a.play().catch(function () {});
         var t = setTimeout(function () { a.pause(); }, 20000); return { parar: function () { clearTimeout(t); a.pause(); } }; } });
       if (!cache) try { descubrir(); } catch (e) {}
       if (cache) Object.keys(cache.mods).forEach(function (m) { cache.mods[m].forEach(function (f) {
@@ -583,14 +660,22 @@
       }); });
       return L;
     }
+    /* ▶ toca la muestra; mientras suena el botón es ⏹ y la detiene */
+    var botonesMuestra = [];
     function oir(x, b) {
+      if (b.__mu && Escucha.viva(b.__mu)) { Escucha.pararMuestra(b.__mu); b.__mu = null; marcar(b, false); return; }
       var S = S3D().Sonido;
-      if (S && S.nucleo && !S.nucleo() && !/^(fondo-mp3|portada-)/.test(x.id)) { b.textContent = '🔇'; b.title = 'El sonido de la sala está apagado: enciéndelo (tecla M) y vuelve a intentar'; return; }
-      var r; try { r = x.tocar(); } catch (e) { b.textContent = '✖'; b.title = e.message; return; }
-      if (r && r.parar) muestras.push(r);
-      b.textContent = '✓'; setTimeout(function () { b.textContent = '▶'; }, 900);
+      if (S && S.nucleo && !S.nucleo() && !/^(fondo-mp3|portada-|port-|salas-|modo-|tut-)/.test(x.id)) { b.textContent = '🔇'; b.title = 'El sonido de la sala está apagado: enciéndelo (tecla M) y vuelve a intentar'; setTimeout(function () { marcar(b, false); }, 1500); return; }
+      try { b.__mu = Escucha.tocarMuestra(x); } catch (e) { b.textContent = '✖'; b.title = e.message; return; }
+      if (botonesMuestra.indexOf(b) < 0) botonesMuestra.push(b);
+      marcar(b, true);
     }
-    function pararMuestras() { muestras.forEach(function (m) { try { m.parar(); } catch (e) {} }); muestras = []; }
+    function marcar(b, sonando) { b.textContent = sonando ? '⏹' : '▶'; b.title = sonando ? 'Detener' : 'Escuchar'; b.classList.toggle('mmdep-sonando', !!sonando); }
+    function revisarBotones() {
+      Escucha.muestras(); Escucha.sostenerSolo();
+      botonesMuestra = botonesMuestra.filter(function (b) { if (b.__mu && Escucha.viva(b.__mu)) return true; b.__mu = null; if (b.isConnected) marcar(b, false); return false; });
+    }
+    function pararMuestras() { Escucha.muestras().forEach(Escucha.pararMuestra); botonesMuestra.forEach(function (b) { b.__mu = null; marcar(b, false); }); botonesMuestra = []; }
     function biblioteca() {
       var L = catalogo(), cont = h('div', { class: 'mmdep-biblio' });
       cont.appendChild(h('h4', { text: '🎧 Biblioteca de sonidos (' + L.length + ')' }));
@@ -598,7 +683,10 @@
       if (S && S.nucleo && !S.nucleo()) cont.appendChild(h('div', { class: 'mmdep-alerta' }, ['El sonido de la sala está apagado o aún no arranca: haz clic en la sala o pulsa M para encenderlo. ',
         S.alternar ? h('button', { type: 'button', on: { click: function () { try { S.iniciar && S.iniciar(); S.alternar(); } catch (e) {} setTimeout(pintar, 400); } } }, ['🔈 Encender']) : null]));
       var busca = h('input', { type: 'search', class: 'mmdep-busca', placeholder: 'Buscar sonido (tren, campana, lluvia, piano…)', 'aria-label': 'Buscar sonido' });
-      cont.appendChild(h('div', { class: 'mmdep-linea' }, [busca, h('button', { type: 'button', on: { click: pararMuestras } }, ['⏹ Parar muestras'])]));
+      var solo = h('input', { type: 'checkbox' }); solo.checked = Escucha.enSolo();
+      solo.addEventListener('change', function () { Escucha.solo(solo.checked); });
+      cont.appendChild(h('label', { class: 'mmdep-linea mmdep-solo' }, [solo, ' 🎧 Solo: silenciar todos los demás sonidos y oír únicamente el que pruebo']));
+      cont.appendChild(h('div', { class: 'mmdep-linea' }, [busca, h('button', { type: 'button', on: { click: pararMuestras } }, ['⏹ Parar todas'])]));
       var grupos = {}, orden = [];
       L.forEach(function (x) { if (!grupos[x.grupo]) { grupos[x.grupo] = []; orden.push(x.grupo); } grupos[x.grupo].push(x); });
       var lista = h('div');
@@ -727,6 +815,7 @@
       '.mmdep-err{border-left:3px solid #e05252;padding:4px 8px;margin:5px 0;background:#1d1a1f;word-break:break-word}.mmdep-err--aviso{border-color:#d9a43a}.mmdep-err small{color:#99a}' +
       '.mmdep-vu{height:8px;background:#232733;border-radius:4px;overflow:hidden;margin:2px 0 6px}.mmdep-vu i{display:block;height:100%;transition:width .2s}' +
       '.mmdep-son{padding:5px 8px;margin:4px 0;background:#1b1e27;border-radius:6px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.mmdep-son small{color:#aab}.mmdep-son code{font-size:11px;color:#8aa;margin-left:auto}' +
+      '.mmdep-sonando{background:#8a2a2a!important;border-color:#c04848!important}.mmdep-solo{padding:6px 8px;background:#1f2a3a;border-radius:8px;cursor:pointer}' +
       '.mmdep--ancho{width:min(780px,96vw)}.mmdep-pre{margin:0;font:12px/1.35 ui-monospace,Consolas,monospace;color:#7dffa8;white-space:pre-wrap;word-break:break-word}' +
       '.mmdep-err{position:relative;padding-right:34px!important}.mmdep-mini{position:absolute;top:4px;right:4px;padding:0 5px!important;font-size:12px!important}.mmdep-errtxt{user-select:text}' +
       '.mmdep-boton{position:fixed;left:8px;top:50%;z-index:2147483599;width:34px;height:34px;border-radius:50%;border:1px solid #444b5c;background:rgba(20,22,28,.75);color:#fff;font-size:16px;cursor:pointer;opacity:.6}.mmdep-boton:hover,.mmdep-boton:focus-visible{opacity:1}' +
@@ -764,13 +853,13 @@
         if (!abierto) return;
         vuelta++;
         if (pestana === 'fluidez') { if (vuelta % 2 === 0) refrescarFluidez(); }
-        else if (pestana === 'sonidos') refrescarSonidos();   /* cada 1.4 s: armar el texto también cuesta */
+        else if (pestana === 'sonidos') { refrescarSonidos(); revisarBotones(); }   /* cada 1.4 s: armar el texto también cuesta */
         else if (pestana === 'errores') { if (errores().length !== errPintados) pintar(); }
         else if (pestana === 'estado' && vuelta % 3 === 0 && !(raiz.contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON')) pintar();
         if (vuelta % 2 === 0) { etiquetas(); boton(); }
       }, 700);
     }
-    function cerrar() { if (raiz) raiz.hidden = true; abierto = false; clearInterval(reloj); cancelAnimationFrame(rafId); }
+    function cerrar() { if (raiz) raiz.hidden = true; abierto = false; clearInterval(reloj); cancelAnimationFrame(rafId); pararMuestras(); if (Escucha.enSolo()) Escucha.solo(false); }   /* al cerrar: nada de prueba sonando y todo se vuelve a oír */
     function alternar(p) { if (abierto && (!p || p === pestana)) cerrar(); else abrir(p); }
 
     function informe() {

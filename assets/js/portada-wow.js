@@ -2508,6 +2508,14 @@
         o.connect(g); g.connect(segura(a, 'ambiente')); o.start(t); o.stop(t + 3.6);
       });
     }
+    /* BIBLIOTECA DE SONIDOS (solo ?debug=1): el paisaje de la portada */
+    if (/[?&]debug=1\b/.test(location.search)) (function () {
+      var G = 'Paisaje de la portada (portada-wow.js)', S = window.SONOTECA = window.SONOTECA || [];
+      function con(fn) { return function () { a = a || Sonido.contexto(); if (!a) { var era = Sonido.activo(); Sonido.poner(true); a = Sonido.contexto(); if (!era) setTimeout(function () { Sonido.poner(false); }, 5000); } if (a) fn(); }; }
+      S.push({ id: 'port-pajaro', grupo: G, nombre: 'Pájaro', tocar: con(pajaro) }, { id: 'port-grillo', grupo: G, nombre: 'Grillo', tocar: con(grillo) },
+        { id: 'port-campana', grupo: G, nombre: 'Campana lejana', tocar: con(campanaLejos) },
+        { id: 'port-viento', grupo: G, nombre: 'Viento de la portada (12 s)', tocar: function () { var ya = sonando; con(arrancar)(); if (ya) return; var t = setTimeout(parar, 12000); return { parar: function () { clearTimeout(t); parar(); } }; } });
+    })();
     var ultimaCampana = 0;
     function programar() {
       if (!sonando) return;

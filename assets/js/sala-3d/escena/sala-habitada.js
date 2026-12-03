@@ -815,6 +815,14 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
             })(1 + (k % 3), 900 + k, dig, p.instr);
           }
         });
+        S.push({ id: 'mus-crujido', grupo: 'Música · radio de época (sala-habitada.js)', nombre: 'Crujido del disco (8 s)', tocar: function () {
+          var n = Sonido.nucleo ? Sonido.nucleo() : null; if (!n || !n.ruido) return; var ctx = n.ctx, src = ctx.createBufferSource(); src.buffer = n.ruido; src.loop = true;
+          var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2600; var g = ctx.createGain(); g.gain.value = 0.0001; src.connect(hp); hp.connect(g); g.connect(n.musica || n.destino); src.start();
+          g.gain.setTargetAtTime(0.12, ctx.currentTime, 0.08);
+          var fin = function () { try { g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.1); setTimeout(function () { try { src.stop(); g.disconnect(); } catch (e) {} }, 600); } catch (e) {} };
+          var t = setTimeout(fin, 8000); return { parar: function () { clearTimeout(t); fin(); } };
+        } });
+        S.push({ id: 'hab-foco', grupo: 'Sala habitada (sala-habitada.js)', nombre: 'Foco de teatro que se enciende', tocar: function () { sonarFoco(); } });
         S.push({ id: 'mus-siguiente', grupo: 'Música · radio de época (sala-habitada.js)', nombre: '⏭ Pasar ya a la siguiente pieza del radio',
           tocar: function () { pararFuente(radio.nodo); radio.pieza = null; radio.proxima = 0; } });
       }

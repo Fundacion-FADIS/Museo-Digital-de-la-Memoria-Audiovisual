@@ -320,6 +320,9 @@ SalaPartes.parte('interfaz/diseno-del-index', function () {
         });
       } catch (x) {}
     }
+    if (/[?&]debug=1\b/.test(location.search)) (window.SONOTECA = window.SONOTECA || []).push({ id: 'modo-clac', grupo: 'Cambio de modo (diseno-del-index.js)', nombre: '«Clac» al cambiar de Antiguo a Digital', tocar: function () {
+      var antes = null; try { antes = localStorage.getItem('focine-sonido-portada'); localStorage.setItem('focine-sonido-portada', 'si'); } catch (x) {}
+      clac(); try { if (antes == null) localStorage.removeItem('focine-sonido-portada'); else localStorage.setItem('focine-sonido-portada', antes); } catch (x) {} } });
     var vivo = document.createElement('p');
     vivo.setAttribute('aria-live', 'polite'); vivo.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
     document.body.appendChild(vivo);

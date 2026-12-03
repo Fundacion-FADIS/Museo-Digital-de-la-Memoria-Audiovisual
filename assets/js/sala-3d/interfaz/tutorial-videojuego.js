@@ -258,6 +258,8 @@
     var sLogro = function () { tono([[659.25, 0, 0.12], [783.99, 0.09, 0.12], [1046.5, 0.18, 0.32]], 'triangle', 0.055); };
     var sFin = function () { tono([[523.25, 0, 0.12], [659.25, 0.1, 0.12], [783.99, 0.2, 0.14], [1046.5, 0.32, 0.45]], 'triangle', 0.06); };
 
+    if (/[?&]debug=1\b/.test(location.search)) (window.SONOTECA = window.SONOTECA || []).push({ id: 'tut-click', grupo: 'Tutorial (tutorial-videojuego.js)', nombre: 'Clic', tocar: function () { sClick(); } }, { id: 'tut-paso', grupo: 'Tutorial (tutorial-videojuego.js)', nombre: 'Paso del tutorial', tocar: function () { sPaso(); } }, { id: 'tut-mensaje', grupo: 'Tutorial (tutorial-videojuego.js)', nombre: 'Mensaje', tocar: function () { sMensaje(); } }, { id: 'tut-logro', grupo: 'Tutorial (tutorial-videojuego.js)', nombre: 'Logro', tocar: function () { sLogro(); } }, { id: 'tut-fin', grupo: 'Tutorial (tutorial-videojuego.js)', nombre: 'Fin del tutorial', tocar: function () { sFin(); } });
+
     /* Voz (lectura en voz alta de la lección) */
     function hablar(texto) {
       if (!('speechSynthesis' in window)) return false;

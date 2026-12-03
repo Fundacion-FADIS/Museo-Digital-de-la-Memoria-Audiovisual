@@ -894,6 +894,12 @@ SalaPartes.parte('escena/sala-de-bienvenida', function* (S3D) {
       var g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
       src.connect(f); f.connect(g); g.connect(Snd.N.destino); src.start(t, Math.random() * 0.5, 0.06);
     }
+    if (/[?&]debug=1\b/.test(location.search)) (window.SONOTECA = window.SONOTECA || []).push({ id: 'rec-timbre', grupo: 'Recepción (sala-de-bienvenida.js)', nombre: 'Timbre de la recepción', tocar: function () { timbre(); } }, { id: 'rec-proyector', grupo: 'Recepción (sala-de-bienvenida.js)', nombre: 'Proyector y tic-tac de la recepción (10 s)', tocar: function () {
+      var N = S3D.Sonido && S3D.Sonido.nucleo ? S3D.Sonido.nucleo() : null; if (!N || Snd.on) return;
+      arrancarSonido(N); Snd.g.gain.setTargetAtTime(0.05, N.ctx.currentTime, 0.3);
+      var k = 0, iv = setInterval(function () { if (Snd.on) { k = 1 - k; tic(N.ctx.currentTime + 0.01, 0.05, !!k); } }, 1000);
+      var fin = function () { clearInterval(iv); pararSonido(); };
+      var t = setTimeout(fin, 10000); return { parar: function () { clearTimeout(t); fin(); } }; } });
     function timbre() {
       var N = S3D.Sonido && S3D.Sonido.nucleo ? S3D.Sonido.nucleo() : null; if (!N) return;
       var ctx = N.ctx, t = ctx.currentTime + 0.02;

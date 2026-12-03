@@ -3583,9 +3583,33 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     sonoteca('Edificio y clima (entorno-vivo.js)', [
       { id: 'edi-crujir', nombre: 'Crujido de vigas', tocar: function () { var n = nucleoS(), f = frente(); if (n) crujir(n, f.x, f.z, 0.6); } },
       { id: 'edi-rechinar', nombre: 'Puerta que rechina', tocar: function () { var n = nucleoS(), f = frente(); if (n) rechinar(n, f.x, f.z); } },
+      { id: 'edi-trinar', nombre: 'Golondrinas del nido («trinar»)', tocar: function () { var p = pos(); if (p) trinar(p.x + 1, p.z + 1); } },
+      { id: 'edi-maullar', nombre: 'Gato que maúlla', tocar: function () { var p = pos(); if (p) maullar(p.x + 1, p.z + 1); } },
+      { id: 'edi-ronron', nombre: 'Gato que ronronea (10 s)', tocar: function () {
+        var n = nucleoS(); if (!n) return; var r = crearRonron(n), t0 = n.ctx.currentTime; r.g.gain.setTargetAtTime(0.03, t0, 0.4); r.lfoG.gain.setTargetAtTime(0.03, t0, 0.4);
+        var fin = function () { try { r.g.gain.setTargetAtTime(0, r.ctx.currentTime, 0.3); r.lfoG.gain.setTargetAtTime(0, r.ctx.currentTime, 0.3); setTimeout(function () { try { r.s.stop(); r.lfo.stop(); if (r.rl) r.rl.stop(); r.g.disconnect(); } catch (e) {} }, 1500); } catch (e) {} };
+        var t = setTimeout(fin, 10000); return { parar: function () { clearTimeout(t); fin(); } };
+      } },
+      { id: 'edi-escoba', nombre: 'Escoba de quien barre (10 s)', tocar: function () {
+        var n = nucleoS(); if (!n) return; var ctx = n.ctx, t = ctx.currentTime, src = ruidoFuente(ctx, t, t + 11), bp = filtro(ctx, 'bandpass', 3000, 0.9), hp = filtro(ctx, 'highpass', 1200, 0.7);
+        var g = ctx.createGain(), mod = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain(); g.gain.value = 0.0001; mod.gain.value = 0.5; lg.gain.value = 0.5; lfo.frequency.value = 0.9;
+        lfo.connect(lg); lg.connect(mod.gain); lfo.start(t); src.connect(hp); hp.connect(bp); bp.connect(mod); mod.connect(g); g.connect(n.suave || n.destino); g.gain.setTargetAtTime(0.03, t, 0.3);
+        var fin = function () { try { g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.2); setTimeout(function () { try { src.stop(); lfo.stop(); g.disconnect(); } catch (e) {} }, 800); } catch (e) {} };
+        var tt = setTimeout(fin, 10000); return { parar: function () { clearTimeout(tt); fin(); } };
+      } },
+      { id: 'edi-tictac', nombre: 'Tic-tac del reloj del letrero (6 s)', tocar: function () {
+        var n = nucleoS(); if (!n) return; var k = 0, f = frente(), g = desde(n, f.x, f.z, 0.3, 6, 'reloj');
+        var iv = setInterval(function () { var t = n.ctx.currentTime + 0.01; k = 1 - k; clic(n, t, g, 0.4, k ? 3400 : 2700, 6, 0.012); clic(n, t + 0.004, g, 0.24, k ? 820 : 700, 3, 0.04); }, 1000);
+        var t2 = setTimeout(function () { clearInterval(iv); }, 6000); return { parar: function () { clearInterval(iv); clearTimeout(t2); } };
+      } },
+      { id: 'cli-lluvia-sola', nombre: 'Lluvia (sonido directo, 12 s)', tocar: function () {
+        var n = nucleoS(); if (!n) return; var o = crearSonLluvia(n); o.g.gain.setTargetAtTime(0.5, o.ctx.currentTime, 0.6);
+        var fin = function () { try { o.g.gain.setTargetAtTime(0.0001, o.ctx.currentTime, 0.5); setTimeout(function () { o.fuentes.forEach(function (s) { try { s.stop(); s.disconnect(); } catch (e) {} }); try { o.g.disconnect(); if (o.eco) o.eco.disconnect(); o.lp.disconnect(); } catch (e) {} }, 2500); } catch (e) {} };
+        var t = setTimeout(fin, 12000); return { parar: function () { clearTimeout(t); fin(); } };
+      } },
       { id: 'cli-trueno', nombre: 'Trueno cercano', tocar: function () { trueno(false); } },
       { id: 'cli-trueno-l', nombre: 'Trueno lejano', tocar: function () { trueno(true); } },
-      { id: 'cli-lluvia', nombre: 'Lluvia (12 s, luego vuelve el clima real)', tocar: function () { if (!Entorno.probarClima) return; Entorno.probarClima('lluvia'); var t = setTimeout(function () { Entorno.probarClima(null); }, 12000); return { parar: function () { clearTimeout(t); Entorno.probarClima(null); } }; } }
+      { id: 'cli-lluvia', nombre: 'Lluvia con clima de prueba (12 s, luego vuelve el clima real)', tocar: function () { if (!Entorno.probarClima) return; Entorno.probarClima('lluvia'); var t = setTimeout(function () { Entorno.probarClima(null); }, 12000); return { parar: function () { clearTimeout(t); Entorno.probarClima(null); } }; } }
     ]);
     /* tocar una grabación: una sola pieza, con su lado, su distancia, su eco y su volumen */
     function tocarGrabado(n, nombre, o) {
