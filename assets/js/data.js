@@ -271,7 +271,11 @@ function crearMuseo(datos) {
                 if (bloque) {
                     lugarVideo = bloque.videos[bloque.sigVideo++];
                     if (!lugarVideo && !v.punto) avisar(aqui, 'el grupo ya no tiene pantallas libres para este video (tiene ' + bloque.videos.length + ').');
-                } else if (iv > 0 && vacio(v.punto)) avisar(aqui, 'el video ' + (iv + 1) + ' no tiene "punto": escribe en qué pantalla va (p. ej. punto: "video2").');
+                }
+                /* dic. 2026: del 2.º video en adelante, sin "punto", se acomoda en un lugar libre de su sección. Antes se le
+                   daba la pantalla del número de la sección (p. ej. video3), que ya era de otro video: salía el aviso
+                   «Punto_video3 ya está ocupado» aunque al final quedaba bien. Para una pantalla fija: punto: "video4". */
+                if (!bloque && iv > 0 && vacio(v.punto)) lugarVideo = null;
                 var vid = {
                     tipo: 'video', punto: v.punto || lugarVideo, seccion: espacioDe(bloque ? lugarVideo : 'video' + em), titulo: limpio(v.titulo), anio: limpio(v.anio),
                     url: v.url ? String(v.url).trim() : ruta(cv, v.archivo), descripcion: v.descripcion

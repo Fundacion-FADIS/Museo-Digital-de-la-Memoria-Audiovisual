@@ -136,14 +136,31 @@ SalaPartes.parte('navegacion/fluidez-al-caminar', function* (S3D) {
     }
     function prepararSombreadores() {
       var r = escena && escena.renderer, cam = escena && escena.camera;
-      if (!r || !r.compile || !cam || caminando() || Museo.abierto || document.hidden || compilando) return;
+      /* dic. 2026: con compileAsync (el navegador prepara los sombreadores EN PARALELO, sin detener la sala) se puede
+         preparar aunque camines, y se revisa más seguido: lo nuevo que aparece al cruzar una sección queda listo antes
+         de verlo. Antes, compile() bloqueaba 100–200 ms por material; si echabas a andar en ese momento, el tirón caía encima. */
+      var asincrono = !!r && typeof r.compileAsync === 'function';
+      if (!r || !r.compile || !cam || (caminando() && !asincrono) || Museo.abierto || document.hidden || compilando) return;
       var ahora = performance.now();
-      if (ahora - ultimaCompilacion < (compilaciones < 3 ? 4000 : 8000)) return;
+      if (ahora - ultimaCompilacion < (asincrono ? 2500 : compilaciones < 3 ? 4000 : 8000)) return;
       ultimaCompilacion = ahora;
       colaCompilar = buscarNuevos();
       if (!colaCompilar.length) return;                       /* nada nuevo: no se toca la tarjeta de video */
       compilando = true;
       var t00 = performance.now(), hechos = 0;
+      if (asincrono) {
+        /* todos juntos en un grupo temporal: una sola llamada que no bloquea */
+        var lista = colaCompilar.filter(function (o) { return o && o.parent; }); colaCompilar = [];
+        var hecho = function () {
+          lista.forEach(function (o) { materialesDe(o).forEach(function (m) { if (m) materialesListos.add(m); }); });
+          compilando = false; compilaciones++;
+          if (DEPURAR) console.info('[Fluidez] sombreadores de ' + lista.length + ' objetos nuevos preparados en paralelo (' + (performance.now() - t00).toFixed(0) + ' ms, sin detener la sala)');
+        };
+        var pend = lista.length, uno = function () { if (--pend <= 0) hecho(); };
+        if (!pend) { hecho(); return; }
+        lista.forEach(function (o) { try { var pr = r.compileAsync(o, cam, escena.object3D); if (pr && pr.then) pr.then(uno, uno); else uno(); } catch (e) { uno(); } });
+        return;
+      }
       var lote = function (plazo) {
         var t0 = performance.now(), tope = plazo && plazo.timeRemaining ? Math.max(2, plazo.timeRemaining() - 2) : 4;
         while (colaCompilar.length && performance.now() - t0 < tope) {
@@ -305,7 +322,17 @@ SalaPartes.parte('navegacion/fluidez-al-caminar', function* (S3D) {
              las herramientas del navegador en pausa…). Y lo que pasa con la pantalla del tren puesta es la carga. */
           if (d > 5000) console.info('[Fluidez] pausa de ' + Math.round(d / 1000) + ' s (la página estuvo detenida: otra ventana, un diálogo o la consola en pausa; no es un tirón)');
           else if (enCarga) console.info('[Fluidez] durante la carga (tren): ' + Math.round(d) + ' ms' + detalle);
-          else console.warn('[Fluidez] tirón de ' + Math.round(d) + ' ms' + (caminando() ? ' (caminando)' : '') + detalle + ' · detalle en Depuración → 🚀 Fluidez');
+          else (function (dur, cam0, det) {
+            /* dic. 2026: el aviso dice QUIÉN causó el tirón (lo que midió la pestaña Fluidez en ese mismo cuadro) */
+            setTimeout(function () {
+              var P = S3D.Perf, q = P && P.ultimoTiron ? P.ultimoTiron() : null, quien = '';
+              if (q && Math.abs(q.dur - dur) < 25) {
+                quien = q.top.filter(function (x) { return x[1] >= 1; }).map(function (x) { return x[0] + ' ' + x[1].toFixed(0) + ' ms'; }).join(' | ');
+                if (q.sinExplicar > 15) quien += (quien ? ' | ' : '') + 'tarjeta de video/navegador ' + q.sinExplicar.toFixed(0) + ' ms';
+              }
+              console.warn('[Fluidez] tirón de ' + Math.round(dur) + ' ms' + (cam0 ? ' (caminando)' : '') + det + (quien ? ' · causa: ' + quien : ' · detalle en Depuración → 🚀 Fluidez'));
+            }, 80);
+          })(d, caminando(), detalle);
         }
         requestAnimationFrame(bucle);
       })();

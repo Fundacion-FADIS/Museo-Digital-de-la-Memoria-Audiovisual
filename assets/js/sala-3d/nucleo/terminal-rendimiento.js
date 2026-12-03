@@ -319,6 +319,8 @@ SalaPartes.parte('nucleo/terminal-rendimiento', function* (S3D) {
     }, true);
     console.info('%c[Depuración] Pulsa º (la tecla a la izquierda del 1), F9 o Ctrl+Shift+D para abrir el panel de depuración.', 'color:#2f9e5c;font-weight:bold');
     function limpiar() { marcos.length = 0; tirones.length = 0; largas.length = 0; }
-    return { activo: true, enganchar: enganchar, abrir: abrir, texto: texto, limpiar: limpiar };
+    /* el último tirón con sus culpables (para que el aviso de la consola diga quién fue) */
+    function ultimoTiron() { return tirones[0] || null; }
+    return { activo: true, enganchar: enganchar, abrir: abrir, texto: texto, limpiar: limpiar, ultimoTiron: ultimoTiron };
   })(); S3D.Perf = Perf;
 });
