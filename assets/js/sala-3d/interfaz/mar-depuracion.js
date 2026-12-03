@@ -31,7 +31,7 @@
   var M = MP.M, u = MP.u, esc = M.esc, regla = MP.regla, SITIO = MP.SITIO;
   function S3D() { return window.S3D || MP.S3D || {}; }
 
-  MP.vocabulario('depuracion depurar debug panel completo diagnostico revisa nuevo errores informe completa completar completala marca todo reinicia reiniciar borra progreso amanecer atardecer mediodia ' +
+  MP.vocabulario('depuracion depurar debug sonidos oye escucha suenan activos panel completo diagnostico revisa nuevo errores informe completa completar completala marca todo reinicia reiniciar borra progreso amanecer atardecer mediodia ' +
     'noche madrugada tarde hora horas clima despejado soleado parcial nublado nubes llovizna lluvia llueva llover tormenta niebla neblina real quita');
 
   var CLIMAS = [['despejado', '☀️ Despejado'], ['parcial', '⛅ Parcial'], ['nublado', '☁️ Nublado'], ['llovizna', '🌦️ Llovizna'],
@@ -181,6 +181,7 @@
          lo que responde «listo/estado/…».
        · Ajustes: todo CONFIG, editable; «Guardar y recargar» lo deja puesto
          (solo con ?debug=1) hasta que lo quites.
+       · 🔊 Sonidos: qué suena en este momento, quién lo pidió y el volumen de salida.
        · 🚀 Fluidez: la terminal de rendimiento (antes ventana aparte) con Pausar, Limpiar y Copiar.
        · Errores: todo error o aviso de la consola desde que abrió la página; los repetidos se
          juntan (×N) y se pueden copiar todos o uno por uno.
@@ -188,6 +189,117 @@
      Abrir: Ctrl + Shift + D, º o F9, el botón 🛠 de la orilla, o dile a Mar
      «panel completo», «diagnóstico» o «qué hay de nuevo».
      ===================================================================== */
+  /* =====================================================================
+     QUÉ SE ESTÁ OYENDO (dic. 2026) · pestaña «🔊 Sonidos» del panel
+     ---------------------------------------------------------------------
+     Con ?debug=1 se anota cada sonido que arranca (osciladores y grabaciones de Web Audio, y <audio>/<video>)
+     y QUIÉN lo pidió: se lee el nombre de la función que lo hizo sonar (sonTren, pajaro, campana…). Así, un
+     sonido nuevo que se agregue al código aparece solo, con el nombre de su función, sin tocar este archivo.
+     Para que salga con un nombre bonito basta agregarlo a NOMBRES (si no, sale tal cual: «sonCohetes»).
+     También mide el volumen total que sale por las bocinas.
+     ===================================================================== */
+  var Escucha = (function () {
+    var NOMBRES = {
+      sonAfilador: 'Afilador', sonCamotero: 'Camotero', sonTren: 'Tren', sonPerros: 'Perros', sonGallo: 'Gallo', sonBanda: 'Banda',
+      sonPasos: 'Pasos de gente', sonMurmullo: 'Murmullo de gente', sonTos: 'Tos', sonRisa: 'Risa', sonVitrola: 'Vitrola', sonCoser: 'Máquina de coser',
+      pajaro: 'Pájaro', tortola: 'Tórtola', grillos: 'Grillos', tecolote: 'Tecolote', rafaga: 'Ráfaga de viento', campana: 'Campanada',
+      respirar: 'Respiración del lugar', iniciarPaisaje: 'Ambiente del lugar', envolvente: 'Ambiente del lugar', paso: 'Tus pasos', huella: 'Huella',
+      acercarse: 'Aviso: cerca de una obra', seccion: 'Aviso: sección nueva', sello: 'Aviso: sección completa', ui: 'Interfaz', tecla: 'Interfaz (tecla)',
+      cerrar: 'Interfaz (cerrar)', favorita: 'Interfaz (favorita)', vista: 'Interfaz (obra vista)', barrido: 'Barrido', despierta: 'Despertar del sonido',
+      trueno: 'Trueno', vientoNubes: 'Viento', 'sala-habitada.js:programar': 'Radio de época', programarVivo: 'Radio de época', crujidoOn: 'Crujido del disco',
+      sonarFoco: 'Foco', proyector: 'Proyector (portada)', tic: 'Tic (portada)', sonidoVestibulo: 'Recepción', sonidoSalaOn: 'Recepción'
+    };
+    /* funciones «de herramienta» que no dicen qué suena: se sigue buscando hacia afuera */
+    var GENERICAS = /^(ruido|ruidoFuente|ruidoBlanco|osc|env|tocar|tocarGrabado|tono|filtro|golpe\w*|impulso\w*|crear\w*|start|envuelto|medir|w|anonymous|forEach|map|sig|turno|lazo|evento|azar|voz|suena|hacer\w*|uno|nota|disparar|(?:.*\.)?<anonymous>|then|setTimeout|setInterval|requestAnimationFrame|bucle|cuadro|tick|tock|paso2|programar)$/;
+    var activos = new Map(), medios = new Set(), recientes = {}, analizador = null, datos = null, instalada = false;
+    function quien() {
+      var st = ''; try { st = new Error().stack || ''; } catch (e) {}
+      var lineas = st.split('\n').slice(2), primero = null;
+      for (var i = 0; i < lineas.length; i++) {
+        var m = /at (?:new )?([^\s(]+) \((.*?):(\d+):\d+\)/.exec(lineas[i]) || /^\s*([^@\s]*)@(.*?):(\d+):\d+/.exec(lineas[i]);
+        var nombre = m ? m[1].split('.').pop() : '', archivo = m ? m[2].split('/').pop().split('?')[0] : '';
+        if (!m || /mar-depuracion|terminal-rendimiento/.test(archivo)) continue;
+        if (!primero && archivo) primero = { nombre: nombre || '(sin nombre)', archivo: archivo };
+        if (!nombre || nombre === 'Object' || /^</.test(nombre)) continue;
+        if (NOMBRES[archivo + ':' + nombre]) return { nombre: nombre, archivo: archivo, bonito: NOMBRES[archivo + ':' + nombre] };
+        if (GENERICAS.test(nombre)) continue;
+        return { nombre: nombre, archivo: archivo, bonito: NOMBRES[nombre] || '' };
+      }
+      return primero || { nombre: '(desconocido)', archivo: '' };
+    }
+    function etiqueta(q) { return q.bonito || q.nombre; }
+    function anotar(q) { var k = etiqueta(q) + '|' + q.archivo, r = recientes[k] || (recientes[k] = { q: q, n: 0, t: 0 }); r.n++; r.t = performance.now(); }
+    function medidor(ctx) {
+      if (analizador || !ctx || !ctx.createAnalyser) return;
+      try { analizador = ctx.createAnalyser(); analizador.fftSize = 1024; datos = new Float32Array(analizador.fftSize); var mudo = ctx.createGain(); mudo.gain.value = 0; analizador.connect(mudo); mudo.connect(ctx.destination); } catch (e) { analizador = null; }
+    }
+    function instalar() {
+      if (instalada) return; instalada = true;
+      var OFF = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      var SN = window.AudioScheduledSourceNode && AudioScheduledSourceNode.prototype;
+      if (SN && SN.start) {
+        var start0 = SN.start;
+        SN.start = function (cuando) {
+          var ctx = this.context;
+          if (!(OFF && ctx instanceof OFF)) {                         /* lo que se graba aparte (radio) no suena todavía */
+            var q = quien(), nodo = this, fin = function () { activos.delete(nodo); };
+            activos.set(nodo, { q: q, desde: Math.max(+cuando || 0, ctx.currentTime), ctx: ctx, bucle: !!this.loop, dur: this.buffer ? this.buffer.duration : 0, osc: this instanceof OscillatorNode });
+            anotar(q); medidor(ctx);
+            try { this.addEventListener('ended', fin); } catch (e) {}
+          }
+          return start0.apply(this, arguments);
+        };
+      }
+      var conn0 = AudioNode.prototype.connect;
+      AudioNode.prototype.connect = function (dest) {
+        var r = conn0.apply(this, arguments);
+        try { if (dest && dest instanceof AudioDestinationNode && !(OFF && this.context instanceof OFF)) { medidor(this.context); if (analizador && this !== analizador && analizador.context === this.context) conn0.call(this, analizador); } } catch (e) {}
+        return r;
+      };
+      var play0 = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () { medios.add(this); anotar({ nombre: 'play', archivo: (this.currentSrc || this.src || '').split('/').pop().split('?')[0] || 'medio', bonito: (this.tagName === 'VIDEO' ? 'Video: ' : 'Audio: ') + ((this.currentSrc || this.src || '').split('/').pop().split('?')[0] || '(sin archivo)') }); return play0.apply(this, arguments); };
+    }
+    function nivel() {
+      if (!analizador) return null;
+      analizador.getFloatTimeDomainData(datos); var s = 0, p = 0;
+      for (var i = 0; i < datos.length; i++) { var v = datos[i]; s += v * v; if (Math.abs(v) > p) p = Math.abs(v); }
+      var rms = Math.sqrt(s / datos.length);
+      return { db: rms > 1e-6 ? 20 * Math.log10(rms) : -120, pico: p };
+    }
+    function ahora() {
+      var g = {}, t = performance.now();
+      activos.forEach(function (a, nodo) {
+        if (a.ctx.state === 'closed') { activos.delete(nodo); return; }
+        if (!a.bucle && a.dur && a.ctx.currentTime > a.desde + a.dur + 0.5) { activos.delete(nodo); return; }   /* por si no llegó «ended» */
+        var k = etiqueta(a.q) + '|' + a.q.archivo, e = g[k] || (g[k] = { nombre: etiqueta(a.q), fn: a.q.nombre, archivo: a.q.archivo, voces: 0, esperando: 0, bucle: false, desde: Infinity });
+        if (a.ctx.currentTime < a.desde - 0.02) { e.esperando++; return; }
+        e.voces++; e.bucle = e.bucle || a.bucle; e.desde = Math.min(e.desde, a.desde); e.ctx = a.ctx;
+      });
+      var L = Object.keys(g).map(function (k) { return g[k]; }).filter(function (e) { return e.voces || e.esperando; });
+      medios.forEach(function (m) {
+        if (!m.isConnected && m.paused) { medios.delete(m); return; }
+        if (m.paused || m.ended) return;
+        L.push({ nombre: (m.tagName === 'VIDEO' ? 'Video: ' : 'Audio: ') + ((m.currentSrc || m.src || '').split('/').pop().split('?')[0] || '?'), fn: m.tagName.toLowerCase(), archivo: m.muted ? 'silenciado' : 'volumen ' + Math.round(m.volume * 100) + '%', voces: 1, bucle: m.loop, medio: true });
+      });
+      document.querySelectorAll('iframe[src*="youtube"]').forEach(function (f) { if (f.offsetParent) L.push({ nombre: 'Video de YouTube (puede tener sonido)', fn: 'iframe', archivo: 'youtube', voces: 1, medio: true }); });
+      L.sort(function (a, b) { return b.voces - a.voces || a.nombre.localeCompare(b.nombre); });
+      var hace = Object.keys(recientes).map(function (k) { return recientes[k]; }).filter(function (r) { return t - r.t < 20000; }).sort(function (a, b) { return b.t - a.t; });
+      return { ahora: L, recientes: hace, total: activos.size };
+    }
+    function ctxPrincipal() { try { return window.FocineAudio && FocineAudio.contexto ? FocineAudio.contexto() : null; } catch (e) { return null; } }
+    function texto() {
+      var A = ahora(), n = nivel(), c = ctxPrincipal(), L = ['SONIDOS · ' + new Date().toLocaleTimeString()];
+      L.push('Motor: ' + (c ? c.state : 'sin crear') + ' · volumen de salida: ' + (n ? (n.db < -90 ? 'silencio' : n.db.toFixed(0) + ' dB (pico ' + (n.pico * 100).toFixed(0) + '%)') : '—'));
+      L.push('', 'Suena ahora (' + A.ahora.length + '):');
+      if (!A.ahora.length) L.push('  (nada)');
+      A.ahora.forEach(function (e) { L.push('  ' + e.nombre + ' · ' + (e.medio ? e.archivo : e.voces + (e.voces === 1 ? ' voz' : ' voces') + (e.esperando ? ' (+' + e.esperando + ' en cola)' : '') + (e.bucle ? ' · en bucle' : '') + ' · ' + e.fn + ' @' + e.archivo)); });
+      L.push('', 'Se oyó en los últimos 20 s:'); A.recientes.forEach(function (r) { L.push('  ' + etiqueta(r.q) + ' ×' + r.n + ' · hace ' + ((performance.now() - r.t) / 1000).toFixed(0) + ' s · ' + r.q.nombre + ' @' + r.q.archivo); });
+      return L.join('\n');
+    }
+    return { instalar: instalar, ahora: ahora, nivel: nivel, texto: texto, contexto: ctxPrincipal, nombres: NOMBRES, etiqueta: etiqueta };
+  })();
+  Escucha.instalar();
+
   var Panel = (function () {
     var RE_PRUEBA = /^(probar|completar|reiniciar|refrescar|forzar|simular|recalcular|rehacer|limpiar|jugar|demo|celebrar|lanzar|saltar)/i;
     var RE_ESTADO = /^(listo|lista|listas|disponible|activo|estado|total|cuantas|cuantos|version|horaTexto|horaPrueba|clima|calidad|nivel|fase)$/;
@@ -443,6 +555,36 @@
       busca.addEventListener('input', function () { var q = busca.value.trim().toLowerCase(); t.querySelectorAll('tr').forEach(function (tr) { tr.hidden = q && tr.getAttribute('data-busca').indexOf(q) < 0; }); });
     }
     /* ---------- 🚀 Fluidez: la terminal de rendimiento (antes una ventana aparte, º / F9) ---------- */
+    /* ---------- 🔊 Sonidos: lo que suena en este momento ---------- */
+    var sonCaja = null;
+    function pintarSonidos(c) {
+      c.appendChild(h('div', { class: 'mmdep-linea' }, [
+        h('button', { type: 'button', on: { click: function (e) { copiar(Escucha.texto(), e.currentTarget); } } }, ['📋 Copiar']),
+        h('small', { class: 'mmdep-nota', text: 'Se actualiza solo. Un sonido nuevo del código aparece con el nombre de su función.' })]));
+      sonCaja = h('div'); c.appendChild(sonCaja); refrescarSonidos();
+    }
+    function refrescarSonidos() {
+      if (!sonCaja) return;
+      var A = Escucha.ahora(), n = Escucha.nivel(), ctx = Escucha.contexto(), S = S3D().Sonido, sala = S && S.nucleo ? (S.nucleo() ? 'encendido' : 'apagado o silenciado') : null;
+      sonCaja.innerHTML = '';
+      var pct = n ? Math.max(0, Math.min(100, (n.db + 60) / 60 * 100)) : 0;
+      sonCaja.appendChild(tabla([['Motor de sonido', ctx ? (ctx.state === 'running' ? 'sonando' : ctx.state === 'suspended' ? 'en pausa (falta un clic o toque)' : ctx.state) : 'aún no se crea']]
+        .concat(sala ? [['Sonido de la sala', sala]] : [])
+        .concat([['Volumen de salida', n ? (n.db < -90 ? 'silencio' : n.db.toFixed(0) + ' dB · pico ' + (n.pico * 100).toFixed(0) + '%') : '—']])));
+      sonCaja.appendChild(h('div', { class: 'mmdep-vu' }, [h('i', { style: 'width:' + pct.toFixed(0) + '%;background:' + (n && n.pico > 0.95 ? '#e05252' : pct > 75 ? '#d9a43a' : '#3fb96b') })]));
+      sonCaja.appendChild(h('h4', { text: 'Suena ahora (' + A.ahora.length + ')' }));
+      if (!A.ahora.length) sonCaja.appendChild(h('p', { class: 'mmdep-nota', text: 'Nada en este momento.' }));
+      A.ahora.forEach(function (e) {
+        sonCaja.appendChild(h('div', { class: 'mmdep-son' }, [
+          h('strong', { text: '🔊 ' + e.nombre }),
+          h('small', { text: e.medio ? e.archivo : e.voces + (e.voces === 1 ? ' voz' : ' voces') + (e.esperando ? ' (+' + e.esperando + ' en cola)' : '') + (e.bucle ? ' · en bucle' : '') + (e.ctx && isFinite(e.desde) ? ' · desde hace ' + Math.max(0, e.ctx.currentTime - e.desde).toFixed(0) + ' s' : '') }),
+          h('code', { text: e.fn + ' @' + e.archivo })]));
+      });
+      if (A.recientes.length) {
+        sonCaja.appendChild(h('h4', { text: 'Se oyó en los últimos 20 s' }));
+        sonCaja.appendChild(tabla(A.recientes.map(function (r) { return [Escucha.etiqueta(r.q) + ' ×' + r.n, 'hace ' + ((performance.now() - r.t) / 1000).toFixed(0) + ' s · ' + r.q.nombre + ' @' + r.q.archivo]; })));
+      }
+    }
     var fluPausa = false, fluPre = null;
     function perf() { var P = S3D().Perf; return P && P.activo && P.texto ? P : null; }
     function pintarFluidez(c) {
@@ -496,8 +638,9 @@
       var cuerpo = raiz.querySelector('.mmdep-cuerpo'), y = cuerpo.scrollTop;
       cuerpo.innerHTML = '';
       if (pestana !== 'fluidez') fluPre = null;
+      if (pestana !== 'sonidos') sonCaja = null;
       raiz.classList.toggle('mmdep--ancho', pestana === 'fluidez');
-      ({ fluidez: pintarFluidez, estado: pintarEstado, nuevo: pintarNuevo, acciones: pintarAcciones, ajustes: pintarAjustes, errores: pintarErrores })[pestana](cuerpo);
+      ({ sonidos: pintarSonidos, fluidez: pintarFluidez, estado: pintarEstado, nuevo: pintarNuevo, acciones: pintarAcciones, ajustes: pintarAjustes, errores: pintarErrores })[pestana](cuerpo);
       cuerpo.scrollTop = y;
       etiquetas();
     }
@@ -523,6 +666,8 @@
       '.mmdep-tag{background:#c9a227;color:#111;border-radius:999px;padding:0 7px;font-size:11px;font-weight:700;margin-left:4px}.mmdep-nueva{background:rgba(201,162,39,.08)}' +
       '.mmdep-alerta{background:#3a2020;border:1px solid #7a3a3a;border-radius:8px;padding:6px 8px;margin:6px 0}.mmdep-nota{color:#aab;font-size:12px}.mmdep h4{margin:10px 0 4px;font-size:13px;color:#cfd6ff}' +
       '.mmdep-err{border-left:3px solid #e05252;padding:4px 8px;margin:5px 0;background:#1d1a1f;word-break:break-word}.mmdep-err--aviso{border-color:#d9a43a}.mmdep-err small{color:#99a}' +
+      '.mmdep-vu{height:8px;background:#232733;border-radius:4px;overflow:hidden;margin:2px 0 6px}.mmdep-vu i{display:block;height:100%;transition:width .2s}' +
+      '.mmdep-son{padding:5px 8px;margin:4px 0;background:#1b1e27;border-radius:6px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.mmdep-son small{color:#aab}.mmdep-son code{font-size:11px;color:#8aa;margin-left:auto}' +
       '.mmdep--ancho{width:min(780px,96vw)}.mmdep-pre{margin:0;font:12px/1.35 ui-monospace,Consolas,monospace;color:#7dffa8;white-space:pre-wrap;word-break:break-word}' +
       '.mmdep-err{position:relative;padding-right:34px!important}.mmdep-mini{position:absolute;top:4px;right:4px;padding:0 5px!important;font-size:12px!important}.mmdep-errtxt{user-select:text}' +
       '.mmdep-boton{position:fixed;left:8px;top:50%;z-index:2147483599;width:34px;height:34px;border-radius:50%;border:1px solid #444b5c;background:rgba(20,22,28,.75);color:#fff;font-size:16px;cursor:pointer;opacity:.6}.mmdep-boton:hover,.mmdep-boton:focus-visible{opacity:1}' +
@@ -544,7 +689,7 @@
       if (!raiz) {
         raiz = h('section', { class: 'mmdep', role: 'dialog', 'aria-label': 'Panel de depuración' }, [
           h('div', { class: 'mmdep-cab' }, [h('strong', { text: '🛠 Depuración' }), h('small', { text: 'Ctrl+Shift+D' }), h('button', { type: 'button', 'aria-label': 'Cerrar', on: { click: cerrar } }, ['✕'])]),
-          h('div', { class: 'mmdep-tabs', role: 'tablist' }, [['fluidez', '🚀 Fluidez'], ['estado', '📊 Estado'], ['nuevo', '🆕 Lo nuevo'], ['acciones', '▶ Pruebas'], ['ajustes', '⚙ Ajustes'], ['errores', '⚠ Errores']].map(function (x) {
+          h('div', { class: 'mmdep-tabs', role: 'tablist' }, [['fluidez', '🚀 Fluidez'], ['sonidos', '🔊 Sonidos'], ['estado', '📊 Estado'], ['nuevo', '🆕 Lo nuevo'], ['acciones', '▶ Pruebas'], ['ajustes', '⚙ Ajustes'], ['errores', '⚠ Errores']].map(function (x) {
             return h('button', { type: 'button', role: 'tab', 'data-p': x[0], on: { click: function () { pestana = x[0]; pintar(); } } }, [x[1]]); })),
           h('div', { class: 'mmdep-cuerpo' })]);
         /* lo que se escribe aquí no mueve a la persona en la sala (W, A, S, D, flechas…) */
@@ -559,7 +704,8 @@
       reloj = setInterval(function () {
         if (!abierto) return;
         vuelta++;
-        if (pestana === 'fluidez') { if (vuelta % 2 === 0) refrescarFluidez(); }   /* cada 1.4 s: armar el texto también cuesta */
+        if (pestana === 'fluidez') { if (vuelta % 2 === 0) refrescarFluidez(); }
+        else if (pestana === 'sonidos') refrescarSonidos();   /* cada 1.4 s: armar el texto también cuesta */
         else if (pestana === 'errores') { if (errores().length !== errPintados) pintar(); }
         else if (pestana === 'estado' && vuelta % 3 === 0 && !(raiz.contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON')) pintar();
         if (vuelta % 2 === 0) { etiquetas(); boton(); }
@@ -576,6 +722,7 @@
       if (Object.keys(cache.nuevas).length) L.push('', '— Nuevo desde la última vez —', Object.keys(cache.nuevas).join(', '));
       if (cache.faltan.length) L.push('', '— Ya no aparecen —', cache.faltan.join(', '));
       L.push('', '— Errores (' + errores().length + ') —', textoErrores());
+      L.push('', Escucha.texto());
       if (perf()) L.push('', perf().texto());
       L.push('', '— Módulos —'); Object.keys(cache.mods).sort().forEach(function (m) { L.push(m + ': ' + cache.mods[m].map(function (f) { return f.nombre; }).join(', ')); });
       return L.join('\n');
@@ -593,11 +740,16 @@
     return { abrir: abrir, cerrar: cerrar, alternar: alternar, informe: informe, descubrir: descubrir };
   })();
 
+  regla('dep-sonidos', function (q) { return /^(que sonidos (se oyen|suenan|hay)( ahora)?|que se oye|que se escucha|sonidos activos|panel de sonidos)$/.test(q); }, function () {
+    Panel.abrir('sonidos');
+    return { r: '<p>🔊 Abrí la pestaña «Sonidos» del panel: ahí ves qué suena en este momento y qué parte del código lo pidió.</p>', noGuardar: true };
+  }, true);
+
   regla('dep-panel-completo', function (q) { return /^(panel (completo|de depuracion completo)|diagnostico|haz (un )?diagnostico|revisa todo|que hay de nuevo|lo nuevo|errores|ver errores|informe de depuracion)$/.test(q); }, function (q) {
     Panel.abrir(/nuevo/.test(q) ? 'nuevo' : /error/.test(q) ? 'errores' : 'estado');
     return { r: '<p>🛠 Abrí el panel de depuración. Se arma solo con todo lo que tiene la sala, así que lo nuevo aparece sin tocar el código (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> también lo abre).</p>', noGuardar: true };
   }, true);
 
-  window.MarDepuracion = { hora: ponerHora, clima: ponerClima, completar: completar, reiniciar: reiniciar, quitar: quitarTodo, panel: Panel };
+  window.MarDepuracion = { escucha: Escucha, hora: ponerHora, clima: ponerClima, completar: completar, reiniciar: reiniciar, quitar: quitarTodo, panel: Panel };
   try { console.info('[Mar] Modo depuración listo: dile a Mar «modo depuración».'); } catch (e) {}
 })();
