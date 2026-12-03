@@ -559,7 +559,7 @@
       reloj = setInterval(function () {
         if (!abierto) return;
         vuelta++;
-        if (pestana === 'fluidez') refrescarFluidez();
+        if (pestana === 'fluidez') { if (vuelta % 2 === 0) refrescarFluidez(); }   /* cada 1.4 s: armar el texto también cuesta */
         else if (pestana === 'errores') { if (errores().length !== errPintados) pintar(); }
         else if (pestana === 'estado' && vuelta % 3 === 0 && !(raiz.contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON')) pintar();
         if (vuelta % 2 === 0) { etiquetas(); boton(); }

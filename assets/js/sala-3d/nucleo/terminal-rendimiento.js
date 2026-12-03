@@ -182,6 +182,7 @@ SalaPartes.parte('nucleo/terminal-rendimiento', function* (S3D) {
     }
     /* DE DÓNDE SALEN LOS DIBUJOS: cada pieza visible y dentro de la vista cuenta como un dibujo (aprox.).
        Se agrupan por la entidad o el grupo de primer nivel con nombre, para saber qué conviene juntar o esconder. */
+    var qdCache = null;
     function quienDibuja() {
       var esc = document.querySelector('a-scene'), cam = esc && esc.camera; if (!esc || !cam || !window.THREE) return [];
       var fr = new THREE.Frustum(), m = new THREE.Matrix4(), cuenta = {};
@@ -260,7 +261,9 @@ SalaPartes.parte('nucleo/terminal-rendimiento', function* (S3D) {
         L.push('letrero «Comienza aquí»: ' + (EB.letrero.hecho ? (EB.letrero.puerta ? 'puesto en x ' + EB.letrero.puerta.x.toFixed(1) + ', z ' + EB.letrero.puerta.z.toFixed(1) : 'no hizo falta') : 'buscando (intento ' + EB.letrero.intentos + ')') + ' · caminos calculados ' + EB.letrero.caminos);
       }
       if (R.llamadas > 300) {
-        var DD = quienDibuja();
+        /* recorrer toda la escena cuesta unos ms: se recalcula cada 4 s, no en cada repintado */
+        if (!qdCache || ahora() - qdCache.t > 4000) qdCache = { t: ahora(), d: quienDibuja() };
+        var DD = qdCache.d;
         if (DD.length) {
           L.push('');
           L.push('--- Quién dibuja más (piezas visibles en la cámara, por grupo) ---');

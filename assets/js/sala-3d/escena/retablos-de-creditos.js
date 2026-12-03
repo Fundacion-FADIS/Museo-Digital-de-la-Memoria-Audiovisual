@@ -1219,6 +1219,65 @@ SalaPartes.parte('escena/retablos-de-creditos', function* (S3D) {
     }, { passive: true });
   }
 
+
+  /* ---------- FUNDIR LO QUE NO SE MUEVE (dic. 2026) ----------
+     Cada vitrina y cada adorno se armaba con decenas de piezas sueltas (tablas, postes, flores, casitas y árboles
+     de las maquetas…): unas 420 llamadas de dibujo por cuadro solo aquí, el grupo que más pesaba en la tarjeta de
+     video. Nada de eso se mueve después, así que dentro de CADA vitrina/adorno las piezas con el mismo material
+     se juntan en una sola malla (≈ 7 por vitrina). Se hace por vitrina y no por sala para que la cámara siga
+     ocultando las que no ve. Los materiales son los mismos objetos: el cambio Antiguo/Digital sigue funcionando.
+     No se tocan: los topes invisibles para chocar, las mallas con instancias y lo que tenga «nofundir» en el nombre. */
+  function fundir(grupo) {
+    grupo.updateMatrixWorld(true);
+    var inv = new THREE.Matrix4().copy(grupo.matrixWorld).invert(), lotes = {}, quitar = [], antes = 0;
+    var firma = function (g) { return Object.keys(g.attributes).sort().map(function (k) { var a = g.attributes[k]; return k + a.itemSize + (a.isInterleavedBufferAttribute ? 'i' : ''); }).join(','); };
+    grupo.traverse(function (o) {
+      if (!o.isMesh || !o.visible || o.isInstancedMesh || o.isSkinnedMesh || !o.geometry || !o.geometry.attributes.position) return;
+      if (Array.isArray(o.material) || !o.material || o.material.visible === false || /tope|nofundir/.test(o.name) || o.geometry.morphAttributes && Object.keys(o.geometry.morphAttributes).length) return;
+      var f = firma(o.geometry); if (/i/.test(f.replace(/[a-z]+\d/g, ''))) return;      /* atributos intercalados: se dejan */
+      var g0 = o.geometry; if (Object.keys(g0.attributes).some(function (k2) { return !(g0.attributes[k2].array instanceof Float32Array); })) return;
+      antes++;
+      var clave = o.material.uuid + '|' + f + '|' + (o.renderOrder || 0) + '|' + (o.name.indexOf('_vidrio') >= 0 ? 'v' : '');
+      (lotes[clave] = lotes[clave] || []).push(o);
+    });
+    var hechas = 0, m = new THREE.Matrix4(), nm = new THREE.Matrix3(), v = new THREE.Vector3();
+    Object.keys(lotes).forEach(function (k) {
+      var L = lotes[k]; if (L.length < 2) return;
+      var attrs = Object.keys(L[0].geometry.attributes), total = 0, totalI = 0;
+      L.forEach(function (o) { var g = o.geometry; total += g.attributes.position.count; totalI += g.index ? g.index.count : g.attributes.position.count; });
+      var datos = {}; attrs.forEach(function (a) { datos[a] = new Float32Array(total * L[0].geometry.attributes[a].itemSize); });
+      var idx = total > 65535 ? new Uint32Array(totalI) : new Uint16Array(totalI), base = 0, bi = 0;
+      L.forEach(function (o) {
+        var g = o.geometry, n = g.attributes.position.count;
+        o.updateMatrixWorld(true); m.multiplyMatrices(inv, o.matrixWorld); nm.getNormalMatrix(m);
+        attrs.forEach(function (a) {
+          var src = g.attributes[a], sz = src.itemSize, dst = datos[a];
+          for (var i = 0; i < n; i++) {
+            if (a === 'position') { v.fromBufferAttribute(src, i).applyMatrix4(m); dst[(base + i) * 3] = v.x; dst[(base + i) * 3 + 1] = v.y; dst[(base + i) * 3 + 2] = v.z; }
+            else if (a === 'normal') { v.fromBufferAttribute(src, i).applyMatrix3(nm).normalize(); dst[(base + i) * 3] = v.x; dst[(base + i) * 3 + 1] = v.y; dst[(base + i) * 3 + 2] = v.z; }
+            else for (var c = 0; c < sz; c++) dst[(base + i) * sz + c] = src.array[i * sz + c];
+          }
+        });
+        if (g.index) for (var j = 0; j < g.index.count; j++) idx[bi++] = g.index.array[j] + base;
+        else for (var j2 = 0; j2 < n; j2++) idx[bi++] = base + j2;
+        base += n;
+      });
+      var geo = new THREE.BufferGeometry();
+      attrs.forEach(function (a) { geo.setAttribute(a, new THREE.BufferAttribute(datos[a], L[0].geometry.attributes[a].itemSize)); });
+      geo.setIndex(new THREE.BufferAttribute(idx, 1)); geo.computeBoundingBox(); geo.computeBoundingSphere();
+      var una = new THREE.Mesh(geo, L[0].material);
+      una.name = (L[0].name.indexOf('_vidrio') >= 0 ? 'sincol_creditos_vidrio' : 'sincol_creditos') + '_fundido'; una.renderOrder = L[0].renderOrder || 0;
+      una.matrixAutoUpdate = false; una.updateMatrix();
+      grupo.add(una); hechas++;
+      L.forEach(function (o) { quitar.push(o); });
+    });
+    var geos = [];
+    quitar.forEach(function (o) { if (o.parent) o.parent.remove(o); if (geos.indexOf(o.geometry) < 0) geos.push(o.geometry); });
+    /* las geometrías que ya nadie usa se sueltan (algunas, como la esfera de las flores, se comparten) */
+    geos.forEach(function (g) { var usada = false; grupo.traverse(function (o) { if (o.geometry === g) usada = true; }); if (!usada) g.dispose(); });
+    return { antes: antes, despues: antes - quitar.length + hechas };
+  }
+
   /* ---------- arranque ---------- */
   function intentar() {
     if (hecho) return;
@@ -1242,6 +1301,10 @@ SalaPartes.parte('escena/retablos-de-creditos', function* (S3D) {
         armar(r, ub, k, G); lista.push(r);
       });
       if (Array.isArray(d.adornos)) construirAdornos(d.adornos, A, G);
+      /* r.caja (para apuntar) ya se midió en armar(); desde aquí las piezas pueden fundirse */
+      var cuenta = { antes: 0, despues: 0 };
+      G.children.slice().forEach(function (g) { try { var c = fundir(g); cuenta.antes += c.antes; cuenta.despues += c.despues; } catch (e2) { console.warn('[Retablos] No se pudo fundir una vitrina:', e2); } });
+      if (S3D.DEPURAR) console.info('[Retablos] piezas dibujadas: ' + cuenta.antes + ' → ' + cuenta.despues);
       if (lista.length || adornosHechos.length) { var poner = function () { raiz.setObject3D('mesh', G); }; if (raiz.hasLoaded) poner(); else raiz.addEventListener('loaded', poner); }
       if (lista.length) bucle();
     } catch (er) { console.warn('[Retablos] No se pudieron colgar:', er); }
@@ -1252,5 +1315,5 @@ SalaPartes.parte('escena/retablos-de-creditos', function* (S3D) {
   function zonas() { return lista.filter(function (r) { return r.grupo; }).map(function (r) { var g = r.grupo; var dd = (r.D || 0) + 1.0; return { x: g.position.x + Math.sin(g.rotation.y) * dd, z: g.position.z + Math.cos(g.rotation.y) * dd, r: 2.0 }; }).concat(adornosHechos); }
   if (S3D.Bienvenida && S3D.Bienvenida.zonas) { var zb = S3D.Bienvenida.zonas; S3D.Bienvenida.zonas = function () { return (zb() || []).concat(zonas()); }; }
   else { S3D.Bienvenida = S3D.Bienvenida || {}; S3D.Bienvenida.zonas = zonas; }
-  S3D.Retablos = { lista: function () { return lista; }, zonas: zonas, _prueba: { contenido: contenido, dibujar: dibujar, armar: armar, medidas: medidas, adornos: construirAdornos } };
+  S3D.Retablos = { lista: function () { return lista; }, zonas: zonas, fundir: fundir, _prueba: { contenido: contenido, dibujar: dibujar, armar: armar, medidas: medidas, adornos: construirAdornos } };
 });
