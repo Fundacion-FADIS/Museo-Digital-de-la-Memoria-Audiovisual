@@ -583,7 +583,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
     }
 
     /* Radio de época: un solo aparato de sonido, que se "muda" a la sección más cercana */
-    var radio = { nodo: null, sec: null, pieza: null, t0: 0, ev: 0, proxima: 0, crujido: null, vol: 0, tMuro: 0, muro: false, muroSec: null, muroK: 1, muroVotos: 0 };
+    var radio = { nodo: null, sec: null, pieza: null, t0: 0, ev: 0, proxima: 0, fuente: null, lista: null, grabando: false, token: 0, enVivo: false, finPieza: 0, crujido: null, vol: 0, tMuro: 0, muro: false, muroSec: null, muroK: 1, muroVotos: 0 };
     /* COMPOSITOR (dic. 2026): antes cada sección repetía SIEMPRE la misma frase de 12–16 notas. Ahora compone
        piezas completas al estilo de la música de Minecraft (lentas, notas sueltas, acordes que respiran):
          · cada sección tiene su repertorio: la pieza 1, 2, 3… de una sección son distintas entre sí y de las de
@@ -676,11 +676,42 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       var c = CONFIG.musicaSilencio, a = c && c.length === 2 ? +c[0] : 35, b = c && c.length === 2 ? +c[1] : 90;
       return a + Math.random() * Math.max(0, b - a);
     }
+    function siguientePieza(sec) {
+      var k = cuentaPiezas[sec.num] || 0; cuentaPiezas[sec.num] = k + 1;
+      return componer(sec.num, k, radio.modo, horaValle());
+    }
     function empezarPieza(t) {
       var sec = radio.sec; if (!sec) return;
-      var k = cuentaPiezas[sec.num] || 0; cuentaPiezas[sec.num] = k + 1;
-      radio.pieza = componer(sec.num, k, radio.modo, horaValle()); radio.t0 = t; radio.ev = 0;
+      radio.pieza = siguientePieza(sec); radio.t0 = t; radio.ev = 0;
     }
+    /* PIEZA GRABADA (dic. 2026): tocar nota por nota creaba 2–3 nodos de audio por nota, cientos por minuto; al
+       limpiarlos, el navegador hacía pausas (recolección de basura) que se sentían como tirones en cualquier parte
+       (el mapa, la mariposa, los avisos…). Ahora cada pieza se GRABA de una vez con OfflineAudioContext (el
+       navegador la produce en su propio hilo, no en el de la sala) y suena como UN solo audio. La siguiente se graba
+       durante el silencio. 22 050 Hz en una sola pista: es un radio, y así ocupa poco (≈ 3–8 MB mientras suena). */
+    var OFFLINE = window.OfflineAudioContext || window.webkitOfflineAudioContext || null;
+    function grabarPieza(p) {
+      if (!OFFLINE) return null;
+      var sr = 22050, off;
+      try { off = new OFFLINE(1, Math.ceil((p.largo + 0.2) * sr), sr); } catch (e) { return null; }
+      var g = off.createGain(); g.gain.value = 1; g.connect(off.destination);
+      var fr = { ctx: off, entrada: g }, base = p.dig ? 0.05 : 0.065;
+      p.ev.forEach(function (e) { tocar(fr, 0.05 + e.t * p.beat, e.s, e.d * p.beat, base * e.v, p.instr, e.k); });
+      return new Promise(function (ok, no) {
+        try {
+          var pr = off.startRendering();
+          if (pr && pr.then) pr.then(ok, no);
+          else off.oncomplete = function (ev) { ok(ev.renderedBuffer); };
+        } catch (e) { no(e); }
+      });
+    }
+    function pararFuente(r) {
+      var f = radio.fuente; radio.fuente = null;
+      if (!f) return;
+      try { f.onended = null; f.stop(r ? r.ctx.currentTime + 0.05 : 0); } catch (e) {}
+      setTimeout(function () { try { f.disconnect(); } catch (e) {} }, 200);
+    }
+    function olvidarSiguiente() { radio.lista = null; radio.token++; radio.grabando = false; }
     function armarRadio(n) {
       if (radio.nodo) return radio.nodo;
       var ctx = n.ctx, entrada = ctx.createGain(), filtro = ctx.createBiquadFilter(), salida = ctx.createGain(), pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
@@ -714,7 +745,36 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
        Al terminar una pieza viene un silencio y luego otra pieza nueva de la misma sección. */
     function programar() {
       var r = radio.nodo; if (!r || !radio.sec) return;
-      var ctx = r.ctx, ahora = ctx.currentTime, hasta = ahora + (MOVIL_AUDIO ? 2.5 : 0.6);   /* en el teléfono, más colchón: el 3D ya no la traba */
+      if (!OFFLINE || radio.enVivo) return programarVivo(r);
+      var ahora = r.ctx.currentTime;
+      /* la que sigue se graba con tiempo (durante la pieza actual o el silencio) */
+      if (!radio.lista && !radio.grabando) {
+        /* se arma en un rato libre del navegador (armarla cuesta unos ms; grabarla ya corre en otro hilo) */
+        var sec = radio.sec, tok = ++radio.token;
+        radio.grabando = true;
+        var armar = function () {
+          if (tok !== radio.token) return;
+          var p = siguientePieza(sec), pr = grabarPieza(p);
+          if (!pr) { radio.grabando = false; radio.enVivo = true; return; }
+          pr.then(function (buf) {
+            if (tok !== radio.token) return;                               /* cambiaste de sección o de modo: ya no sirve */
+            radio.grabando = false; radio.lista = { buf: buf, p: p };
+          }, function () { if (tok === radio.token) { radio.grabando = false; radio.enVivo = true; } });
+        };
+        if (window.requestIdleCallback) requestIdleCallback(armar, { timeout: 900 }); else setTimeout(armar, 60);
+      }
+      if (!radio.pieza && radio.lista && ahora >= radio.proxima) {
+        var L = radio.lista; radio.lista = null;
+        var src = r.ctx.createBufferSource(); src.buffer = L.buf; src.connect(r.entrada);
+        var t0 = ahora + 0.08; src.start(t0);
+        src.onended = function () { try { src.disconnect(); } catch (e) {} if (radio.fuente === src) radio.fuente = null; };
+        radio.fuente = src; radio.pieza = L.p; radio.finPieza = t0 + L.buf.duration;
+      }
+      if (radio.pieza && ahora > radio.finPieza) { radio.pieza = null; radio.fuente = null; radio.proxima = ahora + silencioMusica(); }
+    }
+    /* respaldo (navegadores sin OfflineAudioContext): nota por nota, como antes */
+    function programarVivo(r) {
+      var ctx = r.ctx, ahora = ctx.currentTime, hasta = ahora + (MOVIL_AUDIO ? 2.5 : 0.6);
       if (!radio.pieza) {
         if (ahora < radio.proxima) return;
         empezarPieza(ahora + 0.15);
@@ -770,7 +830,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         if (cerca && pisoR) oye = Math.max(oye, Math.sqrt(pisoR) * 0.8);   /* el piso de "sonido siempre" se respeta también tras un muro */
       }
       if (!n) {                                   /* sonido apagado: el radio se calla y deja de programar notas */
-        if (reloj) { clearInterval(reloj); reloj = null; radio.pieza = null; radio.sec = null; }
+        if (reloj) { clearInterval(reloj); reloj = null; radio.pieza = null; radio.sec = null; pararFuente(radio.nodo); olvidarSiguiente(); }
         if (radio.nodo) { var sg = radio.nodo.salida.gain, ts = radio.nodo.ctx.currentTime; sg.cancelScheduledValues(ts); sg.setValueAtTime(sg.value, ts); sg.setTargetAtTime(0, ts, 0.03); crujidoOn(radio.nodo, false); }   /* se calla con fundido, no de golpe */
         return;
       }
@@ -791,6 +851,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       if (oye > 0 && cerca) {
         if (radio.sec !== cerca || radio.modo !== dig) {
           radio.sec = cerca; radio.modo = dig; radio.pieza = null; radio.proxima = r.ctx.currentTime + 1.2;   /* pieza nueva de esa sección en un momento */
+          pararFuente(r); olvidarSiguiente();
           /* cambiar el tipo de filtro con sonido pasando truena: se baja un instante, se cambia y vuelve */
           (function (rr, d, v) {
             var ta = rr.ctx.currentTime; rr.salida.gain.cancelScheduledValues(ta); rr.salida.gain.setValueAtTime(rr.salida.gain.value, ta); rr.salida.gain.setTargetAtTime(0, ta, 0.015);
@@ -801,10 +862,10 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
           })(r, dig, vol);
         }
         crujidoOn(r, !dig && !!radio.pieza);             /* el disco cruje solo mientras suena una pieza (en el silencio, nada) */
-        if (!reloj) { programar(); reloj = setInterval(programar, 200); }
+        if (!reloj) { programar(); reloj = setInterval(programar, OFFLINE && !radio.enVivo ? 450 : 200); }
       } else if (reloj) {
         /* ya no se oye: se apaga todo (ningún nodo trabajando de lejos) */
-        clearInterval(reloj); reloj = null; radio.pieza = null; radio.sec = null;
+        clearInterval(reloj); reloj = null; radio.pieza = null; radio.sec = null; pararFuente(r); olvidarSiguiente();
         setTimeout(function () { if (!reloj) crujidoOn(r, false); }, 1500);
       }
     }

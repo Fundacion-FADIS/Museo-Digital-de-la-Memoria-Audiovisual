@@ -89,13 +89,26 @@ SalaPartes.parte('interfaz/avisos-accesibles', function* (S3D) {
       var txt = Math.round(res) + 'px';
       if (txt !== ultRes) { ultRes = txt; document.documentElement.style.setProperty('--mm-aviso-reserva', txt); }   /* solo si cambió */
     }
-    function pedir() { if (!pend) pend = requestAnimationFrame(medir); }
+    /* se mide en un rato libre (medir obliga a recalcular la página: a mitad de un cuadro daba picos de ~17 ms) */
+    function pedir() { if (pend) return; pend = 1; if (window.requestIdleCallback) requestIdleCallback(medir, { timeout: 500 }); else setTimeout(medir, 120); }
     function iniciar() {
       if (listo) return; listo = true;
       var st = document.createElement('style'); st.id = 'mm-avisos-a11y'; st.textContent = CSS;
       (document.head || document.documentElement).appendChild(st);
       window.addEventListener('resize', pedir);
-      try { new MutationObserver(pedir).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-mode', 'data-animaciones'] }); } catch (e) {}
+      /* solo cuando cambia algo que mueve los botones (accesibilidad, modo, animaciones): no con las clases que entran y
+         salen al caminar (mm-andando, mm-barra-asomada…), que antes la hacían medir a cada paso */
+      try {
+        new MutationObserver(function (lista) {
+          for (var i = 0; i < lista.length; i++) {
+            var m = lista[i];
+            if (m.attributeName !== 'class') { pedir(); return; }
+            var antes = ' ' + (m.oldValue || '') + ' ', ahora = ' ' + document.documentElement.className + ' ';
+            var dif = (antes + ahora).split(' ').filter(function (c) { return c && (antes.indexOf(' ' + c + ' ') < 0) !== (ahora.indexOf(' ' + c + ' ') < 0); });
+            if (dif.some(function (c) { return /^(a11y-|modo-|is-digital|mm-mapa)/.test(c); })) { pedir(); return; }
+          }
+        }).observe(document.documentElement, { attributes: true, attributeOldValue: true, attributeFilter: ['class', 'data-mode', 'data-animaciones'] });
+      } catch (e) {}
       var observar = function () {
         if (typeof ResizeObserver === 'undefined') return;
         var ro = new ResizeObserver(pedir);

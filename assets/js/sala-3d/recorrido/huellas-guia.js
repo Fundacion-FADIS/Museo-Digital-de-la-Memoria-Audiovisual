@@ -103,11 +103,13 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
     function seccionAqui() {
       if (iJug < 0 || !rej) return null;
       var L = secciones();
-      if (aquiSec && L.indexOf(aquiSec) >= 0 && pendientes(aquiSec) && zona(aquiSec)[iJug] <= ZONA + 0.8) return aquiSec;   /* margen en la orilla */
+      var zA = aquiSec && L.indexOf(aquiSec) >= 0 ? zona(aquiSec) : null;
+      if (zA && pendientes(aquiSec) && zA[iJug] <= ZONA + 0.8) return aquiSec;   /* margen en la orilla */
       var mejor = null, dm = Infinity;
       for (var k = 0; k < L.length; k++) {
         if (!pendientes(L[k])) continue;
-        var d = zona(L[k])[iJug];
+        var zk = zona(L[k]); if (!zk) continue;                        /* todavía calculándose */
+        var d = zk[iJug];
         if (d <= ZONA && d < dm) { dm = d; mejor = L[k]; }
       }
       aquiSec = mejor;
@@ -437,15 +439,36 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
     }
 
     /* ---------- 4. ZONAS: distancia CAMINANDO a las obras de cada sección ---------- */
+    /* ZONAS EN SEGUNDO PLANO (dic. 2026): antes, al empezar (y cada vez que el plano se rehacía mientras cargaban
+       los objetos) se calculaba DE GOLPE la zona de cada sección de la sala: varios Dijkstra en un mismo cuadro,
+       tirones de hasta 42 ms al inicio. Ahora se calculan en pasos de ~2.5 ms por cuadro (en la pantalla de carga,
+       más), y quien pregunta por una zona que aún no está recibe null: la pregunta se repite al siguiente cuadro. */
+    var zonaCola = [], zonaTarea = null;
     function zona(sc) {
       var z = zonas[sc.num];
       if (z && z.ver === rejVer) return z.d;
-      var fuentes = [];
-      sc.obras.forEach(function (o) { alrededor(o.x, o.z, 1.8, function (j) { if (rej.suelto[j]) fuentes.push(j); }); });
-      z = zonas[sc.num] = { ver: rejVer, d: dijkstra(fuentes, rej.suelto, false, 40) };
-      return z.d;
+      if (zonaCola.indexOf(sc) < 0) zonaCola.unshift(sc);              /* la que se pidió va primero */
+      return null;
     }
-    function dentroDeZona(sc, i) { return i >= 0 && zona(sc)[i] <= ZONA; }
+    function avanzarZonas(presupuesto) {
+      if (!rej) return;
+      var fin = performance.now() + presupuesto;
+      while (performance.now() < fin) {
+        if (!zonaTarea) {
+          var sc = null;
+          while (zonaCola.length && !sc) { var c = zonaCola.shift(); if (!(zonas[c.num] && zonas[c.num].ver === rejVer)) sc = c; }
+          if (!sc) { var L = secciones(); for (var k = 0; k < L.length && !sc; k++) if (!(zonas[L[k].num] && zonas[L[k].num].ver === rejVer)) sc = L[k]; }
+          if (!sc) return;
+          var fuentes = [];
+          sc.obras.forEach(function (o) { alrededor(o.x, o.z, 1.8, function (j) { if (rej.suelto[j]) fuentes.push(j); }); });
+          zonaTarea = { sc: sc, ver: rejVer, gen: dijkstraPasos(fuentes, rej.suelto, false, 40) };
+        }
+        var r = zonaTarea.gen.next();
+        if (r.done) { if (zonaTarea.ver === rejVer) zonas[zonaTarea.sc.num] = { ver: rejVer, d: r.value }; zonaTarea = null; }
+        else if (zonaTarea.ver !== rejVer) zonaTarea = null;           /* el plano cambió a medio cálculo: se empieza de nuevo */
+      }
+    }
+    function dentroDeZona(sc, i) { var z = zona(sc); return i >= 0 && !!z && z[i] <= ZONA; }
 
     /* Entrar y salir de las secciones.
        - Dentro de una sección (con su semblanza vista) las huellas descansan y guía la flecha.
@@ -462,7 +485,8 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
           delete saltadas[o.num]; saltVer++; dentroDe = o.num;
         }
       });
-      var zd = zona(sc)[i];
+      var zS = zona(sc); if (!zS) return;                               /* todavía calculándose: se revisa en el siguiente paso */
+      var zd = zS[i];
       if (zd <= ZONA) { if (!sc.personaje || Progreso.visto(sc.personaje.__obra.item)) dentroDe = sc.num; return; }
       if (dentroDe !== sc.num || zd <= ZONA + 0.8) return;          /* un poco de margen en la orilla */
       dentroDe = null;
@@ -1480,7 +1504,7 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
       var zd = zona(sc), total = d[b], elegido = -1;
       for (var c2 = 0; c2 < cel.length; c2++) {
         var ci = cel[c2], recorrido = total - d[ci];
-        if (zd[ci] <= ZONA + 1.5 && d[ci] >= 2.5 && recorrido >= 2) { elegido = c2; break; }
+        if (zd && zd[ci] <= ZONA + 1.5 && d[ci] >= 2.5 && recorrido >= 2) { elegido = c2; break; }
       }
       if (elegido < 0) {                                     /* camino corto: a media distancia, sin pasar de 6 m */
         var meta = Math.min(6, total * 0.5);
@@ -3389,6 +3413,8 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
         if (!cam || !sis || !sis.listo || !preparar()) return;
         vP = vP || new THREE.Vector3(); vO = vO || new THREE.Vector3(); vD = vD || new THREE.Vector3();
         cam.getWorldPosition(vP);
+        /* las zonas de las secciones se van calculando en segundo plano (en la pantalla de carga, de prisa) */
+        if (rej) { var cargaZ = document.getElementById('carga'); avanzarZonas(cargaZ && !cargaZ.classList.contains('is-lista') ? 14 : 2.5); }
         if (pAnt && Math.abs(pAnt[0] - vP.x) + Math.abs(pAnt[1] - vP.z) > 0.02) ultMov = t;
         pAnt = [vP.x, vP.z];
         var apagada = !Rumbo.activo() || !(Museo.obras || []).length || Museo.abierto || Museo.enPortada || (typeof Recorrido !== 'undefined' && Recorrido.activo());
