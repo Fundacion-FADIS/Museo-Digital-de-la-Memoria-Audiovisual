@@ -578,17 +578,18 @@ SalaPartes.parte('audio/sonido-ambiental', function* (S3D) {
       /* al pisar una huella: crujido de tierra (Antiguo) o un destello electrónico (Digital), muy suaves */
       huella: function (digital) {
         if (!listo()) return;
+        var va = CONFIG.volumenAvisos == null ? 1 : Math.max(0, +CONFIG.volumenAvisos || 0); if (!va) return;   /* dic. 2026: también sigue el volumen de los avisos */
         var t = ctx.currentTime;
         if (digital) {
           var o = ctx.createOscillator(), g = ctx.createGain();
           o.type = 'sine'; o.frequency.setValueAtTime(1480, t); o.frequency.exponentialRampToValueAtTime(1980, t + 0.06);
-          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.018, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, 0.018 * va), t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
           o.connect(g); g.connect(maestro); o.start(t); o.stop(t + 0.18);
         } else {
           var src = ctx.createBufferSource(); src.buffer = ruido;
           var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.value = 900 + Math.random() * 500;
           var g2 = ctx.createGain();
-          g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.32, t + 0.008); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+          g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(Math.max(0.0002, 0.32 * va), t + 0.008); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
           src.connect(f); f.connect(g2); g2.connect(maestro); src.start(t, Math.random() * 1.5, 0.15);
         }
       },

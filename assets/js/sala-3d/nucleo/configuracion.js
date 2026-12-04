@@ -60,7 +60,7 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     volumenGolondrinas: 1,    //   el gorjeo de las golondrinas
     volumenLluvia: 0.45,      //   la lluvia en la teja y las gotas (bajita: acompaña sin tapar la música ni los demás sonidos; 1 = como antes)
     volumenTruenos: 0.7,      //   los truenos de las tormentas (1 = como antes)
-    volumenAvisos: 1,         // las notitas al acercarte a un cuadro, entrar o terminar una sección, y el sonido al abrir la ficha
+    volumenAvisos: 0.5,       // dic. 2026: a la mitad (antes 1), se oyen pero no estorban. Las notitas al acercarte a un cuadro, entrar o terminar una sección, y el sonido al abrir la ficha
     volumenDespertar: 1,      // el sonidito al acercarte a un cuadro (foto, página o proyector): 0 = sin él, 0.5 = la mitad, 1 = normal
     volumenTestimonios: 1,    // el audio de la ficha de cada cuadro (testimonio o registro sonoro): 0 a 1 (1 = completo)
     volumenVideos: 1,         // el sonido de los videos que se abren en la ficha: 0 a 1 (1 = completo)
