@@ -774,6 +774,9 @@ Independiente de app.js. Todo respeta "reducir movimiento".
 
   function iniciar() {
     if (!document.body) return;
+    /* dic. 2026: en la sala 3D no: cada revisión obligaba a recalcular estilos (~30 ms) y ahí casi no hay animaciones
+       CSS sin fin fuera de pantalla (la página es la escena) */
+    if (document.querySelector('a-scene')) return;
     encolar(document.body);
     /* lo que se agrega después (tarjetas, avisos, paneles) también se revisa */
     if (window.MutationObserver) {

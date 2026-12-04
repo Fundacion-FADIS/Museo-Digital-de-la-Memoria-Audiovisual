@@ -242,7 +242,9 @@ SalaPartes.parte('navegacion/fluidez-al-caminar', function* (S3D) {
            distancia…), y solo si ya está en baja y todavía se cae, 3) ritmo parejo a 30.
            (Antes el ritmo parejo entraba enseguida y escondía la lentitud: la calidad se quedaba en alta.) */
         var Gm = S3D.Gama, gi = Gm && Gm.info ? Gm.info() : null;
-        var yaEnBaja = !gi || gi.nivel === 'baja' || !gi.automatica;
+        /* dic. 2026: con calidad FIJA, los 30 parejos solo entran cuando el alivio (menos distancia y resolución) ya se
+           agotó; antes entraban enseguida y la sala se quedaba en 30–37 aunque pudiera ir a 60 con menos detalle */
+        var yaEnBaja = !gi || gi.nivel === 'baja' || (!gi.automatica && (gi.alivio || 0) >= 3);
         /* primero se agota la resolución (no quita nada de la sala); los 30 parejos entran antes solo si va rarísimo */
         if (yaEnBaja && ((parte > 0.22 && enMinimo) || parte > 0.7)) {
           tope.activo = true; tope.desde = ahora; tope.tras.vaciar(); tope.veces++;
@@ -251,13 +253,13 @@ SalaPartes.parte('navegacion/fluidez-al-caminar', function* (S3D) {
         return;
       }
       /* ¿ya alcanzaría 60? si lo que tarda cada cuadro dibujado cabe holgado en 16.7 ms, se vuelve a probar 60 */
-      var tr = tope.tras, espera = tope.veces > 2 ? 30000 : 12000;
+      var tr = tope.tras, espera = tope.veces > 2 ? 20000 : 8000;   /* se vuelve a probar 60 antes que antes */
       if (tr.length < 150 || ahora - tope.desde < espera) return;
       /* el percentil se calcula a lo más 4 veces por segundo (antes se ordenaba la lista en cada cuadro) */
       if (ahora - tope.revisadoP90 < 250) return;
       tope.revisadoP90 = ahora;
       var p90 = tr.percentil(0.9);
-      if (p90 <= 17.5) {
+      if (p90 <= 18.5) {
         tope.activo = false; tope.apagadoEn = ahora; tope.muestras.vaciar();
         if (DEPURAR) console.info('[Fluidez] vuelve a 60 cuadros (cada cuadro tarda ' + p90.toFixed(1) + ' ms)');
       }

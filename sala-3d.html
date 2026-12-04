@@ -399,7 +399,7 @@
       (function () {
         var suelto = /[?&](debug|suelto)=1\b/.test(location.search);
         if (suelto) { window.__salaSuelta = true; return; }
-        document.write('<script src="assets/js/sala-3d/paquete-sala.js?v=e52e8f5b8b" onerror="window.__salaSuelta=true"><\/script>');
+        document.write('<script src="assets/js/sala-3d/paquete-sala.js?v=351aa38746" onerror="window.__salaSuelta=true"><\/script>');
       })();
     </script>
     <script>
@@ -581,7 +581,7 @@
                   wasd-controls-enabled="false"
                   look-controls="pointerLockEnabled: true; magicWindowTrackingEnabled: false">
           <a-cursor fuse="false"
-                    raycaster="objects: .interactuable"
+                    raycaster="objects: .interactuable; interval: 66; far: 30"
                     position="0 0 -1"
                     geometry="primitive: ring; radiusInner: 0.01; radiusOuter: 0.015"
                     material="color: #FFF; shader: flat">

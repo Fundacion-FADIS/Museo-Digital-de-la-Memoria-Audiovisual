@@ -375,7 +375,7 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
       polvo: function () { return quitar.luces ? 0 : POLVO[G.nivel()]; },
       fps: function () { return ultimoFps; },
       /* para revisar: qué midió y por qué eligió */
-      info: function () { return { nivel: nivel, fps: Math.round(ultimoFps), meta: meta(), pantallaHz: hz, tirones: Math.round(ultimoTir * 100) + '%', tarjeta: tarjetaTxt, automatica: !pedida(), recuerdo: recuerdo(), sinSubir: sinSubir }; }
+      info: function () { return { nivel: nivel, fps: Math.round(ultimoFps), meta: meta(), pantallaHz: hz, tirones: Math.round(ultimoTir * 100) + '%', tarjeta: tarjetaTxt, automatica: !pedida(), alivio: alivio, recuerdo: recuerdo(), sinSubir: sinSubir }; }
     };
     try { window.focineFluidez = function () { var x = G.info(); if (console.table) console.table(x); else console.log(x); return x; }; } catch (e) {}
     return G;
