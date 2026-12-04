@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[454,"terminal-rendimiento.js"],[801,"ajustes-accesibilidad.js"],[985,"estado-y-utilidades.js"],[1291,"en-vista.js"],[1385,"avisos-accesibles.js"],[1538,"hud-y-portada.js"],[1943,"sonido-ambiental.js"],[2568,"recorrido-guiado.js"],[2952,"notificaciones.js"],[3219,"recursos-3d-y-placas.js"],[3511,"cambio-de-modo.js"],[3603,"cuadros.js"],[4013,"atmosfera.js"],[4151,"vida-de-la-sala.js"],[6637,"conexiones.js"],[7048,"visitas.js"],[7359,"fluidez-al-caminar.js"],[7768,"juegos-de-la-sala.js"],[8210,"entrada-teclado-y-mouse.js"],[8321,"controles-tactiles.js"],[8563,"colocacion-en-puntos.js"],[8678,"secciones-por-vitrina.js"],[9001,"miniaturas-y-texturas.js"],[9530,"carga-por-zonas.js"],[10305,"edificio-y-rayos.js"],[10600,"modal.js"],[11318,"placas-creditos-y-nombre.js"],[11649,"interfaz-limpia.js"],[11827,"minimapa.js"],[12326,"progreso-y-favoritas.js"],[12459,"guia-por-secciones.js"],[12731,"movimiento.js"],[12837,"brujula.js"],[12934,"huellas-guia.js"],[16547,"indice-de-obras.js"],[16795,"encabezado.js"],[16860,"barra.js"],[17203,"menu.js"],[17433,"extras-favorita-y-compartir.js"],[17658,"cargar-menu-accesibilidad.js"],[17709,"dinamica.js"],[18111,"voz-lector.js"],[18321,"avisos-en-voz.js"],[18467,"panel-accesibilidad.js"],[18566,"proteccion.js"],[18766,"abrir-y-cerrar-ficha.js"],[18868,"medidor-rendimiento.js"],[19095,"sala-habitada.js"],[20303,"sala-viva.js"],[22044,"gama-fluidez.js"],[22430,"entorno-vivo.js"],[26640,"escena-efectos.js"],[28372,"vitrina-de-las-cartas.js"],[29640,"sala-de-despedida.js"],[30308,"sala-de-bienvenida.js"],[32079,"vestibulo-galeria.js"],[32808,"muro-de-nombres.js"],[33558,"retablos-de-creditos.js"],[34880,"prologo-y-epilogo.js"],[35086,"telon.js"],[35122,"punto-de-aparicion.js"],[35194,"maqueta.js"],[40275,"inicio-de-la-sala.js"],[40439,"diseno-del-index.js"],[41182,"avisos-sin-tapar-el-mapa.js"],[41258,"adornos-de-secciones.js"],[41924,"puerta-recompensa.js"],[42147,"tutorial-videojuego.js"],[45740,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[456,"terminal-rendimiento.js"],[803,"ajustes-accesibilidad.js"],[987,"estado-y-utilidades.js"],[1293,"en-vista.js"],[1387,"avisos-accesibles.js"],[1540,"hud-y-portada.js"],[1945,"sonido-ambiental.js"],[2570,"recorrido-guiado.js"],[2954,"notificaciones.js"],[3221,"recursos-3d-y-placas.js"],[3513,"cambio-de-modo.js"],[3605,"cuadros.js"],[4015,"atmosfera.js"],[4153,"vida-de-la-sala.js"],[6639,"conexiones.js"],[7050,"visitas.js"],[7361,"fluidez-al-caminar.js"],[7770,"juegos-de-la-sala.js"],[8212,"entrada-teclado-y-mouse.js"],[8323,"controles-tactiles.js"],[8565,"colocacion-en-puntos.js"],[8680,"secciones-por-vitrina.js"],[9003,"miniaturas-y-texturas.js"],[9532,"carga-por-zonas.js"],[10337,"edificio-y-rayos.js"],[10632,"modal.js"],[11350,"placas-creditos-y-nombre.js"],[11681,"interfaz-limpia.js"],[11859,"minimapa.js"],[12358,"progreso-y-favoritas.js"],[12491,"guia-por-secciones.js"],[12763,"movimiento.js"],[12869,"brujula.js"],[12966,"huellas-guia.js"],[16579,"indice-de-obras.js"],[16827,"encabezado.js"],[16892,"barra.js"],[17235,"menu.js"],[17465,"extras-favorita-y-compartir.js"],[17690,"cargar-menu-accesibilidad.js"],[17741,"dinamica.js"],[18143,"voz-lector.js"],[18353,"avisos-en-voz.js"],[18499,"panel-accesibilidad.js"],[18598,"proteccion.js"],[18798,"abrir-y-cerrar-ficha.js"],[18900,"medidor-rendimiento.js"],[19127,"sala-habitada.js"],[20335,"sala-viva.js"],[22076,"gama-fluidez.js"],[22463,"entorno-vivo.js"],[26673,"escena-efectos.js"],[28405,"vitrina-de-las-cartas.js"],[29673,"sala-de-despedida.js"],[30341,"sala-de-bienvenida.js"],[32112,"vestibulo-galeria.js"],[32841,"muro-de-nombres.js"],[33591,"retablos-de-creditos.js"],[34913,"prologo-y-epilogo.js"],[35119,"telon.js"],[35155,"punto-de-aparicion.js"],[35227,"maqueta.js"],[40308,"inicio-de-la-sala.js"],[40472,"diseno-del-index.js"],[41215,"avisos-sin-tapar-el-mapa.js"],[41291,"adornos-de-secciones.js"],[41957,"puerta-recompensa.js"],[42180,"tutorial-videojuego.js"],[45773,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -314,6 +314,8 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     selloSeccion: true,              // sello "Sección completa" al salir de una sección cuyas obras ya viste todas
     salidaSuave: 380,                // (ms) los marcos se encogen al salir de la sección antes de ocultarse (0 = desaparecen de golpe)
     esperaSoltarSeccion: 1200,       // (ms) tiempo fuera de una sección antes de descargarla (evita parpadeos en la puerta)
+    seccionesQuedan: true,          // dic. 2026: en computadora (no celular ni equipo modesto) una sección armada ya no se desarma: sin bajones al cruzar
+    armarEnReposo: true,            // dic. 2026: mientras estás quieto se arman solas las secciones que faltan (una cada 3 s, sin sonido)
     // Secciones que comparten espacio y deben aparecer JUNTAS (como si fueran una sola): al estar en cualquiera
     // de ellas se arman todas sus marcos y fotos a la vez, con la misma animación escalonada de las demás.
     // Cada grupo es una lista de números de sección. Ej.: [[7, 8]] o [[7, 8], [14, 15, 16]]. [] = ninguna.
@@ -9778,13 +9780,33 @@ SalaPartes.parte('carga/carga-por-zonas', function* (S3D) {
       actividad(dur + 100);
       setTimeout(function () { if (el.__saliendo) cerrarMarco(c); }, dur + 60);
     }
-    function activar(g) {
+    /* dic. 2026: LO ARMADO SE QUEDA. En computadoras con memoria (no celular, no equipo modesto, 8 GB o más) una sección
+       ya armada no se vuelve a desarmar: cruzar de una sección a otra ya no arma y desarma marcos y fotos mientras
+       caminas (era lo que bajaba de 60 a 30). Las fotos lejanas se quedan en su versión ligera (512 px); la nítida
+       sigue yendo y viniendo, pero esa espera a que te detengas. CONFIG.seccionesQuedan = false lo apaga. */
+    function seccionesQuedan() {
+      if (CONFIG.seccionesQuedan === false) return false;
+      if (window.FOCINE_EQUIPO_MODESTO) return false;
+      if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return false;
+      if (navigator.deviceMemory && navigator.deviceMemory < 8) return false;
+      return true;
+    }
+    /* ARMAR EN REPOSO: mientras estás quieto (viendo una obra), se arma la sección más cercana que falta, una a la vez
+       y sin sonido; así, cuando llegas, ya está colgada y no hay nada que subir a la tarjeta de video */
+    var quietoDesde = 0, ultimoPrearme = 0;
+    function quietoHace(t) {
+      var F = S3D.Fluidez, anda = !!(F && F.caminando && F.caminando());
+      if (anda || Museo.abierto || Museo.enPortada) { quietoDesde = 0; return 0; }
+      if (!quietoDesde) quietoDesde = t;
+      return t - quietoDesde;
+    }
+    function activar(g, callado) {
       viva[g.n] = true; delete lejosSec[g.n];
       g.lista.sort(porOrden);
       var nuevoSitio = false;
       g.lista.forEach(function (c, k) { if (c.el.__fuera || c.el.__saliendo) { mostrarMarco(c, k); nuevoSitio = true; } });
       /* sonido y polvo van al final de la cola, cuando ya se montaron los marcos */
-      if (nuevoSitio) enTurnoMarco(function () {
+      if (nuevoSitio && !callado) enTurnoMarco(function () {
         if (Museo.obrasArmadas && !Museo.abierto && !sinAnim()) { try { Sonido.seccion(); } catch (e) {} }   /* campanita al entrar */
         if (typeof S3D.Escena !== 'undefined' && S3D.Escena.polvoEntrada) { try { S3D.Escena.polvoEntrada(); } catch (e) {} }   /* más motas en los haces */
       });
@@ -9821,7 +9843,7 @@ SalaPartes.parte('carga/carga-por-zonas', function* (S3D) {
           g = porSec[s] || (porSec[s] = { n: s, min: Infinity, lista: [] });
           g.lista.push(c); if (d < g.min) g.min = d;
         }
-        var dest = seccionDestino(), grupos = [], mejor = null;
+        var dest = seccionDestino(), grupos = [], mejor = null, quedan = seccionesQuedan();
         Object.keys(porSec).forEach(function (k) { grupos.push(porSec[k]); });
         if (!grupos.length) return;
 
@@ -9850,6 +9872,7 @@ SalaPartes.parte('carga/carga-por-zonas', function* (S3D) {
         grupos.forEach(function (g) {
           var quiere = g.n === actual || (g.n === dest && g.min < CONFIG.seccionVecina);
           if (quiere) { delete lejosSec[g.n]; if (!viva[g.n]) activar(g); }
+          else if (viva[g.n] && quedan) delete lejosSec[g.n];
           else if (viva[g.n]) {
             if (lejosSec[g.n] == null) lejosSec[g.n] = t;
             else if (t - lejosSec[g.n] > CONFIG.esperaSoltarSeccion) desactivar(g);
@@ -9857,7 +9880,16 @@ SalaPartes.parte('carga/carga-por-zonas', function* (S3D) {
         });
         /* tope de secciones vivas por si algo se quedó pendiente */
         var vivas = grupos.filter(function (g) { return viva[g.n]; }).sort(function (a, b) { return a.min - b.min; });
-        for (var q = Math.max(1, CONFIG.seccionesMax); q < vivas.length; q++) if (vivas[q].n !== actual) desactivar(vivas[q]);
+        if (!quedan) for (var q = Math.max(1, CONFIG.seccionesMax); q < vivas.length; q++) if (vivas[q].n !== actual) desactivar(vivas[q]);
+        /* armar en reposo: quieto 1,5 s, sin marcos pendientes, una sección cada 3 s (la siguiente del recorrido primero) */
+        if (quedan && CONFIG.armarEnReposo !== false && !colaMarcos.length && quietoHace(t) > 1500 && t - ultimoPrearme > 3000) {
+          var falta = null;
+          grupos.forEach(function (g) {
+            if (viva[g.n]) return;
+            if (!falta || (g.n === dest && falta.n !== dest) || (falta.n !== dest && g.min < falta.min)) falta = g;
+          });
+          if (falta) { ultimoPrearme = t; activar(falta, true); if (DEPURAR) console.info('[Sala 3D] Sección ' + falta.n + ' armada en reposo'); }
+        } else if (quedan) quietoHace(t);
 
         /* luz de la sección: el halo de las lámparas de tu sección brilla más y el de las demás un poco menos */
         grupos.forEach(function (g) {
@@ -22103,7 +22135,8 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
       distanciaVisible: { alta: 1, media: 0.85, baja: 0.65 },
       distanciaDetalle: { alta: 1, media: 0.8, baja: 0.5 },
       distanciaPlaca: { alta: 1, media: 0.85, baja: 0.65 },
-      nitidasMax: { alta: 1, media: 0.75, baja: 0.4 }
+      nitidasMax: { alta: 1, media: 0.75, baja: 0.4 },
+      texturaMax: { alta: 1, media: 0.8, baja: 0.6 }      /* dic. 2026: foto nítida más chica en media/baja: subirla a la tarjeta cuesta menos */
     };
     var RESOLUCION = { alta: 1, media: 0.85, baja: 0.65 }, POLVO = { alta: 1, media: 0.5, baja: 0 }, HACES = { alta: 0, media: 3, baja: 0 };
     var BASE = {};
@@ -22194,7 +22227,7 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
       var alv = pedida() ? [1, 0.8, 0.65, 0.5][alivio] : 1;               /* alivio de la calidad fija */
       Object.keys(FACTOR).forEach(function (k) {
         if (typeof BASE[k] !== 'number') return;
-        CONFIG[k] = k === 'nitidasMax' ? Math.max(2, Math.round(BASE[k] * FACTOR[k][n] * alv)) : BASE[k] * FACTOR[k][n] * alv;
+        CONFIG[k] = k === 'nitidasMax' ? Math.max(2, Math.round(BASE[k] * FACTOR[k][n] * alv)) : k === 'texturaMax' ? Math.round(BASE[k] * FACTOR[k][n]) : BASE[k] * FACTOR[k][n] * alv;
       });
       CONFIG.hacesMax = HACES[n] || null;
       var r = escena && escena.systems && escena.systems.rendimiento;

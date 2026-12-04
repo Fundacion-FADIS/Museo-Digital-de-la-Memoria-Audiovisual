@@ -60,7 +60,8 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
       distanciaVisible: { alta: 1, media: 0.85, baja: 0.65 },
       distanciaDetalle: { alta: 1, media: 0.8, baja: 0.5 },
       distanciaPlaca: { alta: 1, media: 0.85, baja: 0.65 },
-      nitidasMax: { alta: 1, media: 0.75, baja: 0.4 }
+      nitidasMax: { alta: 1, media: 0.75, baja: 0.4 },
+      texturaMax: { alta: 1, media: 0.8, baja: 0.6 }      /* dic. 2026: foto nítida más chica en media/baja: subirla a la tarjeta cuesta menos */
     };
     var RESOLUCION = { alta: 1, media: 0.85, baja: 0.65 }, POLVO = { alta: 1, media: 0.5, baja: 0 }, HACES = { alta: 0, media: 3, baja: 0 };
     var BASE = {};
@@ -151,7 +152,7 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
       var alv = pedida() ? [1, 0.8, 0.65, 0.5][alivio] : 1;               /* alivio de la calidad fija */
       Object.keys(FACTOR).forEach(function (k) {
         if (typeof BASE[k] !== 'number') return;
-        CONFIG[k] = k === 'nitidasMax' ? Math.max(2, Math.round(BASE[k] * FACTOR[k][n] * alv)) : BASE[k] * FACTOR[k][n] * alv;
+        CONFIG[k] = k === 'nitidasMax' ? Math.max(2, Math.round(BASE[k] * FACTOR[k][n] * alv)) : k === 'texturaMax' ? Math.round(BASE[k] * FACTOR[k][n]) : BASE[k] * FACTOR[k][n] * alv;
       });
       CONFIG.hacesMax = HACES[n] || null;
       var r = escena && escena.systems && escena.systems.rendimiento;

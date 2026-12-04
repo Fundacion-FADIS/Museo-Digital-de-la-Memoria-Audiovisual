@@ -249,13 +249,33 @@ SalaPartes.parte('carga/carga-por-zonas', function* (S3D) {
       actividad(dur + 100);
       setTimeout(function () { if (el.__saliendo) cerrarMarco(c); }, dur + 60);
     }
-    function activar(g) {
+    /* dic. 2026: LO ARMADO SE QUEDA. En computadoras con memoria (no celular, no equipo modesto, 8 GB o más) una sección
+       ya armada no se vuelve a desarmar: cruzar de una sección a otra ya no arma y desarma marcos y fotos mientras
+       caminas (era lo que bajaba de 60 a 30). Las fotos lejanas se quedan en su versión ligera (512 px); la nítida
+       sigue yendo y viniendo, pero esa espera a que te detengas. CONFIG.seccionesQuedan = false lo apaga. */
+    function seccionesQuedan() {
+      if (CONFIG.seccionesQuedan === false) return false;
+      if (window.FOCINE_EQUIPO_MODESTO) return false;
+      if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return false;
+      if (navigator.deviceMemory && navigator.deviceMemory < 8) return false;
+      return true;
+    }
+    /* ARMAR EN REPOSO: mientras estás quieto (viendo una obra), se arma la sección más cercana que falta, una a la vez
+       y sin sonido; así, cuando llegas, ya está colgada y no hay nada que subir a la tarjeta de video */
+    var quietoDesde = 0, ultimoPrearme = 0;
+    function quietoHace(t) {
+      var F = S3D.Fluidez, anda = !!(F && F.caminando && F.caminando());
+      if (anda || Museo.abierto || Museo.enPortada) { quietoDesde = 0; return 0; }
+      if (!quietoDesde) quietoDesde = t;
+      return t - quietoDesde;
+    }
+    function activar(g, callado) {
       viva[g.n] = true; delete lejosSec[g.n];
       g.lista.sort(porOrden);
       var nuevoSitio = false;
       g.lista.forEach(function (c, k) { if (c.el.__fuera || c.el.__saliendo) { mostrarMarco(c, k); nuevoSitio = true; } });
       /* sonido y polvo van al final de la cola, cuando ya se montaron los marcos */
-      if (nuevoSitio) enTurnoMarco(function () {
+      if (nuevoSitio && !callado) enTurnoMarco(function () {
         if (Museo.obrasArmadas && !Museo.abierto && !sinAnim()) { try { Sonido.seccion(); } catch (e) {} }   /* campanita al entrar */
         if (typeof S3D.Escena !== 'undefined' && S3D.Escena.polvoEntrada) { try { S3D.Escena.polvoEntrada(); } catch (e) {} }   /* más motas en los haces */
       });
@@ -292,7 +312,7 @@ SalaPartes.parte('carga/carga-por-zonas', function* (S3D) {
           g = porSec[s] || (porSec[s] = { n: s, min: Infinity, lista: [] });
           g.lista.push(c); if (d < g.min) g.min = d;
         }
-        var dest = seccionDestino(), grupos = [], mejor = null;
+        var dest = seccionDestino(), grupos = [], mejor = null, quedan = seccionesQuedan();
         Object.keys(porSec).forEach(function (k) { grupos.push(porSec[k]); });
         if (!grupos.length) return;
 
@@ -321,6 +341,7 @@ SalaPartes.parte('carga/carga-por-zonas', function* (S3D) {
         grupos.forEach(function (g) {
           var quiere = g.n === actual || (g.n === dest && g.min < CONFIG.seccionVecina);
           if (quiere) { delete lejosSec[g.n]; if (!viva[g.n]) activar(g); }
+          else if (viva[g.n] && quedan) delete lejosSec[g.n];
           else if (viva[g.n]) {
             if (lejosSec[g.n] == null) lejosSec[g.n] = t;
             else if (t - lejosSec[g.n] > CONFIG.esperaSoltarSeccion) desactivar(g);
@@ -328,7 +349,16 @@ SalaPartes.parte('carga/carga-por-zonas', function* (S3D) {
         });
         /* tope de secciones vivas por si algo se quedó pendiente */
         var vivas = grupos.filter(function (g) { return viva[g.n]; }).sort(function (a, b) { return a.min - b.min; });
-        for (var q = Math.max(1, CONFIG.seccionesMax); q < vivas.length; q++) if (vivas[q].n !== actual) desactivar(vivas[q]);
+        if (!quedan) for (var q = Math.max(1, CONFIG.seccionesMax); q < vivas.length; q++) if (vivas[q].n !== actual) desactivar(vivas[q]);
+        /* armar en reposo: quieto 1,5 s, sin marcos pendientes, una sección cada 3 s (la siguiente del recorrido primero) */
+        if (quedan && CONFIG.armarEnReposo !== false && !colaMarcos.length && quietoHace(t) > 1500 && t - ultimoPrearme > 3000) {
+          var falta = null;
+          grupos.forEach(function (g) {
+            if (viva[g.n]) return;
+            if (!falta || (g.n === dest && falta.n !== dest) || (falta.n !== dest && g.min < falta.min)) falta = g;
+          });
+          if (falta) { ultimoPrearme = t; activar(falta, true); if (DEPURAR) console.info('[Sala 3D] Sección ' + falta.n + ' armada en reposo'); }
+        } else if (quedan) quietoHace(t);
 
         /* luz de la sección: el halo de las lámparas de tu sección brilla más y el de las demás un poco menos */
         grupos.forEach(function (g) {
