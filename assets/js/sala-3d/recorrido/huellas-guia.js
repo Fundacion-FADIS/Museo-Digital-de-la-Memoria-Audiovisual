@@ -956,10 +956,34 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
         return [h % 24, mi];
       } catch (e) { var d = new Date(); return [d.getHours(), d.getMinutes()]; }
     }
+    function manecillasEstacion(c, r, hm) {
+      var cx0 = r.cx0, cy0 = r.cy0, R = r.R;
+      var aH = ((hm[0] % 12) + hm[1] / 60) / 12 * Math.PI * 2, aM = hm[1] / 60 * Math.PI * 2;
+      c.save(); c.strokeStyle = r.manecilla; c.lineCap = 'round';
+      c.lineWidth = 5; c.beginPath(); c.moveTo(cx0, cy0); c.lineTo(cx0 + Math.sin(aH) * (R - 26), cy0 - Math.cos(aH) * (R - 26)); c.stroke();
+      c.lineWidth = 3; c.beginPath(); c.moveTo(cx0, cy0); c.lineTo(cx0 + Math.sin(aM) * (R - 12), cy0 - Math.cos(aM) * (R - 12)); c.stroke();
+      c.fillStyle = r.centro; c.beginPath(); c.arc(cx0, cy0, 4.5, 0, Math.PI * 2); c.fill();
+      var vidrio = c.createLinearGradient(cx0 - R, cy0 - R, cx0 + R, cy0 + R);       /* brillo del vidrio */
+      vidrio.addColorStop(0, 'rgba(255,255,255,0.22)'); vidrio.addColorStop(0.45, 'rgba(255,255,255,0)');
+      c.fillStyle = vidrio; c.beginPath(); c.arc(cx0, cy0, R, 0, Math.PI * 2); c.fill(); c.restore();
+    }
+    /* solo la hora: carátula guardada + manecillas, en un rato libre y un letrero a la vez */
+    function pintarHoraLetrero(m) {
+      (window.requestIdleCallback || function (f) { return setTimeout(f, 50); })(function () {
+        try {
+          var hm = horaValle(), ok = false;
+          [m.cvA, m.cvB].forEach(function (cv) {
+            var r = cv && cv.__reloj; if (!r || !cv.__snap) return;
+            var c = cv.getContext('2d'); c.drawImage(cv.__snap, r.x, r.y); manecillasEstacion(c, r, hm); ok = true;
+          });
+          if (ok) { m.texA.needsUpdate = true; m.texB.needsUpdate = true; actividad(200); }
+        } catch (e) {}
+      }, { timeout: 3000 });
+    }
     function dibujarEstacion(cv, sc, estado) {
       var W = 1024, H = 480;
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-      var dig = texModo === 'd', c = cv.getContext('2d'), MONO = '"Courier Prime", "Courier New", monospace';
+      var dig = texModo === 'd', c = cv.getContext('2d', { willReadFrequently: true })   /* en memoria normal: subirlo a la gráfica no la hace esperar */, MONO = '"Courier Prime", "Courier New", monospace';
       var brilla = estado === 'sigue', hecha = estado === 'hecha';
       var P = dig ? {
         hierro: '#6f86a0', hierroLuz: '#c4d4e4', madera: ['#0f1b31', '#081120'], veta: 'rgba(120,170,230,0.08)', borde: '#38e6d4',
@@ -1166,16 +1190,17 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
       c.fillStyle = P.marcas; c.font = '700 13px ' + FUENTES.serif; c.textAlign = 'center'; c.textBaseline = 'middle';
       [['XII', 0], ['III', 3], ['VI', 6], ['IX', 9]].forEach(function (r2) { var an2 = r2[1] / 12 * Math.PI * 2; c.fillText(r2[0], cx0 + Math.sin(an2) * (R - 24), cy0 - Math.cos(an2) * (R - 24)); });
       c.textBaseline = 'alphabetic';
-      var aH = ((hm[0] % 12) + hm[1] / 60) / 12 * Math.PI * 2, aM = hm[1] / 60 * Math.PI * 2;
-      c.strokeStyle = P.manecilla; c.lineCap = 'round';
-      c.lineWidth = 5; c.beginPath(); c.moveTo(cx0, cy0); c.lineTo(cx0 + Math.sin(aH) * (R - 26), cy0 - Math.cos(aH) * (R - 26)); c.stroke();
-      c.lineWidth = 3; c.beginPath(); c.moveTo(cx0, cy0); c.lineTo(cx0 + Math.sin(aM) * (R - 12), cy0 - Math.cos(aM) * (R - 12)); c.stroke();
-      c.fillStyle = dig ? P.luz : P.remache; c.beginPath(); c.arc(cx0, cy0, 4.5, 0, Math.PI * 2); c.fill();
-      var vidrio = c.createLinearGradient(cx0 - R, cy0 - R, cx0 + R, cy0 + R);       /* brillo del vidrio */
-      vidrio.addColorStop(0, 'rgba(255,255,255,0.22)'); vidrio.addColorStop(0.45, 'rgba(255,255,255,0)');
-      c.fillStyle = vidrio; c.beginPath(); c.arc(cx0, cy0, R, 0, Math.PI * 2); c.fill();
+      /* dic. 2026: se guarda la carátula sin manecillas; cada minuto solo se pintan las manecillas encima (antes se
+         redibujaban los letreros enteros, las dos caras, y daba un tirón de ~300 ms justo al cambiar el minuto) */
       /* calendario del valle: papel picado y cempasúchil, estrellas y faroles o banderines patrios */
       if (typeof S3D.SalaViva !== 'undefined') S3D.SalaViva.adornarLetrero(c, W, H, x0, y0, w, h, dig);
+      /* la carátula se guarda ya con sus adornos y las manecillas van encima de todo */
+      var info = { x: Math.floor(cx0 - R - 1), y: Math.floor(cy0 - R - 1), s: Math.ceil(2 * R + 2), cx0: cx0, cy0: cy0, R: R, manecilla: P.manecilla, centro: dig ? P.luz : P.remache };
+      try {
+        var snap = cv.__snap || (cv.__snap = document.createElement('canvas')); snap.width = snap.height = info.s;
+        snap.getContext('2d').drawImage(cv, info.x, info.y, info.s, info.s, 0, 0, info.s, info.s); cv.__reloj = info;
+      } catch (e) { cv.__snap = null; }
+      manecillasEstacion(c, info, hm);
     }
     function dibujarBanderola(cv, sc, estado, paredIzq, colgante) {
       var dig = texModo === 'd', c = cv.getContext('2d'), W = 1024, H = 614;
@@ -3268,10 +3293,11 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
           m.sello.visible = false;
           grupo.add(m.sello);
         }
-        var clave = estado + estadoL + texModo + (m.colgante ? ':' + horaValle().join(':') : '');   /* el reloj se repinta cada minuto */
+        var base = estado + estadoL + texModo, clave = base + (m.colgante ? ':' + horaValle().join(':') : '');   /* el reloj se repinta cada minuto */
         if (m.estado !== clave) {
-          m.estado = clave;
-          if (m.lider) pintarLetrero(m, datos, estadoL);
+          var soloHora = m.base === base && m.colgante && m.cvA && m.cvA.__snap && m.cvB && m.cvB.__snap;
+          m.estado = clave; m.base = base;
+          if (m.lider) { if (soloHora) pintarHoraLetrero(m); else pintarLetrero(m, datos, estadoL); }
           m.sello.visible = estado === 'hecha';
           if (estado === 'hecha') pintarSello(m, sc);
         }
