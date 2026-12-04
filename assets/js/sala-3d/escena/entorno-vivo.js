@@ -1242,13 +1242,15 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
          baja = muy suave y difuminada, sin haces ni sombras de columnas (también es lo más ligero) */
       var nivelG = Gama.alMenos('alta') ? 'alta' : Gama.alMenos('media') ? 'media' : 'baja';
       var porNivel = nivelG === 'alta' ? 1 : nivelG === 'media' ? 0.55 : 0.3;
-      var k = base * cielo * nube * (digital() ? 0.6 : 1) * porNivel, ver = k > 0.004 && on('manchasSol');
+      /* dic. 2026: en Digital la luz del sol es la misma que en Antiguo (color e intensidad reales); antes era aqua y más
+         tenue, y no coincidía con el sol de afuera ni se veía real */
+      var k = base * cielo * nube * porNivel, ver = k > 0.004 && on('manchasSol');
       if (manchas.piso) manchas.piso.visible = ver;
       var verHaz = ver && on('haces') && nivelG !== 'baja' && holgada() && !sinAdornos();
       manchas.vent.forEach(function (m) { m.visible = manchas.hazV.indexOf(m) >= 0 ? verHaz : ver; });
-      var col = digital() ? '#9ef5ff' : luna ? '#b9cbff' : f === 'amanecer' ? '#ffcf8a' : f === 'atardecer' ? '#ff9f55' : '#fff1d0', u = uniformesSol();
+      var col = luna ? '#b9cbff' : f === 'amanecer' ? '#ffcf8a' : f === 'atardecer' ? '#ff9f55' : '#fff1d0', u = uniformesSol();
       u.uColor.value.set(col).multiplyScalar(k * 4.6);                                  /* el piso se aclara ~2 veces con sol de día, como la luz de verdad */
-      u.uColorH.value.set(col).multiplyScalar(digital() ? 0.5 : 0.7);
+      u.uColorH.value.set(col).multiplyScalar(0.7);
       u.uDens.value = 0.5 * (k / porNivel) / K * (nivelG === 'alta' ? 1 : 0.3);        /* media: el haz apenas se nota */
       u.uSuave.value = nivelG === 'alta' ? 1 : nivelG === 'media' ? 1.8 : 2.6;
       u.uHayOcc.value = occ && nivelG !== 'baja' ? 1 : 0;
