@@ -4434,6 +4434,22 @@ SalaPartes.parte('obras/maqueta', function* (S3D) {
           }
           ultimo = ahora; ent.__tick();
         };
+        /* dic. 2026: LEJOS NO SE DIBUJA. Cada maqueta suma ~40 mil triángulos y unas 13 llamadas de dibujo; con las
+           cinco a la vista la tarjeta de video daba tirones de 40–100 ms. Más allá de cierta distancia (alta 26 m,
+           media 19 m, baja 14 m; CONFIG.maquetaVerHasta para fijarla) no se dibuja: desde ahí ya casi no se distingue.
+           Se revisa 2–3 veces por segundo (casi nada de trabajo) y al abrir una ficha o «Ver de cerca» se queda visible. */
+        var vCam = new THREE.Vector3(), vCen = new THREE.Vector3();
+        setInterval(function () {
+          if (document.hidden || !raiz.parent) return;
+          var cam = ent.sceneEl && ent.sceneEl.camera; if (!cam) return;
+          var ver = true;
+          if (!Museo.abierto) {
+            var G = S3D.Gama, lim = +CONFIG.maquetaVerHasta || (G && G.alMenos ? (G.alMenos('alta') ? 26 : G.alMenos('media') ? 19 : 14) : 22);
+            raiz.getWorldPosition(vCen); cam.getWorldPosition(vCam);
+            ver = vCam.distanceTo(vCen) < lim + radioM * raiz.scale.x;
+          }
+          if (raiz.visible !== ver) { raiz.visible = ver; try { if (typeof actividad === 'function') actividad(120); } catch (e) {} }
+        }, 400);
         /* En la sala la maqueta se queda QUIETA: no se registra nada que corra en cada cuadro (cero trabajo).
            Cobra vida solo al abrir "Ver de cerca" (o en la sala si CONFIG.maquetaVivaEnSala es true). */
         if (CONFIG.maquetaVivaEnSala === true) {

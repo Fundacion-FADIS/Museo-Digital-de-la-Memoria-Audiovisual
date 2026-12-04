@@ -873,7 +873,7 @@
         if (!abierto) return;
         vuelta++;
         if (pestana === 'fluidez') { if (vuelta % 2 === 0) refrescarFluidez(); }
-        else if (pestana === 'sonidos') { refrescarSonidos(); revisarBotones(); }   /* cada 1.4 s: armar el texto también cuesta */
+        else if (pestana === 'sonidos') { if (vuelta % 2 === 0) (window.requestIdleCallback || setTimeout)(function () { refrescarSonidos(); revisarBotones(); }, { timeout: 700 }); }   /* cada 1.4 s y en un rato libre: armar la lista costaba ~6 ms en medio de un cuadro */
         else if (pestana === 'errores') { if (errores().length !== errPintados) pintar(); }
         else if (pestana === 'estado' && vuelta % 3 === 0 && !(raiz.contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON')) pintar();
         if (vuelta % 2 === 0) { etiquetas(); boton(); }
