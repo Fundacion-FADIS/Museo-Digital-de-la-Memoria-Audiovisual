@@ -1216,7 +1216,7 @@ SalaPartes.parte('escena/sala-de-bienvenida', function* (S3D) {
     function elegirFotos(n) {
       var src = (Museo.items && Museo.items.length) ? Museo.items : ((Museo.sala && Museo.sala.elementos) || []);
       var fotos = src.filter(function (it) {
-        return it && it.url && !S3D.esVideo(it) && !S3D.esPersonaje(it) && !S3D.esAudio(it) && !it.esPlaca && !it.esCreditos && !it.esMaqueta && !it.esPieza &&
+        return it && it.url && !it.reservada && !S3D.esVideo(it) && !S3D.esPersonaje(it) && !S3D.esAudio(it) && !it.esPlaca && !it.esCreditos && !it.esMaqueta && !it.esPieza &&   /* dic. 2026: sin resguardadas */
           /\.(webp|jpe?g|png)(\?|#|$)/i.test(it.url);
       });
       var por = {}, orden = [];
@@ -1510,7 +1510,7 @@ SalaPartes.parte('escena/sala-de-bienvenida', function* (S3D) {
       }
 
       /* 4c) UNA FOTOGRAFÍA DEL ARCHIVO de la sala, enmarcada en el muro del este (entre la puerta y la ventana) */
-      var fotos = ((Museo.sala && Museo.sala.elementos) || []).filter(function (el) { return el && el.tipo === 'imagen' && el.url; });
+      var fotos = ((Museo.sala && Museo.sala.elementos) || []).filter(function (el) { return el && el.tipo === 'imagen' && el.url && !el.reservada; });
       var foto = d.foto ? (fotos.filter(function (f) { return f.url === d.foto; })[0] || { url: d.foto }) : fotos[0];
       var zFoto = typeof d.fotoZ === 'number' ? d.fotoZ : ZE + 3.0;
       /* 4d) PARAGÜERO (puerta sur), PERCHERO (puerta norte) y el TELEVISOR de época en el muro del este,

@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[457,"terminal-rendimiento.js"],[804,"ajustes-accesibilidad.js"],[988,"estado-y-utilidades.js"],[1294,"en-vista.js"],[1388,"avisos-accesibles.js"],[1541,"hud-y-portada.js"],[1946,"sonido-ambiental.js"],[2571,"recorrido-guiado.js"],[2955,"notificaciones.js"],[3222,"recursos-3d-y-placas.js"],[3514,"cambio-de-modo.js"],[3606,"cuadros.js"],[4016,"atmosfera.js"],[4154,"vida-de-la-sala.js"],[6694,"conexiones.js"],[7105,"visitas.js"],[7416,"fluidez-al-caminar.js"],[7834,"juegos-de-la-sala.js"],[8276,"entrada-teclado-y-mouse.js"],[8387,"controles-tactiles.js"],[8629,"colocacion-en-puntos.js"],[8744,"secciones-por-vitrina.js"],[9067,"miniaturas-y-texturas.js"],[9596,"carga-por-zonas.js"],[10401,"edificio-y-rayos.js"],[10696,"modal.js"],[11414,"placas-creditos-y-nombre.js"],[11745,"interfaz-limpia.js"],[11923,"minimapa.js"],[12422,"progreso-y-favoritas.js"],[12555,"guia-por-secciones.js"],[12827,"movimiento.js"],[12933,"brujula.js"],[13030,"huellas-guia.js"],[16643,"indice-de-obras.js"],[16891,"encabezado.js"],[16956,"barra.js"],[17299,"menu.js"],[17529,"extras-favorita-y-compartir.js"],[17754,"cargar-menu-accesibilidad.js"],[17805,"dinamica.js"],[18207,"voz-lector.js"],[18417,"avisos-en-voz.js"],[18563,"panel-accesibilidad.js"],[18662,"proteccion.js"],[18862,"abrir-y-cerrar-ficha.js"],[18964,"medidor-rendimiento.js"],[19191,"sala-habitada.js"],[20399,"sala-viva.js"],[22140,"gama-fluidez.js"],[22527,"entorno-vivo.js"],[26819,"escena-efectos.js"],[28551,"vitrina-de-las-cartas.js"],[29819,"sala-de-despedida.js"],[30487,"sala-de-bienvenida.js"],[32258,"vestibulo-galeria.js"],[32987,"muro-de-nombres.js"],[33737,"retablos-de-creditos.js"],[35059,"prologo-y-epilogo.js"],[35265,"telon.js"],[35301,"punto-de-aparicion.js"],[35373,"maqueta.js"],[40455,"inicio-de-la-sala.js"],[40619,"diseno-del-index.js"],[41362,"avisos-sin-tapar-el-mapa.js"],[41438,"adornos-de-secciones.js"],[42104,"puerta-recompensa.js"],[42327,"tutorial-videojuego.js"],[45920,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[457,"terminal-rendimiento.js"],[804,"ajustes-accesibilidad.js"],[988,"estado-y-utilidades.js"],[1294,"en-vista.js"],[1388,"avisos-accesibles.js"],[1541,"hud-y-portada.js"],[1946,"sonido-ambiental.js"],[2571,"recorrido-guiado.js"],[2955,"notificaciones.js"],[3222,"recursos-3d-y-placas.js"],[3514,"cambio-de-modo.js"],[3606,"cuadros.js"],[4016,"atmosfera.js"],[4154,"vida-de-la-sala.js"],[6694,"conexiones.js"],[7105,"visitas.js"],[7416,"fluidez-al-caminar.js"],[7834,"juegos-de-la-sala.js"],[8276,"entrada-teclado-y-mouse.js"],[8387,"controles-tactiles.js"],[8629,"colocacion-en-puntos.js"],[8744,"secciones-por-vitrina.js"],[9067,"miniaturas-y-texturas.js"],[9627,"carga-por-zonas.js"],[10432,"edificio-y-rayos.js"],[10727,"modal.js"],[11445,"placas-creditos-y-nombre.js"],[11776,"interfaz-limpia.js"],[11954,"minimapa.js"],[12453,"progreso-y-favoritas.js"],[12586,"guia-por-secciones.js"],[12858,"movimiento.js"],[12964,"brujula.js"],[13061,"huellas-guia.js"],[16674,"indice-de-obras.js"],[16922,"encabezado.js"],[16987,"barra.js"],[17330,"menu.js"],[17560,"extras-favorita-y-compartir.js"],[17785,"cargar-menu-accesibilidad.js"],[17836,"dinamica.js"],[18238,"voz-lector.js"],[18448,"avisos-en-voz.js"],[18594,"panel-accesibilidad.js"],[18693,"proteccion.js"],[18893,"abrir-y-cerrar-ficha.js"],[18995,"medidor-rendimiento.js"],[19222,"sala-habitada.js"],[20430,"sala-viva.js"],[22171,"gama-fluidez.js"],[22558,"entorno-vivo.js"],[26858,"escena-efectos.js"],[28590,"vitrina-de-las-cartas.js"],[29858,"sala-de-despedida.js"],[30526,"sala-de-bienvenida.js"],[32297,"vestibulo-galeria.js"],[33026,"muro-de-nombres.js"],[33776,"retablos-de-creditos.js"],[35098,"prologo-y-epilogo.js"],[35304,"telon.js"],[35340,"punto-de-aparicion.js"],[35412,"maqueta.js"],[40494,"inicio-de-la-sala.js"],[40658,"diseno-del-index.js"],[41401,"avisos-sin-tapar-el-mapa.js"],[41477,"adornos-de-secciones.js"],[42143,"puerta-recompensa.js"],[42366,"tutorial-videojuego.js"],[45959,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -9083,13 +9083,34 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
   var CONFIG = S3D.CONFIG, FUENTES = S3D.FUENTES, Museo = S3D.Museo;
 
   // Dibuja la miniatura con un botón de "play" y la duración encima
-  function componerMiniatura(fuente, anchoOrig, altoOrig, duracion) {
+  /* dic. 2026: MEMORIA RESGUARDADA (data.js: reservada: true). La imagen se pinta velada: se reduce a unos pocos
+     píxeles y se vuelve a agrandar en dos pasos (desenfoque suave, igual en todos los navegadores), con el letrero
+     «Imagen resguardada». El detalle original nunca llega a la tarjeta de video. */
+  function esReservada(u) { try { return !!(window.MEDIOS_RESERVADOS && window.MEDIOS_RESERVADOS.es(u)); } catch (e) { return false; } }
+  function pintarVelada(c, fuente, W, H, volteada) {
+    var a = document.createElement('canvas'), b = document.createElement('canvas');
+    a.width = 20; a.height = Math.max(2, Math.round(20 * H / W)); b.width = 90; b.height = Math.max(2, Math.round(90 * H / W));
+    var ca = a.getContext('2d'), cb = b.getContext('2d');
+    ca.imageSmoothingQuality = cb.imageSmoothingQuality = c.imageSmoothingQuality = 'high';
+    ca.drawImage(fuente, 0, 0, a.width, a.height); cb.drawImage(a, 0, 0, b.width, b.height); c.drawImage(b, 0, 0, W, H);
+    c.fillStyle = 'rgba(40, 28, 18, 0.22)'; c.fillRect(0, 0, W, H);               /* un velo cálido encima */
+    c.save();
+    if (volteada) { c.translate(0, H); c.scale(1, -1); }                              /* la imagen ya venía volteada: el letrero también */
+    var fs = Math.max(14, Math.round(Math.min(W, H) * 0.075)), txt = 'Imagen resguardada';
+    c.font = '600 ' + fs + 'px system-ui, sans-serif'; var tw = c.measureText(txt).width, ph = fs * 1.9, pw = tw + fs * 1.6;
+    c.fillStyle = 'rgba(30, 20, 12, 0.72)'; c.beginPath();
+    if (c.roundRect) c.roundRect(W / 2 - pw / 2, H / 2 - ph / 2, pw, ph, ph / 2); else c.rect(W / 2 - pw / 2, H / 2 - ph / 2, pw, ph);
+    c.fill(); c.fillStyle = '#f7ecd4'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, W / 2, H / 2 + 1);
+    c.restore();
+  }
+  function componerMiniatura(fuente, anchoOrig, altoOrig, duracion, reservada) {
     var escala = Math.min(1, CONFIG.texturaMax / Math.max(anchoOrig, altoOrig));
     var W = Math.max(2, Math.round(anchoOrig * escala)), H = Math.max(2, Math.round(altoOrig * escala));
     var cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     var c = cv.getContext('2d');
-    if (fuente) c.drawImage(fuente, 0, 0, W, H);
+    if (fuente && reservada) pintarVelada(c, fuente, W, H, false);
+    else if (fuente) c.drawImage(fuente, 0, 0, W, H);
     else { c.fillStyle = S3D.PALETA.vacio; c.fillRect(0, 0, W, H); }
 
     // Viñeta y degradado inferior (se lee como "video pausado")
@@ -9215,7 +9236,7 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
         console.warn('[Sala 3D] Sin miniatura para el video de YouTube:', item.url);
       }
       var W = yt.vertical ? 720 : 1280, H = yt.vertical ? 1280 : 720;
-      var cv = componerMiniatura(fuente, W, H, item.__duracion);
+      var cv = componerMiniatura(fuente, W, H, item.__duracion, esReservada(item.url));
       var tex = texturaCanvas(cv);
       tex.anisotropy = S3D.RECURSOS.maxAniso;
       return { tex: tex, ratio: ratio };
@@ -9230,7 +9251,7 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
     return cargarImagen(url).then(function (img) { return img; }, function () { return null; }).then(function (img) {
       var fuente = null;
       if (img) { try { fuente = recortarA(img, 16 / 9); } catch (e) { fuente = null; } }
-      var cv = componerMiniatura(fuente, 1280, 720, item.__duracion);
+      var cv = componerMiniatura(fuente, 1280, 720, item.__duracion, esReservada(item.url));
       var tex = texturaCanvas(cv);
       tex.anisotropy = S3D.RECURSOS.maxAniso;
       return { tex: tex, ratio: 16 / 9 };
@@ -9253,7 +9274,7 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
       else console.warn('[Sala 3D] Sin miniatura para el video:', item.url);
 
       var cv;
-      try { cv = componerMiniatura(fuente, w, hgt, duracion); }
+      try { cv = componerMiniatura(fuente, w, hgt, duracion, esReservada(item.url)); }
       catch (e) { cv = componerMiniatura(null, 1280, 720, duracion); } // video de otro dominio sin CORS
 
       // Póster para el modal (si no diste una miniatura)
@@ -9539,6 +9560,7 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
   var fuentes = {};
   function prepararFuente(url, max) {
     max = max || CONFIG.texturaBaja;
+    if (esReservada(url)) max = 48;                       /* resguardada: nunca se descarga grande a la tarjeta */
     var clave = max + '|' + url;
     if (fuentes[clave]) return fuentes[clave];
     fuentes[clave] = soportaBitmap().then(function (si) {
@@ -9552,6 +9574,7 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
      de video) de las fotos de la sección a la que te acercas. Si no llegas a entrar en 40 s, se sueltan. */
   function precargarFuente(url, max) {
     max = max || CONFIG.texturaBaja;
+    if (esReservada(url)) max = 48;
     var clave = max + '|' + url;
     if (fuentes[clave]) return fuentes[clave];
     var pr = prepararFuente(url, max);
@@ -9566,12 +9589,20 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
 
   function cargarTextura(url, max) {
     max = max || CONFIG.texturaBaja;
+    var reservada = esReservada(url);
+    if (reservada) max = 48;
     var clave = max + '|' + url;
     return prepararFuente(url, max).then(function (f) {
       delete fuentes[clave];                              // ya no hace falta recordarla
       f.usos = (f.usos || 0) + 1;                         // cuántas texturas comparten esta imagen (para cerrarla al final)
       var tex;
-      if (f.bitmap) {
+      if (reservada) {                                    /* velada, con su letrero (ver pintarVelada) */
+        var fuenteV = f.bitmap || f.imagen, rr = f.ratio || 1.33, WV = rr >= 1 ? 512 : Math.round(512 * rr), HV = rr >= 1 ? Math.round(512 / rr) : 512;
+        var cvV = document.createElement('canvas'); cvV.width = WV; cvV.height = HV;
+        pintarVelada(cvV.getContext('2d'), fuenteV, WV, HV, !!f.bitmap);
+        tex = new THREE.CanvasTexture(cvV);
+        if (f.bitmap) tex.flipY = false;                  /* el ayudante la entregó ya volteada: se respeta igual que una foto normal */
+      } else if (f.bitmap) {
         tex = new THREE.Texture(f.bitmap);
         tex.flipY = false;                                // la imagen ya viene volteada
         tex.premultiplyAlpha = false;                     // y sin premultiplicar (vía directa): se copia tal cual a la tarjeta
@@ -23494,6 +23525,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           '  tramo(o.y, r.y, 0.0, vD.z, t0, t1); tramo(yO, R.y, 0.0, 1e4, t0, t1);',
           '  float grueso = max(0.0, t1 - t0) * length(R);',                                   /* cuánto aire con luz cruza la mirada */
           '  float a = (1.0 - exp(-grueso * uDens)) * smoothstep(0.0, 1.2 * uK, t0 * length(R) + 0.35 * uK);',
+          '  a *= smoothstep(0.0, 0.7 * uK, vD.z - enHueco(O + R * mix(t0, t1, 0.5)).y);',         /* dic. 2026: se desvanece al llegar al muro o al piso */
           '  if (a < 0.003) discard;',
           '  gl_FragColor = vec4(uColorH * a, 1.0);',
           '}'].join('\n')
@@ -23502,10 +23534,10 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     /* VENTANAS: el dibujo del vitral o de la celosía se proyecta en el piso con el color de cada vidrio;
        el plomo y el hierro dejan su sombra; más lejos de la ventana, el dibujo se ve más suave (como la luz real) */
     /* aLuz = (dirección de la luz en el piso x, z; pendiente; fuerza) — sol directo o, si el sol no le pega, la luz del cielo */
-    var VERT_VENT = ['attribute vec4 aPuerta;', 'attribute vec4 aDim;', 'attribute vec4 aLuz;', 'varying vec4 vP;', 'varying vec4 vD;', 'varying vec4 vL;', 'varying vec3 vW;',
-      'void main() { vP = aPuerta; vD = aDim; vL = aLuz; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }'].join('\n');
+    var VERT_VENT = ['attribute vec4 aPuerta;', 'attribute vec4 aDim;', 'attribute vec4 aLuz;', 'attribute float aFin;', 'varying vec4 vP;', 'varying vec4 vD;', 'varying vec4 vL;', 'varying vec3 vW;', 'varying float vFin;',
+      'void main() { vP = aPuerta; vD = aDim; vL = aLuz; vFin = aFin; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }'].join('\n');
     var GLSL_VENT = [
-      'uniform float uK, uCap, uGrueso, uSuave;', 'uniform sampler2D uVid;', 'varying vec4 vP;', 'varying vec4 vD;', 'varying vec4 vL;', 'varying vec3 vW;',
+      'uniform float uK, uCap, uGrueso, uSuave;', 'uniform sampler2D uVid;', 'varying vec4 vP;', 'varying vec4 vD;', 'varying vec4 vL;', 'varying vec3 vW;', 'varying float vFin;',
       /* x = de lado a lado en la ventana, y = altura del cruce con la ventana, z = cuánto avanzó la luz adentro */
       'vec3 enVent(vec3 X) { vec2 n = vP.zw, T = vec2(-n.y, n.x), L = vL.xy; float Ln = max(dot(L, n), 0.05);',
       '  vec2 rel = X.xz - vP.xy; float s = dot(rel, n) / Ln; return vec3(dot(rel - L * s, T), X.y + s * vL.z, s); }',
@@ -23553,16 +23585,21 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           'void main() {',
           '  vec3 O = cameraPosition, R = vW - O, o = enVent(O), r = dirVent(R);',
           '  float yO = O.y - vD.w;',
-          '  bool dentro = abs(o.x) <= vD.x && abs(o.y - vD.z) <= vD.y && o.z >= 0.0 && o.z <= uCap && yO >= 0.0;',
+          /* dic. 2026: el haz llega solo hasta el muro con que choca (vFin), no 9 m: antes su brillo "seguía" detrás de la
+             pared y se pintaba sobre ella como una franja plana */
+          '  float finV = vFin > 0.0 ? min(uCap, vFin) : uCap;',
+          '  bool dentro = abs(o.x) <= vD.x && abs(o.y - vD.z) <= vD.y && o.z >= 0.0 && o.z <= finV && yO >= 0.0;',
           '  if (!gl_FrontFacing && !dentro) discard;',
           '  float t0 = 0.0, t1 = gl_FrontFacing ? 1e4 : 1.0;',
           '  tramo(o.x, r.x, -vD.x, vD.x, t0, t1); tramo(o.y, r.y, vD.z - vD.y, vD.z + vD.y, t0, t1);',
-          '  tramo(o.z, r.z, 0.0, uCap, t0, t1); tramo(yO, R.y, 0.0, 1e4, t0, t1);',
+          '  tramo(o.z, r.z, 0.0, finV, t0, t1); tramo(yO, R.y, 0.0, 1e4, t0, t1);',
           '  float grueso = max(0.0, t1 - t0) * length(R);',
           '  if (grueso < 0.01) discard;',
           '  vec3 suma = vec3(0.0);',                                                          /* los rayos de colores: el dibujo del vitral a lo largo de la mirada */
           '  for (int i = 0; i < 5; i++) { float t = mix(t0, t1, (float(i) + 0.5) / 5.0); suma += pasa(enVent(O + R * t), 2.0); }',
           '  float a = (1.0 - exp(-grueso * uDens)) * smoothstep(0.0, 1.2 * uK, t0 * length(R) + 0.35 * uK);',
+          '  float sMed = enVent(O + R * mix(t0, t1, 0.5)).z;',                                  /* se desvanece al llegar a la pared (como la luz real), sin corte */
+          '  a *= smoothstep(0.0, 0.7 * uK, finV - sMed);',
           '  if (a < 0.003) discard;',
           '  gl_FragColor = vec4(uColorH * suma * 0.2 * a * vL.w * vL.w, 1.0);',
           '}'].join('\n')
@@ -23727,17 +23764,18 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         if (Ln < 0.15) { if (sol.tipo !== 'sol') return; dx = nx; dz = nz; tE = 1.3; fuerza = 0.42; }
         var yF = sueloEn(w.cx + nx * 0.8 * K, w.cz + nz * 0.8 * K);
         if (w.cy + w.b < yF + 0.2 * K) return;
-        var g = porTex[w.tex.uuid] || (porTex[w.tex.uuid] = { tex: w.tex, grueso: 0, PP: [], PA: [], PD: [], PL: [], HP: [], HA: [], HD: [], HL: [], HI: [] });
+        var g = porTex[w.tex.uuid] || (porTex[w.tex.uuid] = { tex: w.tex, grueso: 0, PP: [], PA: [], PD: [], PL: [], HP: [], HA: [], HD: [], HL: [], HI: [], HF: [] });
         g.grueso = Math.max(g.grueso, (w.grosor || 0.35 * K) + 0.35 * K);
         var pa = [w.cx, w.cz, nx, nz], dim = [w.a, w.b, w.cy, yF], luz = [dx, dz, tE, fuerza];
         /* las 4 esquinas de la ventana y dónde cae su luz en el piso */
-        var alPisoV = 0, salV = ((w.grosor || 0.35 * K) + 0.25 * K) / Math.max(dx * nx + dz * nz, 0.15);
+        var finV = 0, alPisoV = 0, salV = ((w.grosor || 0.35 * K) + 0.25 * K) / Math.max(dx * nx + dz * nz, 0.15);
         var E = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (q) {
           var x = w.cx + w.rx * w.a * q[0], y = w.cy + w.b * q[1], z = w.cz + w.rz * w.a * q[0];
           var alto = Math.max(0, y - yF), d = Math.min(cap, alto / tE);
           /* el rayo sale un poco hacia el centro de la ventana: en la orilla exacta rozaría el marco o el muro de al lado */
           var xi = w.cx + w.rx * w.a * q[0] * 0.85, yi = w.cy + w.b * q[1] * 0.85, zi = w.cz + w.rz * w.a * q[0] * 0.85;
           var a = alcanceLuz(xi, yi, zi, dx, dz, tE, d, salV, yF); d = a.d; if (a.piso) alPisoV++;   /* termina en el muro con que choque */
+          finV = Math.max(finV, d);
           return { w: [x, Math.max(y, yF), z], f: [x + dx * d, Math.max(yF, y - d * tE), z + dz * d] };
         });
         if (alPisoV === 0 && Math.max.apply(null, E.map(function (e) { return Math.hypot(e.f[0] - e.w[0], e.f[2] - e.w[2]); })) < 0.4 * K) return;   /* la tapa un muro pegado */
@@ -23747,19 +23785,20 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         if (alPisoV >= 2) [0, 1, 2, 0, 2, 3].forEach(function (k) { g.PP.push(C[k][0], C[k][1], C[k][2]); g.PA.push.apply(g.PA, pa); g.PD.push.apply(g.PD, dim); g.PL.push.apply(g.PL, luz); });   /* mancha solo si la luz sí llega al piso */
         if (fuerza < 1) return;                                                       /* la luz del cielo no hace haz en el aire */
         var b0 = g.HP.length / 3;
-        E.forEach(function (e) { g.HP.push(e.w[0], e.w[1], e.w[2]); g.HA.push.apply(g.HA, pa); g.HD.push.apply(g.HD, dim); g.HL.push.apply(g.HL, luz); });
-        E.forEach(function (e) { g.HP.push(e.f[0], e.f[1] + 0.02 * K, e.f[2]); g.HA.push.apply(g.HA, pa); g.HD.push.apply(g.HD, dim); g.HL.push.apply(g.HL, luz); });
+        E.forEach(function (e) { g.HP.push(e.w[0], e.w[1], e.w[2]); g.HA.push.apply(g.HA, pa); g.HD.push.apply(g.HD, dim); g.HL.push.apply(g.HL, luz); g.HF.push(finV + 0.05 * K); });
+        E.forEach(function (e) { g.HP.push(e.f[0], e.f[1] + 0.02 * K, e.f[2]); g.HA.push.apply(g.HA, pa); g.HD.push.apply(g.HD, dim); g.HL.push.apply(g.HL, luz); g.HF.push(finV + 0.05 * K); });
         caras(g.HP, g.HI, b0);
       });
       if (!PP.length && !Object.keys(porTex).length) return;
       materialesSol(); prepararEstorbos();
       var u = uniformesSol(); u.uSol.value.set(lx, lz, tanEl); u.uK.value = K; u.uCap.value = cap;
-      var hacer = function (P, A, D, I, mat, orden, Lz) {
+      var hacer = function (P, A, D, I, mat, orden, Lz, Fz) {
         var g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
         g.setAttribute('aPuerta', new THREE.Float32BufferAttribute(A, 4));
         g.setAttribute('aDim', new THREE.Float32BufferAttribute(D, 4));
         if (Lz) g.setAttribute('aLuz', new THREE.Float32BufferAttribute(Lz, 4));
+        if (Lz) g.setAttribute('aFin', new THREE.Float32BufferAttribute(Fz && Fz.length ? Fz : new Array(P.length / 3).fill(0), 1));   /* 0 = sin límite (la mancha del piso no lo usa) */
         if (I) g.setIndex(I);
         g.computeBoundingSphere();
         var m = sinRaycast(new THREE.Mesh(g, mat)); m.renderOrder = orden; m.matrixAutoUpdate = false; m.frustumCulled = true;
@@ -23770,7 +23809,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         var g = porTex[k], M = matsDe(g.tex);
         M.piso.uniforms.uGrueso.value = g.grueso;
         if (g.PP.length) manchas.vent.push(hacer(g.PP, g.PA, g.PD, null, M.piso, 2, g.PL));
-        if (g.HI.length) { var h = hacer(g.HP, g.HA, g.HD, g.HI, M.haz, 6, g.HL); manchas.vent.push(h); manchas.hazV.push(h); }
+        if (g.HI.length) { var h = hacer(g.HP, g.HA, g.HD, g.HI, M.haz, 6, g.HL, g.HF); manchas.vent.push(h); manchas.hazV.push(h); }
       });
       revisarManchas(true);
       /* detrás del tren: los sombreadores se preparan ya, así al voltear a una ventana no hay tirón */
@@ -31702,7 +31741,7 @@ SalaPartes.parte('escena/sala-de-bienvenida', function* (S3D) {
     function elegirFotos(n) {
       var src = (Museo.items && Museo.items.length) ? Museo.items : ((Museo.sala && Museo.sala.elementos) || []);
       var fotos = src.filter(function (it) {
-        return it && it.url && !S3D.esVideo(it) && !S3D.esPersonaje(it) && !S3D.esAudio(it) && !it.esPlaca && !it.esCreditos && !it.esMaqueta && !it.esPieza &&
+        return it && it.url && !it.reservada && !S3D.esVideo(it) && !S3D.esPersonaje(it) && !S3D.esAudio(it) && !it.esPlaca && !it.esCreditos && !it.esMaqueta && !it.esPieza &&   /* dic. 2026: sin resguardadas */
           /\.(webp|jpe?g|png)(\?|#|$)/i.test(it.url);
       });
       var por = {}, orden = [];
@@ -31996,7 +32035,7 @@ SalaPartes.parte('escena/sala-de-bienvenida', function* (S3D) {
       }
 
       /* 4c) UNA FOTOGRAFÍA DEL ARCHIVO de la sala, enmarcada en el muro del este (entre la puerta y la ventana) */
-      var fotos = ((Museo.sala && Museo.sala.elementos) || []).filter(function (el) { return el && el.tipo === 'imagen' && el.url; });
+      var fotos = ((Museo.sala && Museo.sala.elementos) || []).filter(function (el) { return el && el.tipo === 'imagen' && el.url && !el.reservada; });
       var foto = d.foto ? (fotos.filter(function (f) { return f.url === d.foto; })[0] || { url: d.foto }) : fotos[0];
       var zFoto = typeof d.fotoZ === 'number' ? d.fotoZ : ZE + 3.0;
       /* 4d) PARAGÜERO (puerta sur), PERCHERO (puerta norte) y el TELEVISOR de época en el muro del este,
@@ -32633,7 +32672,7 @@ SalaPartes.parte('escena/vestibulo-galeria', function* (S3D) {
     /* las fotos de la sala (no las placas): para las columnas de anuncios */
     function fotosSala() {
       var s = Museo && Museo.sala;
-      return ((s && s.elementos) || []).filter(function (el) { return el && el.tipo === 'imagen' && !el.esPlaca && el.url && !/^data:/.test(el.url); });
+      return ((s && s.elementos) || []).filter(function (el) { return el && el.tipo === 'imagen' && !el.esPlaca && !el.reservada && el.url && !/^data:/.test(el.url); });   /* dic. 2026: sin fotos resguardadas en el adorno */
     }
     /* la columna de anuncios (como las de las plazas de antes): 4 fotos con su título alrededor */
     function columnaTex(U, fotos, lema) {

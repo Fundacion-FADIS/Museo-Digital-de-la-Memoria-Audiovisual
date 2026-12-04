@@ -17,13 +17,34 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
   var CONFIG = S3D.CONFIG, FUENTES = S3D.FUENTES, Museo = S3D.Museo;
 
   // Dibuja la miniatura con un botón de "play" y la duración encima
-  function componerMiniatura(fuente, anchoOrig, altoOrig, duracion) {
+  /* dic. 2026: MEMORIA RESGUARDADA (data.js: reservada: true). La imagen se pinta velada: se reduce a unos pocos
+     píxeles y se vuelve a agrandar en dos pasos (desenfoque suave, igual en todos los navegadores), con el letrero
+     «Imagen resguardada». El detalle original nunca llega a la tarjeta de video. */
+  function esReservada(u) { try { return !!(window.MEDIOS_RESERVADOS && window.MEDIOS_RESERVADOS.es(u)); } catch (e) { return false; } }
+  function pintarVelada(c, fuente, W, H, volteada) {
+    var a = document.createElement('canvas'), b = document.createElement('canvas');
+    a.width = 20; a.height = Math.max(2, Math.round(20 * H / W)); b.width = 90; b.height = Math.max(2, Math.round(90 * H / W));
+    var ca = a.getContext('2d'), cb = b.getContext('2d');
+    ca.imageSmoothingQuality = cb.imageSmoothingQuality = c.imageSmoothingQuality = 'high';
+    ca.drawImage(fuente, 0, 0, a.width, a.height); cb.drawImage(a, 0, 0, b.width, b.height); c.drawImage(b, 0, 0, W, H);
+    c.fillStyle = 'rgba(40, 28, 18, 0.22)'; c.fillRect(0, 0, W, H);               /* un velo cálido encima */
+    c.save();
+    if (volteada) { c.translate(0, H); c.scale(1, -1); }                              /* la imagen ya venía volteada: el letrero también */
+    var fs = Math.max(14, Math.round(Math.min(W, H) * 0.075)), txt = 'Imagen resguardada';
+    c.font = '600 ' + fs + 'px system-ui, sans-serif'; var tw = c.measureText(txt).width, ph = fs * 1.9, pw = tw + fs * 1.6;
+    c.fillStyle = 'rgba(30, 20, 12, 0.72)'; c.beginPath();
+    if (c.roundRect) c.roundRect(W / 2 - pw / 2, H / 2 - ph / 2, pw, ph, ph / 2); else c.rect(W / 2 - pw / 2, H / 2 - ph / 2, pw, ph);
+    c.fill(); c.fillStyle = '#f7ecd4'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, W / 2, H / 2 + 1);
+    c.restore();
+  }
+  function componerMiniatura(fuente, anchoOrig, altoOrig, duracion, reservada) {
     var escala = Math.min(1, CONFIG.texturaMax / Math.max(anchoOrig, altoOrig));
     var W = Math.max(2, Math.round(anchoOrig * escala)), H = Math.max(2, Math.round(altoOrig * escala));
     var cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     var c = cv.getContext('2d');
-    if (fuente) c.drawImage(fuente, 0, 0, W, H);
+    if (fuente && reservada) pintarVelada(c, fuente, W, H, false);
+    else if (fuente) c.drawImage(fuente, 0, 0, W, H);
     else { c.fillStyle = S3D.PALETA.vacio; c.fillRect(0, 0, W, H); }
 
     // Viñeta y degradado inferior (se lee como "video pausado")
@@ -149,7 +170,7 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
         console.warn('[Sala 3D] Sin miniatura para el video de YouTube:', item.url);
       }
       var W = yt.vertical ? 720 : 1280, H = yt.vertical ? 1280 : 720;
-      var cv = componerMiniatura(fuente, W, H, item.__duracion);
+      var cv = componerMiniatura(fuente, W, H, item.__duracion, esReservada(item.url));
       var tex = texturaCanvas(cv);
       tex.anisotropy = S3D.RECURSOS.maxAniso;
       return { tex: tex, ratio: ratio };
@@ -164,7 +185,7 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
     return cargarImagen(url).then(function (img) { return img; }, function () { return null; }).then(function (img) {
       var fuente = null;
       if (img) { try { fuente = recortarA(img, 16 / 9); } catch (e) { fuente = null; } }
-      var cv = componerMiniatura(fuente, 1280, 720, item.__duracion);
+      var cv = componerMiniatura(fuente, 1280, 720, item.__duracion, esReservada(item.url));
       var tex = texturaCanvas(cv);
       tex.anisotropy = S3D.RECURSOS.maxAniso;
       return { tex: tex, ratio: 16 / 9 };
@@ -187,7 +208,7 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
       else console.warn('[Sala 3D] Sin miniatura para el video:', item.url);
 
       var cv;
-      try { cv = componerMiniatura(fuente, w, hgt, duracion); }
+      try { cv = componerMiniatura(fuente, w, hgt, duracion, esReservada(item.url)); }
       catch (e) { cv = componerMiniatura(null, 1280, 720, duracion); } // video de otro dominio sin CORS
 
       // Póster para el modal (si no diste una miniatura)
@@ -473,6 +494,7 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
   var fuentes = {};
   function prepararFuente(url, max) {
     max = max || CONFIG.texturaBaja;
+    if (esReservada(url)) max = 48;                       /* resguardada: nunca se descarga grande a la tarjeta */
     var clave = max + '|' + url;
     if (fuentes[clave]) return fuentes[clave];
     fuentes[clave] = soportaBitmap().then(function (si) {
@@ -486,6 +508,7 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
      de video) de las fotos de la sección a la que te acercas. Si no llegas a entrar en 40 s, se sueltan. */
   function precargarFuente(url, max) {
     max = max || CONFIG.texturaBaja;
+    if (esReservada(url)) max = 48;
     var clave = max + '|' + url;
     if (fuentes[clave]) return fuentes[clave];
     var pr = prepararFuente(url, max);
@@ -500,12 +523,20 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
 
   function cargarTextura(url, max) {
     max = max || CONFIG.texturaBaja;
+    var reservada = esReservada(url);
+    if (reservada) max = 48;
     var clave = max + '|' + url;
     return prepararFuente(url, max).then(function (f) {
       delete fuentes[clave];                              // ya no hace falta recordarla
       f.usos = (f.usos || 0) + 1;                         // cuántas texturas comparten esta imagen (para cerrarla al final)
       var tex;
-      if (f.bitmap) {
+      if (reservada) {                                    /* velada, con su letrero (ver pintarVelada) */
+        var fuenteV = f.bitmap || f.imagen, rr = f.ratio || 1.33, WV = rr >= 1 ? 512 : Math.round(512 * rr), HV = rr >= 1 ? Math.round(512 / rr) : 512;
+        var cvV = document.createElement('canvas'); cvV.width = WV; cvV.height = HV;
+        pintarVelada(cvV.getContext('2d'), fuenteV, WV, HV, !!f.bitmap);
+        tex = new THREE.CanvasTexture(cvV);
+        if (f.bitmap) tex.flipY = false;                  /* el ayudante la entregó ya volteada: se respeta igual que una foto normal */
+      } else if (f.bitmap) {
         tex = new THREE.Texture(f.bitmap);
         tex.flipY = false;                                // la imagen ya viene volteada
         tex.premultiplyAlpha = false;                     // y sin premultiplicar (vía directa): se copia tal cual a la tarjeta

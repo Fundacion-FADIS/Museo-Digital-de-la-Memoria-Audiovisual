@@ -4112,7 +4112,7 @@
   (function mesaDeLuz() {
     return;                                /* noviembre 2026: la mesa de luz ya no se muestra */
     var sec = document.getElementById('archivo'), d = datos(); if (!sec || !d) return;
-    var URLS = ['Seccion 7/foto6.webp', 'Seccion 4/foto2.webp', 'Seccion 1/foto2.webp', 'Seccion 4/foto3.webp', 'Seccion 2/Foto6.webp'];
+    var URLS = ['Seccion 7/foto6.webp', 'Seccion 4/foto2.webp', 'Seccion 3/foto2.webp', 'Seccion 4/foto3.webp', 'Seccion 2/Foto6.webp'];   /* dic. 2026: sin fotos de secciones resguardadas */
     var fotos = [];
     d.salas.forEach(function (s) { (s.elementos || []).forEach(function (e) {
       if (!e || !e.url || String(e.tipo).toLowerCase() !== 'imagen') return;

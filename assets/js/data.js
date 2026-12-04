@@ -194,6 +194,7 @@ function crearMuseo(datos) {
                 if (archivos[el.url]) avisar(lugar, 'usa el mismo archivo que ' + archivos[el.url] + ' (' + el.url.split('/').pop() + ').');
                 else archivos[el.url] = lugar;
             }
+            if (reservadaActual) el.reservada = true;   /* dic. 2026: memoria resguardada (sus imágenes se ven veladas) */
             elementos.push(el);
         }
 
@@ -213,7 +214,7 @@ function crearMuseo(datos) {
             bloques[secs[0]] = b;
             secs.forEach(function (x) { enBloque[x] = b; });
         });
-        var espacioSig = 1;
+        var espacioSig = 1, reservadaActual = false;
 
         (sala.secciones || []).forEach(function (sec, i) {
             var n = i + 1, aqui = donde + ', sección ' + n;
@@ -231,6 +232,7 @@ function crearMuseo(datos) {
             }
             var em = aModelo(espacio);                    // el mismo espacio, con el número que tiene en Blender
             sec = sec || {};
+            reservadaActual = sec.reservada === true;
 
             if (sec.personaje) {
                 var p = sec.personaje;
@@ -614,6 +616,10 @@ const museoData = crearMuseo({
             secciones: [
                 // ───────── SECCIÓN 1 ─────────   Bloque I · Las voces fundadoras
                 {
+                    /* MEMORIA RESGUARDADA (dic. 2026): la sección sigue en el museo (nombre, semblanza, textos), pero su
+                       retrato, sus fotos y su video se ven VELADOS (borrosos) en la sala 3D, en las fichas y en las
+                       galerías, con el letrero «Imagen resguardada». Para que vuelvan a verse normales: quita esta línea. */
+                    reservada: true,
                     personaje: {
                         nombre: "José Cirilo Morales Ramírez",
                         vida: "1943",
@@ -2586,3 +2592,64 @@ const museoData = crearMuseo({
         }
     ]
 });
+
+/* ============================================================
+   MEMORIA RESGUARDADA (dic. 2026)
+   Las secciones con  reservada: true  siguen en el museo con sus textos, pero sus imágenes y videos se ven
+   velados en TODAS las páginas: aquí se juntan sus archivos (window.MEDIOS_RESERVADOS) y se pone un estilo que
+   desenfoca cualquier <img>, fondo o reproductor que los use. La sala 3D además los carga diminutos (se ven
+   borrosos y no se puede recuperar el detalle). No hay que tocar nada más: basta la marca en data.js.
+   ============================================================ */
+(function () {
+    'use strict';
+    if (typeof window === 'undefined' || typeof document === 'undefined' || !window.museoData) return;
+    var urls = [], ids = [];
+    (window.museoData.salas || []).forEach(function (sala) {
+        (sala.elementos || sala.obras || []).forEach(function (el) {
+            if (!el || !el.reservada) return;
+            [el.url, el.miniatura, el.foto, el.poster].forEach(function (u) { if (u && typeof u === 'string' && urls.indexOf(u) < 0) urls.push(u); });
+            var m = String(el.url || '').match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{6,})/) || String(el.url || '').match(/\/d\/([\w-]{10,})/);
+            if (m && ids.indexOf(m[1]) < 0) ids.push(m[1]);
+        });
+    });
+    window.MEDIOS_RESERVADOS = { urls: urls, ids: ids,
+        es: function (u) {
+            if (!u) return false; u = String(u);
+            var d = u; try { d = decodeURI(u); } catch (e) {}
+            for (var i = 0; i < urls.length; i++) if (d.indexOf(urls[i]) >= 0 || u.indexOf(urls[i]) >= 0 || u.indexOf(encodeURI(urls[i])) >= 0) return true;
+            for (var j = 0; j < ids.length; j++) if (u.indexOf(ids[j]) >= 0) return true;
+            return false;
+        } };
+    if (!urls.length && !ids.length) return;
+    var sel = [];
+    function nombreArchivo(u) { return String(u).split('/').slice(-2).join('/'); }   /* carpeta/archivo: lo bastante único */
+    urls.forEach(function (u) {
+        var corto = nombreArchivo(u), cod = encodeURI(corto);
+        [corto, cod].forEach(function (c) { sel.push('img[src*="' + c.replace(/"/g, '\\"') + '"]', 'source[srcset*="' + c.replace(/"/g, '\\"') + '"] + img', '[style*="' + c.replace(/"/g, '\\"') + '"]'); });
+    });
+    ids.forEach(function (id) { sel.push('img[src*="' + id + '"]', 'iframe[src*="' + id + '"]', '[style*="' + id + '"]', 'video[src*="' + id + '"]'); });
+    var css = sel.join(',\n') + ' { filter: blur(18px) saturate(0.7) !important; -webkit-filter: blur(18px) saturate(0.7) !important; clip-path: inset(0) !important; }\n' +
+        '.mm-resguardada { position: relative; }\n' +
+        '.mm-resguardada::after { content: "Imagen resguardada"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: .35em .8em; border-radius: 999px; ' +
+        'background: rgba(30, 20, 12, .72); color: #f7ecd4; font: 600 .85rem/1.2 system-ui, sans-serif; letter-spacing: .02em; pointer-events: none; white-space: nowrap; }';
+    var st = document.createElement('style'); st.id = 'medios-reservados'; st.textContent = css;
+    (document.head || document.documentElement).appendChild(st);
+    /* el letrero «Imagen resguardada» sobre cada imagen velada (en su contenedor) */
+    function marcar(raiz) {
+        if (!raiz || !raiz.querySelectorAll) return;
+        var lista = raiz.querySelectorAll('img, iframe');
+        for (var i = 0; i < lista.length; i++) {
+            var e = lista[i], src = e.currentSrc || e.src || '';
+            if (src && window.MEDIOS_RESERVADOS.es(src) && e.parentElement && !e.parentElement.classList.contains('mm-resguardada')) {
+                e.parentElement.classList.add('mm-resguardada');
+                if (!e.alt || e.alt.indexOf('resguardada') < 0) try { e.alt = (e.alt ? e.alt + ' ' : '') + '(imagen resguardada)'; } catch (x) {}
+            }
+        }
+    }
+    var pend = false;
+    function pedir() { if (pend) return; pend = true; (window.requestIdleCallback || setTimeout)(function () { pend = false; marcar(document.body); }, { timeout: 800 }); }
+    if (window.MutationObserver) document.addEventListener('DOMContentLoaded', function () {
+        marcar(document.body);
+        new MutationObserver(pedir).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+    });
+})();

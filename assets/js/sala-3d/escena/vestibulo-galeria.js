@@ -376,7 +376,7 @@ SalaPartes.parte('escena/vestibulo-galeria', function* (S3D) {
     /* las fotos de la sala (no las placas): para las columnas de anuncios */
     function fotosSala() {
       var s = Museo && Museo.sala;
-      return ((s && s.elementos) || []).filter(function (el) { return el && el.tipo === 'imagen' && !el.esPlaca && el.url && !/^data:/.test(el.url); });
+      return ((s && s.elementos) || []).filter(function (el) { return el && el.tipo === 'imagen' && !el.esPlaca && !el.reservada && el.url && !/^data:/.test(el.url); });   /* dic. 2026: sin fotos resguardadas en el adorno */
     }
     /* la columna de anuncios (como las de las plazas de antes): 4 fotos con su título alrededor */
     function columnaTex(U, fotos, lema) {
