@@ -2861,10 +2861,20 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       }
       cot.raiz.add(m);
       var f = { m: m, u: m.userData.u, tipo: tipo, sombra: sombra, x: x, z: z, y: y, yaw: yaw, mueve: tipo !== 'vitrola' && tipo !== 'coser', vista: true };
+      /* dic. 2026: los que CAMINAN de un lugar a otro mueven las piernas según lo que avanzan, no según el reloj:
+         si se detienen, las piernas se detienen; si van más rápido, dan pasos más rápidos. Así nunca caminan en
+         el mismo lugar ni patinan (antes las figuras de afuera avanzaban su paso DOS veces por cuadro) */
+      if (ANDAN[tipo]) f.anda = ANDAN[tipo] * K;
       cot.figuras.push(f);
       return f;
     }
+    /* metros por segundo a los que su animación de paso se ve natural (a esa velocidad, un segundo de reloj de paso) */
+    var ANDAN = { panadero: 0.9, cantaro: 0.75, arriero: 0.8, burro: 0.8 };
     function moverFig(f, x, z, yaw) {
+      if (f.anda && f.m.visible) {
+        var dd = Math.hypot(x - f.x, z - f.z);
+        if (dd < 1.5 * K) f.u.t.value += dd / f.anda;           /* un salto grande (aparecer en su puerta) no cuenta como paso */
+      }
       f.x = x; f.z = z; if (yaw != null) f.yaw = yaw;
       f.m.position.set(x, f.y, z); f.m.rotation.y = f.yaw; f.m.updateMatrix();
       if (f.sombra) { f.sombra.position.set(x, f.y + 0.008 * K, z); f.sombra.rotation.y = f.yaw; f.sombra.updateMatrix(); }
@@ -3361,7 +3371,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     /* ---------- cada cuadro: solo el reloj de las figuras y quien camina ---------- */
     function cuadroCotidiano(dt, cam) {
       if (!cot.raiz || !cot.raiz.visible) return false;
-      var A = animan(), s = dt / 1000, pedir = false, p = pos();
+      var A = animan(), s = Math.min(dt, 100) / 1000, pedir = false, p = pos();   /* al volver de otra pestaña dt es enorme: nadie se teletransporta */
       if (cot.uLuz && A) cot.uLuz.uT.value += s;
       if (cot.uVapor && A) cot.uVapor.uT.value += s;
       if (cam && p) { cam.getWorldDirection(V4); }
@@ -3371,7 +3381,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         if (!f.m.visible) continue;
         if (A && f.mueve) {
           if (EV && !EV.objeto(f.m, 60 * K)) continue;        /* no la ves (o está muy lejos): se queda quieta hasta que voltees */
-          f.u.t.value += s;
+          if (!f.anda) f.u.t.value += s;                       /* los que caminan llevan el paso en moverFig */
           if (!pedir && p) {
             var dx = f.x - p.x, dz = f.z - p.z, d = Math.hypot(dx, dz);
             if (d < 11 * K && (dx * V4.x + dz * V4.z) / (d || 1) > 0.35) pedir = true;   /* cerca y a la vista: que se vea fluido */
@@ -3407,11 +3417,10 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         a.s += a.vel * s;
         var u = a.dir > 0 ? a.s / a.L : 1 - a.s / a.L, l = a.l, x = l.a[0] + (l.b[0] - l.a[0]) * u, z = l.a[1] + (l.b[1] - l.a[1]) * u;
         var yw = Math.atan2((l.b[0] - l.a[0]) * a.dir, (l.b[1] - l.a[1]) * a.dir), lx = Math.cos(yw), lz = -Math.sin(yw);
-        if (a.quien === 'cantaro') { moverFig(cot.afuera.figs.cantaro, x, z, yw); if (A) cot.afuera.figs.cantaro.u.t.value += s; }
+        if (a.quien === 'cantaro') moverFig(cot.afuera.figs.cantaro, x, z, yw);
         else {
           moverFig(cot.afuera.figs.burro, x, z, yw);
           moverFig(cot.afuera.figs.arriero, x + lx * 0.75 * K - Math.sin(yw) * 0.5 * K, z + lz * 0.75 * K - Math.cos(yw) * 0.5 * K, yw);
-          if (A) { cot.afuera.figs.burro.u.t.value += s; cot.afuera.figs.arriero.u.t.value += s; }
         }
         if (a.s >= a.L) {
           ['cantaro', 'arriero', 'burro'].forEach(function (k) { var f = cot.afuera.figs[k]; f.m.visible = false; if (f.sombra) f.sombra.visible = false; });

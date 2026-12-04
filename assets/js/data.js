@@ -2103,14 +2103,14 @@ const museoData = crearMuseo({
                         {
                             titulo: "El tianguis de los pueblos",
                             anio: "Tradición viva",
-                            foto: "assets/images/Imagenes/Sala 3/Comercio/foto1.jpg",
+                            foto: "assets/images/Imagenes/Sala 3/Comercio/foto1.webp",
                             descripcion: "¡Un homenaje a las vendedoras del valle! Bajo sus toldos de colores, con canastas de fruta, ollas de barro y jícaras, las mujeres llegaban al tianguis desde temprano para vender, cambiar y convivir. Con su trabajo sostuvieron a sus familias y unieron a los pueblos.",
                             punto: "cuadro31"
                         },
                         {
                             titulo: "El molino de nixtamal",
                             anio: "Un recuerdo vivo",
-                            foto: "assets/images/Imagenes/Sala 3/Comercio/foto2.jpg",
+                            foto: "assets/images/Imagenes/Sala 3/Comercio/foto2.webp",
                             descripcion: "¡El corazón de cada mañana! Desde las 5 de la mañana las mujeres hacían fila con su cubeta de nixtamal para llevar la masa a casa. En el molino, la molinera, la que vendía tortillas y las vecinas compartían noticias mientras el comal ya estaba caliente.",
                             punto: "cuadro32"
                         }

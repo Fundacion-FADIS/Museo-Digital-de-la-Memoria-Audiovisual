@@ -561,7 +561,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 var pila = document.createElement('div'); pila.className = 'sp-fotos';
                 lista.forEach(function (f, k) {
                     var im = document.createElement('img');
-                    im.alt = f.alt; im.decoding = 'async'; im.src = f.src; if (!k) im.className = 'is-on';
+                    im.alt = f.alt; im.decoding = 'async'; try { im.fetchPriority = k ? 'low' : 'high'; } catch (e) {} im.src = f.src; if (!k) im.className = 'is-on';   /* dic. 2026: la primera foto se pide primero; las demás después */
                     im.onerror = function () { im.remove(); var pts = banner.querySelectorAll('.sp-fotos__pt'); if (pts[k]) pts[k].remove(); if (!pila.querySelector('img')) banner.hidden = true; else if (!pila.querySelector('img.is-on')) pila.querySelector('img').classList.add('is-on'); };
                     pila.appendChild(im);
                 });
