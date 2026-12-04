@@ -4438,9 +4438,19 @@ SalaPartes.parte('obras/maqueta', function* (S3D) {
            cinco a la vista la tarjeta de video daba tirones de 40–100 ms. Más allá de cierta distancia (alta 26 m,
            media 19 m, baja 14 m; CONFIG.maquetaVerHasta para fijarla) no se dibuja: desde ahí ya casi no se distingue.
            Se revisa 2–3 veces por segundo (casi nada de trabajo) y al abrir una ficha o «Ver de cerca» se queda visible. */
-        var vCam = new THREE.Vector3(), vCen = new THREE.Vector3();
+        var vCam = new THREE.Vector3(), vCen = new THREE.Vector3(), dibujada = false, testigos = [];
+        /* nunca se oculta una maqueta que la tarjeta de video todavía no ha dibujado: si se ocultaba antes, la primera
+           vez que aparecía había que preparar de golpe sus materiales y piezas (tirones de ~200 ms) */
+        raiz.traverse(function (o) {
+          if (!o.isMesh || testigos.length >= 6) return;
+          var antes = o.onBeforeRender;
+          o.onBeforeRender = function () { dibujada = true; if (antes) return antes.apply(this, arguments); };
+          testigos.push(o);
+        });
+        if (!testigos.length) dibujada = true;
         setInterval(function () {
           if (document.hidden || !raiz.parent) return;
+          if (!dibujada && raiz.visible) return;
           var cam = ent.sceneEl && ent.sceneEl.camera; if (!cam) return;
           var ver = true;
           if (!Museo.abierto) {
