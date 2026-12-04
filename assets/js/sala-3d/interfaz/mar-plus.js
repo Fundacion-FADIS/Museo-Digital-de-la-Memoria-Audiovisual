@@ -1213,7 +1213,7 @@
     '.mar-mas{margin-top:4px;padding:4px 10px;border-radius:999px;border:1px solid var(--mo-borde);background:var(--mo-suave);color:var(--mo-texto);font:600 12px/1.2 var(--mo-fuente);cursor:pointer}',
     '.mar-mas:hover,.mar-mas:focus-visible{background:var(--mo-acento);color:var(--mo-sobre-acento);outline:none}',
     /* la entrada de cine o el telón van primero: nada de Mar se dibuja encima */
-    'html.mm-cine-activo :is(.mar-chips,.mar-aviso,.mar-anio),body:has(.pp-telon) :is(.mar-chips,.mar-aviso,.mar-anio),html.mm-en-portada :is(.mar-chips,.mar-aviso){visibility:hidden!important}',
+    'html.mm-cine-activo :is(.mar-chips,.mar-aviso,.mar-anio),html.mm-h-telon body :is(.mar-chips,.mar-aviso,.mar-anio),html.mm-en-portada :is(.mar-chips,.mar-aviso){visibility:hidden!important}',
     '.mar-manos{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;border-radius:999px;',
     'background:var(--mo-panel);color:var(--mo-texto);border:1px solid var(--mo-borde);font:600 13px/1.2 var(--mo-fuente);box-shadow:0 8px 24px rgba(0,0,0,.4)}',
     '.mar-manos button{font:600 12px/1 var(--mo-fuente);padding:6px 10px;border-radius:999px;cursor:pointer;background:var(--mo-acento);color:var(--mo-sobre-acento);border:0}',

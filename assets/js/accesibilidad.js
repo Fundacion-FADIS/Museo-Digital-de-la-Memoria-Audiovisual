@@ -881,7 +881,7 @@
       'html:not(.a11y-en-sala) .a11y-launcher::after { content: "Ajustes"; position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translate(-50%, 6px); padding: 6px 12px; border-radius: 999px; background: var(--fa-tinta); color: var(--fa-fondo-2); font: 600 12.5px/1 var(--font-body, var(--mm-sans, system-ui)); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }',
             '@media (hover: hover) and (pointer: fine) { html:not(.a11y-en-sala) .a11y-launcher:hover { z-index: 960 !important; } html:not(.a11y-en-sala) .a11y-launcher:hover::after { opacity: 1; transform: translate(-50%, 0); } }',
       'html:not(.a11y-en-sala) .a11y-panel.open ~ .a11y-launcher::after, html:not(.a11y-en-sala) .a11y-launcher[aria-expanded="true"]::after { display: none; }',
-      'body:has(.a11y-bienvenida.is-visible) .a11y-launcher::after { display: none !important; }',
+      'html.mm-h-a11y-bienvenida body .a11y-launcher::after { display: none !important; }',
       '/* 12. en el celular, el menú sube desde abajo a todo lo ancho */',
       '@media (max-width: 640px) and (min-height: 521px) {',
       '  html .a11y-panel.a11y-v2, html.a11y-boton-izq .a11y-panel.a11y-v2, html.a11y-boton-der .a11y-panel.a11y-v2, html.a11y-boton-grande .a11y-panel.a11y-v2 { left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important; width: 100% !important; max-width: none !important; max-height: 86vh !important; max-height: 86dvh !important; border-radius: 22px 22px 0 0 !important; border-bottom: 0 !important; transform: translateY(40px); padding-bottom: env(safe-area-inset-bottom, 0); z-index: 2147481200 !important; }',

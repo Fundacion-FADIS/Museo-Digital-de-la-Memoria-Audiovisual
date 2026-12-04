@@ -42495,21 +42495,21 @@ html.mar-sitio .mona { padding: 0; margin: 0; min-height: 0; height: auto; }
 html.mar-sitio .mona > header, html.mar-sitio .mona > footer, html.mar-sitio .mona > form { position: static; top: auto; margin: 0; min-height: 0; box-shadow: none; }
 html.mar-sitio .mona__cuerpo { min-height: 160px; }
 /* mientras están las preguntas de bienvenida, el tren o la intro, Mar no se asoma */
-html.mar-sitio:has(.fb:not([hidden])) .mona-orb, html.mar-sitio:has(.tr-capa.es-visible) .mona-orb,
-html.mar-sitio:has(.pp-intro-capa) .mona-orb, html.mar-sitio:has(.cookies:not([hidden])) .mona-orb { display: none !important; }
+html.mar-sitio.mm-h-fb .mona-orb, html.mar-sitio.mm-h-tr .mona-orb,
+html.mar-sitio.mm-h-intro .mona-orb, html.mar-sitio.mm-h-cookies .mona-orb { display: none !important; }
 @media (max-width: 640px) {
   html.mar-sitio .mona-orb { right: 86px; bottom: 22px; width: 46px; height: 46px; }
   html.mar-sitio .mona { left: 8px; right: 8px; bottom: calc(env(safe-area-inset-bottom) + 8px); width: auto; max-height: 78vh; max-height: 78dvh; }
   /* con la barra de abajo del celular (Inicio, Territorio, Buscar, Salas): Mar va encima de ella */
-  html.mar-sitio:has(.pp-barra) .mona-orb { right: 14px; bottom: calc(env(safe-area-inset-bottom) + 84px); }
-  html.mar-sitio:has(.pp-barra) .mona { bottom: calc(env(safe-area-inset-bottom) + 76px); max-height: calc(100dvh - 150px); }
+  html.mar-sitio.mm-h-pp-barra .mona-orb { right: 14px; bottom: calc(env(safe-area-inset-bottom) + 84px); }
+  html.mar-sitio.mm-h-pp-barra .mona { bottom: calc(env(safe-area-inset-bottom) + 76px); max-height: calc(100dvh - 150px); }
 }
 html.a11y-contraste-alto .mona, html.a11y-contraste-alto .mona-pill { --mo-panel: #000; --mo-panel-2: #111; --mo-texto-2: #fff; --mo-borde: var(--mo-acento); }
 
 /* Nada del tutorial mientras la portada está abierta */
 html.mm-en-portada .mona, html.mm-en-portada .mona-pill, html.mm-en-portada .mona-orb, html.mm-en-portada .mona-spot,
-html:has(.mm-portada.is-visible) .mona, html:has(.mm-portada.is-visible) .mona-pill,
-html:has(.mm-portada.is-visible) .mona-orb, html:has(.mm-portada.is-visible) .mona-spot { display: none !important; }
+html.mm-h-portada .mona, html.mm-h-portada .mona-pill,
+html.mm-h-portada .mona-orb, html.mm-h-portada .mona-spot { display: none !important; }
 
 @keyframes mona-entrar { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes mona-aleteo { 0%,100% { transform: scaleX(1); } 50% { transform: scaleX(.55); } }

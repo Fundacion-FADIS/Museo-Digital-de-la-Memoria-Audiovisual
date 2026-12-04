@@ -2807,7 +2807,7 @@ html.a11y-sin-adornos .mm-ind__eyebrow::before { display: none; }
       html.mm-tactil .mm-rumbo { max-width: min(300px, calc(100vw - 136px - env(safe-area-inset-left) - env(safe-area-inset-right))); }
 
       /* Menú de accesibilidad: al abrirse, lo de atrás se aparta para que no se encime ni distraiga */
-      html:has(.a11y-panel.open) :is(.mm-hud, .mm-rumbo, .mm-objetivo, .mm-ayuda) { opacity: 0 !important; pointer-events: none; }
+      html.mm-h-a11y :is(.mm-hud, .mm-rumbo, .mm-objetivo, .mm-ayuda) { opacity: 0 !important; pointer-events: none; }
       .a11y-panel { box-shadow: 0 30px 70px -18px var(--mm-sombra), 0 0 0 100vmax color-mix(in srgb, var(--mm-velo, #000) 40%, transparent); }
       .a11y-panel:not(.open) { box-shadow: none; }
       .a11y-body { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--mm-ocre) 60%, transparent) transparent; }
@@ -2914,7 +2914,7 @@ html.a11y-sin-adornos .mm-ind__eyebrow::before { display: none; }
       .mm-barra__detalle p:empty { display: none; }
       .mm-barra__hay { color: var(--mm-niebla); }
       .mm-barra__vas { margin: 12px 0 0 !important; padding-top: 10px; border-top: 1px solid var(--mm-linea); font-weight: 600; color: var(--mm-ocre); }
-      html.mm-en-portada .mm-barra__detalle, html:has(.a11y-panel.open) .mm-barra__detalle { opacity: 0 !important; visibility: hidden !important; }
+      html.mm-en-portada .mm-barra__detalle, html.mm-h-a11y .mm-barra__detalle { opacity: 0 !important; visibility: hidden !important; }
 
       /* Flecha guía: en pantallas anchas va dentro de la barra, al centro; en las demás cuelga de ella como pestaña */
       .mm-barra .mm-rumbo {
@@ -2951,7 +2951,7 @@ html.a11y-sin-adornos .mm-ind__eyebrow::before { display: none; }
         border: 1px solid var(--mm-linea-fuerte) !important; border-top-color: transparent !important;
         box-shadow: 0 14px 26px -18px var(--mm-sombra) !important;
       }
-      html.mm-tactil:has(.mm-ayuda:not(.is-oculta)) .mm-barra .mm-rumbo, html.mm-ind-abierto .mm-barra .mm-rumbo { display: none; }
+      html.mm-tactil.mm-h-ayuda .mm-barra .mm-rumbo, html.mm-ind-abierto .mm-barra .mm-rumbo { display: none; }
 
       /* Paneles como cédulas: esquinas discretas y filete interior */
       .mm-mapa, .mm-guia, .mm-objetivo, .mm-aviso, .mm-ficha-aviso.mm-aviso-tarjeta, .mm-logro {
@@ -3098,8 +3098,8 @@ html.a11y-sin-adornos .mm-ind__eyebrow::before { display: none; }
 .mm-cine.is-visible .mm-cine__t { opacity: 1; transform: translate(-50%, 0); }
 .mm-cine.is-saliendo .mm-cine__t { opacity: 0; transition-delay: 0s; transition-duration: 0.45s; }
 /* telón y franjas de cine son UNA sola entrada: primero se abre el telón, después bajan las franjas y aparece el texto */
-body:has(.pp-telon) .mm-cine.is-visible i { transition-delay: 0.7s; }
-body:has(.pp-telon) .mm-cine.is-visible .mm-cine__t { transition-delay: 1.2s; }
+html.mm-h-telon body .mm-cine.is-visible i { transition-delay: 0.7s; }
+html.mm-h-telon body .mm-cine.is-visible .mm-cine__t { transition-delay: 1.2s; }
 .mm-cine__t strong { text-wrap: balance; }
 @media (max-width: 520px) { .mm-cine__t em { display: block; line-height: 1.4; text-wrap: balance; } .mm-cine__t em::before, .mm-cine__t em::after { display: none; } }
 .mm-cine__t small { display: block; font: 700 0.7rem/1 var(--mm-sans); letter-spacing: 0.34em; text-transform: uppercase; color: #e3b866; }
@@ -3381,7 +3381,7 @@ html:is(.a11y-anim-pocas, .a11y-anim-nada) .mm-juego, html:is(.a11y-anim-pocas, 
 /* ==========================================================================
    Pasos del recorrido guiado
    ========================================================================== */
-.mm-pasos { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 18px); transform: translateX(-50%); z-index: 47; display: none; align-items: stretch; gap: 6px; padding: 6px;  max-width: calc(100vw - 24px); box-sizing: border-box; border-radius: 16px; background: var(--mm-panel-fuerte); border: 1px solid var(--mm-linea-fuerte); box-shadow: 0 14px 34px -14px var(--mm-sombra); font-family: var(--mm-sans); }html.a11y-pasos .mm-pasos { display: flex; }html.a11y-pasos:not(.mm-tactil) .mm-ayuda { display: none !important; }html.mm-tactil .mm-pasos { bottom: calc(env(safe-area-inset-bottom) + 208px); }html.mm-en-guiado .mm-pasos { display: none !important; }html:has(.mm-portada.is-visible) .mm-pasos, html:has(.mm-overlay.is-visible) .mm-pasos, html:has(.a11y-panel.open) .mm-pasos, html.a11y-leyendo .mm-pasos, .mm-pasos[hidden] { display: none !important; }.mm-pasos button { min-width: 52px; min-height: 48px; padding: 8px 14px; border-radius: 11px; border: 1px solid var(--mm-linea-fuerte); background: var(--mm-obsidiana); color: var(--mm-hueso); font: 600 0.9rem/1.2 var(--mm-sans); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }.mm-pasos button:hover, .mm-pasos button:focus-visible { border-color: var(--mm-ocre); color: var(--mm-ocre); outline: none; }.mm-pasos button:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--mm-ocre) 45%, transparent); }.mm-pasos .mm-pasos__ver { background: linear-gradient(140deg, var(--mm-tezontle), var(--mm-ocre)); color: var(--mm-sobre-acento); border-color: transparent; flex-direction: column; gap: 1px; min-width: 120px; max-width: 46vw; }.mm-pasos .mm-pasos__ver:hover, .mm-pasos .mm-pasos__ver:focus-visible { color: var(--mm-sobre-acento); filter: brightness(1.08); }.mm-pasos .mm-pasos__ver small { font: 500 0.7rem/1.2 var(--mm-sans); opacity: 0.92; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.mm-pasos svg { width: 18px; height: 18px; }@media (max-width: 520px) { .mm-pasos .mm-pasos__txt { display: none; } }
+.mm-pasos { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 18px); transform: translateX(-50%); z-index: 47; display: none; align-items: stretch; gap: 6px; padding: 6px;  max-width: calc(100vw - 24px); box-sizing: border-box; border-radius: 16px; background: var(--mm-panel-fuerte); border: 1px solid var(--mm-linea-fuerte); box-shadow: 0 14px 34px -14px var(--mm-sombra); font-family: var(--mm-sans); }html.a11y-pasos .mm-pasos { display: flex; }html.a11y-pasos:not(.mm-tactil) .mm-ayuda { display: none !important; }html.mm-tactil .mm-pasos { bottom: calc(env(safe-area-inset-bottom) + 208px); }html.mm-en-guiado .mm-pasos { display: none !important; }html.mm-h-portada .mm-pasos, html.mm-h-overlay .mm-pasos, html.mm-h-a11y .mm-pasos, html.a11y-leyendo .mm-pasos, .mm-pasos[hidden] { display: none !important; }.mm-pasos button { min-width: 52px; min-height: 48px; padding: 8px 14px; border-radius: 11px; border: 1px solid var(--mm-linea-fuerte); background: var(--mm-obsidiana); color: var(--mm-hueso); font: 600 0.9rem/1.2 var(--mm-sans); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }.mm-pasos button:hover, .mm-pasos button:focus-visible { border-color: var(--mm-ocre); color: var(--mm-ocre); outline: none; }.mm-pasos button:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--mm-ocre) 45%, transparent); }.mm-pasos .mm-pasos__ver { background: linear-gradient(140deg, var(--mm-tezontle), var(--mm-ocre)); color: var(--mm-sobre-acento); border-color: transparent; flex-direction: column; gap: 1px; min-width: 120px; max-width: 46vw; }.mm-pasos .mm-pasos__ver:hover, .mm-pasos .mm-pasos__ver:focus-visible { color: var(--mm-sobre-acento); filter: brightness(1.08); }.mm-pasos .mm-pasos__ver small { font: 500 0.7rem/1.2 var(--mm-sans); opacity: 0.92; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.mm-pasos svg { width: 18px; height: 18px; }@media (max-width: 520px) { .mm-pasos .mm-pasos__txt { display: none; } }
 
 /* ==========================================================================
    ESCENA VIVA (efectos gráficos de la sala)
@@ -3536,7 +3536,7 @@ html[data-mode="digital"] .pp-recuerdo { background: rgba(2,5,12,.86); }
    ====================================================================== */
 html, body { max-width: 100%; overflow-x: hidden; }
 /* la entrada de cine: el joystick y "Ver obra" no tapan el nombre de la sala */
-body:has(.mm-cine.is-visible) :is(.mt-joy, .mt-ver) { opacity: 0 !important; pointer-events: none !important; transition: opacity .3s ease; }
+html.mm-h-cine-visible body :is(.mt-joy, .mt-ver) { opacity: 0 !important; pointer-events: none !important; transition: opacity .3s ease; }
 @media (max-width: 600px) {
   .mm-cine__t { bottom: calc(11vh + 150px + env(safe-area-inset-bottom)); }
   .mm-cine__t strong { font-size: clamp(1.25rem, 6.4vw, 1.7rem); line-height: 1.15; }
@@ -3946,3 +3946,16 @@ html:is(.a11y-anim-nada, .a11y-anim-pocas, .a11y-sin-movimiento) .mm-barra > * {
 @media (prefers-reduced-motion: reduce) {
   html:not(.a11y-anim-max) .mm-barra, html:not(.a11y-anim-max) .mm-barra > * { transition: opacity .2s linear !important; transform: none !important; }
 }
+
+/* ============================================================
+   SIN DESENFOQUE SOBRE LA ESCENA 3D (dic. 2026)
+   El "vidrio esmerilado" (backdrop-filter) obliga a la tarjeta de video a volver a desenfocar lo que
+   hay detrás de cada panel EN CADA CUADRO, porque la escena 3D de atrás siempre se mueve. Con
+   varios paneles a la vista eran varios milisegundos por cuadro y pausas de 20–80 ms («tarjeta de
+   video/navegador» en el informe). Mientras recorres la sala no hay desenfoque; los paneles
+   principales quedan con su fondo sólido. En la portada (sin escena que se mueva) se conserva.
+   ============================================================ */
+html:not(.mm-en-portada) body *,
+html:not(.mm-en-portada) body *::before,
+html:not(.mm-en-portada) body *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:not(.mm-en-portada) :is(.mm-barra, .mm-mapa, .mm-barra__detalle) { background-color: var(--mm-panel-fuerte); }

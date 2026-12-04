@@ -16,8 +16,8 @@ html[data-mode="digital"] .site-header.pp-compacta{ background: rgb(6, 10, 20) !
 @media (min-width: 1100px){ .pp-metraje{ display: grid; } }
 .pp-metraje .pp-metraje__t{ font: 700 9px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-0); }
 .pp-metraje .pp-metraje__n{ grid-column: 1 / -1; }
-body:has(.pp-metraje) .pp-cine-btn{ top: 134px; }
-@media (max-width: 900px){ body:has(.pp-metraje) .pp-cine-btn{ top: auto; } }
+html.mm-h-metraje body .pp-cine-btn{ top: 134px; }
+@media (max-width: 900px){ html.mm-h-metraje body .pp-cine-btn{ top: auto; } }
 .pp-metraje.is-visible{ pointer-events: auto; cursor: help; }
 
 /* ---------- Línea de épocas: ya sin la fila de años sueltos ---------- */

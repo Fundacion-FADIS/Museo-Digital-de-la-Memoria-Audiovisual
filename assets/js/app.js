@@ -1,3 +1,59 @@
+/* ============================================================
+   ESTADO EN CLASES (dic. 2026)
+   Antes el CSS preguntaba cosas como `html:has(.a11y-panel.open)` o `body:has(.pp-telon)`. Esas
+   reglas obligan a Chrome a revisar los estilos de TODA la página cada vez que cambia algo en
+   cualquier parte (un aviso, una clase, una pieza nueva): en la sala daba pausas de ~30 ms.
+   Ahora se pone una clase en <html> (mm-h-…) y el CSS pregunta por esa clase. Se revisa a lo más
+   una vez por cuadro, antes de pintar (no hay parpadeo), y solo con listas que el navegador ya
+   lleva al día (getElementsByClassName): casi no cuesta.
+   ============================================================ */
+(function () {
+  'use strict';
+  if (window.__focineEstadoClases) return;
+  window.__focineEstadoClases = true;
+  var html = document.documentElement;
+  function hay(clase, prueba) {
+    var l = document.getElementsByClassName(clase);
+    return function () {
+      for (var i = 0; i < l.length; i++) if (!prueba || prueba(l[i])) return true;
+      return false;
+    };
+  }
+  var con = function (c) { return function (el) { return el.classList.contains(c); }; };
+  var noOculto = function (el) { return !el.hidden; };
+  var REGLAS = [
+    ['mm-h-a11y', hay('a11y-panel', con('open'))],
+    ['mm-h-overlay', hay('mm-overlay', con('is-visible'))],
+    ['mm-h-portada', hay('mm-portada', con('is-visible'))],
+    ['mm-h-ayuda', hay('mm-ayuda', function (el) { return !el.classList.contains('is-oculta'); })],
+    ['mm-h-cine-visible', hay('mm-cine', con('is-visible'))],
+    ['mm-h-cine', hay('mm-cine')],
+    ['mm-h-telon', hay('pp-telon')],
+    ['mm-h-metraje', hay('pp-metraje')],
+    ['mm-h-a11y-bienvenida', hay('a11y-bienvenida', con('is-visible'))],
+    ['mm-h-cookies', hay('cookies', noOculto)],
+    ['mm-h-fb', hay('fb', noOculto)],
+    ['mm-h-pp-barra', hay('pp-barra')],
+    ['mm-h-intro', hay('pp-intro-capa')],
+    ['mm-h-tr', hay('tr-capa', con('es-visible'))]
+  ];
+  var pend = false;
+  function revisar() {
+    pend = false;
+    for (var i = 0; i < REGLAS.length; i++) {
+      var si = REGLAS[i][1]();
+      if (html.classList.contains(REGLAS[i][0]) !== si) html.classList.toggle(REGLAS[i][0], si);
+    }
+  }
+  function pedir() { if (pend) return; pend = true; (window.requestAnimationFrame || setTimeout)(revisar); }
+  revisar();
+  if (window.MutationObserver) {
+    new MutationObserver(pedir).observe(html, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+  }
+  document.addEventListener('DOMContentLoaded', revisar);
+  window.FocineEstadoClases = { revisar: revisar };
+})();
+
 //app.js
 (function () {
   "use strict";

@@ -22,7 +22,7 @@ html.mm-tactil .mm-aviso__txt,html.mm-tactil .mm-objetivo__titulo {
   overflow-wrap:anywhere
 }
 
-body:has(.mm-cine.is-visible) :is(.mt-joy,.mt-ver) {
+html.mm-h-cine-visible body :is(.mt-joy,.mt-ver) {
   opacity:0!important;
   pointer-events:none!important;
   transition:opacity .3s ease
@@ -3424,13 +3424,13 @@ html.a11y-sin-adornos .cr__bloque::before,html.a11y-sin-adornos .cr__bloque::aft
    notificación ni letrero se dibuja encima. Esperan su turno en la fila y salen después, una sola vez
    (sin aparecer y desaparecer: eso era el parpadeo). */
 html.mm-cine-activo :is(.mm-aviso, .mm-cumple, .mm-logro, .mm-rotulo, .mm-expo-pista, .pp-secreto-aviso, .pl-pista),
-body:has(.pp-telon) :is(.mm-aviso, .mm-cumple, .mm-logro, .mm-rotulo, .mm-expo-pista, .pp-secreto-aviso, .pl-pista) {
+html.mm-h-telon body :is(.mm-aviso, .mm-cumple, .mm-logro, .mm-rotulo, .mm-expo-pista, .pp-secreto-aviso, .pl-pista) {
   visibility: hidden !important;
   transition: none !important;
 }
 /* La pastilla «Toca para ver el plano en grande» espera también a que las letras de la entrada
    terminen de irse (el letrero de cine tarda un segundo en desvanecerse después de la entrada). */
-body:has(.mm-cine) .pl-pista {
+html.mm-h-cine body .pl-pista {
   visibility: hidden !important;
   opacity: 0 !important;
 }
