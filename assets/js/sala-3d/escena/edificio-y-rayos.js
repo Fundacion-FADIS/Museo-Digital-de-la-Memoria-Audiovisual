@@ -169,10 +169,65 @@ SalaPartes.parte('escena/edificio-y-rayos', function* (S3D) {
       if (!grupos.has(clave)) grupos.set(clave, []);
       grupos.get(clave).push(o);
     });
-    var unidas = 0, antes = 0, m4 = new THREE.Matrix4(), m3 = new THREE.Matrix3(), v = new THREE.Vector3();
+    var unidas = 0, antes = 0, zonasHechas = 0, m4 = new THREE.Matrix4(), m3 = new THREE.Matrix3(), v = new THREE.Vector3();
+    /* dic. 2026: POR ZONAS. Cada unión abarcaba el edificio entero, así que la tarjeta de video dibujaba también lo
+       que queda a tus espaldas. Ahora las uniones grandes se parten en una cuadrícula de 3×3 zonas (por dónde cae
+       cada triángulo) y la cámara descarta sola las zonas que no ve. Una pieza suelta muy grande (como la
+       "arquitectura" de Museo3.glb) también se parte, aunque no tenga con quién unirse. */
+    var cajaEdif = new THREE.Box3(), cajaTmp = new THREE.Box3();
+    grupos.forEach(function (lista) {
+      lista.forEach(function (o) {
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        cajaTmp.copy(o.geometry.boundingBox).applyMatrix4(m4.multiplyMatrices(inv, o.matrixWorld)); cajaEdif.union(cajaTmp);
+      });
+    });
+    var ZN = CONFIG.edificioZonas == null ? 3 : Math.max(1, Math.min(5, +CONFIG.edificioZonas || 1));
+    var anchoEdif = Math.max(cajaEdif.max.x - cajaEdif.min.x, cajaEdif.max.z - cajaEdif.min.z) || 1;
+    function triangulos(o) { var g = o.geometry; return (g.index ? g.index.count : g.attributes.position.count) / 3; }
+    function grandeSola(o) {
+      if (ZN < 2 || triangulos(o) < 3000) return false;
+      cajaTmp.copy(o.geometry.boundingBox).applyMatrix4(m4.multiplyMatrices(inv, o.matrixWorld));
+      return Math.max(cajaTmp.max.x - cajaTmp.min.x, cajaTmp.max.z - cajaTmp.min.z) > anchoEdif * 0.4;
+    }
+    /* reparte los triángulos de una unión en zonas; devuelve una lista de { datos, indices } o null si no conviene */
+    function partirEnZonas(datos, nombres, indices, totalV) {
+      if (ZN < 2 || indices.length / 3 < 3000) return null;
+      var P = datos.position.arr, nT = indices.length / 3, zona = new Uint8Array(nT), cuenta = {}, celda = anchoEdif / ZN;
+      var x0 = cajaEdif.min.x, z0 = cajaEdif.min.z, minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+      for (var t = 0; t < nT; t++) {
+        var a = indices[t * 3] * 3, b = indices[t * 3 + 1] * 3, c = indices[t * 3 + 2] * 3;
+        var cx = (P[a] + P[b] + P[c]) / 3, cz = (P[a + 2] + P[b + 2] + P[c + 2]) / 3;
+        if (cx < minX) minX = cx; if (cx > maxX) maxX = cx; if (cz < minZ) minZ = cz; if (cz > maxZ) maxZ = cz;
+        var zi = Math.max(0, Math.min(ZN - 1, Math.floor((cx - x0) / celda))), zj = Math.max(0, Math.min(ZN - 1, Math.floor((cz - z0) / celda)));
+        var k = zi * ZN + zj; zona[t] = k; cuenta[k] = (cuenta[k] || 0) + 1;
+      }
+      if (Math.max(maxX - minX, maxZ - minZ) < anchoEdif * 0.4) return null;   /* todo cae en un rincón: no vale partir */
+      var claves = Object.keys(cuenta);
+      if (claves.length < 2) return null;
+      var mapa = new Int32Array(totalV);
+      return claves.map(function (kk) {
+        var k = +kk, n = cuenta[k] * 3, usados = [], idx = new Uint32Array(n), w = 0;
+        mapa.fill(-1);
+        for (var t = 0; t < nT; t++) {
+          if (zona[t] !== k) continue;
+          for (var q = 0; q < 3; q++) {
+            var vi = indices[t * 3 + q];
+            if (mapa[vi] < 0) { mapa[vi] = usados.length; usados.push(vi); }
+            idx[w++] = mapa[vi];
+          }
+        }
+        var d2 = {};
+        nombres.forEach(function (nm) {
+          var tam = datos[nm].tam, src = datos[nm].arr, arr = new Float32Array(usados.length * tam);
+          for (var u = 0; u < usados.length; u++) for (var c2 = 0; c2 < tam; c2++) arr[u * tam + c2] = src[usados[u] * tam + c2];
+          d2[nm] = { tam: tam, arr: arr };
+        });
+        return { datos: d2, indices: usados.length > 65535 ? idx : new Uint16Array(idx) };
+      });
+    }
     grupos.forEach(function (lista) {
       antes += lista.length;
-      if (lista.length < 2) return;
+      if (lista.length < 2 && !grandeSola(lista[0])) return;
       var mat = lista[0].material, nombres = Object.keys(lista[0].geometry.attributes);
       var totalV = 0, totalI = 0;
       lista.forEach(function (o) { var g = o.geometry; totalV += g.attributes.position.count; totalI += g.index ? g.index.count : g.attributes.position.count; });
@@ -207,17 +262,21 @@ SalaPartes.parte('escena/edificio-y-rayos', function* (S3D) {
         }
         baseV += cnt; baseI += ni;
       });
-      var geo = new THREE.BufferGeometry();
-      nombres.forEach(function (nm) { geo.setAttribute(nm, new THREE.BufferAttribute(datos[nm].arr, datos[nm].tam, false)); });
-      geo.setIndex(new THREE.BufferAttribute(indices, 1));
-      geo.computeBoundingBox(); geo.computeBoundingSphere();
-      var una = new THREE.Mesh(geo, mat);
-      una.name = 'museo-unido'; una.userData.esUnion = true;
-      una.renderOrder = lista[0].renderOrder || 0;
-      una.frustumCulled = lista[0].frustumCulled;
-      una.raycast = function () {};                                    /* los rayos usan las piezas originales */
-      una.matrixAutoUpdate = false; una.updateMatrix();
-      o3.add(una);
+      var trozos = partirEnZonas(datos, nombres, indices, totalV) || [{ datos: datos, indices: indices }];
+      trozos.forEach(function (tr) {
+        var geo = new THREE.BufferGeometry();
+        nombres.forEach(function (nm) { geo.setAttribute(nm, new THREE.BufferAttribute(tr.datos[nm].arr, tr.datos[nm].tam, false)); });
+        geo.setIndex(new THREE.BufferAttribute(tr.indices, 1));
+        geo.computeBoundingBox(); geo.computeBoundingSphere();
+        var una = new THREE.Mesh(geo, mat);
+        una.name = 'museo-unido'; una.userData.esUnion = true;
+        una.renderOrder = lista[0].renderOrder || 0;
+        una.frustumCulled = lista[0].frustumCulled;
+        una.raycast = function () {};                                  /* los rayos usan las piezas originales */
+        una.matrixAutoUpdate = false; una.updateMatrix();
+        o3.add(una);
+      });
+      if (trozos.length > 1) zonasHechas += trozos.length;
       lista.forEach(function (o) {
         o.layers.set(CAPA_RAYOS);                                      /* la cámara ya no la dibuja; los rayos sí la ven */
         if (o.geometry && o.geometry.dispose) o.geometry.dispose();   /* libera la copia en la tarjeta de video */
@@ -227,6 +286,7 @@ SalaPartes.parte('escena/edificio-y-rayos', function* (S3D) {
     o3.updateMatrixWorld(true);
     actividad(600);
     setTimeout(function () { RayoRapido.preparar(); }, enCargaEdificio() ? 0 : 1200);   /* los rayos rápidos se arman solos, en ratos libres */
+    if (zonasHechas) console.info('[Sala 3D] Edificio por zonas: ' + zonasHechas + ' trozos (' + ZN + '×' + ZN + '), la cámara descarta los que no ve.');
     console.info('[Sala 3D] Edificio: ' + antes + ' piezas → ' + (antes - [].concat.apply([], Array.from(grupos.values()).filter(function (l) { return l.length >= 2; })).length + unidas) + ' para dibujar.');
   }
 });

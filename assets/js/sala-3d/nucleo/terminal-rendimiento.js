@@ -43,13 +43,21 @@ SalaPartes.parte('nucleo/terminal-rendimiento', function* (S3D) {
         if (pila.length) pila[pila.length - 1] += total;
       }
     }
+    /* con el paquete (paquete-sala.js) la línea se traduce al archivo original: "minimapa.js:238" */
+    function lugarReal(arch, lin) {
+      var M = window.MAPA_PAQUETE;
+      if (arch !== 'paquete-sala.js' || !M || !M.length) return arch + ':' + lin;
+      var lo = 0, hi = M.length - 1;
+      while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (M[mid][0] <= lin) lo = mid; else hi = mid - 1; }
+      return M[lo][1] + ':' + (lin - M[lo][0] + 1);
+    }
     /* de dónde se creó un temporizador: "sala-3d.js:13158" */
     function origen() {
       /* 0 Error · 1 origen · 2 nombreDe · 3 el envoltorio de setInterval/rAF · 4 quien lo creó */
       var lineas = (new Error().stack || '').split('\n');
       for (var i = 4; i < lineas.length; i++) {
         var m = lineas[i].match(/([\w\-.]+\.(?:js|html)):(\d+)/);
-        if (m) return m[1] + ':' + m[2];
+        if (m) return lugarReal(m[1], +m[2]);
       }
       return '?';
     }

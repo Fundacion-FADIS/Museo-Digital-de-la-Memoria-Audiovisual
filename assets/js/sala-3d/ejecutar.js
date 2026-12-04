@@ -14,9 +14,11 @@
   /* ¿Llegaron todos los archivos que pide sala-3d.html? */
   var llegaron = {}, faltan = [];
   partes.forEach(function (p) { llegaron[p.nombre] = true; });
-  Array.prototype.forEach.call(document.querySelectorAll('script[src*="assets/js/sala-3d/"]'), function (s) {
-    var m = s.getAttribute('src').match(/assets\/js\/sala-3d\/(.+?)\.js(\?|#|$)/);
-    if (m && m[1] !== 'registro' && m[1] !== 'ejecutar' && !llegaron[m[1]]) faltan.push(m[1] + '.js');
+  /* dic. 2026: la lista sale de LISTA_SALA (sala-3d.html), así vale igual con el paquete que con los archivos sueltos */
+  var pedidos = window.LISTA_SALA || Array.prototype.map.call(document.querySelectorAll('script[src*="assets/js/sala-3d/"]'), function (s) { return s.getAttribute('src'); });
+  pedidos.forEach(function (src) {
+    var m = String(src).match(/assets\/js\/sala-3d\/(.+?)\.js(\?|#|$)/);
+    if (m && m[1] !== 'registro' && m[1] !== 'ejecutar' && m[1] !== 'paquete-sala' && !llegaron[m[1]]) faltan.push(m[1] + '.js');
   });
   if (faltan.length) {
     console.error('[sala 3D] No se cargaron estos archivos (revisa que existan y que el nombre esté bien en sala-3d.html): ' + faltan.join(', '));
