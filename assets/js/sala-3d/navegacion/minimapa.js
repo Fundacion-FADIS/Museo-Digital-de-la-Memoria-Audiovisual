@@ -459,7 +459,14 @@ SalaPartes.parte('navegacion/minimapa', function* (S3D) {
         }, { passive: true, capture: true });
         /* Los colores solo se vuelven a leer cuando cambia el modo o un ajuste de accesibilidad */
         if (window.MutationObserver) {
-          new MutationObserver(function () { colores = null; ultimo = 0; })
+          /* dic. 2026: los colores se vuelven a leer en un rato libre y mientras tanto se usan los de antes. Antes se
+             borraban y el siguiente dibujo leía los estilos de la página en medio del cuadro: cada cambio de clase
+             (la barra que se esconde al caminar, un aviso…) obligaba a recalcularlos y daba tirones de ~24 ms */
+          var coloresPend = false;
+          new MutationObserver(function () {
+            if (coloresPend) return; coloresPend = true;
+            (window.requestIdleCallback || function (f) { return setTimeout(f, 200); })(function () { coloresPend = false; var antes = colores; try { leerColores(); } catch (e) {} if (colores !== antes) ultimo = 0; }, { timeout: 1000 });
+          })
             .observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-mode', 'style'] });
         }
         aplicar();

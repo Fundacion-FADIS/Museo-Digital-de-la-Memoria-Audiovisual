@@ -99,7 +99,21 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       return !(mat && mat.visible === false);
     }
     /* altura real del piso bajo un punto (rayo hacia abajo) */
+    /* dic. 2026: el piso también con el RAYO RÁPIDO (rejilla de triángulos): probar pieza por pieza el edificio entero
+       tardaba ~40 ms en la sala 3 y daba tirones. Mientras la rejilla se arma, se espera (undefined = «todavía no»);
+       solo si no llega en 20 s se usa el camino lento. */
+    var rrDesde = 0;
+    function rapidoONada() {
+      var RR = S3D.RayoRapido;
+      if (RR && RR.listo && RR.listo()) return RR;
+      if (RR && RR.preparar) RR.preparar();
+      rrDesde = rrDesde || performance.now();
+      return performance.now() - rrDesde < 20000 ? undefined : null;
+    }
     function piso(x, z, desde) {
+      var RR = rapidoONada();
+      if (RR === undefined) return undefined;
+      if (RR) { var hp = RR.lanzar(x, desde, z, 0, -1, 0, 12 * K); if (hp !== undefined) return hp ? hp.point.y : null; }
       var P = lasPiezas(); if (!P.length) return null;
       rayo = rayo || rayoNuevo(); rayo.layers.enableAll();
       V1.set(x, desde, z); rayo.set(V1, ABAJO); rayo.near = 0; rayo.far = 12 * K;
@@ -117,12 +131,13 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
     function muroEntre(ax, az, bx, bz, y) {
       /* RENDIMIENTO: si el rayo rápido del edificio (rejilla de triángulos) ya está listo, se usa ese:
          es decenas de veces más barato que preguntarle a cada pieza del modelo */
-      var RR = S3D.RayoRapido;
-      if (RR && RR.listo && RR.listo()) {
+      var RR = rapidoONada();
+      if (RR === undefined) return undefined;
+      if (RR) {
         var lx = bx - ax, lz = bz - az, LL = Math.hypot(lx, lz); if (LL < 1e-3) return false;
         var h = RR.lanzar(ax, y, az, lx, 0, lz, LL);
         if (h !== undefined) return !!h;
-      } else if (RR && RR.preparar) RR.preparar();
+      }
       var P = lasPiezas(); if (!P.length) return true;
       rayo = rayo || rayoNuevo(); rayo.layers.enableAll();
       var dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); if (L < 1e-3) return false;
@@ -458,9 +473,12 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       L.x = ox + V2.x * frente - V2.z * lado; L.z = oz + V2.z * frente + V2.x * lado;
       L.yaw0 = Math.atan2(L.x - ox, L.z - oz);           /* de espaldas al cuarto y con la vista puesta en el centro de la foto */
       var y = piso(L.x, L.z, ojos);                      /* desde la altura de los ojos (debajo del techo y las lámparas) */
+      if (y === undefined) { L.pidiendo = false; return false; }   /* los rayos rápidos aún no están: se mide después */
       if (y == null || Math.abs(y - suelo) > 0.6 * K) { L.ok = false; return false; }   /* mismo piso que tú */
       L.y = y + 0.01;
-      L.ok = !muroEntre(ox + V2.x * 0.2 * K, oz + V2.z * 0.2 * K, L.x, L.z, y + 1.1 * K);   /* no detrás de un muro */
+      var mu = muroEntre(ox + V2.x * 0.2 * K, oz + V2.z * 0.2 * K, L.x, L.z, y + 1.1 * K);   /* no detrás de un muro */
+      if (mu === undefined) { L.pidiendo = false; return false; }
+      L.ok = !mu;
       return L.ok;
     }
     function alfaPorDistancia(d) {
@@ -1164,7 +1182,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       estilosMusica: function () { return Object.keys(ESTILOS).map(function (k) { return { id: k, nombre: ESTILOS[k].nombre }; }); },
       visitantes: function () { return (vis.activos || []).filter(function (l) { return l.a > 0.55 && l.ok; }); },
       /* ¿hay muro entre dos puntos? (para que los globos de diálogo no se vean a través de las paredes) */
-      muroEntre: function (ax, az, bx, bz, y) { return listo ? muroEntre(ax, az, bx, bz, y) : false; },
+      muroEntre: function (ax, az, bx, bz, y) { return listo ? !!muroEntre(ax, az, bx, bz, y) : false; },
       escala: function () { return K; },
       /* unas 3 veces por segundo */
       revisar: function (t) {
