@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[457,"terminal-rendimiento.js"],[804,"ajustes-accesibilidad.js"],[988,"estado-y-utilidades.js"],[1294,"en-vista.js"],[1388,"avisos-accesibles.js"],[1541,"hud-y-portada.js"],[1946,"sonido-ambiental.js"],[2571,"recorrido-guiado.js"],[2955,"notificaciones.js"],[3222,"recursos-3d-y-placas.js"],[3514,"cambio-de-modo.js"],[3606,"cuadros.js"],[4016,"atmosfera.js"],[4154,"vida-de-la-sala.js"],[6694,"conexiones.js"],[7105,"visitas.js"],[7416,"fluidez-al-caminar.js"],[7834,"juegos-de-la-sala.js"],[8276,"entrada-teclado-y-mouse.js"],[8387,"controles-tactiles.js"],[8629,"colocacion-en-puntos.js"],[8744,"secciones-por-vitrina.js"],[9067,"miniaturas-y-texturas.js"],[9627,"carga-por-zonas.js"],[10432,"edificio-y-rayos.js"],[10727,"modal.js"],[11445,"placas-creditos-y-nombre.js"],[11776,"interfaz-limpia.js"],[11954,"minimapa.js"],[12453,"progreso-y-favoritas.js"],[12586,"guia-por-secciones.js"],[12858,"movimiento.js"],[12964,"brujula.js"],[13061,"huellas-guia.js"],[16674,"indice-de-obras.js"],[16922,"encabezado.js"],[16987,"barra.js"],[17330,"menu.js"],[17560,"extras-favorita-y-compartir.js"],[17785,"cargar-menu-accesibilidad.js"],[17836,"dinamica.js"],[18238,"voz-lector.js"],[18448,"avisos-en-voz.js"],[18594,"panel-accesibilidad.js"],[18693,"proteccion.js"],[18893,"abrir-y-cerrar-ficha.js"],[18995,"medidor-rendimiento.js"],[19222,"sala-habitada.js"],[20430,"sala-viva.js"],[22171,"gama-fluidez.js"],[22558,"entorno-vivo.js"],[26858,"escena-efectos.js"],[28590,"vitrina-de-las-cartas.js"],[29858,"sala-de-despedida.js"],[30526,"sala-de-bienvenida.js"],[32297,"vestibulo-galeria.js"],[33026,"muro-de-nombres.js"],[33776,"retablos-de-creditos.js"],[35098,"prologo-y-epilogo.js"],[35304,"telon.js"],[35340,"punto-de-aparicion.js"],[35412,"maqueta.js"],[40494,"inicio-de-la-sala.js"],[40658,"diseno-del-index.js"],[41401,"avisos-sin-tapar-el-mapa.js"],[41477,"adornos-de-secciones.js"],[42143,"puerta-recompensa.js"],[42366,"tutorial-videojuego.js"],[45959,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[460,"terminal-rendimiento.js"],[807,"ajustes-accesibilidad.js"],[991,"estado-y-utilidades.js"],[1297,"en-vista.js"],[1391,"avisos-accesibles.js"],[1544,"hud-y-portada.js"],[1949,"sonido-ambiental.js"],[2574,"recorrido-guiado.js"],[2958,"notificaciones.js"],[3225,"recursos-3d-y-placas.js"],[3517,"cambio-de-modo.js"],[3609,"cuadros.js"],[4019,"atmosfera.js"],[4157,"vida-de-la-sala.js"],[6810,"conexiones.js"],[7221,"visitas.js"],[7532,"fluidez-al-caminar.js"],[7950,"juegos-de-la-sala.js"],[8392,"entrada-teclado-y-mouse.js"],[8503,"controles-tactiles.js"],[8745,"colocacion-en-puntos.js"],[8860,"secciones-por-vitrina.js"],[9183,"miniaturas-y-texturas.js"],[9743,"carga-por-zonas.js"],[10548,"edificio-y-rayos.js"],[10843,"modal.js"],[11561,"placas-creditos-y-nombre.js"],[11892,"interfaz-limpia.js"],[12070,"minimapa.js"],[12569,"progreso-y-favoritas.js"],[12702,"guia-por-secciones.js"],[12974,"movimiento.js"],[13080,"brujula.js"],[13177,"huellas-guia.js"],[16790,"indice-de-obras.js"],[17038,"encabezado.js"],[17103,"barra.js"],[17446,"menu.js"],[17676,"extras-favorita-y-compartir.js"],[17901,"cargar-menu-accesibilidad.js"],[17952,"dinamica.js"],[18354,"voz-lector.js"],[18564,"avisos-en-voz.js"],[18710,"panel-accesibilidad.js"],[18809,"proteccion.js"],[19009,"abrir-y-cerrar-ficha.js"],[19111,"medidor-rendimiento.js"],[19338,"sala-habitada.js"],[20546,"sala-viva.js"],[22287,"gama-fluidez.js"],[22674,"entorno-vivo.js"],[26974,"escena-efectos.js"],[28706,"vitrina-de-las-cartas.js"],[29974,"sala-de-despedida.js"],[30642,"sala-de-bienvenida.js"],[32413,"vestibulo-galeria.js"],[33142,"muro-de-nombres.js"],[33892,"retablos-de-creditos.js"],[35214,"prologo-y-epilogo.js"],[35420,"telon.js"],[35456,"punto-de-aparicion.js"],[35528,"maqueta.js"],[40610,"inicio-de-la-sala.js"],[40774,"diseno-del-index.js"],[41517,"avisos-sin-tapar-el-mapa.js"],[41593,"adornos-de-secciones.js"],[42259,"puerta-recompensa.js"],[42482,"tutorial-videojuego.js"],[46075,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -317,6 +317,9 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     seccionesQuedan: true,          // dic. 2026: en computadora (no celular ni equipo modesto) una sección armada ya no se desarma: sin bajones al cruzar
     armarEnReposo: true,            // dic. 2026: mientras estás quieto se arman solas las secciones que faltan (una cada 3 s, sin sonido)
     sueloNatural: true,             // dic. 2026: el suelo de afuera menos saturado, con variación, pasto y neblina de distancia (false = como antes)
+    plantasConTextura: true,        // dic. 2026: magueyes, nopales y pirules con las texturas del modelo de la sala (maguey, nopal, corteza, follaje)
+    plantasChocan: true,            // dic. 2026: magueyes, nopales y troncos no se atraviesan (cuerpos invisibles en el sistema de colisiones)
+    paisajeConTextura: true,        // dic. 2026: cerros y llano del panorama con la tierra y el pasto del edificio (no se ven dibujados)
     // Secciones que comparten espacio y deben aparecer JUNTAS (como si fueran una sola): al estar en cualquiera
     // de ellas se arman todas sus marcos y fotos a la vez, con la misma animación escalonada de las demás.
     // Cada grupo es una lista de números de sección. Ej.: [[7, 8]] o [[7, 8], [14, 15, 16]]. [] = ninguna.
@@ -4972,6 +4975,7 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
     /* Coloca terreno, plantas y panorama cuando el edificio ya está armado */
     function armarExterior() {
       if (!escena || !ext.listo) return;
+      if (paisajeTex && !imgPaisaje.tierra && CONFIG.paisajeConTextura !== false) { try { pintarPaisaje(); } catch (e) {} }   /* ya hay edificio: el panorama toma sus texturas */
       var y = ext.pisoY - 0.05, R = ext.R;
       if (paisajeTex && paisajeMalla === null && CONFIG.cielo !== false && CONFIG.paisajeValle !== false) {
         var PW = 2048, PH = 256, PHZ = 170, alto = 6.2832 * R * PH / PW, metro = alto / PH;
@@ -5066,9 +5070,85 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
        texturas y sin luces (la luz y la sombra van pintadas en cada cara).
        ------------------------------------------------------------------ */
     var TINTE_PLANTAS = { amanecer: '#8f7a96', dia: '#ffffff', atardecer: '#7a4460', noche: '#232a4e' };
+    var texPlantas = null;
+    /* Material de las plantas: el color de cada cara (con su luz y la estación) por el DETALLE de la textura del museo,
+       proyectada desde los tres ejes (no hace falta desdoblar nada) y escogida por la parte: penca, nopal, tronco u hoja.
+       Una sola muestra de textura por eje y píxel: casi no cuesta. */
+    function materialPlantas(TX) {
+      var mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false, toneMapped: false });
+      if (CONFIG.plantasConTextura === false || !TX || !(TX.maguey || TX.nopal || TX.corteza || TX.follaje)) return mat;
+      var vacia = TX.maguey || TX.nopal || TX.corteza || TX.follaje;
+      var medio = function (t) { var m = t && t.userData.medio; return m ? new THREE.Vector3(Math.max(0.04, m.r), Math.max(0.04, m.g), Math.max(0.04, m.b)) : new THREE.Vector3(1, 1, 1); };
+      var U = {
+        tMag: { value: TX.maguey || vacia }, tNop: { value: TX.nopal || TX.maguey || vacia }, tCor: { value: TX.corteza || vacia }, tFol: { value: TX.follaje || vacia },
+        mMag: { value: medio(TX.maguey || vacia) }, mNop: { value: medio(TX.nopal || TX.maguey || vacia) }, mCor: { value: medio(TX.corteza || vacia) }, mFol: { value: medio(TX.follaje || vacia) },
+        hay: { value: new THREE.Vector4(TX.maguey ? 1 : 0, (TX.nopal || TX.maguey) ? 1 : 0, TX.corteza ? 1 : 0, TX.follaje ? 1 : 0) }
+      };
+      mat.onBeforeCompile = function (sh) {
+        Object.keys(U).forEach(function (k) { sh.uniforms[k] = U[k]; });
+        sh.vertexShader = 'attribute float aTipo;\nvarying float vTipo;\nvarying vec3 vMundoP;\n' +
+          sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vTipo = aTipo; vMundoP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+        sh.fragmentShader = ['varying float vTipo;', 'varying vec3 vMundoP;', 'uniform sampler2D tMag, tNop, tCor, tFol;', 'uniform vec3 mMag, mNop, mCor, mFol;', 'uniform vec4 hay;',
+          'vec3 tri(sampler2D t, vec3 p, vec3 w, float e) { return texture2D(t, p.zy * e).rgb * w.x + texture2D(t, p.xz * e).rgb * w.y + texture2D(t, p.xy * e).rgb * w.z; }'
+        ].join('\n') + '\n' + sh.fragmentShader.replace('#include <color_fragment>', ['#include <color_fragment>',
+          '  {',
+          '    vec3 nn = normalize(cross(dFdx(vMundoP), dFdy(vMundoP))); vec3 w = pow(abs(nn), vec3(4.0)); w /= (w.x + w.y + w.z + 1e-4);',
+          '    float tp = floor(vTipo + 0.5); vec3 det = vec3(1.0);',
+          '    if (tp < 0.5 && hay.x > 0.5) det = tri(tMag, vMundoP, w, 0.42) / mMag;',          /* penca de maguey: la textura a lo largo */
+          '    else if (tp < 1.5 && hay.y > 0.5) det = tri(tNop, vMundoP, w, 0.55) / mNop;',
+          '    else if (tp < 2.5 && hay.z > 0.5) det = tri(tCor, vMundoP, w, 0.35) / mCor;',
+          '    else if (tp < 3.5 && hay.w > 0.5) det = tri(tFol, vMundoP, w, 0.22) / mFol;',
+          '    diffuseColor.rgb *= clamp(det, vec3(0.45), vec3(1.7));',
+          '  }'].join('\n'));
+      };
+      mat.extensions = { derivatives: true };
+      mat.customProgramCacheKey = function () { return 'plantas-textura-1'; };
+      return mat;
+    }
+    /* LAS PLANTAS NO SE ATRAVIESAN: cada maguey, nopal y tronco de pirul cercano lleva un cuerpo invisible (un prisma de
+       8 lados) en el MISMO sistema de colisiones que te detiene ante muros y vitrinas. Solo las que están donde
+       puedes caminar; se procesan de a poco (el sistema reparte el trabajo por cuadro). */
+    var cuerpoPlantas = null;
+    function registrarChoques(lista, y) {
+      try {
+        if (CONFIG.plantasChocan === false || !lista.length || !escena || !escena.systems) return;
+        var S = escena.systems.colisiones; if (!S || !S.crearCuerpo) return;
+        if (cuerpoPlantas != null) { try { S.quitarCuerpo(cuerpoPlantas); } catch (e) {} cuerpoPlantas = null; }
+        var pos = [], LADOS = 8, lim = (ext.limite || 130) + 12;
+        lista.forEach(function (q) {
+          if (Math.hypot(q.x - ext.cx, q.z - ext.cz) > lim) return;               /* fuera de donde se camina: no hace falta */
+          var y0 = y - 0.5, y1 = y + Math.max(2.2, q.alto);
+          for (var i = 0; i < LADOS; i++) {
+            var a0 = i * 6.2832 / LADOS, a1 = (i + 1) * 6.2832 / LADOS;
+            var x0 = q.x + Math.cos(a0) * q.r, z0 = q.z + Math.sin(a0) * q.r, x1 = q.x + Math.cos(a1) * q.r, z1 = q.z + Math.sin(a1) * q.r;
+            pos.push(x0, y0, z0, x1, y0, z1, x1, y1, z1, x0, y0, z0, x1, y1, z1, x0, y1, z0);
+          }
+        });
+        if (!pos.length) return;
+        var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        var m = new THREE.Mesh(g); m.updateMatrixWorld(true);
+        cuerpoPlantas = S.crearCuerpo(escena);
+        S.encolar(cuerpoPlantas, m, y - 1, y + 40);
+        if (S3D.DEPURAR) console.info('[Sala 3D] Plantas que no se atraviesan: ' + (pos.length / 18 / LADOS) + ' cuerpos');
+      } catch (e) { if (S3D.DEPURAR) console.warn('[Sala 3D] choques de plantas', e); }
+    }
     function armarPlantas3D(y) {
-      var r = azar(1990), P = [], C = [], SOL = [0.47, 0.81, 0.34];
+      var r = azar(1990), P = [], C = [], T = [], SOL = [0.47, 0.81, 0.34], tipoAct = 0, choques = [];
       var color = function (hex) { var k = new THREE.Color(hex); return [k.r, k.g, k.b]; };
+      /* dic. 2026: LAS TEXTURAS DE TU EDIFICIO. Cada parte busca en el modelo de la sala una textura que le quede
+         (maguey/agave, nopal, corteza/madera, follaje/hiedra/pasto). Su color promedio acerca el tono de la planta
+         al de esa textura y el material dibuja encima su detalle (ver materialPlantas). Sin textura: como antes. */
+      var TX = texPlantas = texPlantas || {
+        maguey: texturaDelMuseo('maguey, agave, nopal, pasto, hiedra', 1),
+        nopal: texturaDelMuseo('nopal, maguey, agave, pasto, hiedra', 1),
+        corteza: texturaDelMuseo('corteza, madera_int, madera, nogal, wood, oak, vigas', 1),
+        follaje: texturaDelMuseo('follaje, hojas, hiedra, bugambilia, planta_colgante, pasto', 1)
+      };
+      var haciaTex = function (col, tex, k) {
+        if (!tex || !tex.userData.medio) return col;
+        var m = tex.userData.medio, l0 = 0.3 * col[0] + 0.59 * col[1] + 0.11 * col[2], l1 = 0.3 * m.r + 0.59 * m.g + 0.11 * m.b || 0.01, e = l0 / l1;
+        return [col[0] + (m.r * e - col[0]) * k, col[1] + (m.g * e - col[1]) * k, col[2] + (m.b * e - col[2]) * k];   /* su tono, con la luz de la planta */
+      };
       var VERDE_MAGUEY = color('#6f9a86'), VERDE_MAGUEY2 = color('#86ad92'), VERDE_NOPAL = color('#6f9c5c'), VERDE_NOPAL2 = color('#8bb26a');
       var TUNA = color('#b8455c'), TRONCO = color('#6a5340'), HOJA = color('#6d8f3c'), HOJA2 = color('#86a44a'), QUIOTE = color('#8f9a66'), FLOR = color('#cdc56a');
       /* la estación: verde intenso en lluvias, follaje seco en secas y jacarandas moradas en primavera */
@@ -5077,6 +5157,10 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       else if (EST === 'secas') { HOJA = color('#6f8240'); HOJA2 = color('#86924e'); }
       else if (EST === 'otono') { HOJA = color('#6a8a38'); HOJA2 = color('#8f9c42'); }
       var JACA = color('#8a6fc8'), JACA2 = color('#a88fe0');
+      VERDE_MAGUEY = haciaTex(VERDE_MAGUEY, TX.maguey, 0.6); VERDE_MAGUEY2 = haciaTex(VERDE_MAGUEY2, TX.maguey, 0.6);
+      VERDE_NOPAL = haciaTex(VERDE_NOPAL, TX.nopal, 0.55); VERDE_NOPAL2 = haciaTex(VERDE_NOPAL2, TX.nopal, 0.55);
+      TRONCO = haciaTex(TRONCO, TX.corteza, 0.7);
+      if (EST !== 'primavera') { HOJA = haciaTex(HOJA, TX.follaje, 0.45); HOJA2 = haciaTex(HOJA2, TX.follaje, 0.45); }
       var esJacaranda = function (x, z) { if (EST !== 'primavera') return false; var h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return h - Math.floor(h) < 0.45; };
       /* Una cara. "centro" (si se da) orienta la cara hacia afuera del cuerpo; sin él la cara es una hoja que se ve por los dos lados.
          y0/alto oscurecen un poco la parte baja de la planta (sombra propia). */
@@ -5094,12 +5178,13 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
         var luz = 0.5 + 0.55 * d, pts = [a, b, c];
         for (var i = 0; i < 3; i++) {
           var q = pts[i], ao = alto ? 0.66 + 0.34 * Math.min(1, Math.max(0, (q[1] - y0) / alto)) : 1, k = luz * ao;
-          P.push(q[0], q[1], q[2]); C.push(col[0] * k, col[1] * k, col[2] * k);
+          P.push(q[0], q[1], q[2]); C.push(col[0] * k, col[1] * k, col[2] * k); T.push(col === TUNA || col === FLOR || col === JACA || col === JACA2 ? 4 : tipoAct);
         }
       };
 
       /* --- maguey: roseta de pencas dobladas en "V", con punta --- */
       var maguey = function (x, z, s, lejos, quiote) {
+        tipoAct = 0;
         var n = lejos ? 8 : 12, i, t, giro = r() * 6.28, alto = s * 0.95;
         for (i = 0; i < n; i++) {
           var dentro = i % 3 === 2, a = giro + i * 6.2832 / n + (r() - 0.5) * 0.25;
@@ -5122,6 +5207,7 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
           }
         }
         if (quiote) {                         // el quiote: tallo alto con racimos de flor
+          tipoAct = 2;
           var h = s * 3.4, g = s * 0.07, ix = (r() - 0.5) * s * 0.3, iz = (r() - 0.5) * s * 0.3, base = [x, y + s * 0.3, z], punta = [x + ix, y + h, z + iz], c0 = [x, y + h / 2, z];
           for (i = 0; i < 4; i++) {
             var a0 = i * 1.5708, a1 = a0 + 1.5708;
@@ -5143,6 +5229,7 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
 
       /* --- nopal: pencas ovaladas y gruesas, unas sobre otras, con tunas --- */
       var nopal = function (x, z, s, lejos) {
+        tipoAct = 1;
         var lados = lejos ? 6 : 8, alto = s * 2.4;
         var penca = function (bx, by, bz, rx, ry, rumbo, ladeo, col) {
           /* plano de la penca: "u" a lo ancho, "v" hacia arriba (ladeada), "g" es el grueso */
@@ -5188,6 +5275,7 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
         for (var i = 0; i < 20; i++) cara(pts[ICO.f[i][0]], pts[ICO.f[i][1]], pts[ICO.f[i][2]], col, cen, y0, alto);
       };
       var pirul = function (x, z, s, lejos) {
+        tipoAct = 2;
         var lados = lejos ? 4 : 6, h = s * 0.5, rx = s * 0.055, inclina = [(r() - 0.5) * s * 0.16, (r() - 0.5) * s * 0.16], i, j, anillos = [];
         for (j = 0; j <= 2; j++) {
           var t = j / 2, rad = rx * (1 - t * 0.45), ox = x + inclina[0] * t * t, oz = z + inclina[1] * t * t, an = [];
@@ -5198,6 +5286,8 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
           var a = anillos[j].p[i], b = anillos[j].p[(i + 1) % lados], c2 = anillos[j + 1].p[(i + 1) % lados], d = anillos[j + 1].p[i], cen = anillos[j].c;
           cara(a, b, c2, TRONCO, [cen[0], (a[1] + d[1]) / 2, cen[2]]); cara(a, c2, d, TRONCO, [cen[0], (a[1] + d[1]) / 2, cen[2]]);
         }
+        tipoAct = 3;
+        choques.push({ x: x, z: z, r: Math.max(0.9, s * 0.075), alto: s * 0.5 });   /* el tronco se toca; la copa queda arriba */
         var tx = x + inclina[0], tz = z + inclina[1], copa = y + h, n = lejos ? 3 : 6, jac = esJacaranda(x, z);
         masa(tx, copa + s * 0.2, tz, s * 0.3, s * 0.24, s * 0.3, jac ? JACA2 : HOJA2, copa - s * 0.15, s * 0.6);
         for (i = 0; i < n; i++) {
@@ -5213,9 +5303,9 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       var planta = function (x, z, tipo, escala) {
         if (!libre(x, z)) return;
         var d = Math.sqrt((x - ext.cx) * (x - ext.cx) + (z - ext.cz) * (z - ext.cz)), lejos = ESTA_TACTIL ? d > 95 : d > 150;
-        if (tipo === 0) maguey(x, z, 3.3 * escala, lejos, false);
-        else if (tipo === 1) maguey(x, z, 3.1 * escala, lejos, true);
-        else if (tipo === 2) nopal(x, z, 2.3 * escala, lejos);
+        if (tipo === 0) { maguey(x, z, 3.3 * escala, lejos, false); choques.push({ x: x, z: z, r: 3.3 * escala * 0.62, alto: 3.3 * escala }); }
+        else if (tipo === 1) { maguey(x, z, 3.1 * escala, lejos, true); choques.push({ x: x, z: z, r: 3.1 * escala * 0.62, alto: 3.1 * escala }); }
+        else if (tipo === 2) { nopal(x, z, 2.3 * escala, lejos); choques.push({ x: x, z: z, r: 2.3 * escala * 0.5, alto: 2.3 * escala * 2 }); }
         else pirul(x, z, 17 * escala, lejos);
       };
       var total = ESTA_TACTIL ? 95 : 170, i, n;
@@ -5231,10 +5321,12 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       var geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
       geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+      geo.setAttribute('aTipo', new THREE.Float32BufferAttribute(T, 1));
       geo.computeBoundingSphere();
-      var malla = sinRaycast(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false, toneMapped: false })));
+      var malla = sinRaycast(new THREE.Mesh(geo, materialPlantas(TX)));
       malla.matrixAutoUpdate = false; malla.updateMatrix();
       malla.userData.caras = P.length / 9;
+      registrarChoques(choques, y);
       return malla;
     }
 
@@ -5380,7 +5472,28 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       atardecer: { lejos: '#8a4563', cerro: '#5f2e50', piedra: '#733646', llano: '#45213c', medio: '#2d1731', frente: '#170c1c', humo: 'rgba(255, 170, 120, 0.5)', luz: '#ffc56b', tierra: '#40222f', campo: '#42213a', camino: '#7a4a55', planta: '#1d1024', arbol: '#170c1c', barda: '#4a2a3c', brillo: '#55304a', muro: '#2c1728', zocalo: '#170c1c', teja: '#3d1826', hierro: '#120812' },
       noche: { lejos: '#161d40', cerro: '#101634', piedra: '#151a3a', llano: '#0c1025', medio: '#080a1a', frente: '#04050d', humo: 'rgba(150, 160, 210, 0.22)', luz: '#ffc56b', tierra: '#0b0e20', campo: '#0b0f23', camino: '#1b2140', planta: '#05060f', arbol: '#04050d', barda: '#0d1022', brillo: '#0f1430', muro: '#0b0d1c', zocalo: '#05060d', teja: '#0e0b18', hierro: '#03040a' }
     };
-    var paisajeTex = null, paisajeMalla = null;
+    var paisajeTex = null, paisajeMalla = null, imgPaisaje = {};
+    /* dic. 2026: el panorama con las texturas del edificio (tierra y pasto de la sala), para que no se vea dibujado */
+    function patronPaisaje(c, tipo, escala) {
+      if (CONFIG.paisajeConTextura === false) return null;
+      if (!imgPaisaje[tipo]) {
+        var t = tipo === 'tierra' ? texturaDelMuseo('rammedearth, tierra, apisonada, earth, adobe, piso_patio, cantera', 1)
+                                  : texturaDelMuseo('pasto, follaje, hojas, hiedra, maguey, agave', 1);
+        if (!t || !t.image) return null;
+        imgPaisaje[tipo] = t.image;
+      }
+      try {
+        var pt = c.createPattern(imgPaisaje[tipo], 'repeat');
+        if (pt && pt.setTransform && window.DOMMatrix) pt.setTransform(new DOMMatrix([escala, 0, 0, escala, 0, 0]));
+        return pt;
+      } catch (e) { return null; }
+    }
+    function texturizar(c, pat, alfa, x, y, w, h) {                  /* sobre lo último que se trazó (o un rectángulo) */
+      if (!pat) return;
+      c.save(); if (w == null) c.clip(); c.globalCompositeOperation = 'overlay'; c.globalAlpha = alfa; c.fillStyle = pat;
+      if (w == null) c.fillRect(0, 0, 4096, 1024); else c.fillRect(x, y, w, h);
+      c.restore();
+    }
     function pintarPaisaje() {
       if (!escena || CONFIG.cielo === false || CONFIG.paisajeValle === false) return;
       var W = 2048, H = 256, hz = 170, k = ESTA_TACTIL ? 1 : 2;
@@ -5394,15 +5507,17 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       /* distancia más corta entre dos puntos del panorama (da la vuelta completa) */
       var vuelta = function (a, b) { var d = Math.abs(a - b); return d > W / 2 ? W - d : d; };
       var monte = function (px, centro, ancho, alto) { var d = vuelta(px, centro) / ancho; return d >= 1 ? 0 : alto * Math.pow(Math.cos(d * 1.5708), 1.7); };
-      var relieve = function (color, fn) {
+      var patT = patronPaisaje(c, 'tierra', 0.09), patP = patronPaisaje(c, 'pasto', 0.07);
+      var relieve = function (color, fn, pat, alfa) {
         c.fillStyle = color; c.beginPath(); c.moveTo(0, hz + 2);
         for (x = 0; x <= W; x += 2) c.lineTo(x, hz - fn(x));
         c.lineTo(W, hz + 2); c.closePath(); c.fill();
+        texturizar(c, pat, alfa || 0);                                  /* el cerro con la tierra del museo: textura real, no dibujo */
       };
       var ola = function (px, a, b, d, e) { var t = px / W * 6.2832; return Math.sin(t * 3 + a) * 0.5 + Math.sin(t * 5 + b) * 0.3 + Math.sin(t * 11 + d) * 0.14 + Math.sin(t * 23 + e) * 0.06; };
 
       /* 1. sierras lejanas */
-      relieve(p.lejos, function (px) { return 9 + 8 * (0.5 + ola(px, 0.4, 2.1, 4.4, 1.2) * 0.5) + monte(px, 300, 260, 12) + monte(px, 1700, 300, 10); });
+      relieve(p.lejos, function (px) { return 9 + 8 * (0.5 + ola(px, 0.4, 2.1, 4.4, 1.2) * 0.5) + monte(px, 300, 260, 12) + monte(px, 1700, 300, 10); }, patT, 0.18);
       /* 2. Cerro Gordo (norte) y sierra de Patlachique (sur, del otro lado del panorama) */
       relieve(p.cerro, function (px) {
         var gordo = monte(px, 1040, 330, 50) + monte(px, 930, 150, 9) + monte(px, 1190, 170, 13);
@@ -5410,11 +5525,12 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
         var patla = monte(px, 20, 300, 24) + monte(px, 1900, 190, 15) + monte(px, 170, 130, 13);
         if (patla > 0) patla += ola(px * 4, 2.2, 1.3, 0.2, 3) * 2.2;
         return Math.max(0, gordo, patla) + 2;
-      });
+      }, patT, 0.42);
       /* 3. el llano del valle */
       var gl = c.createLinearGradient(0, hz - 3, 0, H);
       gl.addColorStop(0, p.llano); gl.addColorStop(0.3, p.medio); gl.addColorStop(0.72, p.frente); gl.addColorStop(1, fase.suelo);
       c.fillStyle = gl; c.fillRect(0, hz - 3, W, H - hz + 3);
+      texturizar(c, patP, 0.38, 0, hz - 3, W, H - hz + 3);              /* el llano con el pasto o la tierra de la sala */
       /* surcos de milpa */
       c.strokeStyle = p.frente; c.lineWidth = 0.6;
       for (i = 0; i < 26; i++) {
