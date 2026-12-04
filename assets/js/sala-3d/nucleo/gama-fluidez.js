@@ -246,7 +246,7 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
           alivio++; cambioT = ahora; muestras.length = 0; aplicar();
           console.info('[Sala 3D] Calidad fija con alivio ' + alivio + '/3 (va a ' + Math.round(fF) + ' cps): menos distancia y resolución');
           if (alivio === 1 && typeof mostrarAviso === 'function' && ahora - avisoT > 45000) { avisoT = ahora; mostrarAviso('Para ir fluida, la sala dibuja un poco menos lejos (tu calidad elegida se conserva).', 4500, { titulo: 'Fluidez', icono: 'info', etiqueta: 'Rendimiento' }); }
-        } else if (alivio > 0 && muestras.length >= 30 && ahora - cambioT > 40000 && muestras.slice(-30).every(function (m) { return m.fps >= T * 0.95 && m.tir < 0.03; })) {
+        } else if (alivio > 0 && muestras.length >= 30 && ahora - cambioT > 40000 && !(S3D.Fluidez && S3D.Fluidez.caminando && S3D.Fluidez.caminando()) && muestras.slice(-30).every(function (m) { return m.fps >= T * 0.95 && m.tir < 0.03; })) {   /* se regresa solo estando quieto */
           alivio--; cambioT = ahora; muestras.length = 0; aplicar();
         }
       }

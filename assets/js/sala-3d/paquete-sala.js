@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[456,"terminal-rendimiento.js"],[803,"ajustes-accesibilidad.js"],[987,"estado-y-utilidades.js"],[1293,"en-vista.js"],[1387,"avisos-accesibles.js"],[1540,"hud-y-portada.js"],[1945,"sonido-ambiental.js"],[2570,"recorrido-guiado.js"],[2954,"notificaciones.js"],[3221,"recursos-3d-y-placas.js"],[3513,"cambio-de-modo.js"],[3605,"cuadros.js"],[4015,"atmosfera.js"],[4153,"vida-de-la-sala.js"],[6639,"conexiones.js"],[7050,"visitas.js"],[7361,"fluidez-al-caminar.js"],[7770,"juegos-de-la-sala.js"],[8212,"entrada-teclado-y-mouse.js"],[8323,"controles-tactiles.js"],[8565,"colocacion-en-puntos.js"],[8680,"secciones-por-vitrina.js"],[9003,"miniaturas-y-texturas.js"],[9532,"carga-por-zonas.js"],[10337,"edificio-y-rayos.js"],[10632,"modal.js"],[11350,"placas-creditos-y-nombre.js"],[11681,"interfaz-limpia.js"],[11859,"minimapa.js"],[12358,"progreso-y-favoritas.js"],[12491,"guia-por-secciones.js"],[12763,"movimiento.js"],[12869,"brujula.js"],[12966,"huellas-guia.js"],[16579,"indice-de-obras.js"],[16827,"encabezado.js"],[16892,"barra.js"],[17235,"menu.js"],[17465,"extras-favorita-y-compartir.js"],[17690,"cargar-menu-accesibilidad.js"],[17741,"dinamica.js"],[18143,"voz-lector.js"],[18353,"avisos-en-voz.js"],[18499,"panel-accesibilidad.js"],[18598,"proteccion.js"],[18798,"abrir-y-cerrar-ficha.js"],[18900,"medidor-rendimiento.js"],[19127,"sala-habitada.js"],[20335,"sala-viva.js"],[22076,"gama-fluidez.js"],[22463,"entorno-vivo.js"],[26673,"escena-efectos.js"],[28405,"vitrina-de-las-cartas.js"],[29673,"sala-de-despedida.js"],[30341,"sala-de-bienvenida.js"],[32112,"vestibulo-galeria.js"],[32841,"muro-de-nombres.js"],[33591,"retablos-de-creditos.js"],[34913,"prologo-y-epilogo.js"],[35119,"telon.js"],[35155,"punto-de-aparicion.js"],[35227,"maqueta.js"],[40309,"inicio-de-la-sala.js"],[40473,"diseno-del-index.js"],[41216,"avisos-sin-tapar-el-mapa.js"],[41292,"adornos-de-secciones.js"],[41958,"puerta-recompensa.js"],[42181,"tutorial-videojuego.js"],[45774,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[456,"terminal-rendimiento.js"],[803,"ajustes-accesibilidad.js"],[987,"estado-y-utilidades.js"],[1293,"en-vista.js"],[1387,"avisos-accesibles.js"],[1540,"hud-y-portada.js"],[1945,"sonido-ambiental.js"],[2570,"recorrido-guiado.js"],[2954,"notificaciones.js"],[3221,"recursos-3d-y-placas.js"],[3513,"cambio-de-modo.js"],[3605,"cuadros.js"],[4015,"atmosfera.js"],[4153,"vida-de-la-sala.js"],[6639,"conexiones.js"],[7050,"visitas.js"],[7361,"fluidez-al-caminar.js"],[7779,"juegos-de-la-sala.js"],[8221,"entrada-teclado-y-mouse.js"],[8332,"controles-tactiles.js"],[8574,"colocacion-en-puntos.js"],[8689,"secciones-por-vitrina.js"],[9012,"miniaturas-y-texturas.js"],[9541,"carga-por-zonas.js"],[10346,"edificio-y-rayos.js"],[10641,"modal.js"],[11359,"placas-creditos-y-nombre.js"],[11690,"interfaz-limpia.js"],[11868,"minimapa.js"],[12367,"progreso-y-favoritas.js"],[12500,"guia-por-secciones.js"],[12772,"movimiento.js"],[12878,"brujula.js"],[12975,"huellas-guia.js"],[16588,"indice-de-obras.js"],[16836,"encabezado.js"],[16901,"barra.js"],[17244,"menu.js"],[17474,"extras-favorita-y-compartir.js"],[17699,"cargar-menu-accesibilidad.js"],[17750,"dinamica.js"],[18152,"voz-lector.js"],[18362,"avisos-en-voz.js"],[18508,"panel-accesibilidad.js"],[18607,"proteccion.js"],[18807,"abrir-y-cerrar-ficha.js"],[18909,"medidor-rendimiento.js"],[19136,"sala-habitada.js"],[20344,"sala-viva.js"],[22085,"gama-fluidez.js"],[22472,"entorno-vivo.js"],[26682,"escena-efectos.js"],[28414,"vitrina-de-las-cartas.js"],[29682,"sala-de-despedida.js"],[30350,"sala-de-bienvenida.js"],[32121,"vestibulo-galeria.js"],[32850,"muro-de-nombres.js"],[33600,"retablos-de-creditos.js"],[34922,"prologo-y-epilogo.js"],[35128,"telon.js"],[35164,"punto-de-aparicion.js"],[35236,"maqueta.js"],[40318,"inicio-de-la-sala.js"],[40482,"diseno-del-index.js"],[41225,"avisos-sin-tapar-el-mapa.js"],[41301,"adornos-de-secciones.js"],[41967,"puerta-recompensa.js"],[42190,"tutorial-videojuego.js"],[45783,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -7518,7 +7518,16 @@ SalaPartes.parte('navegacion/fluidez-al-caminar', function* (S3D) {
         };
         var pend = lista.length, uno = function () { if (--pend <= 0) hecho(); };
         if (!pend) { hecho(); return; }
-        lista.forEach(function (o) { try { var pr = r.compileAsync(o, cam, escena.object3D); if (pr && pr.then) pr.then(uno, uno); else uno(); } catch (e) { uno(); } });
+        /* dic. 2026: lo OCULTO también se prepara. compile() de three solo recorre lo visible, y los marcos de una sección que
+           se arma en reposo (o una maqueta lejana) están ocultos hasta que aparecen: su material se preparaba de golpe en
+           el primer cuadro en que se veían (tirones de ~180 ms en «dibujar»). Se hacen visibles SOLO durante la llamada
+           (la parte que recorre la escena es inmediata) y se regresan como estaban: en pantalla no cambia nada. */
+        lista.forEach(function (o) {
+          var ocultos = [];
+          o.traverse(function (x) { if (!x.visible) { ocultos.push(x); x.visible = true; } });
+          try { var pr = r.compileAsync(o, cam, escena.object3D); if (pr && pr.then) pr.then(uno, uno); else uno(); } catch (e) { uno(); }
+          for (var k = 0; k < ocultos.length; k++) ocultos[k].visible = false;
+        });
         return;
       }
       var lote = function (plazo) {
@@ -22321,7 +22330,7 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
           alivio++; cambioT = ahora; muestras.length = 0; aplicar();
           console.info('[Sala 3D] Calidad fija con alivio ' + alivio + '/3 (va a ' + Math.round(fF) + ' cps): menos distancia y resolución');
           if (alivio === 1 && typeof mostrarAviso === 'function' && ahora - avisoT > 45000) { avisoT = ahora; mostrarAviso('Para ir fluida, la sala dibuja un poco menos lejos (tu calidad elegida se conserva).', 4500, { titulo: 'Fluidez', icono: 'info', etiqueta: 'Rendimiento' }); }
-        } else if (alivio > 0 && muestras.length >= 30 && ahora - cambioT > 40000 && muestras.slice(-30).every(function (m) { return m.fps >= T * 0.95 && m.tir < 0.03; })) {
+        } else if (alivio > 0 && muestras.length >= 30 && ahora - cambioT > 40000 && !(S3D.Fluidez && S3D.Fluidez.caminando && S3D.Fluidez.caminando()) && muestras.slice(-30).every(function (m) { return m.fps >= T * 0.95 && m.tir < 0.03; })) {   /* se regresa solo estando quieto */
           alivio--; cambioT = ahora; muestras.length = 0; aplicar();
         }
       }

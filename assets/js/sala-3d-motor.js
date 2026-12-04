@@ -984,12 +984,20 @@ AFRAME.registerSystem('rendimiento', {
 
     var fps = this.fpsNormal(this.frames * 1000 / this.acum);
     this.acum = 0; this.frames = 0;
-    var antes = this.escala;
-    if (fps < this.data.fpsMinimo) this.escala = Math.max(this.movil ? Math.max(this.data.escalaMin, +this.data.escalaMinTelefono || 0) : this.data.escalaMin, this.escala - 0.15);
-    else if (fps > this.data.fpsHolgado) this.escala = Math.min(1, this.escala + 0.1);
+    /* dic. 2026: cambiar la resolución rehace el lienzo de la tarjeta de video (en algunos equipos, una pausa de
+       0,2 a 1,8 s). Antes podía cambiar cada 2 s y subía y bajaba (60 → 90 → 100 %). Ahora: baja solo si va lenta
+       2 mediciones seguidas (4 s), sube solo tras 5 holgadas seguidas (10 s), ESTANDO QUIETO, y como mucho una
+       vez cada 20 s; así casi nunca cambia y, si cambia hacia arriba, no es mientras caminas. */
+    var antes = this.escala, ahora = performance.now();
+    this.lentas = fps < this.data.fpsMinimo ? (this.lentas || 0) + 1 : 0;
+    this.holgadas = fps > this.data.fpsHolgado ? (this.holgadas || 0) + 1 : 0;
+    var quieto = ahora > this.hasta + 1500;
+    if (this.lentas >= 2) { this.escala = Math.max(this.movil ? Math.max(this.data.escalaMin, +this.data.escalaMinTelefono || 0) : this.data.escalaMin, this.escala - 0.15); this.lentas = 0; }
+    else if (this.holgadas >= 5 && quieto && ahora - (this.ultimoCambio || 0) > 20000) { this.escala = Math.min(1, this.escala + 0.1); this.holgadas = 0; }
     if (this.escala !== antes) {
       this.aplicar();
-      this.espera = 3000;   // dar tiempo a que se estabilice antes de volver a medir
+      this.ultimoCambio = ahora;
+      this.espera = 4000;   // dar tiempo a que se estabilice antes de volver a medir
     }
   }
 });

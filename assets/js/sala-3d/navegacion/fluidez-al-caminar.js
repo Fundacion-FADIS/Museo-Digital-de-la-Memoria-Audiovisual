@@ -158,7 +158,16 @@ SalaPartes.parte('navegacion/fluidez-al-caminar', function* (S3D) {
         };
         var pend = lista.length, uno = function () { if (--pend <= 0) hecho(); };
         if (!pend) { hecho(); return; }
-        lista.forEach(function (o) { try { var pr = r.compileAsync(o, cam, escena.object3D); if (pr && pr.then) pr.then(uno, uno); else uno(); } catch (e) { uno(); } });
+        /* dic. 2026: lo OCULTO también se prepara. compile() de three solo recorre lo visible, y los marcos de una sección que
+           se arma en reposo (o una maqueta lejana) están ocultos hasta que aparecen: su material se preparaba de golpe en
+           el primer cuadro en que se veían (tirones de ~180 ms en «dibujar»). Se hacen visibles SOLO durante la llamada
+           (la parte que recorre la escena es inmediata) y se regresan como estaban: en pantalla no cambia nada. */
+        lista.forEach(function (o) {
+          var ocultos = [];
+          o.traverse(function (x) { if (!x.visible) { ocultos.push(x); x.visible = true; } });
+          try { var pr = r.compileAsync(o, cam, escena.object3D); if (pr && pr.then) pr.then(uno, uno); else uno(); } catch (e) { uno(); }
+          for (var k = 0; k < ocultos.length; k++) ocultos[k].visible = false;
+        });
         return;
       }
       var lote = function (plazo) {
