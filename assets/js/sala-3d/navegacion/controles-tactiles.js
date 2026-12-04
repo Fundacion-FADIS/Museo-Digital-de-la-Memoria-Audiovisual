@@ -162,6 +162,8 @@ SalaPartes.parte('navegacion/controles-tactiles', function* (S3D) {
       var orb = document.querySelector('.mona-orb.is-visible'), r = orb && orb.getBoundingClientRect();
       if (r && r.width) { b.style.right = Math.max(10, innerWidth - r.right) + 'px'; b.style.bottom = (innerHeight - r.top + 10) + 'px'; }
       document.body.appendChild(b);
+      /* dic. 2026: sale del círculo de Mar como un pensamiento (burbujitas), si mar-plus.js ya cargó */
+      if (r && r.width && window.MarNube) { b.classList.add('mar-nube'); try { window.MarNube.colocar(b); } catch (e) {} }
       if (dura) setTimeout(function () { if (b.parentNode) b.remove(); }, dura);
       return b;
     }

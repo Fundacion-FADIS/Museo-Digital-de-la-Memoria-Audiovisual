@@ -141,7 +141,7 @@
     <!-- Créditos de "FIN" al conocer todas las obras de la sala -->
     <template id="tpl-creditos"><div class="pp-creditos__cuadro"><div class="pp-creditos__cuenta" aria-hidden="true"><span>3</span><span>2</span><span>1</span></div><h2 class="pp-creditos__fin">Fin</h2><div class="pp-creditos__rollo"><div class="pp-creditos__lista"></div></div><div class="pp-creditos__acciones"><button type="button" class="pp-btn-oro" data-c="boleto">Ver mi boleto completo</button><a href="#" class="pp-creditos__marquesina" data-c="siguiente" hidden><small>Próxima función</small><b></b></a><button type="button" class="pp-btn-fantasma" data-c="seguir">Seguir en la sala</button></div></div></template>
     <!-- Marquesina "Próxima función" hacia la siguiente sala -->
-    <template id="tpl-marquesina"><button type="button" class="pp-marquesina__ir"><small>Próxima función</small><b></b></button><button type="button" class="pp-marquesina__x" aria-label="Ocultar la próxima función">×</button></template>
+    <template id="tpl-marquesina"><button type="button" class="pp-marquesina__ir"><span class="pp-marquesina__focos" aria-hidden="true"></span><span class="pp-marquesina__cartel" aria-hidden="true"><img alt="" decoding="async"><i class="pp-marquesina__num"><small>Sala</small></i></span><span class="pp-marquesina__txt"><small>★ Próxima función ★</small><b></b><em>Entrar a la sala <span aria-hidden="true">→</span></em></span></button><button type="button" class="pp-marquesina__x" aria-label="Ocultar la próxima función">×</button></template>
     <!-- Ventana de la foto del recuerdo -->
     <template id="tpl-recuerdo"><div class="pp-recuerdo__caja"><p class="pp-recuerdo__ojo">Foto del recuerdo</p><h2>Así se veía tu visita</h2><img alt="Foto del recuerdo de tu visita al Museo Digital de la Memoria Audiovisual del Valle de Teotihuacán"><div class="pp-recuerdo__acciones"><a class="pp-btn-oro" data-r="bajar" href="#">Descargar foto</a><button type="button" class="pp-btn-fantasma" data-r="compartir" hidden>Compartir</button><button type="button" class="pp-btn-fantasma" data-r="cerrar">Seguir en la sala</button></div></div></template>
 
@@ -399,7 +399,7 @@
       (function () {
         var suelto = /[?&](debug|suelto)=1\b/.test(location.search);
         if (suelto) { window.__salaSuelta = true; return; }
-        document.write('<script src="assets/js/sala-3d/paquete-sala.js?v=387e6ebdca" onerror="window.__salaSuelta=true"><\/script>');
+        document.write('<script src="assets/js/sala-3d/paquete-sala.js?v=20b2283c02" onerror="window.__salaSuelta=true"><\/script>');
       })();
     </script>
     <script>

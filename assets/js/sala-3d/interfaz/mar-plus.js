@@ -716,14 +716,51 @@
     return { r: '<p>✅ Listo: de vez en cuando te sugeriré algo útil, sin estorbar.</p>' };
   });
 
-  /* la burbuja junto a la mariposa */
+  /* LA BURBUJA DE MAR COMO UN PENSAMIENTO (dic. 2026)
+     Sale del círculo de Mar: tres burbujitas suben desde la mariposa (de la más chica a la más
+     grande) y luego se abre la nube con el mensaje. MarNube.colocar(el) la acomoda sobre el
+     círculo, a la vista y sin salirse de la pantalla; también la usa la burbuja del celular. */
+  var Nube = {
+    colocar: function (el) {
+      if (!el || !el.parentNode) return;
+      Array.prototype.forEach.call(el.querySelectorAll('.mar-pensar'), function (p) { p.remove(); });
+      var orb = M.orbe ? M.orbe() : null;
+      if (!orb || !orb.offsetParent) orb = document.querySelector('.mona-orb.is-visible');
+      var rc = orb && orb.offsetParent ? orb.getBoundingClientRect() : null;
+      if (!rc || !rc.width) { el.classList.add('mar-nube--sola'); return; }
+      el.classList.remove('mar-nube--sola');
+      var vw = window.innerWidth;
+      el.style.right = 'auto'; el.style.bottom = 'auto';
+      var caja = el.querySelector('.mar-aviso__nube') || el, bw = caja.offsetWidth, bh = caja.offsetHeight;   /* se mide la nube, no el contenedor */
+      var ox = rc.left + rc.width / 2, oy = rc.top + 2;
+      var hueco = 54;                                   /* espacio para las burbujitas */
+      var left = Math.min(vw - bw - 10, Math.max(10, ox - bw + 64));
+      var top = Math.max(10, oy - hueco - bh);
+      el.style.left = Math.round(left) + 'px'; el.style.top = Math.round(top) + 'px';
+      var ax = Math.min(bw - 34, Math.max(34, ox - left - 22)), ay = bh - 4;   /* de la nube… */
+      var bx = ox - left, by = oy - top;                                      /* …al círculo */
+      [[0.3, 16], [0.6, 11], [0.86, 7]].forEach(function (d, i) {
+        var sp = document.createElement('span'); sp.className = 'mar-pensar mar-pensar--' + (i + 1); sp.setAttribute('aria-hidden', 'true');
+        sp.style.width = sp.style.height = d[1] + 'px';
+        sp.style.left = Math.round(ax + (bx - ax) * d[0] - d[1] / 2) + 'px';
+        sp.style.top = Math.round(ay + (by - ay) * d[0] - d[1] / 2) + 'px';
+        el.appendChild(sp);
+      });
+      el.style.setProperty('--mar-ox', Math.round(ax) + 'px');
+    }
+  };
+  window.MarNube = Nube;
+
   var Aviso = {
     el: null, t: null,
     mostrar: function (html, botones, ms) {
       if (M.abierto()) return false;
       this.quitar();
       var el = document.createElement('div'); el.className = 'mar-aviso'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
-      el.innerHTML = '<button type="button" class="mar-aviso__x" aria-label="Cerrar">×</button><div class="mar-aviso__txt">' + html + '</div><div class="mar-aviso__btns"></div>';
+      var txt = String(html).replace(/(<p>)\s*🦋\s*/, '$1');
+      el.innerHTML = '<div class="mar-aviso__nube"><button type="button" class="mar-aviso__x" aria-label="Cerrar">×</button>' +
+        '<p class="mar-aviso__quien"><span class="mar-aviso__ala" aria-hidden="true">🦋</span>Mar · tu guía</p>' +
+        '<div class="mar-aviso__txt">' + txt + '</div><div class="mar-aviso__btns"></div></div>';
       var cont = el.querySelector('.mar-aviso__btns'), self = this;
       (botones || []).forEach(function (b) {
         var x = document.createElement('button'); x.type = 'button'; x.textContent = b[0];
@@ -731,16 +768,17 @@
         cont.appendChild(x);
       });
       el.querySelector('.mar-aviso__x').addEventListener('click', function () { self.quitar(); });
-      var orb = M.orbe(), rc = orb && orb.offsetParent ? orb.getBoundingClientRect() : null;
-      if (rc && rc.width) { el.style.right = Math.max(10, window.innerWidth - rc.right) + 'px'; el.style.bottom = Math.max(10, window.innerHeight - rc.top + 10) + 'px'; }
       document.body.appendChild(el); this.el = el;
-      requestAnimationFrame(function () { el.classList.add('is-visible'); });
+      Nube.colocar(el);
+      /* se vuelve a medir en el cuadro siguiente (letras ya cargadas) antes de mostrarla */
+      requestAnimationFrame(function () { if (self.el !== el) return; Nube.colocar(el); el.classList.add('is-visible'); });
       if (M.leerAuto()) M.hablar(plano(html));
       this.t = setTimeout(function () { self.quitar(); }, (ms || 15000) * factor());
       return true;
     },
     quitar: function () { clearTimeout(this.t); if (this.el) { this.el.remove(); this.el = null; } }
   };
+  window.addEventListener('resize', function () { if (Aviso.el) Nube.colocar(Aviso.el); }, { passive: true });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && Aviso.el) Aviso.quitar(); });
   document.addEventListener('mar-panel', function () { Aviso.quitar(); });
 
@@ -1182,15 +1220,38 @@
     '.mar-rapidos button{flex:0 0 auto;font:600 12.5px/1.2 var(--mo-fuente);padding:7px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;background:var(--mo-suave);color:var(--mo-texto);border:1px solid var(--mo-borde)}',
     '.mar-rapidos button:hover,.mar-rapidos button:focus-visible{background:var(--mo-acento);color:var(--mo-sobre-acento);outline:none}',
     '.mona.mona--e-mayor .mar-rapidos button{font-size:14px;padding:9px 14px;min-height:40px}',
-    '.mar-aviso{position:fixed;right:22px;bottom:90px;z-index:2147482000;max-width:min(320px,calc(100vw - 32px));padding:12px 34px 12px 14px;border-radius:14px;',
-    'background:var(--mo-panel);color:var(--mo-texto);border:1px solid var(--mo-borde);box-shadow:0 12px 32px rgba(0,0,0,.45);font:14px/1.45 var(--mo-fuente);',
-    'opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}',
-    '.mar-aviso.is-visible{opacity:1;transform:none}',
+    '.mar-aviso{position:fixed;right:22px;bottom:90px;z-index:2147482000;width:min(330px,calc(100vw - 24px));font:14px/1.45 var(--mo-fuente);color:var(--mo-texto);pointer-events:none}',
+    '.mar-aviso>*{pointer-events:auto}',
+    '.mar-aviso__nube{position:relative;padding:14px 38px 14px 16px;border-radius:26px;',
+    'background:radial-gradient(120% 90% at 14% 0%,color-mix(in srgb,var(--mo-acento) 24%,transparent),transparent 58%),linear-gradient(165deg,var(--mo-panel-2),var(--mo-panel));',
+    'border:2px solid color-mix(in srgb,var(--mo-acento) 75%,transparent);',
+    'box-shadow:0 0 0 5px color-mix(in srgb,var(--mo-acento) 12%,transparent),0 18px 44px rgba(0,0,0,.5),0 0 30px color-mix(in srgb,var(--mo-acento) 32%,transparent);',
+    'opacity:0;transform:scale(.2);transform-origin:var(--mar-ox,85%) calc(100% + 40px)}',
+    '.mar-aviso.is-visible .mar-aviso__nube{animation:marNubeSale .55s cubic-bezier(.2,1.35,.4,1) .3s forwards}',
+    '@keyframes marNubeSale{0%{opacity:0;transform:scale(.2)}45%{opacity:1}100%{opacity:1;transform:none}}',
+    '.mar-nube--sola .mar-aviso__nube{transform-origin:85% 100%}',
     '.mar-aviso p{margin:0}',
-    '.mar-aviso__x{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--mo-texto-2);font-size:20px;line-height:1;cursor:pointer;padding:2px 6px}',
-    '.mar-aviso__btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}',
-    '.mar-aviso__btns button{font:600 12.5px/1.2 var(--mo-fuente);padding:7px 11px;border-radius:999px;cursor:pointer;background:var(--mo-suave);color:var(--mo-texto);border:1px solid var(--mo-borde)}',
-    '.mar-aviso__btns button:first-child{background:var(--mo-acento);color:var(--mo-sobre-acento);border-color:transparent}',
+    '.mar-aviso__quien{display:flex;align-items:center;gap:7px;margin:0 0 6px!important;font:800 10.5px/1 var(--mo-fuente);letter-spacing:.18em;text-transform:uppercase;color:var(--mo-acento)}',
+    '.mar-aviso__ala{display:inline-block;font-size:15px;letter-spacing:0;animation:marAla 1.4s ease-in-out infinite}',
+    '@keyframes marAla{50%{transform:scaleX(.55) rotate(-8deg)}}',
+    '.mar-aviso__txt{font-size:15px;line-height:1.45}',
+    '.mar-aviso__x{position:absolute;top:8px;right:10px;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--mo-texto) 8%,transparent);border:0;color:var(--mo-texto-2);font-size:18px;line-height:1;cursor:pointer;padding:0}',
+    '.mar-aviso__x:hover,.mar-aviso__x:focus-visible{background:var(--mo-suave);color:var(--mo-texto);outline:none}',
+    '.mar-aviso__btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}',
+    '.mar-aviso__btns button{font:700 12.5px/1.2 var(--mo-fuente);padding:8px 13px;border-radius:999px;cursor:pointer;background:var(--mo-suave);color:var(--mo-texto);border:1px solid var(--mo-borde);transition:transform .15s,box-shadow .15s,background .15s}',
+    '.mar-aviso__btns button:first-child{background:linear-gradient(180deg,var(--mo-brillo),var(--mo-acento));color:var(--mo-sobre-acento);border-color:transparent;box-shadow:0 5px 16px color-mix(in srgb,var(--mo-acento) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.45)}',
+    '.mar-aviso__btns button:hover,.mar-aviso__btns button:focus-visible{transform:translateY(-1px);outline:none;box-shadow:0 0 0 3px var(--mo-borde)}',
+    '.mar-aviso__btns button:first-child:hover,.mar-aviso__btns button:first-child:focus-visible{box-shadow:0 7px 20px color-mix(in srgb,var(--mo-acento) 60%,transparent),0 0 0 3px var(--mo-borde)}',
+    '.mar-pensar{position:absolute;z-index:-1;border-radius:50%;pointer-events:none;opacity:0;transform:scale(0);',
+    'background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--mo-acento) 35%,var(--mo-panel-2)),var(--mo-panel) 70%);border:2px solid var(--mo-acento);box-shadow:0 0 0 2px color-mix(in srgb,var(--mo-acento) 18%,transparent),0 0 12px color-mix(in srgb,var(--mo-acento) 65%,transparent)}',
+    '.mar-aviso.is-visible>.mar-pensar,.mar-burbuja>.mar-pensar{animation:marPensar .3s cubic-bezier(.2,1.6,.4,1) forwards,marFlota 2.4s ease-in-out .9s infinite}',
+    '.mar-pensar--3{animation-delay:0s,.9s!important}.mar-pensar--2{animation-delay:.1s,1.1s!important}.mar-pensar--1{animation-delay:.2s,1.3s!important}',
+    '@keyframes marPensar{to{opacity:1;transform:none}}',
+    '@keyframes marFlota{50%{translate:0 -3px}}',
+    '.mar-burbuja.mar-nube{border-radius:24px!important}',
+    'html:is(.a11y-anim-pocas,.a11y-anim-nada) .mar-aviso__nube,html:is(.a11y-anim-pocas,.a11y-anim-nada) .mar-pensar{animation:none!important;opacity:1;transform:none}',
+    'html:is(.a11y-anim-pocas,.a11y-anim-nada) .mar-aviso__ala{animation:none}',
+    '@media (prefers-reduced-motion:reduce){html:not(.a11y-anim-max) .mar-aviso__nube,html:not(.a11y-anim-max) .mar-pensar{animation:none!important;opacity:1;transform:none}html:not(.a11y-anim-max) .mar-aviso__ala{animation:none}}',
     '.mar-chips{position:fixed;left:50%;bottom:16px;z-index:2147481500;display:flex;flex-wrap:wrap-reverse;align-items:center;gap:6px;pointer-events:none;max-width:calc(100vw - 24px)}',
     '.mar-chips[hidden]{display:none}',
     '.mar-chips>*{pointer-events:auto}',

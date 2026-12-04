@@ -1109,7 +1109,17 @@ SalaPartes.parte('escena/escena-efectos', function* (S3D) {
       if (!sig || marq || CONFIG.marquesina === false || leer('focine-marquesina-cerrada-' + salaId()) === '1') return;
       marq = document.createElement('div'); marq.className = 'pp-marquesina';
       marq.innerHTML = plantilla('tpl-marquesina');
-      marq.querySelector('b').textContent = 'Sala ' + numeroSala(sig.id) + ' · ' + limpiarTexto(sig.nombre);
+      /* dic. 2026: cartel de cine con focos, miniatura del edificio y número grande de la sala */
+      var numSig = numeroSala(sig.id), nomSig = limpiarTexto(sig.nombre);
+      marq.querySelector('b').textContent = nomSig;
+      var numEl = marq.querySelector('.pp-marquesina__num'); if (numEl) numEl.appendChild(document.createTextNode(numSig));
+      var irEl = marq.querySelector('.pp-marquesina__ir'); if (irEl) irEl.setAttribute('aria-label', 'Próxima función: Sala ' + numSig + ' · ' + nomSig + '. Entrar a la sala');
+      var imgSig = marq.querySelector('.pp-marquesina__cartel img');
+      if (imgSig) {
+        var noche = document.documentElement.getAttribute('data-mode') === 'digital';
+        imgSig.onerror = function () { imgSig.remove(); };
+        imgSig.src = sig.cartel || ('assets/images/salas/cartel-sala-' + sig.id + (noche ? '-noche' : '') + '.webp');
+      }
       marq.querySelector('.pp-marquesina__ir').addEventListener('click', function () { irASala(sig); });
       marq.querySelector('.pp-marquesina__x').addEventListener('click', function () { guardar('focine-marquesina-cerrada-' + salaId(), '1'); marq.classList.remove('is-visible'); setTimeout(function () { marq.remove(); }, 400); });
       document.body.appendChild(marq);

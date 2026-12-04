@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[461,"terminal-rendimiento.js"],[808,"ajustes-accesibilidad.js"],[992,"estado-y-utilidades.js"],[1298,"en-vista.js"],[1392,"avisos-accesibles.js"],[1545,"hud-y-portada.js"],[1950,"sonido-ambiental.js"],[2575,"recorrido-guiado.js"],[2959,"notificaciones.js"],[3226,"recursos-3d-y-placas.js"],[3518,"cambio-de-modo.js"],[3610,"cuadros.js"],[4020,"atmosfera.js"],[4158,"vida-de-la-sala.js"],[6834,"conexiones.js"],[7245,"visitas.js"],[7556,"fluidez-al-caminar.js"],[7974,"juegos-de-la-sala.js"],[8416,"entrada-teclado-y-mouse.js"],[8527,"controles-tactiles.js"],[8769,"colocacion-en-puntos.js"],[8884,"secciones-por-vitrina.js"],[9207,"miniaturas-y-texturas.js"],[9767,"carga-por-zonas.js"],[10572,"edificio-y-rayos.js"],[10867,"modal.js"],[11585,"placas-creditos-y-nombre.js"],[11916,"interfaz-limpia.js"],[12094,"minimapa.js"],[12593,"progreso-y-favoritas.js"],[12726,"guia-por-secciones.js"],[12998,"movimiento.js"],[13104,"brujula.js"],[13201,"huellas-guia.js"],[16814,"indice-de-obras.js"],[17062,"encabezado.js"],[17127,"barra.js"],[17470,"menu.js"],[17700,"extras-favorita-y-compartir.js"],[17925,"cargar-menu-accesibilidad.js"],[17976,"dinamica.js"],[18378,"voz-lector.js"],[18588,"avisos-en-voz.js"],[18734,"panel-accesibilidad.js"],[18833,"proteccion.js"],[19033,"abrir-y-cerrar-ficha.js"],[19135,"medidor-rendimiento.js"],[19362,"sala-habitada.js"],[20570,"sala-viva.js"],[22311,"gama-fluidez.js"],[22698,"entorno-vivo.js"],[26998,"escena-efectos.js"],[28730,"vitrina-de-las-cartas.js"],[29998,"sala-de-despedida.js"],[30666,"sala-de-bienvenida.js"],[32437,"vestibulo-galeria.js"],[33166,"muro-de-nombres.js"],[33916,"retablos-de-creditos.js"],[35238,"prologo-y-epilogo.js"],[35444,"telon.js"],[35480,"punto-de-aparicion.js"],[35552,"maqueta.js"],[40634,"inicio-de-la-sala.js"],[40798,"diseno-del-index.js"],[41541,"avisos-sin-tapar-el-mapa.js"],[41617,"adornos-de-secciones.js"],[42283,"puerta-recompensa.js"],[42506,"tutorial-videojuego.js"],[46099,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[461,"terminal-rendimiento.js"],[808,"ajustes-accesibilidad.js"],[992,"estado-y-utilidades.js"],[1298,"en-vista.js"],[1392,"avisos-accesibles.js"],[1545,"hud-y-portada.js"],[1950,"sonido-ambiental.js"],[2575,"recorrido-guiado.js"],[2959,"notificaciones.js"],[3226,"recursos-3d-y-placas.js"],[3518,"cambio-de-modo.js"],[3610,"cuadros.js"],[4020,"atmosfera.js"],[4158,"vida-de-la-sala.js"],[6834,"conexiones.js"],[7245,"visitas.js"],[7556,"fluidez-al-caminar.js"],[7974,"juegos-de-la-sala.js"],[8416,"entrada-teclado-y-mouse.js"],[8527,"controles-tactiles.js"],[8771,"colocacion-en-puntos.js"],[8886,"secciones-por-vitrina.js"],[9209,"miniaturas-y-texturas.js"],[9769,"carga-por-zonas.js"],[10574,"edificio-y-rayos.js"],[10869,"modal.js"],[11587,"placas-creditos-y-nombre.js"],[11918,"interfaz-limpia.js"],[12096,"minimapa.js"],[12595,"progreso-y-favoritas.js"],[12728,"guia-por-secciones.js"],[13000,"movimiento.js"],[13106,"brujula.js"],[13203,"huellas-guia.js"],[16816,"indice-de-obras.js"],[17064,"encabezado.js"],[17129,"barra.js"],[17472,"menu.js"],[17702,"extras-favorita-y-compartir.js"],[17927,"cargar-menu-accesibilidad.js"],[17978,"dinamica.js"],[18380,"voz-lector.js"],[18590,"avisos-en-voz.js"],[18736,"panel-accesibilidad.js"],[18835,"proteccion.js"],[19035,"abrir-y-cerrar-ficha.js"],[19137,"medidor-rendimiento.js"],[19364,"sala-habitada.js"],[20572,"sala-viva.js"],[22313,"gama-fluidez.js"],[22700,"entorno-vivo.js"],[27000,"escena-efectos.js"],[28742,"vitrina-de-las-cartas.js"],[30010,"sala-de-despedida.js"],[30678,"sala-de-bienvenida.js"],[32449,"vestibulo-galeria.js"],[33178,"muro-de-nombres.js"],[33928,"retablos-de-creditos.js"],[35250,"prologo-y-epilogo.js"],[35456,"telon.js"],[35492,"punto-de-aparicion.js"],[35564,"maqueta.js"],[40646,"inicio-de-la-sala.js"],[40810,"diseno-del-index.js"],[41553,"avisos-sin-tapar-el-mapa.js"],[41629,"adornos-de-secciones.js"],[42295,"puerta-recompensa.js"],[42518,"tutorial-videojuego.js"],[46111,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -8688,6 +8688,8 @@ SalaPartes.parte('navegacion/controles-tactiles', function* (S3D) {
       var orb = document.querySelector('.mona-orb.is-visible'), r = orb && orb.getBoundingClientRect();
       if (r && r.width) { b.style.right = Math.max(10, innerWidth - r.right) + 'px'; b.style.bottom = (innerHeight - r.top + 10) + 'px'; }
       document.body.appendChild(b);
+      /* dic. 2026: sale del círculo de Mar como un pensamiento (burbujitas), si mar-plus.js ya cargó */
+      if (r && r.width && window.MarNube) { b.classList.add('mar-nube'); try { window.MarNube.colocar(b); } catch (e) {} }
       if (dura) setTimeout(function () { if (b.parentNode) b.remove(); }, dura);
       return b;
     }
@@ -28106,7 +28108,17 @@ SalaPartes.parte('escena/escena-efectos', function* (S3D) {
       if (!sig || marq || CONFIG.marquesina === false || leer('focine-marquesina-cerrada-' + salaId()) === '1') return;
       marq = document.createElement('div'); marq.className = 'pp-marquesina';
       marq.innerHTML = plantilla('tpl-marquesina');
-      marq.querySelector('b').textContent = 'Sala ' + numeroSala(sig.id) + ' · ' + limpiarTexto(sig.nombre);
+      /* dic. 2026: cartel de cine con focos, miniatura del edificio y número grande de la sala */
+      var numSig = numeroSala(sig.id), nomSig = limpiarTexto(sig.nombre);
+      marq.querySelector('b').textContent = nomSig;
+      var numEl = marq.querySelector('.pp-marquesina__num'); if (numEl) numEl.appendChild(document.createTextNode(numSig));
+      var irEl = marq.querySelector('.pp-marquesina__ir'); if (irEl) irEl.setAttribute('aria-label', 'Próxima función: Sala ' + numSig + ' · ' + nomSig + '. Entrar a la sala');
+      var imgSig = marq.querySelector('.pp-marquesina__cartel img');
+      if (imgSig) {
+        var noche = document.documentElement.getAttribute('data-mode') === 'digital';
+        imgSig.onerror = function () { imgSig.remove(); };
+        imgSig.src = sig.cartel || ('assets/images/salas/cartel-sala-' + sig.id + (noche ? '-noche' : '') + '.webp');
+      }
       marq.querySelector('.pp-marquesina__ir').addEventListener('click', function () { irASala(sig); });
       marq.querySelector('.pp-marquesina__x').addEventListener('click', function () { guardar('focine-marquesina-cerrada-' + salaId(), '1'); marq.classList.remove('is-visible'); setTimeout(function () { marq.remove(); }, 400); });
       document.body.appendChild(marq);

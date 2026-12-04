@@ -3504,6 +3504,60 @@ html.mm-tactil .pp-marquesina { bottom: auto; top: calc(var(--mm-barra-h, 60px) 
 html.mm-en-portada .pp-marquesina, html.mm-ind-abierto .pp-marquesina { opacity: 0; pointer-events: none; }
 html:is(.a11y-anim-pocas, .a11y-anim-nada) .pp-creditos__marquesina, html:is(.a11y-anim-pocas, .a11y-anim-nada) .pp-marquesina__ir { animation: none; }
 
+/* ---------- 13 b. marquesina «Próxima función» como cartel de cine (dic. 2026) ----------
+   Terciopelo rojo con focos que corren alrededor (2 repintados por segundo, nada más), miniatura del
+   edificio de la sala que sigue (assets/images/salas/cartel-sala-N.webp, 4–6 KB) y botón «Entrar». */
+.pp-marquesina .pp-marquesina__ir { position: relative; flex-direction: row; align-items: center; gap: 14px; width: min(400px, calc(100vw - 72px));
+  padding: 18px 20px 18px 20px; border-radius: 16px; border: 2px solid #e9b44c; color: #fbf1da; animation: none;
+  background: radial-gradient(130% 120% at 0% 0%, rgba(255,196,90,.24), transparent 55%), repeating-linear-gradient(90deg, rgba(0,0,0,.14) 0 2px, transparent 2px 10px), linear-gradient(170deg, #8a2419, #521310 58%, #2c0a07);
+  box-shadow: 0 0 0 4px #2c0a07, 0 0 0 6px rgba(233,180,76,.6), 0 20px 42px -12px rgba(0,0,0,.8), 0 0 36px rgba(255,170,60,.32);
+  transition: transform .25s var(--pp-curva, ease), box-shadow .25s ease; }
+.pp-marquesina .pp-marquesina__ir:hover, .pp-marquesina .pp-marquesina__ir:focus-visible { transform: translateY(-3px) rotate(-.4deg);
+  box-shadow: 0 0 0 4px #2c0a07, 0 0 0 6px #ffd77a, 0 24px 46px -12px rgba(0,0,0,.85), 0 0 48px rgba(255,180,70,.55); }
+.pp-marquesina__focos { position: absolute; inset: 4px; border-radius: 12px; pointer-events: none;
+  --f: radial-gradient(circle, #fffbe6 0 1.6px, #ffcc55 2.2px 3px, rgba(255,190,70,0) 3.8px);
+  background: var(--f) 0 0 / 16px 8px repeat-x, var(--f) 8px 100% / 16px 8px repeat-x, var(--f) 0 8px / 8px 16px repeat-y, var(--f) 100% 0 / 8px 16px repeat-y;
+  animation: ppCorrenFocos 1s steps(2) infinite; }
+@keyframes ppCorrenFocos { to { background-position: 16px 0, -8px 100%, 0 24px, 100% -16px; } }
+.pp-marquesina__cartel { position: relative; flex: none; width: 70px; height: 90px; border-radius: 6px; overflow: hidden; transform: rotate(-3deg);
+  background: linear-gradient(#3a140c, #160604); box-shadow: 0 0 0 2px #e9b44c, 0 0 0 4px #2c0a07, 0 8px 16px rgba(0,0,0,.55); transition: transform .3s var(--pp-curva, ease); }
+.pp-marquesina__ir:hover .pp-marquesina__cartel, .pp-marquesina__ir:focus-visible .pp-marquesina__cartel { transform: rotate(0) scale(1.05); }
+.pp-marquesina__cartel img { display: block; width: 100%; height: 100%; object-fit: cover; filter: sepia(.3) saturate(1.15) contrast(1.05); }
+.pp-marquesina__num { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 0 5px; text-align: center; font: 800 24px/1 var(--mm-serif); font-style: normal; color: #ffd77a;
+  background: linear-gradient(transparent, rgba(20,5,2,.92) 55%); text-shadow: 0 2px 0 #2c0a07, 0 0 12px rgba(255,190,80,.6); }
+.pp-marquesina__num small { display: block; margin-bottom: 2px; font: 700 8.5px/1 var(--pp-mono, monospace); letter-spacing: .24em; text-transform: uppercase; color: #f6dfa6; text-shadow: none; }
+.pp-marquesina__txt { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; }
+.pp-marquesina .pp-marquesina__ir small { font: 700 10px/1 var(--pp-mono, monospace); letter-spacing: .24em; text-transform: uppercase; color: #ffd27a; }
+.pp-marquesina .pp-marquesina__ir b { max-width: none; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font: 700 1.06rem/1.22 var(--mm-serif); color: #fff6e2; text-shadow: 0 1px 0 rgba(0,0,0,.6); }
+.pp-marquesina__txt em { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; padding: 6px 13px; border-radius: 999px; font: 800 12px/1 var(--mm-sans, sans-serif); font-style: normal;
+  color: #3a1206; background: linear-gradient(180deg, #ffe7a6, #f0a830); box-shadow: 0 4px 12px rgba(240,168,48,.45), inset 0 1px 0 rgba(255,255,255,.6); }
+.pp-marquesina__txt em span { transition: transform .2s ease; }
+.pp-marquesina__ir:hover .pp-marquesina__txt em span, .pp-marquesina__ir:focus-visible .pp-marquesina__txt em span { transform: translateX(4px); }
+.pp-marquesina .pp-marquesina__x { width: 30px; height: 30px; margin-top: -8px; background: #2c0a07; color: #ffd77a; border: 2px solid #e9b44c; box-shadow: 0 4px 10px rgba(0,0,0,.5); }
+.pp-marquesina .pp-marquesina__x:hover { background: #e9b44c; color: #2c0a07; }
+.pp-marquesina.is-visible .pp-marquesina__ir { animation: ppMarqEntra .7s var(--pp-curva, ease) both; }
+@keyframes ppMarqEntra { 0% { transform: translateY(18px) rotate(-2deg) scale(.94); } 60% { transform: translateY(-4px) rotate(.6deg); } 100% { transform: none; } }
+/* modo Digital: marquesina de neón */
+html[data-mode="digital"] .pp-marquesina .pp-marquesina__ir { color: #e9f1f8; border-color: #38e6d4;
+  background: radial-gradient(130% 120% at 0% 0%, rgba(56,230,212,.2), transparent 55%), linear-gradient(170deg, #0f2740, #081726 60%, #040d16);
+  box-shadow: 0 0 0 4px #040d16, 0 0 0 6px rgba(56,230,212,.55), 0 20px 42px -12px rgba(0,0,0,.8), 0 0 36px rgba(56,230,212,.35); }
+html[data-mode="digital"] .pp-marquesina__focos { --f: radial-gradient(circle, #e9fffb 0 1.6px, #38e6d4 2.2px 3px, rgba(56,230,212,0) 3.8px); }
+html[data-mode="digital"] .pp-marquesina__cartel { box-shadow: 0 0 0 2px #38e6d4, 0 0 0 4px #040d16, 0 0 16px rgba(56,230,212,.4); }
+html[data-mode="digital"] .pp-marquesina__cartel img { filter: saturate(1.1); }
+html[data-mode="digital"] .pp-marquesina__num { color: #9ff7ee; text-shadow: 0 0 12px rgba(56,230,212,.8); background: linear-gradient(transparent, rgba(2,8,14,.92) 55%); }
+html[data-mode="digital"] .pp-marquesina .pp-marquesina__ir small { color: #38e6d4; }
+html[data-mode="digital"] .pp-marquesina__txt em { color: #04121a; background: linear-gradient(180deg, #b8fff6, #38e6d4); box-shadow: 0 4px 14px rgba(56,230,212,.45); }
+html[data-mode="digital"] .pp-marquesina .pp-marquesina__x { background: #040d16; color: #9ff7ee; border-color: #38e6d4; }
+@media (max-width: 600px) {
+  .pp-marquesina .pp-marquesina__ir { width: min(320px, calc(100vw - 60px)); gap: 11px; padding: 12px 14px 12px 12px; }
+  .pp-marquesina__cartel { width: 54px; height: 70px; }
+  .pp-marquesina__num { font-size: 19px; }
+  .pp-marquesina .pp-marquesina__ir b { font-size: .95rem; }
+}
+html:is(.a11y-anim-pocas, .a11y-anim-nada) .pp-marquesina__focos, html:is(.a11y-anim-pocas, .a11y-anim-nada) .pp-marquesina.is-visible .pp-marquesina__ir { animation: none; }
+@media (prefers-reduced-motion: reduce) { html:not(.a11y-anim-max) .pp-marquesina__focos, html:not(.a11y-anim-max) .pp-marquesina.is-visible .pp-marquesina__ir { animation: none; } }
+
 /* ---------- 15. foto del recuerdo ---------- */
 .pp-flash { position: fixed; inset: 0; z-index: 9700; pointer-events: none; background: #fff; animation: ppFlash .6s ease-out forwards; }
 @keyframes ppFlash { from { opacity: .92; } to { opacity: 0; } }
