@@ -463,11 +463,21 @@ SalaPartes.parte('navegacion/minimapa', function* (S3D) {
              borraban y el siguiente dibujo leía los estilos de la página en medio del cuadro: cada cambio de clase
              (la barra que se esconde al caminar, un aviso…) obligaba a recalcularlos y daba tirones de ~24 ms */
           var coloresPend = false;
-          new MutationObserver(function () {
-            if (coloresPend) return; coloresPend = true;
+          var COLORES_CLASES = /^(is-digital|modo-|a11y-|mm-tema|tema-|mm-noche|mm-hora|contraste)/;
+          var tocaColores = function (ms) {
+            for (var i = 0; i < ms.length; i++) {
+              var m = ms[i];
+              if (m.attributeName !== 'class') return true;                 /* data-mode o style: sí */
+              var a = (m.oldValue || '').split(/\s+/), b = (m.target.className || '').split(/\s+/), dif = a.filter(function (x) { return b.indexOf(x) < 0; }).concat(b.filter(function (x) { return a.indexOf(x) < 0; }));
+              if (dif.some(function (c) { return COLORES_CLASES.test(c); })) return true;
+            }
+            return false;
+          };
+          new MutationObserver(function (ms) {
+            if (coloresPend || !tocaColores(ms)) return; coloresPend = true;   /* las clases de caminar, avisos, etc. no cambian colores */
             (window.requestIdleCallback || function (f) { return setTimeout(f, 200); })(function () { coloresPend = false; var antes = colores; try { leerColores(); } catch (e) {} if (colores !== antes) ultimo = 0; }, { timeout: 1000 });
           })
-            .observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-mode', 'style'] });
+            .observe(document.documentElement, { attributes: true, attributeOldValue: true, attributeFilter: ['class', 'data-mode', 'style'] });
         }
         aplicar();
         programar();

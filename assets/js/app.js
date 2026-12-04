@@ -691,16 +691,24 @@ Independiente de app.js. Todo respeta "reducir movimiento".
   /* la revisión va por partes, en ratos libres: no traba la carga de la página */
   var pendientes = [], programado = false;
   var ocio = window.requestIdleCallback ? function (fn) { window.requestIdleCallback(fn, { timeout: 1500 }); } : function (fn) { setTimeout(function () { fn({ timeRemaining: function () { return 8; } }); }, 60); };
+  /* dic. 2026: uno por uno mirando el reloj (antes un lote de 150 aunque se acabara el rato libre: hasta ~50 ms), y sin
+     las piezas de A-Frame (<a-entity>…), que no tienen animaciones CSS y en la sala son cientos */
   function trabajar(plazo) {
     programado = false;
-    while (pendientes.length && plazo.timeRemaining() > 2) {
-      var lote = pendientes.shift();
-      for (var k = 0; k < lote.length; k++) revisar(lote[k]);
+    while (pendientes.length && plazo.timeRemaining() > 4) {
+      var lote = pendientes[0];
+      while (lote.length && plazo.timeRemaining() > 4) {
+        var el = lote.shift();
+        if (el.tagName && el.tagName.charCodeAt(0) === 65 && el.tagName.charCodeAt(1) === 45) continue;   /* "A-…" */
+        revisar(el);
+      }
+      if (!lote.length) pendientes.shift();
     }
     if (pendientes.length) programar();
   }
   function programar() { if (!programado) { programado = true; ocio(trabajar); } }
   function encolar(raiz) {
+    if (raiz.closest && raiz.closest('a-scene')) return;               /* lo que entra a la escena 3D no se revisa */
     var todos = raiz.getElementsByTagName ? raiz.getElementsByTagName('*') : [];
     var lista = [raiz];
     for (var i = 0; i < todos.length; i++) lista.push(todos[i]);

@@ -181,7 +181,7 @@ SalaPartes.parte('escena/edificio-y-rayos', function* (S3D) {
         cajaTmp.copy(o.geometry.boundingBox).applyMatrix4(m4.multiplyMatrices(inv, o.matrixWorld)); cajaEdif.union(cajaTmp);
       });
     });
-    var ZN = CONFIG.edificioZonas == null ? 3 : Math.max(1, Math.min(5, +CONFIG.edificioZonas || 1));
+    var ZN = CONFIG.edificioZonas == null ? 1 : Math.max(1, Math.min(5, +CONFIG.edificioZonas || 1));
     var anchoEdif = Math.max(cajaEdif.max.x - cajaEdif.min.x, cajaEdif.max.z - cajaEdif.min.z) || 1;
     function triangulos(o) { var g = o.geometry; return (g.index ? g.index.count : g.attributes.position.count) / 3; }
     function grandeSola(o) {

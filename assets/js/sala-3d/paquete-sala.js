@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[454,"terminal-rendimiento.js"],[801,"ajustes-accesibilidad.js"],[985,"estado-y-utilidades.js"],[1291,"en-vista.js"],[1385,"avisos-accesibles.js"],[1538,"hud-y-portada.js"],[1943,"sonido-ambiental.js"],[2568,"recorrido-guiado.js"],[2952,"notificaciones.js"],[3219,"recursos-3d-y-placas.js"],[3511,"cambio-de-modo.js"],[3603,"cuadros.js"],[4013,"atmosfera.js"],[4151,"vida-de-la-sala.js"],[6637,"conexiones.js"],[7048,"visitas.js"],[7359,"fluidez-al-caminar.js"],[7766,"juegos-de-la-sala.js"],[8208,"entrada-teclado-y-mouse.js"],[8319,"controles-tactiles.js"],[8561,"colocacion-en-puntos.js"],[8676,"secciones-por-vitrina.js"],[8999,"miniaturas-y-texturas.js"],[9528,"carga-por-zonas.js"],[10303,"edificio-y-rayos.js"],[10598,"modal.js"],[11316,"placas-creditos-y-nombre.js"],[11647,"interfaz-limpia.js"],[11825,"minimapa.js"],[12314,"progreso-y-favoritas.js"],[12447,"guia-por-secciones.js"],[12719,"movimiento.js"],[12825,"brujula.js"],[12922,"huellas-guia.js"],[16535,"indice-de-obras.js"],[16783,"encabezado.js"],[16848,"barra.js"],[17191,"menu.js"],[17421,"extras-favorita-y-compartir.js"],[17646,"cargar-menu-accesibilidad.js"],[17697,"dinamica.js"],[18099,"voz-lector.js"],[18309,"avisos-en-voz.js"],[18455,"panel-accesibilidad.js"],[18554,"proteccion.js"],[18754,"abrir-y-cerrar-ficha.js"],[18856,"medidor-rendimiento.js"],[19083,"sala-habitada.js"],[20291,"sala-viva.js"],[22032,"gama-fluidez.js"],[22403,"entorno-vivo.js"],[26613,"escena-efectos.js"],[28345,"vitrina-de-las-cartas.js"],[29613,"sala-de-despedida.js"],[30281,"sala-de-bienvenida.js"],[32052,"vestibulo-galeria.js"],[32781,"muro-de-nombres.js"],[33531,"retablos-de-creditos.js"],[34853,"prologo-y-epilogo.js"],[35059,"telon.js"],[35095,"punto-de-aparicion.js"],[35167,"maqueta.js"],[40248,"inicio-de-la-sala.js"],[40412,"diseno-del-index.js"],[41155,"avisos-sin-tapar-el-mapa.js"],[41231,"adornos-de-secciones.js"],[41897,"puerta-recompensa.js"],[42120,"tutorial-videojuego.js"],[45713,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[454,"terminal-rendimiento.js"],[801,"ajustes-accesibilidad.js"],[985,"estado-y-utilidades.js"],[1291,"en-vista.js"],[1385,"avisos-accesibles.js"],[1538,"hud-y-portada.js"],[1943,"sonido-ambiental.js"],[2568,"recorrido-guiado.js"],[2952,"notificaciones.js"],[3219,"recursos-3d-y-placas.js"],[3511,"cambio-de-modo.js"],[3603,"cuadros.js"],[4013,"atmosfera.js"],[4151,"vida-de-la-sala.js"],[6637,"conexiones.js"],[7048,"visitas.js"],[7359,"fluidez-al-caminar.js"],[7766,"juegos-de-la-sala.js"],[8208,"entrada-teclado-y-mouse.js"],[8319,"controles-tactiles.js"],[8561,"colocacion-en-puntos.js"],[8676,"secciones-por-vitrina.js"],[8999,"miniaturas-y-texturas.js"],[9528,"carga-por-zonas.js"],[10303,"edificio-y-rayos.js"],[10598,"modal.js"],[11316,"placas-creditos-y-nombre.js"],[11647,"interfaz-limpia.js"],[11825,"minimapa.js"],[12324,"progreso-y-favoritas.js"],[12457,"guia-por-secciones.js"],[12729,"movimiento.js"],[12835,"brujula.js"],[12932,"huellas-guia.js"],[16545,"indice-de-obras.js"],[16793,"encabezado.js"],[16858,"barra.js"],[17201,"menu.js"],[17431,"extras-favorita-y-compartir.js"],[17656,"cargar-menu-accesibilidad.js"],[17707,"dinamica.js"],[18109,"voz-lector.js"],[18319,"avisos-en-voz.js"],[18465,"panel-accesibilidad.js"],[18564,"proteccion.js"],[18764,"abrir-y-cerrar-ficha.js"],[18866,"medidor-rendimiento.js"],[19093,"sala-habitada.js"],[20301,"sala-viva.js"],[22042,"gama-fluidez.js"],[22428,"entorno-vivo.js"],[26638,"escena-efectos.js"],[28370,"vitrina-de-las-cartas.js"],[29638,"sala-de-despedida.js"],[30306,"sala-de-bienvenida.js"],[32077,"vestibulo-galeria.js"],[32806,"muro-de-nombres.js"],[33556,"retablos-de-creditos.js"],[34878,"prologo-y-epilogo.js"],[35084,"telon.js"],[35120,"punto-de-aparicion.js"],[35192,"maqueta.js"],[40273,"inicio-de-la-sala.js"],[40437,"diseno-del-index.js"],[41180,"avisos-sin-tapar-el-mapa.js"],[41256,"adornos-de-secciones.js"],[41922,"puerta-recompensa.js"],[42145,"tutorial-videojuego.js"],[45738,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -210,7 +210,7 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     visitantesEpoca: true,   // siluetas tenues de visitantes de otra época viendo algunas obras
     radioSecciones: true,    // "radio de época" con la melodía de cada sección junto a su semblanza
     musicaSilencio: [6, 16],  // segundos de silencio (mín, máx) entre una pieza y otra (dic. 2026: la música casi siempre suena, como en Minecraft; antes [35, 90])
-    edificioZonas: 3,         // dic. 2026: el edificio se parte en 3×3 zonas y la tarjeta no dibuja lo que no ves (1 = sin partir)
+    edificioZonas: 1,         // dic. 2026: 1 = el edificio NO se parte (partirlo en 3×3 subía las llamadas de dibujo y en tu equipo iba peor)
     maquetaVerHasta: 0,       // dic. 2026: metros hasta donde se dibujan las maquetas (0 = según la calidad: alta 26, media 19, baja 14)
     musicaPorHora: true,      // dic. 2026: música distinta en la mañana, la tarde (las piezas de siempre), el atardecer, la noche y la madrugada
     musicaPorClima: true,     // dic. 2026: con lluvia, tormenta o niebla suena su propia música (manda sobre la hora)
@@ -10483,7 +10483,7 @@ SalaPartes.parte('escena/edificio-y-rayos', function* (S3D) {
         cajaTmp.copy(o.geometry.boundingBox).applyMatrix4(m4.multiplyMatrices(inv, o.matrixWorld)); cajaEdif.union(cajaTmp);
       });
     });
-    var ZN = CONFIG.edificioZonas == null ? 3 : Math.max(1, Math.min(5, +CONFIG.edificioZonas || 1));
+    var ZN = CONFIG.edificioZonas == null ? 1 : Math.max(1, Math.min(5, +CONFIG.edificioZonas || 1));
     var anchoEdif = Math.max(cajaEdif.max.x - cajaEdif.min.x, cajaEdif.max.z - cajaEdif.min.z) || 1;
     function triangulos(o) { var g = o.geometry; return (g.index ? g.index.count : g.attributes.position.count) / 3; }
     function grandeSola(o) {
@@ -12287,11 +12287,21 @@ SalaPartes.parte('navegacion/minimapa', function* (S3D) {
              borraban y el siguiente dibujo leía los estilos de la página en medio del cuadro: cada cambio de clase
              (la barra que se esconde al caminar, un aviso…) obligaba a recalcularlos y daba tirones de ~24 ms */
           var coloresPend = false;
-          new MutationObserver(function () {
-            if (coloresPend) return; coloresPend = true;
+          var COLORES_CLASES = /^(is-digital|modo-|a11y-|mm-tema|tema-|mm-noche|mm-hora|contraste)/;
+          var tocaColores = function (ms) {
+            for (var i = 0; i < ms.length; i++) {
+              var m = ms[i];
+              if (m.attributeName !== 'class') return true;                 /* data-mode o style: sí */
+              var a = (m.oldValue || '').split(/\s+/), b = (m.target.className || '').split(/\s+/), dif = a.filter(function (x) { return b.indexOf(x) < 0; }).concat(b.filter(function (x) { return a.indexOf(x) < 0; }));
+              if (dif.some(function (c) { return COLORES_CLASES.test(c); })) return true;
+            }
+            return false;
+          };
+          new MutationObserver(function (ms) {
+            if (coloresPend || !tocaColores(ms)) return; coloresPend = true;   /* las clases de caminar, avisos, etc. no cambian colores */
             (window.requestIdleCallback || function (f) { return setTimeout(f, 200); })(function () { coloresPend = false; var antes = colores; try { leerColores(); } catch (e) {} if (colores !== antes) ultimo = 0; }, { timeout: 1000 });
           })
-            .observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-mode', 'style'] });
+            .observe(document.documentElement, { attributes: true, attributeOldValue: true, attributeFilter: ['class', 'data-mode', 'style'] });
         }
         aplicar();
         programar();
@@ -22097,6 +22107,7 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
     var BASE = {};
     Object.keys(CLAVES).forEach(function (k) { BASE[k] = CONFIG[k]; });
     Object.keys(FACTOR).forEach(function (k) { BASE[k] = CONFIG[k]; });
+    var alivio = 0;
     var quitar = { luces: false, brillos: false, visitantes: false, animales: false, clima: false, plantas: false }, verFps = false;
 
     /* ---------- el equipo: memoria, núcleos, tarjeta de video, pantalla y ahorro de datos ---------- */
@@ -22178,16 +22189,17 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
         var apaga = CLAVES[k].some(function (m) { return m === n || quitar[m]; });
         CONFIG[k] = BASE[k] === false ? false : !apaga;
       });
+      var alv = pedida() ? [1, 0.8, 0.65, 0.5][alivio] : 1;               /* alivio de la calidad fija */
       Object.keys(FACTOR).forEach(function (k) {
         if (typeof BASE[k] !== 'number') return;
-        CONFIG[k] = k === 'nitidasMax' ? Math.max(2, Math.round(BASE[k] * FACTOR[k][n])) : BASE[k] * FACTOR[k][n];
+        CONFIG[k] = k === 'nitidasMax' ? Math.max(2, Math.round(BASE[k] * FACTOR[k][n] * alv)) : BASE[k] * FACTOR[k][n] * alv;
       });
       CONFIG.hacesMax = HACES[n] || null;
       var r = escena && escena.systems && escena.systems.rendimiento;
       if (r && r.dprBase) {
         if (r.__dprOriginal == null) r.__dprOriginal = r.dprBase;
         /* en el teléfono la resolución ya es la mínima legible: la calidad baja quita efectos, no nitidez */
-        var dpr = r.movil ? r.__dprOriginal : Math.max(debil && n === 'baja' ? 0.5 : 0.6, r.__dprOriginal * RESOLUCION[n] * (debil && n === 'baja' ? 0.85 : 1));
+        var dpr = r.movil ? r.__dprOriginal : Math.max(debil && n === 'baja' ? 0.5 : (alv < 1 ? 0.5 : 0.6), r.__dprOriginal * RESOLUCION[n] * (debil && n === 'baja' ? 0.85 : 1) * (alv < 1 ? [1, 0.9, 0.8, 0.72][alivio] : 1));
         try { window.S3D_GAMA_NIVEL = n; } catch (e) {}
         if (Math.abs(dpr - r.dprBase) > 0.01) { r.dprBase = dpr; try { r.aplicar(); } catch (e) {} }
       }
@@ -22266,6 +22278,18 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
       if (Museo.enPortada || !(Museo.obras || []).length) { enSalaT = 0; muestras.length = 0; return; }
       if (!enSalaT) { enSalaT = ahora; muestras.length = 0; return; }
       if (ahora - enSalaT < 15000 || ahora - quietoT < 3000) { muestras.length = 0; return; }
+      /* dic. 2026: CALIDAD FIJA CON ALIVIO. Si elegiste una calidad y aun así va lenta, se conservan sus efectos pero se
+         dibuja menos lejos y con un poco menos de resolución (3 escalones); cuando vuelve a ir holgada, se regresa. */
+      if (pedida() && !Museo.abierto && !document.hidden && muestras.length >= 6 && ahora - cambioT >= 8000) {
+        var uF = muestras.slice(-6), fF = mediana(uF.map(function (m) { return m.fps; })), tF = uF.reduce(function (a, m) { return a + m.tir; }, 0) / uF.length;
+        if ((fF < T * 0.78 || tF > 0.15) && alivio < 3) {
+          alivio++; cambioT = ahora; muestras.length = 0; aplicar();
+          console.info('[Sala 3D] Calidad fija con alivio ' + alivio + '/3 (va a ' + Math.round(fF) + ' cps): menos distancia y resolución');
+          if (alivio === 1 && typeof mostrarAviso === 'function' && ahora - avisoT > 45000) { avisoT = ahora; mostrarAviso('Para ir fluida, la sala dibuja un poco menos lejos (tu calidad elegida se conserva).', 4500, { titulo: 'Fluidez', icono: 'info', etiqueta: 'Rendimiento' }); }
+        } else if (alivio > 0 && muestras.length >= 30 && ahora - cambioT > 40000 && muestras.slice(-30).every(function (m) { return m.fps >= T * 0.95 && m.tir < 0.03; })) {
+          alivio--; cambioT = ahora; muestras.length = 0; aplicar();
+        }
+      }
       if (pedida() || Museo.abierto || document.hidden || muestras.length < 6) return;
       if (ahora - cambioT < 10000) return;                                /* después de un cambio, se deja asentar */
       var r = escena && escena.systems && escena.systems.rendimiento, escala = r ? r.escala : 1;
@@ -22340,6 +22364,7 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
       if (p && p !== nivel) poner(p);                                   /* elegiste una calidad fija */
       else if (!p && !nivel) poner(inicial());
       else { aplicar(); avisar(); }
+      if (alivio) { alivio = 0; aplicar(); }
       if (!p) { sinSubir = false; muestras.length = 0; cambioT = performance.now(); }   /* vuelves a automática: mide desde cero */
       pintarEstado();
     }

@@ -1924,18 +1924,20 @@ const museoData = crearMuseo({
                o corregir un texto, agrega "piezas" con el MISMO nombre que sale en la repisa:
                    piezas: { "Rebozo": { descripcion: ["Párrafo 1", "Párrafo 2"], cita: "Lo que dijo…", fuente: "Doña …, partera de …" } }
                Lo que no escribas se queda con el texto que ya trae. */
-            objetos: [
-                {
-                    tema: "partera",
-                    titulo: "Lo que llevaba la partera",
-                    texto: "Con estas cosas atendía los partos en las casas del valle, muchas veces de noche y a la luz del quinqué."
-                },
-                {
-                    tema: "huesera",
-                    titulo: "Lo que usaban la sobadora y la huesera",
-                    texto: "Para sobar, acomodar huesos y curar torceduras: pomadas, hierbas, tablillas de carrizo y vendas."
-                }
-            ],
+            // dic. 2026: objetos QUITADOS por ahora (Museo3.glb no trae los empties Punto_objeto).
+            // Para volver a ponerlos: agrega en Blender los empties Punto_objeto y Punto_objeto2 y quita los // de abajo.
+            // objetos: [
+            // {
+            // tema: "partera",
+            // titulo: "Lo que llevaba la partera",
+            // texto: "Con estas cosas atendía los partos en las casas del valle, muchas veces de noche y a la luz del quinqué."
+            // },
+            // {
+            // tema: "huesera",
+            // titulo: "Lo que usaban la sobadora y la huesera",
+            // texto: "Para sobar, acomodar huesos y curar torceduras: pomadas, hierbas, tablillas de carrizo y vendas."
+            // }
+            // ],
             /* ZONAS de Museo3.glb: el octágono se recorre en 8 zonas a partir de la entrada (zona 1),
                en el sentido del reloj del mapa. Aquí se escribe qué hay en cada una, en orden, con el
                MISMO nombre de la sección. Cada sección cuelga sus obras en los Punto_cuadro de su zona

@@ -66,6 +66,7 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
     var BASE = {};
     Object.keys(CLAVES).forEach(function (k) { BASE[k] = CONFIG[k]; });
     Object.keys(FACTOR).forEach(function (k) { BASE[k] = CONFIG[k]; });
+    var alivio = 0;
     var quitar = { luces: false, brillos: false, visitantes: false, animales: false, clima: false, plantas: false }, verFps = false;
 
     /* ---------- el equipo: memoria, núcleos, tarjeta de video, pantalla y ahorro de datos ---------- */
@@ -147,16 +148,17 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
         var apaga = CLAVES[k].some(function (m) { return m === n || quitar[m]; });
         CONFIG[k] = BASE[k] === false ? false : !apaga;
       });
+      var alv = pedida() ? [1, 0.8, 0.65, 0.5][alivio] : 1;               /* alivio de la calidad fija */
       Object.keys(FACTOR).forEach(function (k) {
         if (typeof BASE[k] !== 'number') return;
-        CONFIG[k] = k === 'nitidasMax' ? Math.max(2, Math.round(BASE[k] * FACTOR[k][n])) : BASE[k] * FACTOR[k][n];
+        CONFIG[k] = k === 'nitidasMax' ? Math.max(2, Math.round(BASE[k] * FACTOR[k][n] * alv)) : BASE[k] * FACTOR[k][n] * alv;
       });
       CONFIG.hacesMax = HACES[n] || null;
       var r = escena && escena.systems && escena.systems.rendimiento;
       if (r && r.dprBase) {
         if (r.__dprOriginal == null) r.__dprOriginal = r.dprBase;
         /* en el teléfono la resolución ya es la mínima legible: la calidad baja quita efectos, no nitidez */
-        var dpr = r.movil ? r.__dprOriginal : Math.max(debil && n === 'baja' ? 0.5 : 0.6, r.__dprOriginal * RESOLUCION[n] * (debil && n === 'baja' ? 0.85 : 1));
+        var dpr = r.movil ? r.__dprOriginal : Math.max(debil && n === 'baja' ? 0.5 : (alv < 1 ? 0.5 : 0.6), r.__dprOriginal * RESOLUCION[n] * (debil && n === 'baja' ? 0.85 : 1) * (alv < 1 ? [1, 0.9, 0.8, 0.72][alivio] : 1));
         try { window.S3D_GAMA_NIVEL = n; } catch (e) {}
         if (Math.abs(dpr - r.dprBase) > 0.01) { r.dprBase = dpr; try { r.aplicar(); } catch (e) {} }
       }
@@ -235,6 +237,18 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
       if (Museo.enPortada || !(Museo.obras || []).length) { enSalaT = 0; muestras.length = 0; return; }
       if (!enSalaT) { enSalaT = ahora; muestras.length = 0; return; }
       if (ahora - enSalaT < 15000 || ahora - quietoT < 3000) { muestras.length = 0; return; }
+      /* dic. 2026: CALIDAD FIJA CON ALIVIO. Si elegiste una calidad y aun así va lenta, se conservan sus efectos pero se
+         dibuja menos lejos y con un poco menos de resolución (3 escalones); cuando vuelve a ir holgada, se regresa. */
+      if (pedida() && !Museo.abierto && !document.hidden && muestras.length >= 6 && ahora - cambioT >= 8000) {
+        var uF = muestras.slice(-6), fF = mediana(uF.map(function (m) { return m.fps; })), tF = uF.reduce(function (a, m) { return a + m.tir; }, 0) / uF.length;
+        if ((fF < T * 0.78 || tF > 0.15) && alivio < 3) {
+          alivio++; cambioT = ahora; muestras.length = 0; aplicar();
+          console.info('[Sala 3D] Calidad fija con alivio ' + alivio + '/3 (va a ' + Math.round(fF) + ' cps): menos distancia y resolución');
+          if (alivio === 1 && typeof mostrarAviso === 'function' && ahora - avisoT > 45000) { avisoT = ahora; mostrarAviso('Para ir fluida, la sala dibuja un poco menos lejos (tu calidad elegida se conserva).', 4500, { titulo: 'Fluidez', icono: 'info', etiqueta: 'Rendimiento' }); }
+        } else if (alivio > 0 && muestras.length >= 30 && ahora - cambioT > 40000 && muestras.slice(-30).every(function (m) { return m.fps >= T * 0.95 && m.tir < 0.03; })) {
+          alivio--; cambioT = ahora; muestras.length = 0; aplicar();
+        }
+      }
       if (pedida() || Museo.abierto || document.hidden || muestras.length < 6) return;
       if (ahora - cambioT < 10000) return;                                /* después de un cambio, se deja asentar */
       var r = escena && escena.systems && escena.systems.rendimiento, escala = r ? r.escala : 1;
@@ -309,6 +323,7 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
       if (p && p !== nivel) poner(p);                                   /* elegiste una calidad fija */
       else if (!p && !nivel) poner(inicial());
       else { aplicar(); avisar(); }
+      if (alivio) { alivio = 0; aplicar(); }
       if (!p) { sinSubir = false; muestras.length = 0; cambioT = performance.now(); }   /* vuelves a automática: mide desde cero */
       pintarEstado();
     }
