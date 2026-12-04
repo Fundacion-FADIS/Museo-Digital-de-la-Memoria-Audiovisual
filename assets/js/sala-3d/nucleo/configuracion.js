@@ -196,6 +196,7 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     esperaSoltarSeccion: 1200,       // (ms) tiempo fuera de una sección antes de descargarla (evita parpadeos en la puerta)
     seccionesQuedan: true,          // dic. 2026: en computadora (no celular ni equipo modesto) una sección armada ya no se desarma: sin bajones al cruzar
     armarEnReposo: true,            // dic. 2026: mientras estás quieto se arman solas las secciones que faltan (una cada 3 s, sin sonido)
+    sueloNatural: true,             // dic. 2026: el suelo de afuera menos saturado, con variación, pasto y neblina de distancia (false = como antes)
     // Secciones que comparten espacio y deben aparecer JUNTAS (como si fueran una sola): al estar en cualquiera
     // de ellas se arman todas sus marcos y fotos a la vez, con la misma animación escalonada de las demás.
     // Cada grupo es una lista de números de sección. Ej.: [[7, 8]] o [[7, 8], [14, 15, 16]]. [] = ninguna.

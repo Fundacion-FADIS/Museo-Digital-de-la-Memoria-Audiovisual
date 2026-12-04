@@ -1155,18 +1155,37 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         o.updateMatrixWorld(true);
       });
     }
+    /* dic. 2026: LA LUZ NO ATRAVIESA MUROS. Antes el haz iba de la ventana al piso en línea recta aunque hubiera un muro
+       en medio, y se veía cruzar al cuarto de junto. Ahora cada esquina lanza un rayo contra el edificio (rayo rápido,
+       solo al calcular el sol, cada ~2 min: no cuesta en cada cuadro) y el haz termina donde choca.
+       Devuelve hasta dónde llega (en metros sobre el piso, como "d") y si terminó en el piso o en un muro. */
+    function alcanceLuz(x, y, z, dx, dz, tE, dMax, salto, yF) {
+      if (!RayoRapido.listo()) return { d: dMax, piso: true };
+      var largo = Math.sqrt(1 + tE * tE), d0 = Math.min(salto, dMax * 0.5);
+      var h = RayoRapido.lanzar(x + dx * d0, y - tE * d0, z + dz * d0, dx / largo, -tE / largo, dz / largo, (dMax - d0) * largo + 0.05 * K);
+      if (!h) return { d: dMax, piso: true };
+      var d = d0 + h.distance / largo;
+      return { d: Math.min(dMax, d), piso: h.point.y < yF + 0.3 * K };
+    }
     function ponerManchas(sol) {
       quitarManchas();
+      if (!RayoRapido.listo()) { RayoRapido.preparar(); setTimeout(function () { solClave = ''; solT = 0; }, 4000); }   /* se vuelve a calcular ya con muros */
       var lx = -Math.sin(sol.az), lz = Math.cos(sol.az), tanEl = Math.tan(sol.el), cap = 9 * K;
       var PP = [], PA = [], PD = [], HP = [], HA = [], HD = [], HI = [];
       (huecos || []).forEach(function (q) {
         var Ln = lx * q.nx + lz * q.nz; if (Ln < 0.15) return;                      /* el sol no entra por este lado */
         var tx = -q.nz, tz = q.nx, Lc = Math.min(cap, q.h / tanEl), mw = q.w / 2, mg = 0.9 * K;
+        var sal = 0.6 * K / Math.max(Ln, 0.15), alPiso = 0;
+        [-mw * 0.9, 0, mw * 0.9].forEach(function (u) {
+          var a = alcanceLuz(q.x + tx * u, q.y + q.h * 0.98, q.z + tz * u, lx, lz, tanEl, Lc, sal, q.y);
+          Lc = Math.min(Lc, a.d); if (a.piso) alPiso++;
+        });
+        if (Lc < 0.3 * K) return;
         var pa = [q.x, q.z, q.nx, q.nz], dim = [q.w, q.h, Lc, q.y];
         var pt = function (u, s, y) { return [q.x + tx * u + lx * s, y, q.z + tz * u + lz * s]; };
         /* mancha en el piso: el paralelogramo de la luz con margen para la penumbra */
-        var yP = q.y + 0.012 * K, c = [pt(-mw - mg, -0.15 * K, yP), pt(mw + mg, -0.15 * K, yP), pt(mw + mg, Lc + mg, yP), pt(-mw - mg, Lc + mg, yP)];
-        [0, 1, 2, 0, 2, 3].forEach(function (k) { PP.push(c[k][0], c[k][1], c[k][2]); PA.push.apply(PA, pa); PD.push.apply(PD, dim); });
+        var yP = q.y + 0.012 * K, c = [pt(-mw - mg, -0.15 * K, yP), pt(mw + mg, -0.15 * K, yP), pt(mw + mg, Lc + mg * (alPiso >= 2 ? 1 : 0), yP), pt(-mw - mg, Lc + mg * (alPiso >= 2 ? 1 : 0), yP)];
+        if (alPiso >= 1) [0, 1, 2, 0, 2, 3].forEach(function (k) { PP.push(c[k][0], c[k][1], c[k][2]); PA.push.apply(PA, pa); PD.push.apply(PD, dim); });   /* si choca con un muro antes, no hay mancha del otro lado */
         /* haz en el aire: prisma del hueco hasta el piso */
         var b0 = HP.length / 3, hF = Math.max(0, q.h - tanEl * Lc), y0 = q.y + 0.02 * K;
         [-mw, mw].forEach(function (u) { [[0, y0], [0, q.y + q.h], [Lc, q.y + hF], [Lc, y0]].forEach(function (cs) { var v = pt(u, cs[0], cs[1]); HP.push(v[0], v[1], v[2]); HA.push.apply(HA, pa); HD.push.apply(HD, dim); }); });
@@ -1186,15 +1205,20 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         g.grueso = Math.max(g.grueso, (w.grosor || 0.35 * K) + 0.35 * K);
         var pa = [w.cx, w.cz, nx, nz], dim = [w.a, w.b, w.cy, yF], luz = [dx, dz, tE, fuerza];
         /* las 4 esquinas de la ventana y dónde cae su luz en el piso */
+        var alPisoV = 0, salV = ((w.grosor || 0.35 * K) + 0.25 * K) / Math.max(dx * nx + dz * nz, 0.15);
         var E = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (q) {
           var x = w.cx + w.rx * w.a * q[0], y = w.cy + w.b * q[1], z = w.cz + w.rz * w.a * q[0];
           var alto = Math.max(0, y - yF), d = Math.min(cap, alto / tE);
+          /* el rayo sale un poco hacia el centro de la ventana: en la orilla exacta rozaría el marco o el muro de al lado */
+          var xi = w.cx + w.rx * w.a * q[0] * 0.85, yi = w.cy + w.b * q[1] * 0.85, zi = w.cz + w.rz * w.a * q[0] * 0.85;
+          var a = alcanceLuz(xi, yi, zi, dx, dz, tE, d, salV, yF); d = a.d; if (a.piso) alPisoV++;   /* termina en el muro con que choque */
           return { w: [x, Math.max(y, yF), z], f: [x + dx * d, Math.max(yF, y - d * tE), z + dz * d] };
         });
+        if (alPisoV === 0 && Math.max.apply(null, E.map(function (e) { return Math.hypot(e.f[0] - e.w[0], e.f[2] - e.w[2]); })) < 0.4 * K) return;   /* la tapa un muro pegado */
         var mx = 0, mz = 0; E.forEach(function (e) { mx += e.f[0] / 4; mz += e.f[2] / 4; });
         var yP = yF + 0.012 * K, mg = 0.7 * K;
         var C = E.map(function (e) { var dx = e.f[0] - mx, dz = e.f[2] - mz, l = Math.hypot(dx, dz) || 1; return [e.f[0] + dx / l * mg, yP, e.f[2] + dz / l * mg]; });
-        [0, 1, 2, 0, 2, 3].forEach(function (k) { g.PP.push(C[k][0], C[k][1], C[k][2]); g.PA.push.apply(g.PA, pa); g.PD.push.apply(g.PD, dim); g.PL.push.apply(g.PL, luz); });
+        if (alPisoV >= 2) [0, 1, 2, 0, 2, 3].forEach(function (k) { g.PP.push(C[k][0], C[k][1], C[k][2]); g.PA.push.apply(g.PA, pa); g.PD.push.apply(g.PD, dim); g.PL.push.apply(g.PL, luz); });   /* mancha solo si la luz sí llega al piso */
         if (fuerza < 1) return;                                                       /* la luz del cielo no hace haz en el aire */
         var b0 = g.HP.length / 3;
         E.forEach(function (e) { g.HP.push(e.w[0], e.w[1], e.w[2]); g.HA.push.apply(g.HA, pa); g.HD.push.apply(g.HD, dim); g.HL.push.apply(g.HL, luz); });
@@ -3009,6 +3033,42 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     }
     function caminoAfuera(a, b) { var dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); return L < 0.01 || (!rayo(a[0], PISO + 0.6 * K, a[1], dx, 0, dz, L) && !rayo(a[0], PISO + 1.4 * K, a[1], dx, 0, dz, L)); }
 
+    /* dic. 2026: ¿CHOCARÍA AQUÍ UNA PERSONA? Con el mismo sistema de colisiones que detiene al visitante (muros, vitrinas,
+       maquetas, retablos… todo lo "colisionable"), cortando los triángulos cercanos a la altura de rodilla, cintura y
+       hombro. Así el panadero camina solo por donde hay espacio y nunca atraviesa nada. */
+    var sisCol = null;
+    function colisiones() {
+      if (sisCol && sisCol.tri && sisCol.nTri) return sisCol;
+      var e = document.querySelector('a-scene'); sisCol = e && e.systems && e.systems.colisiones || null;
+      return sisCol && sisCol.tri && sisCol.nTri ? sisCol : null;
+    }
+    /* lo ya revisado se guarda: recalcular el camino no vuelve a revisar toda la sala (solo la zona donde se topó) */
+    var memoChoque = new Int8Array(0);
+    function olvidarChoques(x, z, radio) {
+      var R = rej(); if (!R || memoChoque.length !== R.rej.N) return;
+      for (var i = 0; i < memoChoque.length; i++) if (Math.hypot(R.cx(i) - x, R.cz(i) - z) < radio) memoChoque[i] = 0;
+    }
+    function chocaEn(x, z, y0, r) {
+      var S = colisiones(); if (!S) return false;
+      var n = S.recolectar(x, z, r + 0.2 * K), T = S.tri, C = S.cand, r2 = r * r, alturas = [0.4 * K, 0.95 * K, 1.5 * K];
+      for (var i = 0; i < n; i++) {
+        var o = C[i] * 9;
+        for (var hq = 0; hq < 3; hq++) {
+          var y = y0 + alturas[hq], px = [], pz = [];
+          for (var e2 = 0; e2 < 3; e2++) {
+            var a = o + e2 * 3, b = o + ((e2 + 1) % 3) * 3, ya = T[a + 1] - y, yb = T[b + 1] - y;
+            if ((ya < 0) === (yb < 0) || ya === yb) continue;
+            var f = ya / (ya - yb); px.push(T[a] + (T[b] - T[a]) * f); pz.push(T[a + 2] + (T[b + 2] - T[a + 2]) * f);
+          }
+          if (px.length < 2) continue;
+          var sx = px[1] - px[0], sz = pz[1] - pz[0], L2 = sx * sx + sz * sz, t = L2 > 1e-9 ? ((x - px[0]) * sx + (z - pz[0]) * sz) / L2 : 0;
+          t = t < 0 ? 0 : t > 1 ? 1 : t;
+          var qx = px[0] + sx * t - x, qz = pz[0] + sz * t - z;
+          if (qx * qx + qz * qz < r2) return true;
+        }
+      }
+      return false;
+    }
     /* ---------- el panadero: de puerta a puerta por el centro de los pasillos ---------- */
     function rutaPanadero() {
       var VFr = vidaFija();
@@ -3023,11 +3083,16 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var rj = R.rej, W = rj.W, H = rj.H, N = rj.N, G = R.G, P = puertas();
       if (!P.length) return null;
       var obras = []; (Museo.obras || []).forEach(function (el) { if (el && el.object3D) { el.object3D.getWorldPosition(V1); obras.push([V1.x, V1.z]); } });
-      var costo = new Float32Array(N);
+      var costo = new Float32Array(N), hayCol = !!colisiones();
       for (var i = 0; i < N; i++) {
         if (rj.lleno[i] || rj.dm[i] < 0.75 * K) { costo[i] = -1; continue; }
         var x = R.cx(i), z = R.cz(i), c = 1 + Math.max(0, 1.6 * K - rj.dm[i]) / K * 2;
         if (!libreDeOcupados(x, z, 1.1 * K) || (mapa && abierto(x, z))) { costo[i] = -1; continue; }   /* por dentro del edificio */
+        if (hayCol) {                                                                                  /* sin colisiones listas no se guarda nada (se revisa después) */
+          if (memoChoque.length !== N) memoChoque = new Int8Array(N);                                 /* 0 = sin revisar, 1 = libre, 2 = choca */
+          if (!memoChoque[i]) memoChoque[i] = chocaEn(x, z, PISO, 0.5 * K) ? 2 : 1;
+          if (memoChoque[i] === 2) { costo[i] = -1; continue; }
+        }                                         /* vitrinas, maquetas, muros */
         for (var o = 0; o < obras.length; o++) if (Math.hypot(obras[o][0] - x, obras[o][1] - z) < 2.0 * K) { c += 5; break; }
         costo[i] = c;
       }
@@ -3065,7 +3130,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       /* se jala la cuerda: tramos rectos mientras no se acerque a nada */
       function claro(a, b) {
         var ax = R.cx(a), az = R.cz(a), bx = R.cx(b), bz = R.cz(b), L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / (G * 0.5));
-        for (var s = 1; s < n; s++) { var ii = R.idx(ax + (bx - ax) * s / n, az + (bz - az) * s / n); if (ii < 0 || costo[ii] < 0 || costo[ii] > 4) return false; }
+        for (var s = 1; s < n; s++) { var px2 = ax + (bx - ax) * s / n, pz2 = az + (bz - az) * s / n, ii = R.idx(px2, pz2); if (ii < 0 || costo[ii] < 0 || costo[ii] > 4) return false; if (s % 2 === 0 && chocaEn(px2, pz2, PISO, 0.45 * K)) return false; }
         return true;
       }
       var pts = [celdas[0]], k3 = 0;
@@ -3282,6 +3347,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var f = ponerFig('panadero', r.pts[0][0], y, r.pts[0][1], 0);
       f.ruta = r; f.s = 0; f.dir = 1; f.estado = 'espera'; f.espera = performance.now() + 25000 + Math.random() * 30000; f.vel = 0.9 * K; f.paso = 1;
       f.m.visible = false; if (f.sombra) f.sombra.visible = false;
+      f.rehacer = true;                                                   /* su primera salida recalcula el camino ya con vitrinas y maquetas */
       cot.vendedor = f;
     }
     function armarAfuera() {
@@ -3352,8 +3418,11 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var f = cot.vendedor;
       if (f.estado === 'espera' && ahora > f.espera && on('genteEpoca') && Gama.alMenos('media') && animan()) {
         /* sale por la puerta de un lado solo si no estás parado ahí mismo */
+        /* si se topó con algo, antes de volver a salir recalcula su camino (ya con todo lo colisionable) */
+        if (f.rehacer && !f.m.visible) { f.rehacer = false; var nr = rutaPanadero(); if (nr) { f.ruta = nr; f.dir = 1; } }
         var de = f.dir > 0 ? f.ruta.pts[0] : f.ruta.pts[f.ruta.pts.length - 1];
-        if (Math.hypot(p.x - de[0], p.z - de[1]) > 4 * K) { f.estado = 'camina'; f.s = f.dir > 0 ? 0 : f.ruta.largo; f.m.visible = true; if (f.sombra) f.sombra.visible = true; actividad(300); }
+        /* ya está a la vista (pausa al fondo): sigue aunque estés cerca. Si va a aparecer en su puerta, no enfrente de ti */
+        if (f.visibleEspera || Math.hypot(p.x - de[0], p.z - de[1]) > 4 * K) { f.visibleEspera = false; f.estado = 'camina'; if (!f.m.visible) f.s = f.dir > 0 ? 0 : f.ruta.largo; f.m.visible = true; if (f.sombra) f.sombra.visible = true; actividad(300); }
         else f.espera = ahora + 8000;
       }
     }
@@ -3397,6 +3466,17 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var v = cot.vendedor;
       if (v && v.estado === 'camina' && p) {
         var ad = puntoRuta(v.ruta, v.s + v.dir * 1.0 * K), parar = Math.hypot(ad.x - p.x, ad.z - p.z) < 1.1 * K || Math.hypot(v.x - p.x, v.z - p.z) < 0.9 * K;
+        /* algo le estorba enfrente (una vitrina que llegó después de calcular su camino): se da la vuelta y, la próxima
+           vez que salga, recalcula el camino con eso ya en cuenta. Revisa ~4 veces por segundo: casi nada de trabajo */
+        v.miraT = (v.miraT || 0) + s;
+        if (v.miraT > 0.25) {
+          v.miraT = 0;
+          var ad2 = puntoRuta(v.ruta, Math.max(0, Math.min(v.ruta.largo, v.s + v.dir * 0.7 * K)));
+          if (chocaEn(ad2.x, ad2.z, PISO, 0.32 * K)) { v.dir = -v.dir; v.rehacer = true; v.bloqueo = 0; olvidarChoques(ad2.x, ad2.z, 4 * K); }
+        }
+        /* si te quedas parado en su camino, espera un poco y luego da la vuelta (antes se quedaba quieto para siempre) */
+        v.bloqueo = parar ? (v.bloqueo || 0) + s : 0;
+        if (v.bloqueo > 5) { v.dir = -v.dir; v.bloqueo = 0; parar = false; }
         var metaPaso = parar ? 0 : 1; v.paso += (metaPaso - v.paso) * Math.min(1, s * 4);
         if (A) escalarPaso(v, v.paso);
         v.s += v.dir * v.vel * s * v.paso;
@@ -3404,7 +3484,9 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         var dy = Math.atan2(Math.sin(yaw - v.yaw), Math.cos(yaw - v.yaw));
         moverFig(v, q.x, q.z, v.yaw + dy * Math.min(1, s * 5));
         if ((v.dir > 0 && v.s >= v.ruta.largo) || (v.dir < 0 && v.s <= 0)) {
-          v.estado = 'espera'; v.espera = performance.now() + 50000 + Math.random() * 70000;
+          var alFondo = !v.ruta.ida && v.dir > 0;                         /* llegó al fondo y regresa por donde vino */
+          v.estado = 'espera'; v.espera = performance.now() + (alFondo ? 3000 + Math.random() * 4000 : 50000 + Math.random() * 70000);   /* al fondo: pausa corta, no 1–2 min parado */
+          v.visibleEspera = alFondo;
           if (v.ruta.ida) { v.m.visible = false; if (v.sombra) v.sombra.visible = false; }   /* salió por la otra puerta */
           v.dir = -v.dir;
           if (!v.ruta.ida && v.dir > 0) { v.m.visible = false; if (v.sombra) v.sombra.visible = false; }   /* regresó a su puerta */

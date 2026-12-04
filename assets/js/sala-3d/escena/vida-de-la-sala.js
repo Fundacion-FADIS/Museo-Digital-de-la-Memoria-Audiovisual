@@ -632,8 +632,54 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       return 'rgba(' + (n >> 16 & 255) + ', ' + (n >> 8 & 255) + ', ' + (n & 255) + ', ' + a + ')';
     }
     var baseMalla = null, bardasMalla = null, plantas3d = false;
+    /* dic. 2026: SUELO MÁS NATURAL. La tierra se veía de un solo naranja saturado de cerca hasta el horizonte y con un
+       corte contra el panorama. En el mismo material (unas operaciones por píxel, sin texturas ni piezas nuevas):
+         · menos saturación (la textura del museo teñida quedaba muy encendida)
+         · variación grande de tono, como un terreno de verdad (dos escalas de "ruido" según el lugar)
+         · manchas de pasto seco o verde según la estación
+         · neblina de distancia: a lo lejos se funde con el color del horizonte del panorama (sin corte) */
+    var U_SUELO = { uBruma: { value: new THREE.Color('#b4b29a') }, uPasto: { value: new THREE.Vector3(0.94, 1.0, 0.82) },
+      uSat: { value: 0.7 }, uCerca: { value: 30 }, uLejos: { value: 240 }, uNiebla: { value: 0.82 } };
+    function sueloNatural(mat) {
+      if (!mat || CONFIG.sueloNatural === false) return mat;
+      mat.onBeforeCompile = function (sh) {
+        Object.keys(U_SUELO).forEach(function (k) { sh.uniforms[k] = U_SUELO[k]; });
+        sh.vertexShader = 'varying vec3 vMundoS;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vMundoS = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+        sh.fragmentShader = ['varying vec3 vMundoS;', 'uniform vec3 uBruma, uPasto;', 'uniform float uSat, uCerca, uLejos, uNiebla;',
+          'float hashS(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
+          'float ruidoS(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);',
+          '  return mix(mix(hashS(i), hashS(i + vec2(1.0, 0.0)), f.x), mix(hashS(i + vec2(0.0, 1.0)), hashS(i + vec2(1.0, 1.0)), f.x), f.y); }'
+        ].join('\n') + '\n' + sh.fragmentShader.replace('#include <map_fragment>', ['#include <map_fragment>',
+          '  {',
+          '    vec2 w = vMundoS.xz;',
+          '    float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));',
+          '    diffuseColor.rgb = mix(vec3(lum), diffuseColor.rgb, uSat);',                          /* menos encendido */
+          '    float n = ruidoS(w * 0.017) * 0.6 + ruidoS(w * 0.071) * 0.4;',
+          '    diffuseColor.rgb *= 0.86 + 0.26 * n;',                                                 /* terreno que no es parejo */
+          '    float pasto = smoothstep(0.52, 0.82, ruidoS(w * 0.012 + 17.3));',
+          '    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * uPasto, pasto * 0.55);',    /* manchas de pasto */
+          '    float d = distance(w, cameraPosition.xz);',
+          '    diffuseColor.rgb = mix(diffuseColor.rgb, uBruma, smoothstep(uCerca, uLejos, d) * uNiebla);',   /* aire del valle */
+          '  }'].join('\n'));
+      };
+      mat.customProgramCacheKey = function () { return 'suelo-natural-1'; };
+      mat.needsUpdate = true;
+      return mat;
+    }
+    /* el color del aire a lo lejos = el del horizonte del panorama; el pasto, según la estación */
+    function ponerBruma(p) {
+      try {
+        var a = new THREE.Color(p.llano || '#b4b29a'), b = new THREE.Color(p.lejos || '#a3b8cb');
+        U_SUELO.uBruma.value.copy(a.lerp(b, 0.45));
+        var e = estacionActual();
+        U_SUELO.uPasto.value.set.apply(U_SUELO.uPasto.value, e === 'lluvias' ? [0.78, 1.04, 0.7] : e === 'otono' ? [0.95, 1.0, 0.76] : [1.02, 0.98, 0.84]);
+        U_SUELO.uLejos.value = Math.max(120, ext.R * 0.92); U_SUELO.uCerca.value = Math.min(40, ext.R * 0.12);
+        U_SUELO.uNiebla.value = faseClave === 'noche' ? 0.6 : 0.82;
+      } catch (e2) {}
+    }
     function tenirExterior() {
       var p = paletaValle();
+      ponerBruma(p);
       if (baseMalla) tenir(baseMalla.material, p.tierra, 1);
       if (bardasMalla) tenir(bardasMalla.material, p.barda, 1);
       if (plantas3d && plantasMalla) plantasMalla.material.color.set(TINTE_PLANTAS[faseClave] || '#ffffff');
@@ -789,16 +835,16 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       if (!conExterior()) return;
       if (ext.texTierra && !baseMalla) {
         /* capa de abajo: la tierra, con la textura del museo repetida */
-        baseMalla = sinRaycast(new THREE.Mesh(new THREE.CircleGeometry(R + 6, 64), new THREE.MeshBasicMaterial({ map: ext.texTierra, fog: false, toneMapped: false,
-          polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 })));        /* empujada hacia atrás: nunca se asoma sobre el piso */
+        baseMalla = sinRaycast(new THREE.Mesh(new THREE.CircleGeometry(R + 6, 64), sueloNatural(new THREE.MeshBasicMaterial({ map: ext.texTierra, fog: false, toneMapped: false,
+          polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }))));        /* empujada hacia atrás: nunca se asoma sobre el piso */
         baseMalla.rotation.x = -Math.PI / 2;
         baseMalla.position.set(ext.cx, y - 0.04, ext.cz);
         baseMalla.matrixAutoUpdate = false; baseMalla.updateMatrix();
         escena.object3D.add(baseMalla);
       }
       if (sueloTex && !sueloMalla) {
-        sueloMalla = sinRaycast(new THREE.Mesh(new THREE.CircleGeometry(R + 6, 64), new THREE.MeshBasicMaterial(Object.assign({ map: sueloTex, fog: false, toneMapped: false },
-          ext.texTierra ? { transparent: true, depthWrite: false } : {}))));
+        sueloMalla = sinRaycast(new THREE.Mesh(new THREE.CircleGeometry(R + 6, 64), sueloNatural(new THREE.MeshBasicMaterial(Object.assign({ map: sueloTex, fog: false, toneMapped: false },
+          ext.texTierra ? { transparent: true, depthWrite: false } : {})))));
         sueloMalla.rotation.x = -Math.PI / 2;
         sueloMalla.position.set(ext.cx, y, ext.cz);        /* siempre 5 cm por debajo del piso del museo */
         sueloMalla.matrixAutoUpdate = false; sueloMalla.updateMatrix();
@@ -1225,6 +1271,14 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       }
       c.globalAlpha = 1;
 
+      /* 3b. dic. 2026: aire del valle sobre la orilla del llano: el mismo tono con que se funde el suelo de verdad,
+         así la unión entre el terreno y el panorama no se nota */
+      try {
+        var cb = new THREE.Color(p.llano || '#b4b29a').lerp(new THREE.Color(p.lejos || '#a3b8cb'), 0.45), velo = 'rgba(' + Math.round(cb.r * 255) + ',' + Math.round(cb.g * 255) + ',' + Math.round(cb.b * 255) + ',';
+        var gv = c.createLinearGradient(0, hz - 26, 0, H);
+        gv.addColorStop(0, velo + '0)'); gv.addColorStop(0.12, velo + '0.3)'); gv.addColorStop(0.26, velo + '0.8)'); gv.addColorStop(1, velo + '0.9)');   /* la orilla que se ve (fila del horizonte + 4) queda casi igual que el suelo lejano */
+        c.fillStyle = gv; c.fillRect(0, hz - 26, W, H - hz + 26);
+      } catch (e) {}
       /* 4. pirámides de la Luna y del Sol, al pie de Cerro Gordo */
       var piramide = function (cx, ancho, alto, cuerpos, adosada) {
         var paso = alto / cuerpos, base = hz - 2, n;
