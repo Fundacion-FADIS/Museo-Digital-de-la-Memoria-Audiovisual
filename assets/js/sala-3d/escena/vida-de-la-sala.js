@@ -571,7 +571,8 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
     /* La tierra de afuera: el grano es la textura del museo y encima van piedritas, grietas y matas de pasto seco.
        Es una loseta que se repite sin que se note la unión. */
     function texturaTerreno(repetir) {
-      var origen = texturaDelMuseo(CONFIG.texturaTierra || 'rammedearth, earth, tierra, adobe, suelo', 1);
+      var imT = imgValle('tierra');
+      var origen = imT ? { image: imT, dispose: function () {} } : texturaDelMuseo(CONFIG.texturaTierra || 'rammedearth, earth, tierra, adobe, suelo', 1);   /* la tierra del valle primero */
       if (!origen) return null;
       try {
         var T = ESTA_TACTIL ? 256 : 512, k = T / 512, cv = document.createElement('canvas'); cv.width = cv.height = T;
@@ -915,6 +916,24 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
        ------------------------------------------------------------------ */
     var TINTE_PLANTAS = { amanecer: '#8f7a96', dia: '#ffffff', atardecer: '#7a4460', noche: '#232a4e' };
     var texPlantas = null;
+    /* dic. 2026: TEXTURAS DEL VALLE (assets/images/texturas-valle/): corteza de pirul, penca de maguey, nopal, follaje y
+       tierra, hechas para el paisaje (las del edificio son de muros y pisos: el tronco salía con tablas de madera).
+       Se piden al empezar (unos 250 KB en total) y tienen prioridad; si alguna no llega, se usa la del modelo. */
+    var DIR_VALLE = 'assets/images/texturas-valle/', MEDIOS_VALLE = {"corteza": [0.3992, 0.3392, 0.2872], "maguey": [0.4302, 0.5694, 0.5127], "nopal": [0.3707, 0.5338, 0.2562], "follaje": [0.2502, 0.339, 0.163], "tierra": [0.6365, 0.5295, 0.4059]};
+    var imgsValle = {};
+    if (CONFIG.texturasValle !== false) Object.keys(MEDIOS_VALLE).forEach(function (k) {
+      var arch = { corteza: 'corteza-pirul', maguey: 'penca-maguey', nopal: 'nopal', follaje: 'follaje-pirul', tierra: 'tierra-valle' }[k];
+      var im = new Image(); im.decoding = 'async'; im.src = DIR_VALLE + arch + '.webp'; imgsValle[k] = im;
+    });
+    function imgValle(k) { var im = imgsValle[k]; return im && im.complete && im.naturalWidth > 0 ? im : null; }
+    function texturaValle(k) {
+      var im = imgValle(k); if (!im) return null;
+      var t = new THREE.Texture(im); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+      var rnd = escena && escena.renderer; t.anisotropy = rnd ? Math.min(ESTA_TACTIL ? 4 : 8, rnd.capabilities.getMaxAnisotropy()) : 4;
+      t.needsUpdate = true;
+      var m = MEDIOS_VALLE[k]; t.userData.medio = new THREE.Color().setRGB(m[0], m[1], m[2], THREE.SRGBColorSpace);
+      return t;
+    }
     /* Material de las plantas: el color de cada cara (con su luz y la estación) por el DETALLE de la textura del museo,
        proyectada desde los tres ejes (no hace falta desdoblar nada) y escogida por la parte: penca, nopal, tronco u hoja.
        Una sola muestra de textura por eje y píxel: casi no cuesta. */
@@ -983,10 +1002,10 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
          (maguey/agave, nopal, corteza/madera, follaje/hiedra/pasto). Su color promedio acerca el tono de la planta
          al de esa textura y el material dibuja encima su detalle (ver materialPlantas). Sin textura: como antes. */
       var TX = texPlantas = texPlantas || {
-        maguey: texturaDelMuseo('maguey, agave, nopal, pasto, hiedra', 1),
-        nopal: texturaDelMuseo('nopal, maguey, agave, pasto, hiedra', 1),
-        corteza: texturaDelMuseo('corteza, madera_int, madera, nogal, wood, oak, vigas', 1),
-        follaje: texturaDelMuseo('follaje, hojas, hiedra, bugambilia, planta_colgante, pasto', 1)
+        maguey: texturaValle('maguey') || texturaDelMuseo('maguey, agave, nopal, pasto, hiedra', 1),
+        nopal: texturaValle('nopal') || texturaDelMuseo('nopal, maguey, agave, pasto, hiedra', 1),
+        corteza: texturaValle('corteza') || texturaDelMuseo('corteza, madera_int, madera, nogal, wood, oak, vigas', 1),
+        follaje: texturaValle('follaje') || texturaDelMuseo('follaje, hojas, hiedra, bugambilia, planta_colgante, pasto', 1)
       };
       var haciaTex = function (col, tex, k) {
         if (!tex || !tex.userData.medio) return col;
@@ -1001,9 +1020,9 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       else if (EST === 'secas') { HOJA = color('#6f8240'); HOJA2 = color('#86924e'); }
       else if (EST === 'otono') { HOJA = color('#6a8a38'); HOJA2 = color('#8f9c42'); }
       var JACA = color('#8a6fc8'), JACA2 = color('#a88fe0');
-      VERDE_MAGUEY = haciaTex(VERDE_MAGUEY, TX.maguey, 0.6); VERDE_MAGUEY2 = haciaTex(VERDE_MAGUEY2, TX.maguey, 0.6);
-      VERDE_NOPAL = haciaTex(VERDE_NOPAL, TX.nopal, 0.55); VERDE_NOPAL2 = haciaTex(VERDE_NOPAL2, TX.nopal, 0.55);
-      TRONCO = haciaTex(TRONCO, TX.corteza, 0.7);
+      VERDE_MAGUEY = haciaTex(VERDE_MAGUEY, TX.maguey, 0.8); VERDE_MAGUEY2 = haciaTex(VERDE_MAGUEY2, TX.maguey, 0.8);
+      VERDE_NOPAL = haciaTex(VERDE_NOPAL, TX.nopal, 0.7); VERDE_NOPAL2 = haciaTex(VERDE_NOPAL2, TX.nopal, 0.7);
+      TRONCO = haciaTex(TRONCO, TX.corteza, 0.85);
       if (EST !== 'primavera') { HOJA = haciaTex(HOJA, TX.follaje, 0.45); HOJA2 = haciaTex(HOJA2, TX.follaje, 0.45); }
       var esJacaranda = function (x, z) { if (EST !== 'primavera') return false; var h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return h - Math.floor(h) < 0.45; };
       /* Una cara. "centro" (si se da) orienta la cara hacia afuera del cuerpo; sin él la cara es una hoja que se ve por los dos lados.
@@ -1320,6 +1339,10 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
     /* dic. 2026: el panorama con las texturas del edificio (tierra y pasto de la sala), para que no se vea dibujado */
     function patronPaisaje(c, tipo, escala) {
       if (CONFIG.paisajeConTextura === false) return null;
+      if (!imgPaisaje[tipo]) {
+        var propia = tipo === 'tierra' ? imgValle('tierra') : (estacionActual() === 'lluvias' ? imgValle('follaje') : imgValle('tierra'));
+        if (propia) { imgPaisaje[tipo] = propia; }
+      }
       if (!imgPaisaje[tipo]) {
         var t = tipo === 'tierra' ? texturaDelMuseo('rammedearth, tierra, apisonada, earth, adobe, piso_patio, cantera', 1)
                                   : texturaDelMuseo('pasto, follaje, hojas, hiedra, maguey, agave', 1);

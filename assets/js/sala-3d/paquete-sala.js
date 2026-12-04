@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[460,"terminal-rendimiento.js"],[807,"ajustes-accesibilidad.js"],[991,"estado-y-utilidades.js"],[1297,"en-vista.js"],[1391,"avisos-accesibles.js"],[1544,"hud-y-portada.js"],[1949,"sonido-ambiental.js"],[2574,"recorrido-guiado.js"],[2958,"notificaciones.js"],[3225,"recursos-3d-y-placas.js"],[3517,"cambio-de-modo.js"],[3609,"cuadros.js"],[4019,"atmosfera.js"],[4157,"vida-de-la-sala.js"],[6810,"conexiones.js"],[7221,"visitas.js"],[7532,"fluidez-al-caminar.js"],[7950,"juegos-de-la-sala.js"],[8392,"entrada-teclado-y-mouse.js"],[8503,"controles-tactiles.js"],[8745,"colocacion-en-puntos.js"],[8860,"secciones-por-vitrina.js"],[9183,"miniaturas-y-texturas.js"],[9743,"carga-por-zonas.js"],[10548,"edificio-y-rayos.js"],[10843,"modal.js"],[11561,"placas-creditos-y-nombre.js"],[11892,"interfaz-limpia.js"],[12070,"minimapa.js"],[12569,"progreso-y-favoritas.js"],[12702,"guia-por-secciones.js"],[12974,"movimiento.js"],[13080,"brujula.js"],[13177,"huellas-guia.js"],[16790,"indice-de-obras.js"],[17038,"encabezado.js"],[17103,"barra.js"],[17446,"menu.js"],[17676,"extras-favorita-y-compartir.js"],[17901,"cargar-menu-accesibilidad.js"],[17952,"dinamica.js"],[18354,"voz-lector.js"],[18564,"avisos-en-voz.js"],[18710,"panel-accesibilidad.js"],[18809,"proteccion.js"],[19009,"abrir-y-cerrar-ficha.js"],[19111,"medidor-rendimiento.js"],[19338,"sala-habitada.js"],[20546,"sala-viva.js"],[22287,"gama-fluidez.js"],[22674,"entorno-vivo.js"],[26974,"escena-efectos.js"],[28706,"vitrina-de-las-cartas.js"],[29974,"sala-de-despedida.js"],[30642,"sala-de-bienvenida.js"],[32413,"vestibulo-galeria.js"],[33142,"muro-de-nombres.js"],[33892,"retablos-de-creditos.js"],[35214,"prologo-y-epilogo.js"],[35420,"telon.js"],[35456,"punto-de-aparicion.js"],[35528,"maqueta.js"],[40610,"inicio-de-la-sala.js"],[40774,"diseno-del-index.js"],[41517,"avisos-sin-tapar-el-mapa.js"],[41593,"adornos-de-secciones.js"],[42259,"puerta-recompensa.js"],[42482,"tutorial-videojuego.js"],[46075,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[461,"terminal-rendimiento.js"],[808,"ajustes-accesibilidad.js"],[992,"estado-y-utilidades.js"],[1298,"en-vista.js"],[1392,"avisos-accesibles.js"],[1545,"hud-y-portada.js"],[1950,"sonido-ambiental.js"],[2575,"recorrido-guiado.js"],[2959,"notificaciones.js"],[3226,"recursos-3d-y-placas.js"],[3518,"cambio-de-modo.js"],[3610,"cuadros.js"],[4020,"atmosfera.js"],[4158,"vida-de-la-sala.js"],[6834,"conexiones.js"],[7245,"visitas.js"],[7556,"fluidez-al-caminar.js"],[7974,"juegos-de-la-sala.js"],[8416,"entrada-teclado-y-mouse.js"],[8527,"controles-tactiles.js"],[8769,"colocacion-en-puntos.js"],[8884,"secciones-por-vitrina.js"],[9207,"miniaturas-y-texturas.js"],[9767,"carga-por-zonas.js"],[10572,"edificio-y-rayos.js"],[10867,"modal.js"],[11585,"placas-creditos-y-nombre.js"],[11916,"interfaz-limpia.js"],[12094,"minimapa.js"],[12593,"progreso-y-favoritas.js"],[12726,"guia-por-secciones.js"],[12998,"movimiento.js"],[13104,"brujula.js"],[13201,"huellas-guia.js"],[16814,"indice-de-obras.js"],[17062,"encabezado.js"],[17127,"barra.js"],[17470,"menu.js"],[17700,"extras-favorita-y-compartir.js"],[17925,"cargar-menu-accesibilidad.js"],[17976,"dinamica.js"],[18378,"voz-lector.js"],[18588,"avisos-en-voz.js"],[18734,"panel-accesibilidad.js"],[18833,"proteccion.js"],[19033,"abrir-y-cerrar-ficha.js"],[19135,"medidor-rendimiento.js"],[19362,"sala-habitada.js"],[20570,"sala-viva.js"],[22311,"gama-fluidez.js"],[22698,"entorno-vivo.js"],[26998,"escena-efectos.js"],[28730,"vitrina-de-las-cartas.js"],[29998,"sala-de-despedida.js"],[30666,"sala-de-bienvenida.js"],[32437,"vestibulo-galeria.js"],[33166,"muro-de-nombres.js"],[33916,"retablos-de-creditos.js"],[35238,"prologo-y-epilogo.js"],[35444,"telon.js"],[35480,"punto-de-aparicion.js"],[35552,"maqueta.js"],[40634,"inicio-de-la-sala.js"],[40798,"diseno-del-index.js"],[41541,"avisos-sin-tapar-el-mapa.js"],[41617,"adornos-de-secciones.js"],[42283,"puerta-recompensa.js"],[42506,"tutorial-videojuego.js"],[46099,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -320,6 +320,7 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     plantasConTextura: true,        // dic. 2026: magueyes, nopales y pirules con las texturas del modelo de la sala (maguey, nopal, corteza, follaje)
     plantasChocan: true,            // dic. 2026: magueyes, nopales y troncos no se atraviesan (cuerpos invisibles en el sistema de colisiones)
     paisajeConTextura: true,        // dic. 2026: cerros y llano del panorama con la tierra y el pasto del edificio (no se ven dibujados)
+    texturasValle: true,            // dic. 2026: texturas propias del paisaje (assets/images/texturas-valle/): corteza de pirul, maguey, nopal, follaje y tierra
     // Secciones que comparten espacio y deben aparecer JUNTAS (como si fueran una sola): al estar en cualquiera
     // de ellas se arman todas sus marcos y fotos a la vez, con la misma animación escalonada de las demás.
     // Cada grupo es una lista de números de sección. Ej.: [[7, 8]] o [[7, 8], [14, 15, 16]]. [] = ninguna.
@@ -4727,7 +4728,8 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
     /* La tierra de afuera: el grano es la textura del museo y encima van piedritas, grietas y matas de pasto seco.
        Es una loseta que se repite sin que se note la unión. */
     function texturaTerreno(repetir) {
-      var origen = texturaDelMuseo(CONFIG.texturaTierra || 'rammedearth, earth, tierra, adobe, suelo', 1);
+      var imT = imgValle('tierra');
+      var origen = imT ? { image: imT, dispose: function () {} } : texturaDelMuseo(CONFIG.texturaTierra || 'rammedearth, earth, tierra, adobe, suelo', 1);   /* la tierra del valle primero */
       if (!origen) return null;
       try {
         var T = ESTA_TACTIL ? 256 : 512, k = T / 512, cv = document.createElement('canvas'); cv.width = cv.height = T;
@@ -5071,6 +5073,24 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
        ------------------------------------------------------------------ */
     var TINTE_PLANTAS = { amanecer: '#8f7a96', dia: '#ffffff', atardecer: '#7a4460', noche: '#232a4e' };
     var texPlantas = null;
+    /* dic. 2026: TEXTURAS DEL VALLE (assets/images/texturas-valle/): corteza de pirul, penca de maguey, nopal, follaje y
+       tierra, hechas para el paisaje (las del edificio son de muros y pisos: el tronco salía con tablas de madera).
+       Se piden al empezar (unos 250 KB en total) y tienen prioridad; si alguna no llega, se usa la del modelo. */
+    var DIR_VALLE = 'assets/images/texturas-valle/', MEDIOS_VALLE = {"corteza": [0.3992, 0.3392, 0.2872], "maguey": [0.4302, 0.5694, 0.5127], "nopal": [0.3707, 0.5338, 0.2562], "follaje": [0.2502, 0.339, 0.163], "tierra": [0.6365, 0.5295, 0.4059]};
+    var imgsValle = {};
+    if (CONFIG.texturasValle !== false) Object.keys(MEDIOS_VALLE).forEach(function (k) {
+      var arch = { corteza: 'corteza-pirul', maguey: 'penca-maguey', nopal: 'nopal', follaje: 'follaje-pirul', tierra: 'tierra-valle' }[k];
+      var im = new Image(); im.decoding = 'async'; im.src = DIR_VALLE + arch + '.webp'; imgsValle[k] = im;
+    });
+    function imgValle(k) { var im = imgsValle[k]; return im && im.complete && im.naturalWidth > 0 ? im : null; }
+    function texturaValle(k) {
+      var im = imgValle(k); if (!im) return null;
+      var t = new THREE.Texture(im); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+      var rnd = escena && escena.renderer; t.anisotropy = rnd ? Math.min(ESTA_TACTIL ? 4 : 8, rnd.capabilities.getMaxAnisotropy()) : 4;
+      t.needsUpdate = true;
+      var m = MEDIOS_VALLE[k]; t.userData.medio = new THREE.Color().setRGB(m[0], m[1], m[2], THREE.SRGBColorSpace);
+      return t;
+    }
     /* Material de las plantas: el color de cada cara (con su luz y la estación) por el DETALLE de la textura del museo,
        proyectada desde los tres ejes (no hace falta desdoblar nada) y escogida por la parte: penca, nopal, tronco u hoja.
        Una sola muestra de textura por eje y píxel: casi no cuesta. */
@@ -5139,10 +5159,10 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
          (maguey/agave, nopal, corteza/madera, follaje/hiedra/pasto). Su color promedio acerca el tono de la planta
          al de esa textura y el material dibuja encima su detalle (ver materialPlantas). Sin textura: como antes. */
       var TX = texPlantas = texPlantas || {
-        maguey: texturaDelMuseo('maguey, agave, nopal, pasto, hiedra', 1),
-        nopal: texturaDelMuseo('nopal, maguey, agave, pasto, hiedra', 1),
-        corteza: texturaDelMuseo('corteza, madera_int, madera, nogal, wood, oak, vigas', 1),
-        follaje: texturaDelMuseo('follaje, hojas, hiedra, bugambilia, planta_colgante, pasto', 1)
+        maguey: texturaValle('maguey') || texturaDelMuseo('maguey, agave, nopal, pasto, hiedra', 1),
+        nopal: texturaValle('nopal') || texturaDelMuseo('nopal, maguey, agave, pasto, hiedra', 1),
+        corteza: texturaValle('corteza') || texturaDelMuseo('corteza, madera_int, madera, nogal, wood, oak, vigas', 1),
+        follaje: texturaValle('follaje') || texturaDelMuseo('follaje, hojas, hiedra, bugambilia, planta_colgante, pasto', 1)
       };
       var haciaTex = function (col, tex, k) {
         if (!tex || !tex.userData.medio) return col;
@@ -5157,9 +5177,9 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       else if (EST === 'secas') { HOJA = color('#6f8240'); HOJA2 = color('#86924e'); }
       else if (EST === 'otono') { HOJA = color('#6a8a38'); HOJA2 = color('#8f9c42'); }
       var JACA = color('#8a6fc8'), JACA2 = color('#a88fe0');
-      VERDE_MAGUEY = haciaTex(VERDE_MAGUEY, TX.maguey, 0.6); VERDE_MAGUEY2 = haciaTex(VERDE_MAGUEY2, TX.maguey, 0.6);
-      VERDE_NOPAL = haciaTex(VERDE_NOPAL, TX.nopal, 0.55); VERDE_NOPAL2 = haciaTex(VERDE_NOPAL2, TX.nopal, 0.55);
-      TRONCO = haciaTex(TRONCO, TX.corteza, 0.7);
+      VERDE_MAGUEY = haciaTex(VERDE_MAGUEY, TX.maguey, 0.8); VERDE_MAGUEY2 = haciaTex(VERDE_MAGUEY2, TX.maguey, 0.8);
+      VERDE_NOPAL = haciaTex(VERDE_NOPAL, TX.nopal, 0.7); VERDE_NOPAL2 = haciaTex(VERDE_NOPAL2, TX.nopal, 0.7);
+      TRONCO = haciaTex(TRONCO, TX.corteza, 0.85);
       if (EST !== 'primavera') { HOJA = haciaTex(HOJA, TX.follaje, 0.45); HOJA2 = haciaTex(HOJA2, TX.follaje, 0.45); }
       var esJacaranda = function (x, z) { if (EST !== 'primavera') return false; var h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return h - Math.floor(h) < 0.45; };
       /* Una cara. "centro" (si se da) orienta la cara hacia afuera del cuerpo; sin él la cara es una hoja que se ve por los dos lados.
@@ -5476,6 +5496,10 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
     /* dic. 2026: el panorama con las texturas del edificio (tierra y pasto de la sala), para que no se vea dibujado */
     function patronPaisaje(c, tipo, escala) {
       if (CONFIG.paisajeConTextura === false) return null;
+      if (!imgPaisaje[tipo]) {
+        var propia = tipo === 'tierra' ? imgValle('tierra') : (estacionActual() === 'lluvias' ? imgValle('follaje') : imgValle('tierra'));
+        if (propia) { imgPaisaje[tipo] = propia; }
+      }
       if (!imgPaisaje[tipo]) {
         var t = tipo === 'tierra' ? texturaDelMuseo('rammedearth, tierra, apisonada, earth, adobe, piso_patio, cantera', 1)
                                   : texturaDelMuseo('pasto, follaje, hojas, hiedra, maguey, agave', 1);
