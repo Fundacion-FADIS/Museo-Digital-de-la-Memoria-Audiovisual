@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[485,"terminal-rendimiento.js"],[832,"ajustes-accesibilidad.js"],[1016,"estado-y-utilidades.js"],[1322,"en-vista.js"],[1416,"avisos-accesibles.js"],[1569,"hud-y-portada.js"],[1974,"sonido-ambiental.js"],[2599,"recorrido-guiado.js"],[2983,"notificaciones.js"],[3250,"recursos-3d-y-placas.js"],[3542,"cambio-de-modo.js"],[3634,"cuadros.js"],[4044,"atmosfera.js"],[4182,"vida-de-la-sala.js"],[6858,"conexiones.js"],[7269,"visitas.js"],[7580,"fluidez-al-caminar.js"],[8002,"juegos-de-la-sala.js"],[8444,"entrada-teclado-y-mouse.js"],[8555,"controles-tactiles.js"],[8799,"colocacion-en-puntos.js"],[8914,"secciones-por-vitrina.js"],[9237,"miniaturas-y-texturas.js"],[9797,"carga-por-zonas.js"],[10602,"edificio-y-rayos.js"],[10897,"modal.js"],[11615,"placas-creditos-y-nombre.js"],[11946,"interfaz-limpia.js"],[12124,"minimapa.js"],[12623,"progreso-y-favoritas.js"],[12756,"guia-por-secciones.js"],[13028,"movimiento.js"],[13134,"brujula.js"],[13231,"huellas-guia.js"],[16844,"indice-de-obras.js"],[17092,"encabezado.js"],[17157,"barra.js"],[17500,"menu.js"],[17730,"extras-favorita-y-compartir.js"],[17955,"cargar-menu-accesibilidad.js"],[18006,"dinamica.js"],[18408,"voz-lector.js"],[18618,"avisos-en-voz.js"],[18764,"panel-accesibilidad.js"],[18863,"proteccion.js"],[19063,"abrir-y-cerrar-ficha.js"],[19165,"medidor-rendimiento.js"],[19392,"sala-habitada.js"],[20600,"sala-viva.js"],[22341,"gama-fluidez.js"],[22729,"entorno-vivo.js"],[27029,"escena-efectos.js"],[28771,"vitrina-de-las-cartas.js"],[30039,"sala-de-despedida.js"],[30707,"sala-de-bienvenida.js"],[32478,"vestibulo-galeria.js"],[33207,"muro-de-nombres.js"],[33957,"retablos-de-creditos.js"],[35279,"prologo-y-epilogo.js"],[35485,"telon.js"],[35521,"punto-de-aparicion.js"],[35593,"maqueta.js"],[40675,"inicio-de-la-sala.js"],[40852,"diseno-del-index.js"],[41595,"avisos-sin-tapar-el-mapa.js"],[41671,"adornos-de-secciones.js"],[42337,"puerta-recompensa.js"],[42560,"tutorial-videojuego.js"],[46153,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[488,"terminal-rendimiento.js"],[835,"ajustes-accesibilidad.js"],[1019,"estado-y-utilidades.js"],[1325,"en-vista.js"],[1419,"avisos-accesibles.js"],[1572,"hud-y-portada.js"],[1977,"sonido-ambiental.js"],[2602,"recorrido-guiado.js"],[2986,"notificaciones.js"],[3253,"recursos-3d-y-placas.js"],[3545,"cambio-de-modo.js"],[3637,"cuadros.js"],[4111,"atmosfera.js"],[4249,"vida-de-la-sala.js"],[6931,"conexiones.js"],[7342,"visitas.js"],[7653,"fluidez-al-caminar.js"],[8075,"juegos-de-la-sala.js"],[8517,"entrada-teclado-y-mouse.js"],[8628,"controles-tactiles.js"],[8872,"colocacion-en-puntos.js"],[8987,"secciones-por-vitrina.js"],[9310,"miniaturas-y-texturas.js"],[9870,"carga-por-zonas.js"],[10675,"edificio-y-rayos.js"],[10970,"modal.js"],[11688,"placas-creditos-y-nombre.js"],[12019,"interfaz-limpia.js"],[12197,"minimapa.js"],[12696,"progreso-y-favoritas.js"],[12829,"guia-por-secciones.js"],[13101,"movimiento.js"],[13207,"brujula.js"],[13304,"huellas-guia.js"],[16917,"indice-de-obras.js"],[17165,"encabezado.js"],[17230,"barra.js"],[17573,"menu.js"],[17803,"extras-favorita-y-compartir.js"],[18028,"cargar-menu-accesibilidad.js"],[18079,"dinamica.js"],[18481,"voz-lector.js"],[18691,"avisos-en-voz.js"],[18837,"panel-accesibilidad.js"],[18936,"proteccion.js"],[19136,"abrir-y-cerrar-ficha.js"],[19238,"medidor-rendimiento.js"],[19465,"sala-habitada.js"],[20673,"sala-viva.js"],[22414,"gama-fluidez.js"],[22802,"entorno-vivo.js"],[27262,"escena-efectos.js"],[29004,"vitrina-de-las-cartas.js"],[30272,"sala-de-despedida.js"],[30940,"sala-de-bienvenida.js"],[32711,"vestibulo-galeria.js"],[33440,"muro-de-nombres.js"],[34190,"retablos-de-creditos.js"],[35512,"prologo-y-epilogo.js"],[35718,"telon.js"],[35754,"punto-de-aparicion.js"],[35826,"maqueta.js"],[40908,"inicio-de-la-sala.js"],[41085,"diseno-del-index.js"],[41828,"avisos-sin-tapar-el-mapa.js"],[41904,"adornos-de-secciones.js"],[42570,"puerta-recompensa.js"],[42793,"tutorial-videojuego.js"],[46386,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -359,6 +359,9 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     sombrasNubes: true,              // sombras de nubes que pasan por el patio y el campo (gama media o alta)
     bruma: true,                     // bruma baja en la mañana y con niebla (?bruma=0.6 la fuerza)
     sombrasContacto: true,           // sombra suave al pie de muros, vitrinas, caballetes y bases
+    sombrasSol: true,                // sombras REALES del sol en el terreno y los patios (edificio, árboles, magueyes);
+                                     // solo con tarjeta de video dedicada y calidad alta o media; se recalculan cuando el sol avanza
+    sombraCuadros: true,             // sombra suave de cada cuadro sobre la pared (todas juntas: una sola llamada de dibujo)
     golondrinas: true,               // nidos en las vigas; entran y salen por los arcos
     gato: true,                      // el gato de la casa
     sonidosEdificio: true,           // tic-tac de los relojes, crujido de vigas, puertas que rechinan, gato y golondrinas
@@ -3654,6 +3657,69 @@ SalaPartes.parte('obras/cuadros', function* (S3D) {
   /* ======================================================================
      CONSTRUCCIÓN DE UN CUADRO (≈10 draw calls, geometrías fusionadas)
      ====================================================================== */
+  /* ======================================================================
+     SOMBRA DE CADA CUADRO SOBRE LA PARED (dic. 2026)
+     Una sombra suave alrededor y un poco abajo del marco (la lámpara está arriba), como en un museo de verdad.
+     Rendimiento: TODAS las sombras de todos los cuadros son una sola malla (InstancedMesh): una sola llamada de
+     dibujo para la sala entera. Cada cuadro se anota la primera vez que se dibuja (ya en su lugar) y, si su
+     sección se desarma o se esconde, su sombra se encoge a cero en la siguiente revisión (cada segundo).
+     ====================================================================== */
+  var SC = null;
+  function crearSombrasCuadros() {
+    var cv = document.createElement('canvas'); cv.width = cv.height = 128;
+    var c = cv.getContext('2d');
+    /* rectángulo con bordes muy difuminados: el centro queda tapado por el marco, se ve solo el halo */
+    c.fillStyle = '#000'; c.shadowColor = 'rgba(0,0,0,1)'; c.shadowBlur = 22;
+    c.globalAlpha = 0.9; c.fillRect(26, 26, 76, 76);
+    var tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+    var mat = new THREE.MeshBasicMaterial({ color: 0x140c06, alphaMap: tex, transparent: true, opacity: 0.55, depthWrite: false, toneMapped: false,
+      polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    var cap = 320, im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), mat, cap);
+    im.count = 0; im.frustumCulled = false; im.renderOrder = 0; im.name = 'sombras-de-cuadros';
+    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    sinRaycast(im);
+    var escena = document.querySelector('a-scene');
+    if (!escena || !escena.object3D) return null;
+    escena.object3D.add(im);
+    SC = { im: im, cap: cap, lista: [], cero: new THREE.Matrix4().makeScale(0, 0, 0), M: new THREE.Matrix4(), L: new THREE.Matrix4(), modo: '' };
+    setInterval(revisarSombrasCuadros, 1000);
+    return SC;
+  }
+  function visibleDeVerdad(o) { for (; o; o = o.parent) { if (!o.visible) return false; if (o.isScene) return true; } return false; }
+  function revisarSombrasCuadros() {
+    if (!SC) return;
+    var apagado = CONFIG.sombraCuadros === false, cambio = false;
+    SC.im.visible = !apagado && SC.lista.length > 0;
+    var dig = S3D.MODO === 'digital' ? 'd' : 'a';
+    if (dig !== SC.modo) { SC.modo = dig; SC.im.material.color.setHex(dig === 'd' ? 0x02121a : 0x140c06); SC.im.material.opacity = dig === 'd' ? 0.6 : 0.55; }
+    for (var i = 0; i < SC.lista.length; i++) {
+      var e = SC.lista[i], ver = !!(e.malla.parent && visibleDeVerdad(e.malla));
+      if (ver === e.ver) continue;
+      e.ver = ver; cambio = true;
+      if (ver) { e.malla.updateMatrixWorld(true); SC.M.multiplyMatrices(e.malla.matrixWorld, e.local); SC.im.setMatrixAt(e.i, SC.M); }
+      else SC.im.setMatrixAt(e.i, SC.cero);
+    }
+    if (cambio) SC.im.instanceMatrix.needsUpdate = true;
+  }
+  function sombraDeCuadro(madera, aT, hT, k) {
+    if (CONFIG.sombraCuadros === false || !THREE.InstancedMesh) return;
+    var previo = madera.onBeforeRender;
+    madera.onBeforeRender = function () {
+      if (previo) previo.apply(this, arguments);
+      madera.onBeforeRender = previo || function () {};             /* solo la primera vez */
+      if (!SC && !crearSombrasCuadros()) return;
+      if (SC.lista.length >= SC.cap) return;
+      var e = { malla: madera, i: SC.lista.length, ver: true, local: new THREE.Matrix4() };
+      /* un poco más grande que el marco, corrida hacia abajo, pegada a la pared (atrás del tablero) */
+      var ex = 0.2 * k + 0.08, ab = 0.06 * k + 0.02;
+      e.local.compose(new THREE.Vector3(0, -ab, 0.004), new THREE.Quaternion(), new THREE.Vector3(aT + ex * 2.4, hT + ex * 2.4, 1));
+      SC.M.multiplyMatrices(madera.matrixWorld, e.local);
+      SC.im.setMatrixAt(e.i, SC.M);
+      SC.lista.push(e); SC.im.count = SC.lista.length; SC.im.instanceMatrix.needsUpdate = true;
+      SC.im.visible = CONFIG.sombraCuadros !== false;
+    };
+  }
+
   function construirCuadro(el, item, textura, ratio, caja) {
     var R = crearRecursos();
 
@@ -3688,6 +3754,7 @@ SalaPartes.parte('obras/cuadros', function* (S3D) {
       [m, hT - m * 2, profM, aT / 2 - m / 2, 0, profM / 2]
     ]), R.madera);
     cuerpo.add(madera);
+    try { sombraDeCuadro(madera, aT, hT, k); } catch (e) {}
 
     // Filete dorado interior
     cuerpo.add(new THREE.Mesh(unirCajas([
@@ -6820,6 +6887,12 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       boleto: function () { Boleto.alternar(); },
       boletoAbierto: function () { return Boleto.abierto(); },
       fase: function () { return faseClave; },
+      /* dic. 2026: lo usa el Entorno para las sombras reales del sol (dónde está el terreno y qué proyecta sombra) */
+      exterior: function () {
+        return { listo: !!(ext.listo && (sueloMalla || baseMalla)), cx: ext.cx, cz: ext.cz, caja: ext.caja,
+          sueloY: sueloMalla ? sueloMalla.position.y : baseMalla ? baseMalla.position.y + 0.04 : ext.pisoY - 0.05,
+          plantas: plantasMalla, bardas: bardasMalla };
+      },
       /* calidad baja o "Quitar plantas de afuera": magueyes, nopales y pirules dejan de dibujarse */
       verPlantas: function (si) { plantasVisibles = si !== false; if (plantasMalla) plantasMalla.visible = plantasVisibles; },
       /* lo usa el Entorno: clima (repinta cielo, valle y luz solo si cambió), estación, luna y terreno de afuera */
@@ -22389,7 +22462,7 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
     var CLAVES = {
       /* dic. 2026: en BAJA también se apagan las manchas de sol, la bruma, los animales, la gente de época y la lluvia
          que se ve (el sonido de la lluvia se queda): en gráficas integradas viejas eran lo que más trababa */
-      haces: ['luces', 'baja'], polvoSeccion: ['luces', 'baja'], manchasSol: ['luces', 'baja'], bruma: ['luces', 'baja'], sombrasNubes: ['luces', 'media', 'baja'],
+      haces: ['luces', 'baja'], polvoSeccion: ['luces', 'baja'], manchasSol: ['luces', 'baja'], bruma: ['luces', 'baja'], sombrasNubes: ['luces', 'media', 'baja'], sombrasSol: ['luces', 'baja'],
       barniz: ['brillos', 'media', 'baja'], profundidad: ['brillos', 'media', 'baja'], neon: ['brillos', 'baja'], revelado: ['brillos', 'baja'],
       visitantesEpoca: ['visitantes', 'baja'], sombraVisitante: ['visitantes', 'baja'],
       golondrinas: ['animales', 'baja'], gato: ['animales', 'baja'], vidaAfuera: ['animales', 'baja'],
@@ -23888,6 +23961,139 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         }
         o.updateMatrixWorld(true);
       });
+      try { ajustarSombraSol(a); } catch (e) { if (DEPURAR) console.warn('[Entorno] sombras del sol', e); }
+    }
+
+    /* ==================================================================
+       SOMBRAS REALES DEL SOL (dic. 2026)
+       El edificio, los árboles, magueyes, nopales y bardas proyectan su sombra de verdad sobre el terreno y los
+       patios descubiertos, y la sombra se mueve con la hora. Adentro de las salas la luz no cambia.
+       Rendimiento:
+         · la sombra se CALCULA UNA VEZ y se vuelve a calcular solo cuando el sol avanza (~cada 2 min), cuando se
+           arma el exterior o cada 4 min; no en cada cuadro (shadowMap.autoUpdate = false).
+         · en cada cuadro solo la leen el terreno y los patios (una capa «atrapa-sombras» por pieza); el resto de
+           los materiales no la toca.
+         · solo en computadoras con tarjeta de video dedicada, en calidad alta o media. En calidad baja la capa se
+           esconde (CONFIG.sombrasSol lo apaga la gama). En celular, gráficas integradas y modo seguro no existe.
+         · se decide al arrancar (antes de preparar los sombreadores), para no recompilar nada con la sala abierta.
+       ================================================================== */
+    var sombraSol = null;      /* null = sin decidir · false = no en este equipo · { … } = activa */
+    var NO_PROYECTA = /luz|haz|vidrio|cristal|agua|resplandor|charco|cielo|humo|flama|vitral|farol_luz|ventila|estrellado/i;
+    var ES_PATIO = /patio|banqueta|empedrado|guijarro|pasto|cesped|jardin|glorieta/i;
+    function sombrasSolPosibles() {
+      return CONFIG.sombrasSol !== false && !S3D.ESTA_TACTIL && !window.FOCINE_GPU_INTEGRADA && !window.FOCINE_EQUIPO_MODESTO &&
+        !window.FOCINE_MODO_SEGURO && !(Gama.nivel && Gama.nivel() === 'baja');
+    }
+    function luzDelSol() {
+      var l = null;
+      if (escena) escena.object3D.traverse(function (o) { if (!l && o.isDirectionalLight && !o.userData.mmPropia) l = o; });
+      return l;
+    }
+    function prepararSombraSol() {
+      if (sombraSol !== null || !escena || !escena.renderer) return;
+      if (!sombrasSolPosibles()) { sombraSol = false; return; }
+      var luz = luzDelSol(), mod = modelo();
+      if (!luz || !mod) return;                                        /* se vuelve a intentar en la siguiente revisión */
+      mod.updateMatrixWorld(true);
+      var caja = new THREE.Box3().setFromObject(mod);
+      if (caja.isEmpty()) return;
+      var alta = Gama.nivel && Gama.nivel() === 'alta', r = escena.renderer;
+      var medio = Math.max(caja.max.x - caja.min.x, caja.max.z - caja.min.z) / 2 + 14 * K;
+      var centro = new THREE.Vector3((caja.min.x + caja.max.x) / 2, caja.min.y, (caja.min.z + caja.max.z) / 2);
+      r.shadowMap.enabled = true;
+      r.shadowMap.type = alta ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+      r.shadowMap.autoUpdate = false;
+      r.shadowMap.needsUpdate = true;
+      luz.castShadow = true;
+      var n = alta ? 2048 : 1024;
+      luz.shadow.mapSize.set(n, n);
+      luz.shadow.bias = -0.0005; luz.shadow.normalBias = 0.02 * K; luz.shadow.radius = alta ? 3 : 2;
+      var D = medio * 2 + 30 * K, cam = luz.shadow.camera;
+      cam.left = -medio; cam.right = medio; cam.top = medio; cam.bottom = -medio;
+      cam.near = Math.max(0.5, D - medio * 1.6); cam.far = D + medio * 1.6 + (caja.max.y - caja.min.y);
+      cam.updateProjectionMatrix();
+      if (!luz.target.parent) escena.object3D.add(luz.target);
+      /* quién proyecta: el edificio (menos luces, vidrios, agua) */
+      mod.traverse(function (o) {
+        if (!o.isMesh) return;
+        var mt = Array.isArray(o.material) ? o.material[0] : o.material;
+        o.castShadow = !(mt && (NO_PROYECTA.test(mt.name || '') || (mt.transparent && mt.opacity < 0.6)));
+        o.receiveShadow = false;
+      });
+      sombraSol = { luz: luz, centro: centro, D: D, medio: medio, dir: new THREE.Vector3(), atrapa: [], terreno: false, patios: false, plantas: null,
+        mat: null, ultimaVez: 0, forzar: [performance.now() + 4000, performance.now() + 15000] };
+      ajustarSombraSol(astroActivo());
+      if (DEPURAR) console.info('[Sala 3D] Sombras del sol: ' + n + ' px, ' + (alta ? 'suaves' : 'normales') + ', área de ' + Math.round(medio * 2 / K) + ' m');
+    }
+    function matAtrapa() {
+      if (!sombraSol.mat) sombraSol.mat = new THREE.ShadowMaterial({ color: 0x1a2236, opacity: 0.4, depthWrite: false, fog: false,
+        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+      return sombraSol.mat;
+    }
+    function atrapa(m) { m.receiveShadow = true; m.castShadow = false; m.renderOrder = 1; sinRaycast(m); sombraSol.atrapa.push(m); return m; }
+    /* las capas que reciben la sombra: el terreno (bajo el piso del museo queda tapado por el propio piso) y los patios */
+    function completarSombraSol() {
+      if (!sombraSol) return;
+      var E = null; try { E = Vida.exterior && Vida.exterior(); } catch (e) {}
+      if (!sombraSol.terreno && E && E.listo) {
+        sombraSol.terreno = true;
+        var g = new THREE.CircleGeometry(sombraSol.medio * 1.05, 72); g.rotateX(-Math.PI / 2);
+        var t = atrapa(new THREE.Mesh(g, matAtrapa()));
+        t.position.set(sombraSol.centro.x, E.sueloY + 0.012 * K, sombraSol.centro.z); t.matrixAutoUpdate = false; t.updateMatrix();
+        raiz.add(t);
+        sombraSol.plantas = E.plantas || null;
+        [E.plantas, E.bardas].forEach(function (m) { if (m) m.castShadow = true; });
+        sombraSol.forzar.push(performance.now() + 500);
+      }
+      if (!sombraSol.patios && modelo()) {
+        sombraSol.patios = true;
+        var lista = [];
+        modelo().traverse(function (o) {
+          if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material) || !o.material || !ES_PATIO.test(o.material.name || '')) return;
+          lista.push(o);
+        });
+        lista.forEach(function (o) { var c = atrapa(new THREE.Mesh(o.geometry, matAtrapa())); c.frustumCulled = o.frustumCulled; o.add(c); });
+      }
+    }
+    function ajustarSombraSol(a) {
+      if (!sombraSol || !sombraSol.luz) return;
+      var S = sombraSol, luz = S.luz, r = escena.renderer;
+      /* apuntarLuces deja la luz mirando al origen; se pasa la misma dirección al centro del edificio */
+      var P = S.tmpP || (S.tmpP = new THREE.Vector3()), Q = S.tmpQ || (S.tmpQ = new THREE.Vector3());
+      luz.getWorldPosition(P);
+      if (P.lengthSq() < 1e-6) return;
+      var dir = P.normalize();
+      Q.copy(S.centro).addScaledVector(dir, S.D);
+      if (luz.parent) luz.parent.worldToLocal(Q);
+      luz.position.copy(Q); luz.updateMatrixWorld(true);
+      luz.target.position.copy(S.centro); luz.target.updateMatrixWorld(true);
+      var ahora = performance.now(), cambio = S.dir.lengthSq() === 0 || S.dir.angleTo(dir) > 0.006;
+      if (cambio || ahora - S.ultimaVez > 240000) { S.dir.copy(dir); S.ultimaVez = ahora; if (r) r.shadowMap.needsUpdate = true; }
+      tonoSombraSol(a);
+    }
+    function tonoSombraSol(a) {
+      var S = sombraSol; if (!S || !S.mat) return;
+      if (a === undefined) a = astroActivo();
+      var activa = CONFIG.sombrasSol !== false && !!a, op = 0;
+      if (activa) {
+        op = a.tipo === 'luna' ? 0.16 * Math.min(1, a.luz || 0.5) : 0.44 * (0.55 + 0.45 * suave(0.05, 0.4, a.el));   /* sol bajo: sombra larga y más tenue */
+        op *= 1 - 0.75 * Math.min(1, clima.nubes || 0);                                                          /* nublado: casi no hay sombra */
+        op *= 1 - 0.5 * Math.min(1, clima.lluvia || 0);
+      }
+      var colr = digital() ? 0x041a24 : a && a.tipo === 'luna' ? 0x0e1530 : fase() === 'atardecer' || fase() === 'amanecer' ? 0x2a1c2c : 0x1a2236;
+      S.mat.opacity = op; S.mat.color.setHex(colr);
+      var ver = op > 0.02;
+      S.atrapa.forEach(function (m) { m.visible = ver; });
+    }
+    function revisarSombraSol() {
+      if (sombraSol === null) { prepararSombraSol(); return; }
+      if (!sombraSol) return;
+      completarSombraSol();
+      tonoSombraSol();
+      var ahora = performance.now(), r = escena.renderer;
+      /* recalcular cuando se armó algo nuevo afuera (plantas que aparecen al acercarse, por ejemplo) */
+      if (sombraSol.plantas && sombraSol.plantas.visible !== sombraSol.plantasVis) { sombraSol.plantasVis = sombraSol.plantas.visible; sombraSol.forzar.push(ahora); }
+      sombraSol.forzar = sombraSol.forzar.filter(function (t) { if (t <= ahora) { if (r && CONFIG.sombrasSol !== false) r.shadowMap.needsUpdate = true; return false; } return true; });
     }
     /* dic. 2026: LA LUZ NO ATRAVIESA MUROS. Antes el haz iba de la ventana al piso en línea recta aunque hubiera un muro
        en medio, y se veía cruzar al cuarto de junto. Ahora cada esquina lanza un rayo contra el edificio (rayo rápido,
@@ -24087,17 +24293,34 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var r = R.rej, W = r.W, H = r.H, G = R.G;
       if (W * H > 1200000) return false;
       var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-      var c = cv.getContext('2d'), img = c.createImageData(W, H), d = img.data, alcance = 0.5 * K, max = 0.4, piso0 = mapa ? sueloEn(pos().x, pos().z) : PISO;
+      /* dic. 2026, más fina: caída suave (curva en S, como la luz rebotada de verdad), un poco más de alcance y dos
+         pasadas de desenfoque para quitar el escalonado de las casillas. Se calcula UNA vez: no cuesta al caminar. */
+      var c = cv.getContext('2d'), img = c.createImageData(W, H), d = img.data, alcance = 0.62 * K, max = 0.42, piso0 = mapa ? sueloEn(pos().x, pos().z) : PISO;
+      var A = new Float32Array(W * H), B = new Float32Array(W * H), vale = new Uint8Array(W * H);
       for (var iz = 0; iz < H; iz++) for (var ix = 0; ix < W; ix++) {
         var i = iz * W + ix, a;
         if (r.lleno[i]) a = max;
-        else { var t = Math.max(0, 1 - r.dm[i] / alcance); a = Math.pow(t, 1.8) * max; }
+        else { var t = Math.max(0, 1 - r.dm[i] / alcance); t = t * t * (3 - 2 * t); a = Math.pow(t, 1.35) * max; }
+        vale[i] = 1;
         if (a > 0.004 && mapa) {                                            /* solo en el piso principal (nunca flota sobre un desnivel) */
           var ys = sueloEn(r.x0 + (ix + 0.5) * G, r.z0 + (iz + 0.5) * G);
-          if (Math.abs(ys - piso0) > 0.08 * K) a = 0;
+          if (Math.abs(ys - piso0) > 0.08 * K) { a = 0; vale[i] = 0; }
         }
-        d[i * 4 + 3] = Math.round(a * 255);
+        A[i] = a;
       }
+      for (var pasada = 0; pasada < 2; pasada++) {
+        for (iz = 0; iz < H; iz++) for (ix = 0; ix < W; ix++) {           /* horizontal */
+          i = iz * W + ix; var sum = A[i] * 2, cnt = 2;
+          if (ix > 0) { sum += A[i - 1]; cnt++; } if (ix < W - 1) { sum += A[i + 1]; cnt++; }
+          B[i] = sum / cnt;
+        }
+        for (iz = 0; iz < H; iz++) for (ix = 0; ix < W; ix++) {           /* vertical */
+          i = iz * W + ix; sum = B[i] * 2; cnt = 2;
+          if (iz > 0) { sum += B[i - W]; cnt++; } if (iz < H - 1) { sum += B[i + W]; cnt++; }
+          A[i] = vale[i] ? (r.lleno[i] ? max : sum / cnt) : 0;
+        }
+      }
+      for (i = 0; i < W * H; i++) d[i * 4 + 3] = Math.round(Math.min(1, A[i]) * 255);
       contacto = { cv: cv, img: img, W: W, H: H, piso: piso0, modo: '' };
       var tex = new THREE.CanvasTexture(cv); tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; tex.colorSpace = THREE.SRGBColorSpace;
       contacto.tex = tex; pintarContacto();
@@ -24130,6 +24353,14 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       raiz.add(m);
       contacto.malla = m; contacto.tex = tex;
       return true;
+    }
+    /* la sombra de contacto sigue a la luz: marcada con sol de mediodía, más tenue con nubes, lluvia o de noche
+       (solo cambia la opacidad del material: no se vuelve a pintar nada) */
+    function tonoContacto() {
+      if (!contacto || !contacto.malla) return;
+      var f = fase(), op = f === 'noche' ? 0.72 : f === 'amanecer' || f === 'atardecer' ? 0.85 : 1;
+      op *= 1 - 0.18 * Math.min(1, clima.nubes || 0) - 0.08 * Math.min(1, clima.lluvia || 0);
+      contacto.malla.material.opacity = Math.max(0.5, op);
     }
     function pintarContacto() {
       if (!contacto) return;
@@ -26801,7 +27032,8 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       try { revisarNubes(); } catch (e) {}
       try { revisarManchas(); } catch (e) { if (DEPURAR) console.warn('[Entorno] sol', e); }
       try { revisarBruma(); } catch (e) {}
-      try { pintarContacto(); } catch (e) {}
+      try { pintarContacto(); tonoContacto(); } catch (e) {}
+      try { revisarSombraSol(); } catch (e) { if (DEPURAR) console.warn('[Entorno] sombras del sol', e); }
       try { revisarGato(p); } catch (e) {}
       try { revisarEdificio(p); } catch (e) {}
       try { revisarAcustica(p); } catch (e) {}
@@ -26980,6 +27212,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       K = Math.max(0.6, (+c.alturaOjos || 3.2) / 1.6); PISO = +c.alturaSuelo || 0;
       raiz = new THREE.Group(); raiz.name = 'entorno-vivo'; escena.object3D.add(raiz);
       listo = true;
+      try { prepararSombraSol(); } catch (e) {}                  /* lo antes posible: antes de preparar los sombreadores */
       try { if (escena.renderer) Gama.afinar(escena.renderer.getContext()); } catch (e) {}
       pedirClima();
       setInterval(pedirClima, 20 * 60000);

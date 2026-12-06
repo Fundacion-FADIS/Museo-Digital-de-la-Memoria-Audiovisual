@@ -239,6 +239,9 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     sombrasNubes: true,              // sombras de nubes que pasan por el patio y el campo (gama media o alta)
     bruma: true,                     // bruma baja en la mañana y con niebla (?bruma=0.6 la fuerza)
     sombrasContacto: true,           // sombra suave al pie de muros, vitrinas, caballetes y bases
+    sombrasSol: true,                // sombras REALES del sol en el terreno y los patios (edificio, árboles, magueyes);
+                                     // solo con tarjeta de video dedicada y calidad alta o media; se recalculan cuando el sol avanza
+    sombraCuadros: true,             // sombra suave de cada cuadro sobre la pared (todas juntas: una sola llamada de dibujo)
     golondrinas: true,               // nidos en las vigas; entran y salen por los arcos
     gato: true,                      // el gato de la casa
     sonidosEdificio: true,           // tic-tac de los relojes, crujido de vigas, puertas que rechinan, gato y golondrinas

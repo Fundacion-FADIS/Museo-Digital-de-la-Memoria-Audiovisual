@@ -21,6 +21,69 @@ SalaPartes.parte('obras/cuadros', function* (S3D) {
   /* ======================================================================
      CONSTRUCCIÓN DE UN CUADRO (≈10 draw calls, geometrías fusionadas)
      ====================================================================== */
+  /* ======================================================================
+     SOMBRA DE CADA CUADRO SOBRE LA PARED (dic. 2026)
+     Una sombra suave alrededor y un poco abajo del marco (la lámpara está arriba), como en un museo de verdad.
+     Rendimiento: TODAS las sombras de todos los cuadros son una sola malla (InstancedMesh): una sola llamada de
+     dibujo para la sala entera. Cada cuadro se anota la primera vez que se dibuja (ya en su lugar) y, si su
+     sección se desarma o se esconde, su sombra se encoge a cero en la siguiente revisión (cada segundo).
+     ====================================================================== */
+  var SC = null;
+  function crearSombrasCuadros() {
+    var cv = document.createElement('canvas'); cv.width = cv.height = 128;
+    var c = cv.getContext('2d');
+    /* rectángulo con bordes muy difuminados: el centro queda tapado por el marco, se ve solo el halo */
+    c.fillStyle = '#000'; c.shadowColor = 'rgba(0,0,0,1)'; c.shadowBlur = 22;
+    c.globalAlpha = 0.9; c.fillRect(26, 26, 76, 76);
+    var tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+    var mat = new THREE.MeshBasicMaterial({ color: 0x140c06, alphaMap: tex, transparent: true, opacity: 0.55, depthWrite: false, toneMapped: false,
+      polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    var cap = 320, im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), mat, cap);
+    im.count = 0; im.frustumCulled = false; im.renderOrder = 0; im.name = 'sombras-de-cuadros';
+    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    sinRaycast(im);
+    var escena = document.querySelector('a-scene');
+    if (!escena || !escena.object3D) return null;
+    escena.object3D.add(im);
+    SC = { im: im, cap: cap, lista: [], cero: new THREE.Matrix4().makeScale(0, 0, 0), M: new THREE.Matrix4(), L: new THREE.Matrix4(), modo: '' };
+    setInterval(revisarSombrasCuadros, 1000);
+    return SC;
+  }
+  function visibleDeVerdad(o) { for (; o; o = o.parent) { if (!o.visible) return false; if (o.isScene) return true; } return false; }
+  function revisarSombrasCuadros() {
+    if (!SC) return;
+    var apagado = CONFIG.sombraCuadros === false, cambio = false;
+    SC.im.visible = !apagado && SC.lista.length > 0;
+    var dig = S3D.MODO === 'digital' ? 'd' : 'a';
+    if (dig !== SC.modo) { SC.modo = dig; SC.im.material.color.setHex(dig === 'd' ? 0x02121a : 0x140c06); SC.im.material.opacity = dig === 'd' ? 0.6 : 0.55; }
+    for (var i = 0; i < SC.lista.length; i++) {
+      var e = SC.lista[i], ver = !!(e.malla.parent && visibleDeVerdad(e.malla));
+      if (ver === e.ver) continue;
+      e.ver = ver; cambio = true;
+      if (ver) { e.malla.updateMatrixWorld(true); SC.M.multiplyMatrices(e.malla.matrixWorld, e.local); SC.im.setMatrixAt(e.i, SC.M); }
+      else SC.im.setMatrixAt(e.i, SC.cero);
+    }
+    if (cambio) SC.im.instanceMatrix.needsUpdate = true;
+  }
+  function sombraDeCuadro(madera, aT, hT, k) {
+    if (CONFIG.sombraCuadros === false || !THREE.InstancedMesh) return;
+    var previo = madera.onBeforeRender;
+    madera.onBeforeRender = function () {
+      if (previo) previo.apply(this, arguments);
+      madera.onBeforeRender = previo || function () {};             /* solo la primera vez */
+      if (!SC && !crearSombrasCuadros()) return;
+      if (SC.lista.length >= SC.cap) return;
+      var e = { malla: madera, i: SC.lista.length, ver: true, local: new THREE.Matrix4() };
+      /* un poco más grande que el marco, corrida hacia abajo, pegada a la pared (atrás del tablero) */
+      var ex = 0.2 * k + 0.08, ab = 0.06 * k + 0.02;
+      e.local.compose(new THREE.Vector3(0, -ab, 0.004), new THREE.Quaternion(), new THREE.Vector3(aT + ex * 2.4, hT + ex * 2.4, 1));
+      SC.M.multiplyMatrices(madera.matrixWorld, e.local);
+      SC.im.setMatrixAt(e.i, SC.M);
+      SC.lista.push(e); SC.im.count = SC.lista.length; SC.im.instanceMatrix.needsUpdate = true;
+      SC.im.visible = CONFIG.sombraCuadros !== false;
+    };
+  }
+
   function construirCuadro(el, item, textura, ratio, caja) {
     var R = crearRecursos();
 
@@ -55,6 +118,7 @@ SalaPartes.parte('obras/cuadros', function* (S3D) {
       [m, hT - m * 2, profM, aT / 2 - m / 2, 0, profM / 2]
     ]), R.madera);
     cuerpo.add(madera);
+    try { sombraDeCuadro(madera, aT, hT, k); } catch (e) {}
 
     // Filete dorado interior
     cuerpo.add(new THREE.Mesh(unirCajas([

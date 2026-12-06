@@ -49,7 +49,7 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
     var CLAVES = {
       /* dic. 2026: en BAJA también se apagan las manchas de sol, la bruma, los animales, la gente de época y la lluvia
          que se ve (el sonido de la lluvia se queda): en gráficas integradas viejas eran lo que más trababa */
-      haces: ['luces', 'baja'], polvoSeccion: ['luces', 'baja'], manchasSol: ['luces', 'baja'], bruma: ['luces', 'baja'], sombrasNubes: ['luces', 'media', 'baja'],
+      haces: ['luces', 'baja'], polvoSeccion: ['luces', 'baja'], manchasSol: ['luces', 'baja'], bruma: ['luces', 'baja'], sombrasNubes: ['luces', 'media', 'baja'], sombrasSol: ['luces', 'baja'],
       barniz: ['brillos', 'media', 'baja'], profundidad: ['brillos', 'media', 'baja'], neon: ['brillos', 'baja'], revelado: ['brillos', 'baja'],
       visitantesEpoca: ['visitantes', 'baja'], sombraVisitante: ['visitantes', 'baja'],
       golondrinas: ['animales', 'baja'], gato: ['animales', 'baja'], vidaAfuera: ['animales', 'baja'],

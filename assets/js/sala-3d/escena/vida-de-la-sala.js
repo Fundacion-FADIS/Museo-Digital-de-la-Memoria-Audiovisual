@@ -2639,6 +2639,12 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       boleto: function () { Boleto.alternar(); },
       boletoAbierto: function () { return Boleto.abierto(); },
       fase: function () { return faseClave; },
+      /* dic. 2026: lo usa el Entorno para las sombras reales del sol (dónde está el terreno y qué proyecta sombra) */
+      exterior: function () {
+        return { listo: !!(ext.listo && (sueloMalla || baseMalla)), cx: ext.cx, cz: ext.cz, caja: ext.caja,
+          sueloY: sueloMalla ? sueloMalla.position.y : baseMalla ? baseMalla.position.y + 0.04 : ext.pisoY - 0.05,
+          plantas: plantasMalla, bardas: bardasMalla };
+      },
       /* calidad baja o "Quitar plantas de afuera": magueyes, nopales y pirules dejan de dibujarse */
       verPlantas: function (si) { plantasVisibles = si !== false; if (plantasMalla) plantasMalla.visible = plantasVisibles; },
       /* lo usa el Entorno: clima (repinta cielo, valle y luz solo si cambió), estación, luna y terreno de afuera */
