@@ -70,10 +70,21 @@ AFRAME.registerSystem('colisiones', {
     return (ix + 100000) * 200003 + (iz + 100000);
   },
 
-  crearCuerpo: function (el) {
+  /* op.noMapa: choca, pero NO se dibuja en los mapas (las plantas de afuera: dic. 2026) */
+  crearCuerpo: function (el, op) {
     var id = this.sigId++;
-    this.cuerpos.set(id, { id: id, el: el, tris: [], pendientes: 0, cancelado: false });
+    this.cuerpos.set(id, { id: id, el: el, tris: [], pendientes: 0, cancelado: false, noMapa: !!(op && op.noMapa) });
     return id;
+  },
+  /* triángulos que no van en los mapas (1 = ocultar), o null si no hay ninguno */
+  ocultosMapa: function () {
+    var marca = null, n = this.nTri;
+    this.cuerpos.forEach(function (c) {
+      if (!c.noMapa || !c.tris.length) return;
+      if (!marca) marca = new Uint8Array(n);
+      for (var i = 0; i < c.tris.length; i++) if (c.tris[i] < n) marca[c.tris[i]] = 1;
+    });
+    return marca;
   },
 
   encolar: function (id, malla, yMin, yMax) {

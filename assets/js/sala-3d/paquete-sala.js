@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[496,"terminal-rendimiento.js"],[843,"ajustes-accesibilidad.js"],[1027,"estado-y-utilidades.js"],[1333,"en-vista.js"],[1427,"avisos-accesibles.js"],[1580,"hud-y-portada.js"],[1985,"sonido-ambiental.js"],[2610,"recorrido-guiado.js"],[2994,"notificaciones.js"],[3261,"recursos-3d-y-placas.js"],[3553,"cambio-de-modo.js"],[3645,"cuadros.js"],[4119,"atmosfera.js"],[4257,"vida-de-la-sala.js"],[6941,"conexiones.js"],[7352,"visitas.js"],[7663,"fluidez-al-caminar.js"],[8085,"juegos-de-la-sala.js"],[8527,"entrada-teclado-y-mouse.js"],[8638,"controles-tactiles.js"],[8882,"colocacion-en-puntos.js"],[8997,"secciones-por-vitrina.js"],[9320,"miniaturas-y-texturas.js"],[9896,"carga-por-zonas.js"],[10701,"edificio-y-rayos.js"],[10996,"modal.js"],[11714,"placas-creditos-y-nombre.js"],[12045,"interfaz-limpia.js"],[12223,"minimapa.js"],[12722,"progreso-y-favoritas.js"],[12855,"guia-por-secciones.js"],[13127,"movimiento.js"],[13233,"brujula.js"],[13330,"huellas-guia.js"],[16943,"indice-de-obras.js"],[17191,"encabezado.js"],[17256,"barra.js"],[17599,"menu.js"],[17829,"extras-favorita-y-compartir.js"],[18054,"cargar-menu-accesibilidad.js"],[18105,"dinamica.js"],[18507,"voz-lector.js"],[18717,"avisos-en-voz.js"],[18863,"panel-accesibilidad.js"],[18962,"proteccion.js"],[19162,"abrir-y-cerrar-ficha.js"],[19264,"medidor-rendimiento.js"],[19491,"sala-habitada.js"],[21050,"sala-viva.js"],[22831,"gama-fluidez.js"],[23219,"entorno-vivo.js"],[27784,"escena-efectos.js"],[29526,"vitrina-de-las-cartas.js"],[30794,"sala-de-despedida.js"],[31462,"sala-de-bienvenida.js"],[33233,"vestibulo-galeria.js"],[33962,"muro-de-nombres.js"],[34712,"retablos-de-creditos.js"],[36034,"prologo-y-epilogo.js"],[36240,"telon.js"],[36276,"punto-de-aparicion.js"],[36348,"maqueta.js"],[41430,"inicio-de-la-sala.js"],[41607,"diseno-del-index.js"],[42350,"avisos-sin-tapar-el-mapa.js"],[42426,"adornos-de-secciones.js"],[43092,"puerta-recompensa.js"],[43315,"tutorial-videojuego.js"],[46908,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[496,"terminal-rendimiento.js"],[843,"ajustes-accesibilidad.js"],[1027,"estado-y-utilidades.js"],[1333,"en-vista.js"],[1427,"avisos-accesibles.js"],[1580,"hud-y-portada.js"],[1985,"sonido-ambiental.js"],[2610,"recorrido-guiado.js"],[2994,"notificaciones.js"],[3261,"recursos-3d-y-placas.js"],[3553,"cambio-de-modo.js"],[3645,"cuadros.js"],[4119,"atmosfera.js"],[4257,"vida-de-la-sala.js"],[6941,"conexiones.js"],[7352,"visitas.js"],[7663,"fluidez-al-caminar.js"],[8085,"juegos-de-la-sala.js"],[8527,"entrada-teclado-y-mouse.js"],[8638,"controles-tactiles.js"],[8882,"colocacion-en-puntos.js"],[8997,"secciones-por-vitrina.js"],[9320,"miniaturas-y-texturas.js"],[9896,"carga-por-zonas.js"],[10701,"edificio-y-rayos.js"],[10996,"modal.js"],[11714,"placas-creditos-y-nombre.js"],[12045,"interfaz-limpia.js"],[12223,"minimapa.js"],[12725,"progreso-y-favoritas.js"],[12858,"guia-por-secciones.js"],[13130,"movimiento.js"],[13236,"brujula.js"],[13333,"huellas-guia.js"],[16950,"indice-de-obras.js"],[17198,"encabezado.js"],[17263,"barra.js"],[17606,"menu.js"],[17836,"extras-favorita-y-compartir.js"],[18061,"cargar-menu-accesibilidad.js"],[18112,"dinamica.js"],[18514,"voz-lector.js"],[18724,"avisos-en-voz.js"],[18870,"panel-accesibilidad.js"],[18969,"proteccion.js"],[19169,"abrir-y-cerrar-ficha.js"],[19271,"medidor-rendimiento.js"],[19498,"sala-habitada.js"],[21057,"sala-viva.js"],[22838,"gama-fluidez.js"],[23226,"entorno-vivo.js"],[27791,"escena-efectos.js"],[29533,"vitrina-de-las-cartas.js"],[30801,"sala-de-despedida.js"],[31469,"sala-de-bienvenida.js"],[33240,"vestibulo-galeria.js"],[33969,"muro-de-nombres.js"],[34719,"retablos-de-creditos.js"],[36041,"prologo-y-epilogo.js"],[36247,"telon.js"],[36283,"punto-de-aparicion.js"],[36355,"maqueta.js"],[41437,"inicio-de-la-sala.js"],[41614,"diseno-del-index.js"],[42357,"avisos-sin-tapar-el-mapa.js"],[42433,"adornos-de-secciones.js"],[43099,"puerta-recompensa.js"],[43322,"tutorial-videojuego.js"],[46915,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -5246,7 +5246,7 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
         if (!pos.length) return;
         var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
         var m = new THREE.Mesh(g); m.updateMatrixWorld(true);
-        cuerpoPlantas = S.crearCuerpo(escena);
+        cuerpoPlantas = S.crearCuerpo(escena, { noMapa: true });            /* chocan, pero no salen en los mapas */
         S.encolar(cuerpoPlantas, m, y - 1, y + 40);
         if (S3D.DEPURAR) console.info('[Sala 3D] Plantas que no se atraviesan: ' + (pos.length / 18 / LADOS) + ' cuerpos');
       } catch (e) { if (S3D.DEPURAR) console.warn('[Sala 3D] choques de plantas', e); }
@@ -12275,8 +12275,11 @@ SalaPartes.parte('navegacion/minimapa', function* (S3D) {
     /* Límites y plano de muros a partir de la rejilla de colisiones */
     function construirPlano(sis) {
       var cel = sis.cel, minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, celdas = [];
+      /* dic. 2026: solo la estructura: lo que choca pero no es del edificio (plantas de afuera) no se dibuja ni agranda el mapa */
+      var ocultos = sis.ocultosMapa ? sis.ocultosMapa() : null;
       sis.celdas.forEach(function (arr, clave) {
         if (!arr || !arr.length) return;
+        if (ocultos) { var alguno = false; for (var q = 0; q < arr.length; q++) if (!ocultos[arr[q]]) { alguno = true; break; } if (!alguno) return; }
         var ix = Math.floor(clave / 200003) - 100000, iz = (clave % 200003) - 100000;
         celdas.push(ix, iz);
         if (ix < minX) minX = ix; if (ix > maxX) maxX = ix;
@@ -12297,7 +12300,7 @@ SalaPartes.parte('navegacion/minimapa', function* (S3D) {
         c.lineWidth = Math.max(1.5, esc * 0.22);
         c.beginPath();
         for (var t = 0; t < n; t++) {
-          if (!vivo[t]) continue;
+          if (!vivo[t] || (ocultos && ocultos[t])) continue;
           var o = t * 9;
           var ax = ox + (tri[o] - lim.x0) * esc, az = oz + (tri[o + 2] - lim.z0) * esc;
           var bx = ox + (tri[o + 3] - lim.x0) * esc, bz = oz + (tri[o + 5] - lim.z0) * esc;
@@ -13548,17 +13551,21 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
       var W = Math.ceil((x1 - x0) / G), H = Math.ceil((z1 - z0) / G);
       if (W * H > 400000) { G = Math.sqrt((x1 - x0) * (z1 - z0) / 400000); W = Math.ceil((x1 - x0) / G); H = Math.ceil((z1 - z0) / G); }
       var N = W * H, lleno = new Uint8Array(N), y0 = pisoCache != null ? pisoCache : pisoY(), ya = y0 + 0.25, yb = y0 + 2;
+      /* dic. 2026: MUROS DEL PLANO aparte de lo que estorba al caminar: las plantas de afuera chocan (las huellas las rodean)
+         pero no se dibujan en los mapas, que muestran solo la estructura */
+      var ocultos = sis.ocultosMapa ? sis.ocultosMapa() : null, muro = ocultos ? new Uint8Array(N) : lleno, enMuro = true;
       function marcar(ax, az, bx, bz) {
         var L = Math.hypot(bx - ax, bz - az), pasos = Math.max(1, Math.ceil(L / (G * 0.45)));
         for (var s = 0; s <= pasos; s++) {
           var f = s / pasos, ix = Math.floor((ax + (bx - ax) * f - x0) / G), iz = Math.floor((az + (bz - az) * f - z0) / G);
-          if (ix >= 0 && iz >= 0 && ix < W && iz < H) lleno[iz * W + ix] = 1;
+          if (ix >= 0 && iz >= 0 && ix < W && iz < H) { lleno[iz * W + ix] = 1; if (enMuro) muro[iz * W + ix] = 1; }
         }
       }
       for (t = 0; t < n; t++) {
         if (!vivo[t]) continue; o = t * 9;
         var ymin = Math.min(tri[o + 1], tri[o + 4], tri[o + 7]), ymax = Math.max(tri[o + 1], tri[o + 4], tri[o + 7]);
         if (ymax < ya || ymin > yb) continue;            /* solo lo que estorba a la altura de una persona */
+        enMuro = !ocultos || !ocultos[t];
         marcar(tri[o], tri[o + 2], tri[o + 3], tri[o + 5]);
         marcar(tri[o + 3], tri[o + 5], tri[o + 6], tri[o + 8]);
         marcar(tri[o + 6], tri[o + 8], tri[o], tri[o + 2]);
@@ -13594,7 +13601,7 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
       for (i = 0; i < N; i++) { suelto[i] = lleno[i] ? 0 : 1; ancho[i] = dm[i] >= R ? 1 : 0; medio[i] = dm[i] >= R * 0.5 ? 1 : 0; }
       /* niveles: primero donde cabe holgado; si una puerta angosta deja algo sin conexión,
          se afloja (nunca se atraviesa un muro) */
-      return { x0: x0, z0: z0, W: W, H: H, N: N, lleno: lleno, dm: dm, ancho: ancho, suelto: suelto, niveles: [ancho, medio, suelto] };
+      return { x0: x0, z0: z0, W: W, H: H, N: N, lleno: lleno, muro: muro, dm: dm, ancho: ancho, suelto: suelto, niveles: [ancho, medio, suelto] };
     }
     function idx(x, z) {
       var ix = Math.floor((x - rej.x0) / G), iz = Math.floor((z - rej.z0) / G);
@@ -15574,7 +15581,7 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
       var dx = -M.n.x, dz = -M.n.z, rx0 = -dz, rz0 = dx;
       var u = function (x, z) { return x * rx0 + z * rz0; }, v = function (x, z) { return -(x * dx + z * dz); };
       /* límites del edificio (por los muros) */
-      var umin = Infinity, umax = -Infinity, vmin = Infinity, vmax = -Infinity, i, N = rej.N, lleno = rej.lleno;
+      var umin = Infinity, umax = -Infinity, vmin = Infinity, vmax = -Infinity, i, N = rej.N, lleno = rej.muro || rej.lleno;   /* solo la estructura */
       for (i = 0; i < N; i++) if (lleno[i]) { var ux = u(cx(i), cz(i)), vz = v(cx(i), cz(i)); if (ux < umin) umin = ux; if (ux > umax) umax = ux; if (vz < vmin) vmin = vz; if (vz > vmax) vmax = vz; }
       var est = estacionesMapa();
       est.forEach(function (e) { umin = Math.min(umin, u(e.x, e.z)); umax = Math.max(umax, u(e.x, e.z)); vmin = Math.min(vmin, v(e.x, e.z)); vmax = Math.max(vmax, v(e.x, e.z)); });

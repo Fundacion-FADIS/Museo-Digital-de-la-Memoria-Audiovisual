@@ -219,17 +219,21 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
       var W = Math.ceil((x1 - x0) / G), H = Math.ceil((z1 - z0) / G);
       if (W * H > 400000) { G = Math.sqrt((x1 - x0) * (z1 - z0) / 400000); W = Math.ceil((x1 - x0) / G); H = Math.ceil((z1 - z0) / G); }
       var N = W * H, lleno = new Uint8Array(N), y0 = pisoCache != null ? pisoCache : pisoY(), ya = y0 + 0.25, yb = y0 + 2;
+      /* dic. 2026: MUROS DEL PLANO aparte de lo que estorba al caminar: las plantas de afuera chocan (las huellas las rodean)
+         pero no se dibujan en los mapas, que muestran solo la estructura */
+      var ocultos = sis.ocultosMapa ? sis.ocultosMapa() : null, muro = ocultos ? new Uint8Array(N) : lleno, enMuro = true;
       function marcar(ax, az, bx, bz) {
         var L = Math.hypot(bx - ax, bz - az), pasos = Math.max(1, Math.ceil(L / (G * 0.45)));
         for (var s = 0; s <= pasos; s++) {
           var f = s / pasos, ix = Math.floor((ax + (bx - ax) * f - x0) / G), iz = Math.floor((az + (bz - az) * f - z0) / G);
-          if (ix >= 0 && iz >= 0 && ix < W && iz < H) lleno[iz * W + ix] = 1;
+          if (ix >= 0 && iz >= 0 && ix < W && iz < H) { lleno[iz * W + ix] = 1; if (enMuro) muro[iz * W + ix] = 1; }
         }
       }
       for (t = 0; t < n; t++) {
         if (!vivo[t]) continue; o = t * 9;
         var ymin = Math.min(tri[o + 1], tri[o + 4], tri[o + 7]), ymax = Math.max(tri[o + 1], tri[o + 4], tri[o + 7]);
         if (ymax < ya || ymin > yb) continue;            /* solo lo que estorba a la altura de una persona */
+        enMuro = !ocultos || !ocultos[t];
         marcar(tri[o], tri[o + 2], tri[o + 3], tri[o + 5]);
         marcar(tri[o + 3], tri[o + 5], tri[o + 6], tri[o + 8]);
         marcar(tri[o + 6], tri[o + 8], tri[o], tri[o + 2]);
@@ -265,7 +269,7 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
       for (i = 0; i < N; i++) { suelto[i] = lleno[i] ? 0 : 1; ancho[i] = dm[i] >= R ? 1 : 0; medio[i] = dm[i] >= R * 0.5 ? 1 : 0; }
       /* niveles: primero donde cabe holgado; si una puerta angosta deja algo sin conexión,
          se afloja (nunca se atraviesa un muro) */
-      return { x0: x0, z0: z0, W: W, H: H, N: N, lleno: lleno, dm: dm, ancho: ancho, suelto: suelto, niveles: [ancho, medio, suelto] };
+      return { x0: x0, z0: z0, W: W, H: H, N: N, lleno: lleno, muro: muro, dm: dm, ancho: ancho, suelto: suelto, niveles: [ancho, medio, suelto] };
     }
     function idx(x, z) {
       var ix = Math.floor((x - rej.x0) / G), iz = Math.floor((z - rej.z0) / G);
@@ -2245,7 +2249,7 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
       var dx = -M.n.x, dz = -M.n.z, rx0 = -dz, rz0 = dx;
       var u = function (x, z) { return x * rx0 + z * rz0; }, v = function (x, z) { return -(x * dx + z * dz); };
       /* límites del edificio (por los muros) */
-      var umin = Infinity, umax = -Infinity, vmin = Infinity, vmax = -Infinity, i, N = rej.N, lleno = rej.lleno;
+      var umin = Infinity, umax = -Infinity, vmin = Infinity, vmax = -Infinity, i, N = rej.N, lleno = rej.muro || rej.lleno;   /* solo la estructura */
       for (i = 0; i < N; i++) if (lleno[i]) { var ux = u(cx(i), cz(i)), vz = v(cx(i), cz(i)); if (ux < umin) umin = ux; if (ux > umax) umax = ux; if (vz < vmin) vmin = vz; if (vz > vmax) vmax = vz; }
       var est = estacionesMapa();
       est.forEach(function (e) { umin = Math.min(umin, u(e.x, e.z)); umax = Math.max(umax, u(e.x, e.z)); vmin = Math.min(vmin, v(e.x, e.z)); vmax = Math.max(vmax, v(e.x, e.z)); });

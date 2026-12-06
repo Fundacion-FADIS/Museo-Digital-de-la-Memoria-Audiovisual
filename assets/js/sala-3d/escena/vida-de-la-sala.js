@@ -990,7 +990,7 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
         if (!pos.length) return;
         var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
         var m = new THREE.Mesh(g); m.updateMatrixWorld(true);
-        cuerpoPlantas = S.crearCuerpo(escena);
+        cuerpoPlantas = S.crearCuerpo(escena, { noMapa: true });            /* chocan, pero no salen en los mapas */
         S.encolar(cuerpoPlantas, m, y - 1, y + 40);
         if (S3D.DEPURAR) console.info('[Sala 3D] Plantas que no se atraviesan: ' + (pos.length / 18 / LADOS) + ' cuerpos');
       } catch (e) { if (S3D.DEPURAR) console.warn('[Sala 3D] choques de plantas', e); }

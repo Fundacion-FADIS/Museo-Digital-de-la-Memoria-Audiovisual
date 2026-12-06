@@ -53,8 +53,11 @@ SalaPartes.parte('navegacion/minimapa', function* (S3D) {
     /* Límites y plano de muros a partir de la rejilla de colisiones */
     function construirPlano(sis) {
       var cel = sis.cel, minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, celdas = [];
+      /* dic. 2026: solo la estructura: lo que choca pero no es del edificio (plantas de afuera) no se dibuja ni agranda el mapa */
+      var ocultos = sis.ocultosMapa ? sis.ocultosMapa() : null;
       sis.celdas.forEach(function (arr, clave) {
         if (!arr || !arr.length) return;
+        if (ocultos) { var alguno = false; for (var q = 0; q < arr.length; q++) if (!ocultos[arr[q]]) { alguno = true; break; } if (!alguno) return; }
         var ix = Math.floor(clave / 200003) - 100000, iz = (clave % 200003) - 100000;
         celdas.push(ix, iz);
         if (ix < minX) minX = ix; if (ix > maxX) maxX = ix;
@@ -75,7 +78,7 @@ SalaPartes.parte('navegacion/minimapa', function* (S3D) {
         c.lineWidth = Math.max(1.5, esc * 0.22);
         c.beginPath();
         for (var t = 0; t < n; t++) {
-          if (!vivo[t]) continue;
+          if (!vivo[t] || (ocultos && ocultos[t])) continue;
           var o = t * 9;
           var ax = ox + (tri[o] - lim.x0) * esc, az = oz + (tri[o + 2] - lim.z0) * esc;
           var bx = ox + (tri[o + 3] - lim.x0) * esc, bz = oz + (tri[o + 5] - lim.z0) * esc;
