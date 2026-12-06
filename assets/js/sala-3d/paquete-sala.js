@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[488,"terminal-rendimiento.js"],[835,"ajustes-accesibilidad.js"],[1019,"estado-y-utilidades.js"],[1325,"en-vista.js"],[1419,"avisos-accesibles.js"],[1572,"hud-y-portada.js"],[1977,"sonido-ambiental.js"],[2602,"recorrido-guiado.js"],[2986,"notificaciones.js"],[3253,"recursos-3d-y-placas.js"],[3545,"cambio-de-modo.js"],[3637,"cuadros.js"],[4111,"atmosfera.js"],[4249,"vida-de-la-sala.js"],[6931,"conexiones.js"],[7342,"visitas.js"],[7653,"fluidez-al-caminar.js"],[8075,"juegos-de-la-sala.js"],[8517,"entrada-teclado-y-mouse.js"],[8628,"controles-tactiles.js"],[8872,"colocacion-en-puntos.js"],[8987,"secciones-por-vitrina.js"],[9310,"miniaturas-y-texturas.js"],[9870,"carga-por-zonas.js"],[10675,"edificio-y-rayos.js"],[10970,"modal.js"],[11688,"placas-creditos-y-nombre.js"],[12019,"interfaz-limpia.js"],[12197,"minimapa.js"],[12696,"progreso-y-favoritas.js"],[12829,"guia-por-secciones.js"],[13101,"movimiento.js"],[13207,"brujula.js"],[13304,"huellas-guia.js"],[16917,"indice-de-obras.js"],[17165,"encabezado.js"],[17230,"barra.js"],[17573,"menu.js"],[17803,"extras-favorita-y-compartir.js"],[18028,"cargar-menu-accesibilidad.js"],[18079,"dinamica.js"],[18481,"voz-lector.js"],[18691,"avisos-en-voz.js"],[18837,"panel-accesibilidad.js"],[18936,"proteccion.js"],[19136,"abrir-y-cerrar-ficha.js"],[19238,"medidor-rendimiento.js"],[19465,"sala-habitada.js"],[20673,"sala-viva.js"],[22414,"gama-fluidez.js"],[22802,"entorno-vivo.js"],[27262,"escena-efectos.js"],[29004,"vitrina-de-las-cartas.js"],[30272,"sala-de-despedida.js"],[30940,"sala-de-bienvenida.js"],[32711,"vestibulo-galeria.js"],[33440,"muro-de-nombres.js"],[34190,"retablos-de-creditos.js"],[35512,"prologo-y-epilogo.js"],[35718,"telon.js"],[35754,"punto-de-aparicion.js"],[35826,"maqueta.js"],[40908,"inicio-de-la-sala.js"],[41085,"diseno-del-index.js"],[41828,"avisos-sin-tapar-el-mapa.js"],[41904,"adornos-de-secciones.js"],[42570,"puerta-recompensa.js"],[42793,"tutorial-videojuego.js"],[46386,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[488,"terminal-rendimiento.js"],[835,"ajustes-accesibilidad.js"],[1019,"estado-y-utilidades.js"],[1325,"en-vista.js"],[1419,"avisos-accesibles.js"],[1572,"hud-y-portada.js"],[1977,"sonido-ambiental.js"],[2602,"recorrido-guiado.js"],[2986,"notificaciones.js"],[3253,"recursos-3d-y-placas.js"],[3545,"cambio-de-modo.js"],[3637,"cuadros.js"],[4111,"atmosfera.js"],[4249,"vida-de-la-sala.js"],[6931,"conexiones.js"],[7342,"visitas.js"],[7653,"fluidez-al-caminar.js"],[8075,"juegos-de-la-sala.js"],[8517,"entrada-teclado-y-mouse.js"],[8628,"controles-tactiles.js"],[8872,"colocacion-en-puntos.js"],[8987,"secciones-por-vitrina.js"],[9310,"miniaturas-y-texturas.js"],[9870,"carga-por-zonas.js"],[10675,"edificio-y-rayos.js"],[10970,"modal.js"],[11688,"placas-creditos-y-nombre.js"],[12019,"interfaz-limpia.js"],[12197,"minimapa.js"],[12696,"progreso-y-favoritas.js"],[12829,"guia-por-secciones.js"],[13101,"movimiento.js"],[13207,"brujula.js"],[13304,"huellas-guia.js"],[16917,"indice-de-obras.js"],[17165,"encabezado.js"],[17230,"barra.js"],[17573,"menu.js"],[17803,"extras-favorita-y-compartir.js"],[18028,"cargar-menu-accesibilidad.js"],[18079,"dinamica.js"],[18481,"voz-lector.js"],[18691,"avisos-en-voz.js"],[18837,"panel-accesibilidad.js"],[18936,"proteccion.js"],[19136,"abrir-y-cerrar-ficha.js"],[19238,"medidor-rendimiento.js"],[19465,"sala-habitada.js"],[20673,"sala-viva.js"],[22414,"gama-fluidez.js"],[22802,"entorno-vivo.js"],[27288,"escena-efectos.js"],[29030,"vitrina-de-las-cartas.js"],[30298,"sala-de-despedida.js"],[30966,"sala-de-bienvenida.js"],[32737,"vestibulo-galeria.js"],[33466,"muro-de-nombres.js"],[34216,"retablos-de-creditos.js"],[35538,"prologo-y-epilogo.js"],[35744,"telon.js"],[35780,"punto-de-aparicion.js"],[35852,"maqueta.js"],[40934,"inicio-de-la-sala.js"],[41111,"diseno-del-index.js"],[41854,"avisos-sin-tapar-el-mapa.js"],[41930,"adornos-de-secciones.js"],[42596,"puerta-recompensa.js"],[42819,"tutorial-videojuego.js"],[46412,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -23980,10 +23980,18 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     var sombraSol = null;      /* null = sin decidir · false = no en este equipo · { … } = activa */
     var NO_PROYECTA = /luz|haz|vidrio|cristal|agua|resplandor|charco|cielo|humo|flama|vitral|farol_luz|ventila|estrellado/i;
     var ES_PATIO = /patio|banqueta|empedrado|guijarro|pasto|cesped|jardin|glorieta/i;
-    function sombrasSolPosibles() {
-      return CONFIG.sombrasSol !== false && !S3D.ESTA_TACTIL && !window.FOCINE_GPU_INTEGRADA && !window.FOCINE_EQUIPO_MODESTO &&
-        !window.FOCINE_MODO_SEGURO && !(Gama.nivel && Gama.nivel() === 'baja');
+    var SOMBRAS_FORZADAS = /[?&]sombras=1\b/.test(location.search);       /* para probarlas en cualquier equipo */
+    function porQueNoSombras() {
+      if (/[?&]sombras=0\b/.test(location.search)) return 'apagadas con ?sombras=0';
+      if (CONFIG.sombrasSol === false) return 'apagadas en CONFIG (sombrasSol) o por «Quitar luces»';
+      if (SOMBRAS_FORZADAS) return '';
+      if (window.FOCINE_MODO_SEGURO) return 'modo seguro';
+      if (S3D.ESTA_TACTIL) return 'celular o tableta';
+      if (window.FOCINE_GPU_INTEGRADA || window.FOCINE_EQUIPO_MODESTO) return 'gráfica integrada o equipo modesto (' + (window.FOCINE_TARJETA || 'tarjeta sin nombre') + ')';
+      if (Gama.nivel && Gama.nivel() === 'baja') return 'calidad baja';
+      return '';
     }
+    function sombrasSolPosibles() { return !porQueNoSombras(); }
     function luzDelSol() {
       var l = null;
       if (escena) escena.object3D.traverse(function (o) { if (!l && o.isDirectionalLight && !o.userData.mmPropia) l = o; });
@@ -23991,7 +23999,8 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     }
     function prepararSombraSol() {
       if (sombraSol !== null || !escena || !escena.renderer) return;
-      if (!sombrasSolPosibles()) { sombraSol = false; return; }
+      var motivo = porQueNoSombras();
+      if (motivo) { sombraSol = false; console.info('[Sala 3D] Sombras del sol: no en este equipo — ' + motivo + '. Para probarlas: ?sombras=1'); return; }
       var luz = luzDelSol(), mod = modelo();
       if (!luz || !mod) return;                                        /* se vuelve a intentar en la siguiente revisión */
       mod.updateMatrixWorld(true);
@@ -24013,15 +24022,9 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       cam.near = Math.max(0.5, D - medio * 1.6); cam.far = D + medio * 1.6 + (caja.max.y - caja.min.y);
       cam.updateProjectionMatrix();
       if (!luz.target.parent) escena.object3D.add(luz.target);
-      /* quién proyecta: el edificio (menos luces, vidrios, agua) */
-      mod.traverse(function (o) {
-        if (!o.isMesh) return;
-        var mt = Array.isArray(o.material) ? o.material[0] : o.material;
-        o.castShadow = !(mt && (NO_PROYECTA.test(mt.name || '') || (mt.transparent && mt.opacity < 0.6)));
-        o.receiveShadow = false;
-      });
-      sombraSol = { luz: luz, centro: centro, D: D, medio: medio, dir: new THREE.Vector3(), atrapa: [], terreno: false, patios: false, plantas: null,
-        mat: null, ultimaVez: 0, forzar: [performance.now() + 4000, performance.now() + 15000] };
+      sombraSol = { luz: luz, centro: centro, D: D, medio: medio, dir: new THREE.Vector3(), atrapa: [], terreno: false, patiosFirma: '', plantas: null,
+        mat: null, ultimaVez: 0, forzar: [performance.now() + 4000, performance.now() + 15000], capas: new THREE.Layers() };
+      console.info('[Sala 3D] Sombras del sol: activas (' + n + ' px, ' + (alta ? 'suaves' : 'normales') + ').');
       ajustarSombraSol(astroActivo());
       if (DEPURAR) console.info('[Sala 3D] Sombras del sol: ' + n + ' px, ' + (alta ? 'suaves' : 'normales') + ', área de ' + Math.round(medio * 2 / K) + ' m');
     }
@@ -24038,22 +24041,42 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       if (!sombraSol.terreno && E && E.listo) {
         sombraSol.terreno = true;
         var g = new THREE.CircleGeometry(sombraSol.medio * 1.05, 72); g.rotateX(-Math.PI / 2);
-        var t = atrapa(new THREE.Mesh(g, matAtrapa()));
+        var t = atrapa(new THREE.Mesh(g, matAtrapa())); t.userData.mmAtrapa = true;
         t.position.set(sombraSol.centro.x, E.sueloY + 0.012 * K, sombraSol.centro.z); t.matrixAutoUpdate = false; t.updateMatrix();
         raiz.add(t);
         sombraSol.plantas = E.plantas || null;
         [E.plantas, E.bardas].forEach(function (m) { if (m) m.castShadow = true; });
         sombraSol.forzar.push(performance.now() + 500);
       }
-      if (!sombraSol.patios && modelo()) {
-        sombraSol.patios = true;
-        var lista = [];
-        modelo().traverse(function (o) {
-          if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material) || !o.material || !ES_PATIO.test(o.material.name || '')) return;
-          lista.push(o);
-        });
-        lista.forEach(function (o) { var c = atrapa(new THREE.Mesh(o.geometry, matAtrapa())); c.frustumCulled = o.frustumCulled; o.add(c); });
-      }
+      /* EL EDIFICIO CAMBIA DE PIEZAS: al terminar de cargar se junta en pocas piezas ('museo-unido') y las originales
+         pasan a otra capa (solo las ven los rayos). Por eso quién proyecta sombra y los patios se revisan cada vez que
+         cambian las piezas que la cámara dibuja; si no, la sombra salía de piezas que ya no existen (no se veía nada). */
+      var mod = modelo(); if (!mod) return;
+      var vistas = [], capas = sombraSol.capas;
+      mod.traverse(function (o) { if (o.isMesh && !o.userData.mmAtrapa && o.layers.test(capas)) vistas.push(o); });
+      var firma = vistas.length + ':' + (vistas[0] ? vistas[0].uuid : '') + ':' + (vistas.length ? vistas[vistas.length - 1].uuid : '');
+      if (firma === sombraSol.patiosFirma) return;
+      sombraSol.patiosFirma = firma;
+      /* quién proyecta: el edificio que se dibuja (menos luces, vidrios, agua) */
+      vistas.forEach(function (o) {
+        var mt = Array.isArray(o.material) ? o.material[0] : o.material;
+        o.castShadow = !(mt && (NO_PROYECTA.test(mt.name || '') || (mt.transparent && mt.opacity < 0.6)));
+        o.receiveShadow = false;
+      });
+      /* atrapa-sombras de los patios: se quitan los viejos y se ponen sobre las piezas actuales */
+      sombraSol.atrapa = sombraSol.atrapa.filter(function (m) {
+        if (!m.userData.mmPatio) return true;
+        if (m.parent) m.parent.remove(m); return false;
+      });
+      var patios = 0;
+      vistas.forEach(function (o) {
+        if (o.isInstancedMesh || Array.isArray(o.material) || !o.material || !ES_PATIO.test(o.material.name || '')) return;
+        var c = atrapa(new THREE.Mesh(o.geometry, matAtrapa()));
+        c.userData.mmAtrapa = true; c.userData.mmPatio = true; c.frustumCulled = o.frustumCulled;
+        o.add(c); patios++;
+      });
+      sombraSol.forzar.push(performance.now() + 300);
+      if (DEPURAR) console.info('[Sala 3D] Sombras del sol: ' + vistas.filter(function (o) { return o.castShadow; }).length + ' piezas proyectan, ' + patios + ' patios reciben.');
     }
     function ajustarSombraSol(a) {
       if (!sombraSol || !sombraSol.luz) return;
@@ -24066,7 +24089,10 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       Q.copy(S.centro).addScaledVector(dir, S.D);
       if (luz.parent) luz.parent.worldToLocal(Q);
       luz.position.copy(Q); luz.updateMatrixWorld(true);
-      luz.target.position.copy(S.centro); luz.target.updateMatrixWorld(true);
+      /* el blanco de la luz puede ser hijo de su entidad (A-Frame lo pone así): se pasa el centro a sus coordenadas */
+      luz.target.position.copy(S.centro);
+      if (luz.target.parent) { luz.target.parent.updateMatrixWorld(true); luz.target.parent.worldToLocal(luz.target.position); }
+      luz.target.updateMatrixWorld(true);
       var ahora = performance.now(), cambio = S.dir.lengthSq() === 0 || S.dir.angleTo(dir) > 0.006;
       if (cambio || ahora - S.ultimaVez > 240000) { S.dir.copy(dir); S.ultimaVez = ahora; if (r) r.shadowMap.needsUpdate = true; }
       tonoSombraSol(a);
