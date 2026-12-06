@@ -321,7 +321,9 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
   (function () {
     var poner = function (o) { Object.keys(o).forEach(function (k) { CONFIG[k] = o[k]; }); };
     if (window.FOCINE_GPU_INTEGRADA || window.FOCINE_EQUIPO_MODESTO || window.FOCINE_MODO_SEGURO) {
-      poner({ seccionesQuedan: false, armarEnReposo: false, precalentarOcultos: false, calentarPorPartes: true });
+      poner({ seccionesQuedan: false, armarEnReposo: false, precalentarOcultos: false, calentarPorPartes: true,
+        /* dic. 2026: foto nítida de 1024 px como máximo aunque se elija «Calidad alta (fija)»: subirla cuesta ~40 % menos */
+        texturaMax: Math.min(CONFIG.texturaMax, 1024) });
     }
     if (window.FOCINE_EQUIPO_MODESTO || window.FOCINE_MODO_SEGURO) {
       poner({ plantasConTextura: false, sueloNatural: false, paisajeConTextura: false, sombrasNubes: false, maquetaVivaEnSala: false,

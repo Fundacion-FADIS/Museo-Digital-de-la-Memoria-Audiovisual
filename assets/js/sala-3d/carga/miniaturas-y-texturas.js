@@ -259,8 +259,14 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
   // dejes de caminar o girar, con un cuadro libre entre una y otra; si llevas mucho rato
   // moviéndote, sube igual para que la foto no se quede borrosa.
   var colaGPU = [], ultimaSubida = 0, esperandoDesde = 0, ultimaUrgente = 0, cuadroAnt = 0, saltos = 0;
-  var GPU_ENTRE_NITIDAS = 60, GPU_ESPERA_MAX = 1500;
+  var GPU_ENTRE_NITIDAS = (window.FOCINE_GPU_INTEGRADA || window.FOCINE_EQUIPO_MODESTO) ? 160 : 60, GPU_ESPERA_MAX = 1500;
   var GPU_ENTRE_URGENTES = 40;   /* (ms) caminando: una foto nueva cada ~2 cuadros, no en cuadros seguidos */
+  /* dic. 2026: RITMO QUE SE AJUSTA SOLO. Subir una foto a la tarjeta (con sus mipmaps) en una gráfica integrada
+     (Radeon Vega, Intel UHD…) puede costar 20–40 ms: varias seguidas al aparecer una sección eran el «de 60 a 40 de
+     golpe». Ahora, después de cada subida se mira cuánto tardó el cuadro siguiente: si tardó de más, la próxima
+     espera más (hasta medio segundo); si fue bien, el espacio vuelve a achicarse. En integradas se empieza más espaciado. */
+  var INTEGRADA = !!(window.FOCINE_GPU_INTEGRADA || window.FOCINE_EQUIPO_MODESTO);
+  var PAUSA_BASE = INTEGRADA ? 70 : 0, pausaGPU = PAUSA_BASE, ultimaCualquiera = 0, medirTras = false;
   function subirGPU(texturas, nitida) {
     return new Promise(function (ok) {
       var tarea = { texturas: texturas, ok: ok, nitida: !!nitida };
@@ -283,6 +289,12 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
     if (!tarea) return;
     ahora = ahora || performance.now();
     var dt = cuadroAnt ? ahora - cuadroAnt : 16; cuadroAnt = ahora;
+    if (medirTras) {                                   /* ¿cuánto costó la subida anterior? */
+      medirTras = false;
+      if (dt > 28) pausaGPU = Math.min(500, pausaGPU * 1.6 + 40);
+      else pausaGPU = Math.max(PAUSA_BASE, pausaGPU * 0.8 - 5);
+    }
+    if (!enCargaTren() && ahora - ultimaCualquiera < pausaGPU) { requestAnimationFrame(procesarGPU); return; }
     /* si el cuadro anterior ya salió lento, no se le suma una subida encima (como mucho se espera 3 cuadros) */
     if (dt > 45 && saltos < 3 && !enCargaTren()) { saltos++; requestAnimationFrame(procesarGPU); return; }
     saltos = 0;
@@ -298,7 +310,11 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
     }
     var r = Museo.escena && Museo.escena.renderer;
     var tex = tarea.texturas.shift();
-    if (tex && r && r.initTexture) { try { r.initTexture(tex); } catch (e) {} if (tarea.nitida) ultimaSubida = performance.now(); else ultimaUrgente = performance.now(); }
+    if (tex && r && r.initTexture) {
+      try { r.initTexture(tex); } catch (e) {}
+      if (tarea.nitida) ultimaSubida = performance.now(); else ultimaUrgente = performance.now();
+      ultimaCualquiera = performance.now(); medirTras = true;
+    }
     if (!tarea.texturas.length) { colaGPU.shift(); tarea.ok(); }
     if (colaGPU.length) requestAnimationFrame(procesarGPU);
     else cuadroAnt = 0;

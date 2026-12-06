@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[488,"terminal-rendimiento.js"],[835,"ajustes-accesibilidad.js"],[1019,"estado-y-utilidades.js"],[1325,"en-vista.js"],[1419,"avisos-accesibles.js"],[1572,"hud-y-portada.js"],[1977,"sonido-ambiental.js"],[2602,"recorrido-guiado.js"],[2986,"notificaciones.js"],[3253,"recursos-3d-y-placas.js"],[3545,"cambio-de-modo.js"],[3637,"cuadros.js"],[4111,"atmosfera.js"],[4249,"vida-de-la-sala.js"],[6931,"conexiones.js"],[7342,"visitas.js"],[7653,"fluidez-al-caminar.js"],[8075,"juegos-de-la-sala.js"],[8517,"entrada-teclado-y-mouse.js"],[8628,"controles-tactiles.js"],[8872,"colocacion-en-puntos.js"],[8987,"secciones-por-vitrina.js"],[9310,"miniaturas-y-texturas.js"],[9870,"carga-por-zonas.js"],[10675,"edificio-y-rayos.js"],[10970,"modal.js"],[11688,"placas-creditos-y-nombre.js"],[12019,"interfaz-limpia.js"],[12197,"minimapa.js"],[12696,"progreso-y-favoritas.js"],[12829,"guia-por-secciones.js"],[13101,"movimiento.js"],[13207,"brujula.js"],[13304,"huellas-guia.js"],[16917,"indice-de-obras.js"],[17165,"encabezado.js"],[17230,"barra.js"],[17573,"menu.js"],[17803,"extras-favorita-y-compartir.js"],[18028,"cargar-menu-accesibilidad.js"],[18079,"dinamica.js"],[18481,"voz-lector.js"],[18691,"avisos-en-voz.js"],[18837,"panel-accesibilidad.js"],[18936,"proteccion.js"],[19136,"abrir-y-cerrar-ficha.js"],[19238,"medidor-rendimiento.js"],[19465,"sala-habitada.js"],[20673,"sala-viva.js"],[22414,"gama-fluidez.js"],[22802,"entorno-vivo.js"],[27288,"escena-efectos.js"],[29030,"vitrina-de-las-cartas.js"],[30298,"sala-de-despedida.js"],[30966,"sala-de-bienvenida.js"],[32737,"vestibulo-galeria.js"],[33466,"muro-de-nombres.js"],[34216,"retablos-de-creditos.js"],[35538,"prologo-y-epilogo.js"],[35744,"telon.js"],[35780,"punto-de-aparicion.js"],[35852,"maqueta.js"],[40934,"inicio-de-la-sala.js"],[41111,"diseno-del-index.js"],[41854,"avisos-sin-tapar-el-mapa.js"],[41930,"adornos-de-secciones.js"],[42596,"puerta-recompensa.js"],[42819,"tutorial-videojuego.js"],[46412,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[490,"terminal-rendimiento.js"],[837,"ajustes-accesibilidad.js"],[1021,"estado-y-utilidades.js"],[1327,"en-vista.js"],[1421,"avisos-accesibles.js"],[1574,"hud-y-portada.js"],[1979,"sonido-ambiental.js"],[2604,"recorrido-guiado.js"],[2988,"notificaciones.js"],[3255,"recursos-3d-y-placas.js"],[3547,"cambio-de-modo.js"],[3639,"cuadros.js"],[4113,"atmosfera.js"],[4251,"vida-de-la-sala.js"],[6933,"conexiones.js"],[7344,"visitas.js"],[7655,"fluidez-al-caminar.js"],[8077,"juegos-de-la-sala.js"],[8519,"entrada-teclado-y-mouse.js"],[8630,"controles-tactiles.js"],[8874,"colocacion-en-puntos.js"],[8989,"secciones-por-vitrina.js"],[9312,"miniaturas-y-texturas.js"],[9888,"carga-por-zonas.js"],[10693,"edificio-y-rayos.js"],[10988,"modal.js"],[11706,"placas-creditos-y-nombre.js"],[12037,"interfaz-limpia.js"],[12215,"minimapa.js"],[12714,"progreso-y-favoritas.js"],[12847,"guia-por-secciones.js"],[13119,"movimiento.js"],[13225,"brujula.js"],[13322,"huellas-guia.js"],[16935,"indice-de-obras.js"],[17183,"encabezado.js"],[17248,"barra.js"],[17591,"menu.js"],[17821,"extras-favorita-y-compartir.js"],[18046,"cargar-menu-accesibilidad.js"],[18097,"dinamica.js"],[18499,"voz-lector.js"],[18709,"avisos-en-voz.js"],[18855,"panel-accesibilidad.js"],[18954,"proteccion.js"],[19154,"abrir-y-cerrar-ficha.js"],[19256,"medidor-rendimiento.js"],[19483,"sala-habitada.js"],[20691,"sala-viva.js"],[22432,"gama-fluidez.js"],[22820,"entorno-vivo.js"],[27306,"escena-efectos.js"],[29048,"vitrina-de-las-cartas.js"],[30316,"sala-de-despedida.js"],[30984,"sala-de-bienvenida.js"],[32755,"vestibulo-galeria.js"],[33484,"muro-de-nombres.js"],[34234,"retablos-de-creditos.js"],[35556,"prologo-y-epilogo.js"],[35762,"telon.js"],[35798,"punto-de-aparicion.js"],[35870,"maqueta.js"],[40952,"inicio-de-la-sala.js"],[41129,"diseno-del-index.js"],[41872,"avisos-sin-tapar-el-mapa.js"],[41948,"adornos-de-secciones.js"],[42614,"puerta-recompensa.js"],[42837,"tutorial-videojuego.js"],[46430,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -441,7 +441,9 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
   (function () {
     var poner = function (o) { Object.keys(o).forEach(function (k) { CONFIG[k] = o[k]; }); };
     if (window.FOCINE_GPU_INTEGRADA || window.FOCINE_EQUIPO_MODESTO || window.FOCINE_MODO_SEGURO) {
-      poner({ seccionesQuedan: false, armarEnReposo: false, precalentarOcultos: false, calentarPorPartes: true });
+      poner({ seccionesQuedan: false, armarEnReposo: false, precalentarOcultos: false, calentarPorPartes: true,
+        /* dic. 2026: foto nítida de 1024 px como máximo aunque se elija «Calidad alta (fija)»: subirla cuesta ~40 % menos */
+        texturaMax: Math.min(CONFIG.texturaMax, 1024) });
     }
     if (window.FOCINE_EQUIPO_MODESTO || window.FOCINE_MODO_SEGURO) {
       poner({ plantasConTextura: false, sueloNatural: false, paisajeConTextura: false, sombrasNubes: false, maquetaVivaEnSala: false,
@@ -9568,8 +9570,14 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
   // dejes de caminar o girar, con un cuadro libre entre una y otra; si llevas mucho rato
   // moviéndote, sube igual para que la foto no se quede borrosa.
   var colaGPU = [], ultimaSubida = 0, esperandoDesde = 0, ultimaUrgente = 0, cuadroAnt = 0, saltos = 0;
-  var GPU_ENTRE_NITIDAS = 60, GPU_ESPERA_MAX = 1500;
+  var GPU_ENTRE_NITIDAS = (window.FOCINE_GPU_INTEGRADA || window.FOCINE_EQUIPO_MODESTO) ? 160 : 60, GPU_ESPERA_MAX = 1500;
   var GPU_ENTRE_URGENTES = 40;   /* (ms) caminando: una foto nueva cada ~2 cuadros, no en cuadros seguidos */
+  /* dic. 2026: RITMO QUE SE AJUSTA SOLO. Subir una foto a la tarjeta (con sus mipmaps) en una gráfica integrada
+     (Radeon Vega, Intel UHD…) puede costar 20–40 ms: varias seguidas al aparecer una sección eran el «de 60 a 40 de
+     golpe». Ahora, después de cada subida se mira cuánto tardó el cuadro siguiente: si tardó de más, la próxima
+     espera más (hasta medio segundo); si fue bien, el espacio vuelve a achicarse. En integradas se empieza más espaciado. */
+  var INTEGRADA = !!(window.FOCINE_GPU_INTEGRADA || window.FOCINE_EQUIPO_MODESTO);
+  var PAUSA_BASE = INTEGRADA ? 70 : 0, pausaGPU = PAUSA_BASE, ultimaCualquiera = 0, medirTras = false;
   function subirGPU(texturas, nitida) {
     return new Promise(function (ok) {
       var tarea = { texturas: texturas, ok: ok, nitida: !!nitida };
@@ -9592,6 +9600,12 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
     if (!tarea) return;
     ahora = ahora || performance.now();
     var dt = cuadroAnt ? ahora - cuadroAnt : 16; cuadroAnt = ahora;
+    if (medirTras) {                                   /* ¿cuánto costó la subida anterior? */
+      medirTras = false;
+      if (dt > 28) pausaGPU = Math.min(500, pausaGPU * 1.6 + 40);
+      else pausaGPU = Math.max(PAUSA_BASE, pausaGPU * 0.8 - 5);
+    }
+    if (!enCargaTren() && ahora - ultimaCualquiera < pausaGPU) { requestAnimationFrame(procesarGPU); return; }
     /* si el cuadro anterior ya salió lento, no se le suma una subida encima (como mucho se espera 3 cuadros) */
     if (dt > 45 && saltos < 3 && !enCargaTren()) { saltos++; requestAnimationFrame(procesarGPU); return; }
     saltos = 0;
@@ -9607,7 +9621,11 @@ SalaPartes.parte('carga/miniaturas-y-texturas', function* (S3D) {
     }
     var r = Museo.escena && Museo.escena.renderer;
     var tex = tarea.texturas.shift();
-    if (tex && r && r.initTexture) { try { r.initTexture(tex); } catch (e) {} if (tarea.nitida) ultimaSubida = performance.now(); else ultimaUrgente = performance.now(); }
+    if (tex && r && r.initTexture) {
+      try { r.initTexture(tex); } catch (e) {}
+      if (tarea.nitida) ultimaSubida = performance.now(); else ultimaUrgente = performance.now();
+      ultimaCualquiera = performance.now(); medirTras = true;
+    }
     if (!tarea.texturas.length) { colaGPU.shift(); tarea.ok(); }
     if (colaGPU.length) requestAnimationFrame(procesarGPU);
     else cuadroAnt = 0;
