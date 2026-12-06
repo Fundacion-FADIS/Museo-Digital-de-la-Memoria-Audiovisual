@@ -3094,10 +3094,19 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     /* la cabeza hacia ti (como mucho ~60° a cada lado), suave; con «Animaciones: nada» no se mueve */
     function mirarte(f, p, s, A) {
       if (f.cab == null || !p) return false;
-      var meta = 0;
+      var meta = 0, ahora = performance.now();
       if (A) {
         var dx = p.x - f.x, dz = p.z - f.z, d = Math.hypot(dx, dz);
-        if (d < 5.2 * K) { var ang = Math.atan2(dx, dz) - f.yaw; ang = Math.atan2(Math.sin(ang), Math.cos(ang)); if (Math.abs(ang) < 2.0) meta = Math.max(-1.0, Math.min(1.0, ang)); }
+        if (d < 5.2 * K) {
+          var ang = Math.atan2(dx, dz) - f.yaw; ang = Math.atan2(Math.sin(ang), Math.cos(ang));
+          /* dic. 2026: miran A RATOS (al llegar tú, unos 3 s; luego una mirada corta cada 10–25 s), nunca fijo, y no
+             voltean si estás detrás de ellos */
+          if (Math.abs(ang) < 1.6) {
+            if (!f.vioT) { f.vioT = ahora; f.miraHasta = ahora + 2800; f.miraSig = ahora + 10000 + Math.random() * 12000; }
+            else if (ahora > (f.miraSig || 0) && ahora > (f.miraHasta || 0)) { if (Math.random() < 0.6) f.miraHasta = ahora + 1400 + Math.random() * 1500; f.miraSig = ahora + 10000 + Math.random() * 15000; }
+            if (ahora < (f.miraHasta || 0)) meta = Math.max(-1.0, Math.min(1.0, ang));
+          }
+        } else if (d > 9 * K) f.vioT = 0;                                   /* te fuiste lejos: al volver, otra vez te ve llegar */
       }
       if (Math.abs(meta - f.cab) < 0.003) return false;
       f.cab += (meta - f.cab) * Math.min(1, s * 3);

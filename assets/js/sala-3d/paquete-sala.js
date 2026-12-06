@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[492,"terminal-rendimiento.js"],[839,"ajustes-accesibilidad.js"],[1023,"estado-y-utilidades.js"],[1329,"en-vista.js"],[1423,"avisos-accesibles.js"],[1576,"hud-y-portada.js"],[1981,"sonido-ambiental.js"],[2606,"recorrido-guiado.js"],[2990,"notificaciones.js"],[3257,"recursos-3d-y-placas.js"],[3549,"cambio-de-modo.js"],[3641,"cuadros.js"],[4115,"atmosfera.js"],[4253,"vida-de-la-sala.js"],[6935,"conexiones.js"],[7346,"visitas.js"],[7657,"fluidez-al-caminar.js"],[8079,"juegos-de-la-sala.js"],[8521,"entrada-teclado-y-mouse.js"],[8632,"controles-tactiles.js"],[8876,"colocacion-en-puntos.js"],[8991,"secciones-por-vitrina.js"],[9314,"miniaturas-y-texturas.js"],[9890,"carga-por-zonas.js"],[10695,"edificio-y-rayos.js"],[10990,"modal.js"],[11708,"placas-creditos-y-nombre.js"],[12039,"interfaz-limpia.js"],[12217,"minimapa.js"],[12716,"progreso-y-favoritas.js"],[12849,"guia-por-secciones.js"],[13121,"movimiento.js"],[13227,"brujula.js"],[13324,"huellas-guia.js"],[16937,"indice-de-obras.js"],[17185,"encabezado.js"],[17250,"barra.js"],[17593,"menu.js"],[17823,"extras-favorita-y-compartir.js"],[18048,"cargar-menu-accesibilidad.js"],[18099,"dinamica.js"],[18501,"voz-lector.js"],[18711,"avisos-en-voz.js"],[18857,"panel-accesibilidad.js"],[18956,"proteccion.js"],[19156,"abrir-y-cerrar-ficha.js"],[19258,"medidor-rendimiento.js"],[19485,"sala-habitada.js"],[20899,"sala-viva.js"],[22680,"gama-fluidez.js"],[23068,"entorno-vivo.js"],[27600,"escena-efectos.js"],[29342,"vitrina-de-las-cartas.js"],[30610,"sala-de-despedida.js"],[31278,"sala-de-bienvenida.js"],[33049,"vestibulo-galeria.js"],[33778,"muro-de-nombres.js"],[34528,"retablos-de-creditos.js"],[35850,"prologo-y-epilogo.js"],[36056,"telon.js"],[36092,"punto-de-aparicion.js"],[36164,"maqueta.js"],[41246,"inicio-de-la-sala.js"],[41423,"diseno-del-index.js"],[42166,"avisos-sin-tapar-el-mapa.js"],[42242,"adornos-de-secciones.js"],[42908,"puerta-recompensa.js"],[43131,"tutorial-videojuego.js"],[46724,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[492,"terminal-rendimiento.js"],[839,"ajustes-accesibilidad.js"],[1023,"estado-y-utilidades.js"],[1329,"en-vista.js"],[1423,"avisos-accesibles.js"],[1576,"hud-y-portada.js"],[1981,"sonido-ambiental.js"],[2606,"recorrido-guiado.js"],[2990,"notificaciones.js"],[3257,"recursos-3d-y-placas.js"],[3549,"cambio-de-modo.js"],[3641,"cuadros.js"],[4115,"atmosfera.js"],[4253,"vida-de-la-sala.js"],[6935,"conexiones.js"],[7346,"visitas.js"],[7657,"fluidez-al-caminar.js"],[8079,"juegos-de-la-sala.js"],[8521,"entrada-teclado-y-mouse.js"],[8632,"controles-tactiles.js"],[8876,"colocacion-en-puntos.js"],[8991,"secciones-por-vitrina.js"],[9314,"miniaturas-y-texturas.js"],[9890,"carga-por-zonas.js"],[10695,"edificio-y-rayos.js"],[10990,"modal.js"],[11708,"placas-creditos-y-nombre.js"],[12039,"interfaz-limpia.js"],[12217,"minimapa.js"],[12716,"progreso-y-favoritas.js"],[12849,"guia-por-secciones.js"],[13121,"movimiento.js"],[13227,"brujula.js"],[13324,"huellas-guia.js"],[16937,"indice-de-obras.js"],[17185,"encabezado.js"],[17250,"barra.js"],[17593,"menu.js"],[17823,"extras-favorita-y-compartir.js"],[18048,"cargar-menu-accesibilidad.js"],[18099,"dinamica.js"],[18501,"voz-lector.js"],[18711,"avisos-en-voz.js"],[18857,"panel-accesibilidad.js"],[18956,"proteccion.js"],[19156,"abrir-y-cerrar-ficha.js"],[19258,"medidor-rendimiento.js"],[19485,"sala-habitada.js"],[20922,"sala-viva.js"],[22703,"gama-fluidez.js"],[23091,"entorno-vivo.js"],[27632,"escena-efectos.js"],[29374,"vitrina-de-las-cartas.js"],[30642,"sala-de-despedida.js"],[31310,"sala-de-bienvenida.js"],[33081,"vestibulo-galeria.js"],[33810,"muro-de-nombres.js"],[34560,"retablos-de-creditos.js"],[35882,"prologo-y-epilogo.js"],[36088,"telon.js"],[36124,"punto-de-aparicion.js"],[36196,"maqueta.js"],[41278,"inicio-de-la-sala.js"],[41455,"diseno-del-index.js"],[42198,"avisos-sin-tapar-el-mapa.js"],[42274,"adornos-de-secciones.js"],[42940,"puerta-recompensa.js"],[43163,"tutorial-videojuego.js"],[46756,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -19684,8 +19684,9 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       { piel: PIEL2, ropa: MANTA2, ropa2: PALMA, oscuro: PELO, claro: MANTA, cabello: PELO, zapato: HUARACHE, sombrero: PALMA, morral: '#a8863f' }                    /* campesino */
     ];
     var CACHE_COL = {};
+    var RASGOS = { ojos: '#1b130f', blanco: '#e9e0d2', labios: '#7a3f33' };
     function colorParte(tipo, k) {
-      var P = PALETAS[tipo] || PALETAS[0], hex = P[k] || P.ropa, c = CACHE_COL[hex];
+      var P = PALETAS[tipo] || PALETAS[0], hex = RASGOS[k] || (k === 'ceja' ? P.cabello : null) || P[k] || P.ropa, c = CACHE_COL[hex];
       if (!c) { var cc = new THREE.Color(hex); c = CACHE_COL[hex] = [cc.r, cc.g, cc.b]; }
       return c;
     }
@@ -19762,15 +19763,29 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         if (detalle) ovalo(0.016, mano[0] + d.x * 0.03 - s * 0.02, mano[1] + d.y * 0.03, mano[2] + d.z * 0.03 + 0.022, 0.8, 1.4, 0.8, TONO.piel);   /* pulgar */
       }
       function cabeza(y, z, inclina, cabello) {
-        capsula(0.044, [0, y - 0.17, (z || 0) * 0.5], [0, y - 0.07, (z || 0) * 0.8], TONO.piel);                /* cuello */
-        ovalo(0.098, 0, y, z || 0, 0.9, 1.1, 1, TONO.piel, inclina || 0);
-        ovalo(0.018, -0.088, y - 0.008, (z || 0) - 0.004, 0.55, 1.2, 1, TONO.piel); ovalo(0.018, 0.088, y - 0.008, (z || 0) - 0.004, 0.55, 1.2, 1, TONO.piel);
-        if (cabello !== false) ovalo(0.101, 0, y + 0.018, (z || 0) - 0.014, 0.91, 1.02, 0.98, 'cabello', (inclina || 0) - 0.25);   /* cabello corto atrás */
-        if (detalle) {                                                                         /* rasgos de escultura: sin ojos ni boca */
-          var zc = z || 0, ti = (inclina || 0);
-          ovalo(0.021, 0, y - 0.012 + ti * 0.06, zc + 0.094, 0.75, 1.05, 1.15, TONO.piel);    /* nariz */
-          ovalo(0.058, 0, y + 0.022 + ti * 0.03, zc + 0.066, 1.25, 0.3, 0.55, TONO.piel);     /* arco de las cejas */
-          ovalo(0.036, 0, y - 0.078 + ti * 0.09, zc + 0.058, 1.15, 0.75, 0.9, TONO.piel);     /* mentón */
+        var zc = z || 0, ti = inclina || 0, ci = Math.cos(ti), si = Math.sin(ti);
+        /* un punto de la cara (dy arriba, dz al frente desde el centro de la cabeza), girado con la inclinación */
+        function enCara(dx, dy, dz) { return [dx, y + dy * ci - dz * si, zc + dy * si + dz * ci]; }
+        capsula(0.044, [0, y - 0.17, zc * 0.5], [0, y - 0.07, zc * 0.8], TONO.piel);                /* cuello */
+        ovalo(0.098, 0, y, zc, 0.9, 1.1, 1, TONO.piel, ti);
+        var o1 = enCara(-0.088, -0.008, -0.004), o2 = enCara(0.088, -0.008, -0.004);
+        ovalo(0.018, o1[0], o1[1], o1[2], 0.55, 1.2, 1, TONO.piel); ovalo(0.018, o2[0], o2[1], o2[2], 0.55, 1.2, 1, TONO.piel);   /* orejas */
+        /* dic. 2026: el cabello es un casquete ARRIBA Y ATRÁS (antes era casi una esfera entera sobre la cabeza y solo dejaba
+           asomar el centro de la cara: parecía máscara) */
+        if (cabello !== false) { var cb = enCara(0, 0.03, -0.032); ovalo(0.1, cb[0], cb[1], cb[2], 0.95, 0.96, 0.9, 'cabello', ti - 0.2); }
+        /* RASGOS de escultura amable: ojos almendrados con un brillo, cejas, nariz, boca y mentón. Todos siguen la
+           inclinación de la cabeza (el niño mira hacia arriba). De lejos solo ojos y cejas. */
+        for (var lado = -1; lado <= 1; lado += 2) {
+          var oj = enCara(lado * 0.031, 0.012, 0.0885);
+          ovalo(0.0125, oj[0], oj[1], oj[2], 1.35, 0.78, 0.55, 'ojos', ti);
+          if (detalle) { var br = enCara(lado * 0.027, 0.016, 0.0938); ovalo(0.0032, br[0], br[1], br[2], 1, 1, 0.6, 'blanco'); }   /* brillo del ojo */
+          var c1 = enCara(lado * 0.016, 0.034, 0.0905), c2 = enCara(lado * 0.047, 0.037, 0.0765);
+          capsula(detalle ? 0.0045 : 0.006, c1, c2, 'ceja');
+        }
+        if (detalle) {
+          var na = enCara(0, -0.01, 0.093); ovalo(0.015, na[0], na[1], na[2], 0.72, 1.25, 1.05, TONO.piel, ti);       /* nariz */
+          var bo = enCara(0, -0.047, 0.0865); ovalo(0.017, bo[0], bo[1], bo[2], 1.45, 0.32, 0.45, 'labios', ti);      /* boca */
+          var me = enCara(0, -0.075, 0.05); ovalo(0.027, me[0], me[1], me[2], 1.2, 0.7, 0.8, TONO.piel, ti);      /* mentón */
         }
       }
 
@@ -19801,7 +19816,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         parte(2, 0.19, 1.36, 0.02);  brazo(1, [0.19, 1.36, 0.02], [0.22, 1.12, 0.07], [0.1, 1.05, 0.17], TONO.claro, 0.055, 0.05);
         parte(1, 0, 1.43, 0);
         cabeza(1.6, 0, 0, false);
-        ovalo(0.104, 0, 1.618, -0.01, 0.94, 1.02, 1.02, 'cabello');                          /* cabello recogido */
+        ovalo(0.102, 0, 1.632, -0.036, 0.97, 0.98, 0.9, 'cabello', -0.2);                     /* cabello recogido (arriba y atrás) */
         for (var t = 0; t < (D ? 8 : 4); t++) { var tt = D ? t : t * 2; ovalo(D ? 0.026 : 0.03, (tt % 2 ? 0.006 : -0.006), 1.53 - tt * 0.052, -0.118 - tt * 0.004, 1.15, D ? 1.35 : 2.2, 1, 'cabello'); }   /* trenza */
         ovalo(0.026, 0, 1.11, -0.15, 1.6, 0.7, 0.8, 'liston');                               /* listón */
         parte(0);
@@ -19847,7 +19862,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         capsula(0.008, [0.17, 1.12, 0.06], [0.26, 1.13, 0.11], 'bolsa');
         parte(1, 0, 1.41, 0);
         cabeza(1.58, 0, 0, false);
-        ovalo(0.108, 0, 1.6, -0.012, 0.98, 1.0, 1.0, 'cabello');
+        ovalo(0.105, 0, 1.612, -0.034, 0.99, 0.98, 0.9, 'cabello', -0.2);
         ovalo(0.058, -0.082, 1.525, -0.03, 1, 0.85, 1, 'cabello'); ovalo(0.058, 0.082, 1.525, -0.03, 1, 0.85, 1, 'cabello'); ovalo(0.068, 0, 1.51, -0.065, 1.35, 0.8, 1, 'cabello');   /* ondas */
         parte(0);
       } else {                       /* campesino con sombrero ancho, camisa de manta y morral */
@@ -20148,11 +20163,19 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
     function animarPersona(l, pj, ahora, dt, dig) {
       var yawBase = l.yaw0 + Math.PI, dx = pj.x - l.x, dz = pj.z - l.z, d = Math.hypot(dx, dz);
       var ang = angulo(Math.atan2(dx, dz) - yawBase), habla = l.hablaHasta && ahora < l.hablaHasta;
-      var interes = (d < 6.2 * K && Math.abs(ang) < 2.5) || habla;
+      /* dic. 2026: TE MIRAN A RATOS, como la gente de verdad: al saludarte unos 3 s, luego de vez en cuando una
+         mirada corta (1.5–3 s) y vuelven a la foto. Si estás detrás de ellos no voltean (se veía raro). Cada quien
+         es distinto: el niño casi no despega la vista de la foto; la señora y la joven voltean más. */
+      var CURIOSO = [0.5, 0.9, 0.3, 0.7, 0.9, 0.6], cur = CURIOSO[l.fig % NFIG];
+      var deFrente = Math.abs(ang) < 1.7, cerca = d < 5.6 * K;
+      if (!l.saludo && d < 4.6 * K && deFrente && l.a > 0.5) { l.saludo = ahora; l.miraHasta = ahora + 3200; l.miraSig = ahora + 9000 + Math.random() * 10000; }
+      if (cerca && deFrente && l.saludo && ahora > (l.miraSig || 0) && ahora > (l.miraHasta || 0)) {
+        if (Math.random() < cur) l.miraHasta = ahora + 1500 + Math.random() * 1600;
+        l.miraSig = ahora + 10000 + Math.random() * 14000;
+      }
+      var interes = habla || (cerca && deFrente && ahora < (l.miraHasta || 0));
       var metaCuerpo = 0, metaCab = 0;
-      if (interes) { metaCuerpo = Math.max(-0.55, Math.min(0.55, ang * 0.4)); metaCab = Math.max(-1.05, Math.min(1.05, ang - metaCuerpo)); }
-      /* saludo: la primera vez que llegas cerca y la ves */
-      if (!l.saludo && d < 4.6 * K && Math.abs(ang) < 2.1 && l.a > 0.5) l.saludo = ahora;
+      if (interes) { metaCuerpo = Math.max(-0.3, Math.min(0.3, ang * 0.25)); metaCab = Math.max(-1.0, Math.min(1.0, ang - metaCuerpo)); }
       var brazo = 0, fig = l.fig % NFIG;
       if (l.saludo && ahora - l.saludo < 2400) {
         var ts = (ahora - l.saludo) / 2400, curva = Math.sin(Math.min(1, ts * 1.25) * Math.PI);
@@ -26161,10 +26184,19 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     /* la cabeza hacia ti (como mucho ~60° a cada lado), suave; con «Animaciones: nada» no se mueve */
     function mirarte(f, p, s, A) {
       if (f.cab == null || !p) return false;
-      var meta = 0;
+      var meta = 0, ahora = performance.now();
       if (A) {
         var dx = p.x - f.x, dz = p.z - f.z, d = Math.hypot(dx, dz);
-        if (d < 5.2 * K) { var ang = Math.atan2(dx, dz) - f.yaw; ang = Math.atan2(Math.sin(ang), Math.cos(ang)); if (Math.abs(ang) < 2.0) meta = Math.max(-1.0, Math.min(1.0, ang)); }
+        if (d < 5.2 * K) {
+          var ang = Math.atan2(dx, dz) - f.yaw; ang = Math.atan2(Math.sin(ang), Math.cos(ang));
+          /* dic. 2026: miran A RATOS (al llegar tú, unos 3 s; luego una mirada corta cada 10–25 s), nunca fijo, y no
+             voltean si estás detrás de ellos */
+          if (Math.abs(ang) < 1.6) {
+            if (!f.vioT) { f.vioT = ahora; f.miraHasta = ahora + 2800; f.miraSig = ahora + 10000 + Math.random() * 12000; }
+            else if (ahora > (f.miraSig || 0) && ahora > (f.miraHasta || 0)) { if (Math.random() < 0.6) f.miraHasta = ahora + 1400 + Math.random() * 1500; f.miraSig = ahora + 10000 + Math.random() * 15000; }
+            if (ahora < (f.miraHasta || 0)) meta = Math.max(-1.0, Math.min(1.0, ang));
+          }
+        } else if (d > 9 * K) f.vioT = 0;                                   /* te fuiste lejos: al volver, otra vez te ve llegar */
       }
       if (Math.abs(meta - f.cab) < 0.003) return false;
       f.cab += (meta - f.cab) * Math.min(1, s * 3);
