@@ -247,6 +247,23 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     rutinasPorHora: true,            // panadero en la mañana y al atardecer, gente de afuera según la hora, nadie sale con lluvia
     proyectoresHolograma: true,      // modo Digital: disco de luz y cono tenue bajo cada holograma de visitante
     panaderoHabla: true,             // el panadero pregona («¡Pan calientito!») cuando pasa cerca y lo ves
+    /* dic. 2026: EL MUSEO EN MOVIMIENTO. Calidad alta = todo; media = menos (1 paseante, 1 en banca, 4 palomas, 3 mariposas,
+       telas suaves, menos chispas); baja = nada de esto. Quien camina busca su camino y nunca atraviesa muros ni vitrinas. */
+    museoEnMovimiento: true,         // interruptor general de todo lo de abajo
+    paseantes: true,                 // visitantes que van de una obra a otra, se detienen a verla y siguen
+    ninosJuegan: true,               // (alta) dos niños se persiguen en un lugar amplio; se detienen si te acercas
+    grupoEscuela: true,              // (alta, 8 a 14 h) la maestra y sus alumnos en fila, de puerta a puerta
+    gentePorBancas: true,            // alguien sentado leyendo en las bancas; te saluda con la cabeza si te sientas junto
+    perroSigue: true,                // (alta) el perro te sigue unos pasos y vuelve a su lugar
+    palomas: true,                   // palomas que picotean afuera y salen volando si te acercas (o si truena)
+    mariposas: true,                 // mariposas sobre los jardines (de día, sin lluvia)
+    siluetasVentanas: true,          // (alta) la sombra de alguien que pasa por fuera de una ventana
+    telasMueven: true,               // cortinas, papel picado, mantas y pendones del modelo se mecen con el viento
+    efectosHolograma: true,          // modo Digital: interruptor de los tres de abajo
+    particulasHolograma: true,       // chispas que suben dentro del cono de cada holograma
+    zumbidoHolograma: true,          // zumbido suave cuando estás cerca de un holograma
+    holoDelCuadro: true,             // la persona de un retrato sale del cuadro hecha de luz, dice algo y regresa
+    holoEscena: true,                // en fotos de fiesta, boda, mercado, procesión… salen 2 o 3 siluetas que se mecen
     sombraCuadros: true,             // sombra suave de cada cuadro sobre la pared (todas juntas: una sola llamada de dibujo)
     golondrinas: true,               // nidos en las vigas; entran y salen por los arcos
     gato: true,                      // el gato de la casa

@@ -2600,6 +2600,35 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         caminata(F, 0.36); F.amp[4] = [0.32, 0, 0, Math.PI];
         return F;
       },
+      /* dic. 2026: VISITANTES QUE PASEAN (hombre y mujer), NIÑO QUE CORRE / ALUMNO y la MAESTRA: caminan con braceo */
+      paseaH: function (op) {
+        op = op || {}; var F = nuevaFig(), Pc = pal(), camisa = op.camisa ? col(op.camisa) : Pc.manta;
+        hombrePie(F, { camisa: camisa, ala: op.ala || 0.22, pantalon: op.pantalon ? col(op.pantalon) : Pc.pantalon });
+        brazo(F.P[3], null, [-0.2, 1.38, 0], [-0.215, 1.12, 0.01], [-0.21, 0.88, 0.05], camisa, 0.055);
+        brazo(F.P[4], null, [0.2, 1.38, 0], [0.215, 1.12, 0.01], [0.21, 0.88, 0.05], camisa, 0.055);
+        F.piv[3] = [-0.2, 1.38, 0, 1]; F.piv[4] = [0.2, 1.38, 0, 1];
+        caminata(F, 0.34); F.amp[3] = [0.3, 0, 0, Math.PI]; F.amp[4] = [0.3, 0, 0, 0];
+        return F;
+      },
+      paseaM: function (op) {
+        op = op || {}; var F = nuevaFig(), Pc = pal(), blusa = op.blusa ? col(op.blusa) : Pc.blusa;
+        mujerPie(F, { falda: op.falda ? col(op.falda) : Pc.falda3, blusa: blusa, rebozo: op.sinRebozo ? null : Pc.rebozo });
+        brazo(F.P[3], null, [-0.185, 1.36, 0.02], [-0.2, 1.1, 0.02], [-0.19, 0.86, 0.06], blusa, 0.05);
+        brazo(F.P[4], null, [0.185, 1.36, 0.02], [0.2, 1.1, 0.02], [0.19, 0.86, 0.06], blusa, 0.05);
+        F.piv[0] = [0, 0.94, 0, -1]; F.piv[3] = [-0.185, 1.36, 0.02, 1]; F.piv[4] = [0.185, 1.36, 0.02, 1];
+        F.amp[0] = [0.02, 0, 0.03, 0]; F.amp[3] = [0.26, 0, 0, Math.PI]; F.amp[4] = [0.26, 0, 0, 0]; F.amp[1] = [0, 0.05, 0, 0];
+        F.w = 4.0; F.bob = 0.012;
+        return F;
+      },
+      ninoCorre: function (op) {
+        op = op || {}; var F = nuevaFig(), Pc = pal(), camisa = op.camisa ? col(op.camisa) : Pc.manta;
+        hombrePie(F, { camisa: camisa, ala: 0.16, pantalon: op.pantalon ? col(op.pantalon) : Pc.pantalon });
+        brazo(F.P[3], null, [-0.2, 1.38, 0], [-0.22, 1.13, 0.05], [-0.2, 0.92, 0.12], camisa, 0.055);
+        brazo(F.P[4], null, [0.2, 1.38, 0], [0.22, 1.13, 0.05], [0.2, 0.92, 0.12], camisa, 0.055);
+        F.piv[3] = [-0.2, 1.38, 0, 1]; F.piv[4] = [0.2, 1.38, 0, 1];
+        caminata(F, op.corre ? 0.55 : 0.34); F.amp[3] = [op.corre ? 0.6 : 0.3, 0, 0, Math.PI]; F.amp[4] = [op.corre ? 0.6 : 0.3, 0, 0, 0];
+        return F;
+      },
       /* señora con su cántaro en la cabeza (afuera, por la calle) */
       cantaro: function () {
         var F = nuevaFig(), Pc = pal();
@@ -3124,7 +3153,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       return true;
     }
     /* metros por segundo a los que su animación de paso se ve natural (a esa velocidad, un segundo de reloj de paso) */
-    var ANDAN = { panadero: 0.9, cantaro: 0.75, arriero: 0.8, burro: 0.8 };
+    var ANDAN = { panadero: 0.9, cantaro: 0.75, arriero: 0.8, burro: 0.8, paseaH: 0.75, paseaM: 0.72, ninoCorre: 1.1 };
     function moverFig(f, x, z, yaw) {
       if (f.anda && f.m.visible) {
         var dd = Math.hypot(x - f.x, z - f.z);
@@ -3605,11 +3634,566 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
 
     /* ---------- cada medio segundo ---------- */
     function animan() { return anim() === 2 && Gama.alMenos('media') && !Museo.enPortada; }
+    /* ==================================================================
+       MOVIMIENTO DEL MUSEO (dic. 2026): gente que pasea de obra en obra, niños que juegan, un grupo de escuela,
+       gente sentada en las bancas, el perro que te sigue unos pasos, palomas, mariposas y siluetas que pasan
+       por fuera de las ventanas.
+       · NUNCA ATRAVIESAN NADA: cada camino se busca sobre el plano de caminar (sin muros, con espacio libre alrededor)
+         y cada casilla se revisa contra el MISMO sistema de choques que detiene al visitante (muros, vitrinas,
+         maquetas, retablos, plantas). Si algo les estorba (tú, otra persona) esperan; si sigue estorbando, buscan otro
+         destino. Nunca se quedan atorados: tras unos segundos sin poder avanzar, se van por otro lado.
+       · CALIDAD: alta = todo · media = un paseante, gente en las bancas, palomas, mariposas y telas (menos cantidad) ·
+         baja = nada de esto (lo de siempre). Con «Animaciones: pocas/nada» nadie se mueve.
+       · RENDIMIENTO: las personas usan las mismas figuras animadas en la tarjeta de video; palomas y mariposas son una
+         sola llamada de dibujo cada grupo; lo que está lejos (más de ~30 m) no se dibuja ni se calcula.
+       ================================================================== */
+    var MOV = { hecho: false, paseantes: [], ninos: null, escuela: null, sentados: [], perro: null, palomas: null, mariposas: null, silueta: null, poi: null, tEscuela: 0, tSil: 0 };
+    function nivelMov() {
+      if (CONFIG.museoEnMovimiento === false || !animan() || sinAdornos()) return 0;
+      if (!colisiones()) return 0;                         /* hasta que el museo sepa dónde están muros y vitrinas, nadie se mueve */
+      return Gama.alMenos('alta') ? 2 : Gama.alMenos('media') ? 1 : 0;
+    }
+    /* ¿puede pararse una persona aquí? plano libre + espacio alrededor + sin chocar con nada (con memoria) */
+    function pasoLibre(i, R, r) {
+      var rj = R.rej;
+      if (i < 0 || rj.lleno[i] || rj.dm[i] < (r || 0.55) * K) return false;
+      if (memoChoque.length !== rj.N) memoChoque = new Int8Array(rj.N);
+      if (!memoChoque[i]) { if (!colisiones()) return false; memoChoque[i] = chocaEn(R.cx(i), R.cz(i), PISO, 0.5 * K) ? 2 : 1; }
+      return memoChoque[i] === 1;
+    }
+    /* CAMINO ENTRE DOS PUNTOS (A* sobre el plano; se queda adentro salvo que se pida el patio) */
+    function rutaEntre(ax, az, bx, bz, op) {
+      op = op || {};
+      var R = rej(); if (!R) return null;
+      var rj = R.rej, W = rj.W, H = rj.H, ia = R.idx(ax, az), ib = R.idx(bx, bz);
+      var ok = function (i) { if (!pasoLibre(i, R, op.r)) return false; if (!op.patio && mapa && abierto(R.cx(i), R.cz(i))) return false; return true; };
+      if (!ok(ia) || !ok(ib)) return null;
+      var g = new Map(), prev = new Map(), heap = [[0, ia]], bxI = ib % W, bzI = (ib / W) | 0, exp = 0;
+      g.set(ia, 0);
+      var DX = [1, -1, 0, 0, 1, 1, -1, -1], DZ = [0, 0, 1, -1, 1, -1, 1, -1];
+      while (heap.length && exp++ < 9000) {
+        var top = heap[0], last = heap.pop();
+        if (heap.length) { heap[0] = last; var k = 0; for (;;) { var l = 2 * k + 1, rr = l + 1, m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (rr < heap.length && heap[rr][0] < heap[m][0]) m = rr; if (m === k) break; var tt = heap[m]; heap[m] = heap[k]; heap[k] = tt; k = m; } }
+        var u = top[1]; if (u === ib) break;
+        var ux = u % W, uz = (u / W) | 0, gu = g.get(u);
+        for (var q = 0; q < 8; q++) {
+          var nx = ux + DX[q], nz = uz + DZ[q]; if (nx < 0 || nz < 0 || nx >= W || nz >= H) continue;
+          var v = nz * W + nx; if (!ok(v)) continue;
+          if (q >= 4 && (!ok(uz * W + nx) || !ok(nz * W + ux))) continue;      /* no cortar esquinas */
+          var c = (q >= 4 ? 1.414 : 1) * (1 + Math.max(0, 1.2 * K - rj.dm[v]) / K);   /* mejor por el centro de los pasillos */
+          var ng = gu + c;
+          if (ng < (g.has(v) ? g.get(v) : Infinity)) {
+            g.set(v, ng); prev.set(v, u);
+            var h = Math.hypot(nx - bxI, nz - bzI);
+            heap.push([ng + h, v]); var k2 = heap.length - 1; while (k2 > 0) { var pa = (k2 - 1) >> 1; if (heap[pa][0] <= heap[k2][0]) break; var t2 = heap[pa]; heap[pa] = heap[k2]; heap[k2] = t2; k2 = pa; }
+          }
+        }
+      }
+      if (!prev.has(ib)) return null;
+      var celdas = []; for (var c2 = ib; c2 !== undefined; c2 = prev.get(c2)) { celdas.push(c2); if (c2 === ia) break; }
+      celdas.reverse();
+      /* jalar la cuerda: tramos rectos solo si todo el tramo está libre */
+      var claro = function (a, b) {
+        var x0 = R.cx(a), z0 = R.cz(a), x1 = R.cx(b), z1 = R.cz(b), L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L / (R.G * 0.5)));
+        for (var s2 = 1; s2 < n; s2++) if (!ok(R.idx(x0 + (x1 - x0) * s2 / n, z0 + (z1 - z0) * s2 / n))) return false;
+        return true;
+      };
+      var pts = [celdas[0]], i0 = 0;
+      while (i0 < celdas.length - 1) { var mj = i0 + 1; for (var t3 = Math.min(celdas.length - 1, i0 + 40); t3 > i0 + 1; t3--) if (claro(celdas[i0], celdas[t3])) { mj = t3; break; } pts.push(celdas[mj]); i0 = mj; }
+      var ruta = pts.map(function (ci) { return [R.cx(ci), R.cz(ci)]; });
+      var largo = 0; for (var r2 = 1; r2 < ruta.length; r2++) largo += Math.hypot(ruta[r2][0] - ruta[r2 - 1][0], ruta[r2][1] - ruta[r2 - 1][1]);
+      return largo > 0.2 * K ? { pts: ruta, largo: largo } : null;
+    }
+    /* dónde se para alguien a ver cada obra (frente a ella, en un lugar libre) */
+    function puntosDeObras() {
+      if (MOV.poi && MOV.poiN === (Museo.obras || []).length) return MOV.poi;
+      var R = rej(); if (!R) return [];
+      var L = [];
+      (Museo.obras || []).forEach(function (el) {
+        if (!el || !el.object3D) return;
+        el.object3D.getWorldPosition(V1); el.object3D.getWorldDirection(V2); V2.y = 0; if (V2.lengthSq() < 1e-4) return; V2.normalize();
+        for (var sg = 1; sg >= -1; sg -= 2) for (var d = 1.5; d <= 2.4; d += 0.3) {     /* al frente (o atrás, si la obra quedó al revés) */
+          var x = V1.x + V2.x * d * K * sg, z = V1.z + V2.z * d * K * sg, i = R.idx(x, z);
+          if (pasoLibre(i, R) && !(mapa && abierto(x, z))) { L.push({ x: x, z: z, ox: V1.x, oz: V1.z, sec: (el.__obra && el.__obra.seccion) || 0 }); return; }
+        }
+      });
+      MOV.poi = L; MOV.poiN = (Museo.obras || []).length;
+      return L;
+    }
+    function figuraMov(tipo, op, x, z, yaw, escala) {
+      var f = ponerFig(tipo, x, PISO, z, yaw || 0, op);
+      f.fuera = true;                                      /* la maneja esta parte (no el reparto de siempre) */
+      if (escala) { f.m.scale.setScalar(K * escala); f.m.updateMatrix(); if (f.sombra) { f.sombra.scale.setScalar(escala); f.sombra.updateMatrix(); } }
+      return f;
+    }
+    function verFig(f, si) { if (f.m.visible !== si) { f.m.visible = si; if (f.sombra) f.sombra.visible = si; } }
+    /* ¿algo estorba justo enfrente? (tú u otra persona que se mueve) */
+    function estorba(x, z, yaw, quien, p) {
+      var fx = Math.sin(yaw), fz = Math.cos(yaw), ax = x + fx * 0.75 * K, az = z + fz * 0.75 * K;
+      if (p && Math.hypot(ax - p.x, az - p.z) < 0.85 * K) return true;
+      var otros = MOV.paseantes.map(function (o) { return o.f; }).concat(MOV.escuela ? MOV.escuela.figs : []);
+      for (var i = 0; i < otros.length; i++) { var o = otros[i]; if (o && o !== quien && o.m.visible && Math.hypot(ax - o.x, az - o.z) < 0.7 * K) return true; }
+      return false;
+    }
+    /* avanza a una figura por su ruta; devuelve true al llegar */
+    function andarRuta(w, s, p) {
+      var f = w.f, r = w.ruta;
+      var q0 = puntoRuta(r, Math.min(r.largo, w.s));
+      var bloq = estorba(f.x, f.z, f.yaw, f, p);
+      w.bloqueo = bloq ? (w.bloqueo || 0) + s : 0;
+      var meta = bloq ? 0 : 1; w.paso = (w.paso || 0) + (meta - (w.paso || 0)) * Math.min(1, s * 4);
+      escalarPaso(f, w.paso);
+      w.s += w.vel * s * w.paso;
+      var q = puntoRuta(r, Math.min(r.largo, w.s)), dy = Math.atan2(Math.sin(q.yaw - f.yaw), Math.cos(q.yaw - f.yaw));
+      moverFig(f, q.x, q.z, f.yaw + dy * Math.min(1, s * 3.5));
+      return w.s >= r.largo - 0.05 * K;
+    }
+
+    /* ---------- 1. PASEANTES: van de una obra a otra, se detienen a verla y siguen ---------- */
+    var ROPA_PASEO = [{ t: 'paseaM', op: { falda: '#3d4a63', blusa: '#efe6d2' } }, { t: 'paseaH', op: { camisa: '#d9cdb0', pantalon: '#3b3a3f', ala: 0.2 } },
+      { t: 'paseaM', op: { falda: '#7a2f28', blusa: '#f3efe4', sinRebozo: true } }, { t: 'paseaH', op: { camisa: '#8a6a48', pantalon: '#4a3b30', ala: 0.24 } }];
+    function armarPaseantes(n) {
+      var P = puntosDeObras(); if (P.length < 3) return;
+      for (var i = MOV.paseantes.length; i < n; i++) {
+        var a = P[Math.floor(Math.random() * P.length)], tr = ROPA_PASEO[i % ROPA_PASEO.length];
+        var f = figuraMov(tr.t, tr.op, a.x, a.z, Math.atan2(a.ox - a.x, a.oz - a.z));
+        verFig(f, false);
+        MOV.paseantes.push({ f: f, estado: 'mirar', hasta: performance.now() + 2000 + Math.random() * 6000, aqui: a, vel: 0.62 * K, vistos: [a] });
+      }
+    }
+    function siguienteObra(w) {
+      var P = puntosDeObras(), f = w.f;
+      var cand = P.filter(function (q) {
+        var d = Math.hypot(q.x - f.x, q.z - f.z);
+        if (d < 3 * K || d > 18 * K || w.vistos.indexOf(q) >= 0) return false;
+        return !MOV.paseantes.some(function (o) { return o !== w && o.aqui && Math.hypot(o.aqui.x - q.x, o.aqui.z - q.z) < 1.5 * K; });
+      }).sort(function (a, b) { return Math.hypot(a.x - f.x, a.z - f.z) - Math.hypot(b.x - f.x, b.z - f.z); }).slice(0, 4);
+      for (var i = 0; i < cand.length; i++) {
+        var r = rutaEntre(f.x, f.z, cand[i].x, cand[i].z);
+        if (r) { w.vistos.push(cand[i]); if (w.vistos.length > 8) w.vistos.shift(); return { q: cand[i], r: r }; }
+      }
+      return null;
+    }
+    function cuadroPaseantes(s, p, ahora, cerca) {
+      var pedir = false;
+      MOV.paseantes.forEach(function (w) {
+        var f = w.f, ver = cerca(f);
+        if (w.estado === 'mirar') {
+          if (!f.m.visible && ver) verFig(f, true);
+          var oy = Math.atan2(w.aqui.ox - f.x, w.aqui.oz - f.z), dy = Math.atan2(Math.sin(oy - f.yaw), Math.cos(oy - f.yaw));
+          if (Math.abs(dy) > 0.01) { moverFig(f, f.x, f.z, f.yaw + dy * Math.min(1, s * 2.5)); pedir = true; }
+          if (ahora > w.hasta) {
+            var sig = siguienteObra(w);
+            if (sig) { w.estado = 'ir'; w.ruta = sig.r; w.s = 0; w.destino = sig.q; w.paso = 0; w.bloqueo = 0; }
+            else w.hasta = ahora + 5000;
+          }
+        } else if (w.estado === 'ir') {
+          verFig(f, ver);
+          if (andarRuta(w, s, p)) { w.estado = 'mirar'; w.aqui = w.destino; w.hasta = ahora + 6000 + Math.random() * 9000; escalarPaso(f, 0); }
+          else if (w.bloqueo > 4) { w.bloqueo = 0; w.hasta = 0; w.estado = 'mirar'; w.aqui = { x: f.x, z: f.z, ox: f.x + Math.sin(f.yaw), oz: f.z + Math.cos(f.yaw) }; escalarPaso(f, 0); }   /* alguien no se quita: se va a otra obra */
+          if (ver) pedir = true;
+        }
+      });
+      return pedir;
+    }
+
+    /* ---------- 2. NIÑOS JUGANDO: dos niños se persiguen dando vueltas en un lugar amplio (solo calidad alta) ---------- */
+    function armarNinos() {
+      var R = rej(); if (!R) return;
+      var rj = R.rej, obras = puntosDeObras(), mejor = null, radio = 1.15 * K;
+      for (var t = 0; t < 400 && !mejor; t++) {
+        var i = Math.floor(Math.random() * rj.N); if (rj.dm[i] < radio + 1.0 * K) continue;
+        var cx0 = R.cx(i), cz0 = R.cz(i);
+        if (obras.some(function (o) { return Math.hypot(o.ox - cx0, o.oz - cz0) < 3.2 * K; })) continue;
+        var bien = true;
+        for (var a = 0; a < 16 && bien; a++) { var ang = a / 16 * 6.2832; [1, 0.9, 0.55].forEach(function (rr) { if (bien && !pasoLibre(R.idx(cx0 + Math.cos(ang) * radio * rr, cz0 + Math.sin(ang) * radio * rr), R, 0.4)) bien = false; }); }
+        if (bien) mejor = { x: cx0, z: cz0 };
+      }
+      if (!mejor) return;
+      var f1 = figuraMov('ninoCorre', { corre: true, camisa: '#e8dfc8', pantalon: '#3d4a63' }, mejor.x + radio, mejor.z, 0, 0.62);
+      var f2 = figuraMov('ninoCorre', { corre: true, camisa: '#c46a5a', pantalon: '#4a3b30' }, mejor.x - radio, mejor.z, 0, 0.58);
+      MOV.ninos = { c: mejor, r: radio, ang: 0, figs: [f1, f2], pausa: 0, sig: performance.now() + 15000 };
+      [f1, f2].forEach(function (f) { f.anda = 1.1 * K; });
+    }
+    function cuadroNinos(s, p, ahora, cerca) {
+      var N = MOV.ninos; if (!N) return false;
+      var ver = cerca(N.figs[0]); N.figs.forEach(function (f) { verFig(f, ver); });
+      if (!ver) return false;
+      var tuCerca = p && Math.hypot(p.x - N.c.x, p.z - N.c.z) < N.r + 1.3 * K;
+      if (ahora > N.sig) { N.pausa = ahora + 2500 + Math.random() * 2500; N.sig = ahora + 14000 + Math.random() * 12000; }
+      var corren = !tuCerca && ahora > N.pausa;
+      N.vel = (N.vel || 0) + ((corren ? 1 : 0) - (N.vel || 0)) * Math.min(1, s * 3);
+      N.ang += s * N.vel * 1.25 * K / N.r;
+      N.figs.forEach(function (f, k) {
+        var a = N.ang - k * 0.95, x = N.c.x + Math.cos(a) * N.r * (1 - k * 0.08), z = N.c.z + Math.sin(a) * N.r * (1 - k * 0.08);
+        escalarPaso(f, N.vel);
+        moverFig(f, x, z, Math.atan2(-Math.sin(a), Math.cos(a)));
+      });
+      return true;
+    }
+
+    /* ---------- 3. UN GRUPO DE ESCUELA: la maestra y cuatro alumnos en fila, de puerta a puerta (solo alta, de 8 a 14 h) ---------- */
+    function lanzarEscuela(p) {
+      var r = rutaPanadero(); if (!r || r.largo < 14 * K) { MOV.tEscuela = performance.now() + 90000; return; }
+      if (!MOV.escuela) {
+        var figs = [figuraMov('paseaM', { falda: '#2a2f3e', blusa: '#f3efe4', sinRebozo: true }, 0, 0, 0)];
+        var uni = [['#f2f2ea', '#2f3d5e'], ['#f2f2ea', '#3b3a3f'], ['#f2f2ea', '#2f3d5e'], ['#f2f2ea', '#3b3a3f']];
+        uni.forEach(function (u, k) { figs.push(figuraMov('ninoCorre', { camisa: u[0], pantalon: u[1] }, 0, 0, 0, 0.6 + (k % 2) * 0.03)); });
+        figs.forEach(function (f) { verFig(f, false); });
+        MOV.escuela = { figs: figs };
+      }
+      var E = MOV.escuela; E.ruta = r; E.s = 0; E.paso = 0; E.va = true; E.bloqueo = 0;
+      E.figs.forEach(function (f) { verFig(f, true); });
+    }
+    function cuadroEscuela(s, p, ahora) {
+      var E = MOV.escuela; if (!E || !E.va) return false;
+      var lider = E.figs[0], bloq = estorba(lider.x, lider.z, lider.yaw, lider, p);
+      E.bloqueo = bloq ? E.bloqueo + s : 0;
+      E.paso += ((bloq ? 0 : 1) - E.paso) * Math.min(1, s * 4);
+      E.s += 0.6 * K * s * E.paso;
+      E.figs.forEach(function (f, k) {
+        var sk = E.s - k * 0.95 * K; if (sk < 0) { verFig(f, false); return; }
+        verFig(f, true);
+        var q = puntoRuta(E.ruta, Math.min(E.ruta.largo, sk)), dy = Math.atan2(Math.sin(q.yaw - f.yaw), Math.cos(q.yaw - f.yaw));
+        escalarPaso(f, E.paso);
+        moverFig(f, q.x, q.z, f.yaw + dy * Math.min(1, s * 3.5));
+      });
+      if (E.s - 4 * 0.95 * K >= E.ruta.largo || E.bloqueo > 7) {          /* llegaron (o alguien no los deja pasar): se van */
+        E.va = false; E.figs.forEach(function (f) { verFig(f, false); });
+        MOV.tEscuela = ahora + 180000 + Math.random() * 120000;
+      }
+      return true;
+    }
+
+    /* ---------- 4. GENTE SENTADA EN LAS BANCAS (lee el periódico); si te sientas junto, te saluda con la cabeza ---------- */
+    function armarSentados(n) {
+      bancas.filter(function (b) { return !b.ocupada; }).slice(0, n).forEach(function (b) {
+        var pl = aMundo(b, -0.48, 0, 0.0);                  /* en una orilla, como el señor que lee (la otra mitad queda para ti) */
+        var f = ponerFig('lee', pl[0], b.y, pl[2], b.yaw);
+        f.fuera = true; b.ocupada = f;
+        MOV.sentados.push({ f: f, b: b });
+      });
+    }
+    function cuadroSentados(s, p, cerca) {
+      var pedir = false;
+      MOV.sentados.forEach(function (st) {
+        verFig(st.f, cerca(st.f));
+        var junto = sentado && sentado.b === st.b, u = st.f.u.off.value[2];
+        if (st.base == null) st.base = u.x;
+        if (junto && !st.saludo) { st.saludo = performance.now(); }
+        if (!junto) st.saludo = 0;
+        var t = st.saludo ? (performance.now() - st.saludo) / 1400 : 2;
+        var meta = t < 1 ? st.base - 0.35 * Math.sin(t * Math.PI) : st.base;          /* inclina la cabeza y vuelve a su periódico */
+        if (Math.abs(u.x - meta) > 0.002) { u.x += (meta - u.x) * Math.min(1, s * 8); pedir = true; }
+      });
+      return pedir;
+    }
+
+    /* ---------- 5. EL PERRO TE SIGUE UNOS PASOS (solo alta) y vuelve a su lugar ---------- */
+    function cuadroPerro(s, p, ahora) {
+      var pr = cot.perro; if (!pr || !pr.m.visible || !p) return false;
+      if (!MOV.perro) MOV.perro = { casa: { x: pr.x, z: pr.z, yaw: pr.yaw }, sigue: 0 };
+      var M = MOV.perro, dC = Math.hypot(p.x - M.casa.x, p.z - M.casa.z), dP = Math.hypot(p.x - pr.x, p.z - pr.z);
+      if (!M.sigue && dC < 3.5 * K && dC > 1.6 * K && (!M.ultimo || ahora - M.ultimo > 40000)) { M.sigue = ahora; M.ultimo = ahora; }
+      var meta = null;
+      if (M.sigue && ahora - M.sigue < 7000 && dP > 1.3 * K && Math.hypot(pr.x - M.casa.x, pr.z - M.casa.z) < 3 * K) meta = { x: p.x, z: p.z };
+      else { if (M.sigue && ahora - M.sigue >= 7000) M.sigue = 0; if (Math.hypot(pr.x - M.casa.x, pr.z - M.casa.z) > 0.08 * K) meta = M.casa; }
+      if (!meta) { if (pr.brinco) { pr.brinco = 0; pr.m.position.y = pr.y; pr.m.updateMatrix(); } return false; }
+      var dx = meta.x - pr.x, dz = meta.z - pr.z, d = Math.hypot(dx, dz), paso = Math.min(d, 1.4 * K * s);
+      var nx = pr.x + dx / d * paso, nz = pr.z + dz / d * paso, R = rej();
+      if (R && !pasoLibre(R.idx(nx, nz), R, 0.3)) { M.sigue = 0; return false; }   /* algo enfrente: ya no sigue */
+      var yw = Math.atan2(dx, dz), dg = Math.atan2(Math.sin(yw - pr.yaw), Math.cos(yw - pr.yaw));
+      moverFig(pr, nx, nz, pr.yaw + dg * Math.min(1, s * 5));
+      pr.brinco = 0.02 * K * Math.abs(Math.sin(ahora / 95)); pr.m.position.y = pr.y + pr.brinco; pr.m.updateMatrix();   /* trotecito */
+      return true;
+    }
+
+    /* ---------- 6. PALOMAS: picotean en el patio y salen volando si te acercas (una sola llamada de dibujo) ---------- */
+    function geoUnir(lista) {
+      var pos = [], nor = [];
+      lista.forEach(function (g) { g = g.index ? g.toNonIndexed() : g; pos.push.apply(pos, g.attributes.position.array); nor.push.apply(nor, g.attributes.normal.array); });
+      var G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+      return G;
+    }
+    function geoAlas(ancho, largo) {
+      var a = ancho, l = largo, P = [0, 0, l * 0.35, -a, 0, l * 0.1, -a * 0.75, 0, -l * 0.5, 0, 0, l * 0.35, -a * 0.75, 0, -l * 0.5, 0, 0, -l * 0.3,
+        0, 0, l * 0.35, a * 0.75, 0, -l * 0.5, a, 0, l * 0.1, 0, 0, l * 0.35, 0, 0, -l * 0.3, a * 0.75, 0, -l * 0.5];
+      var G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.computeVertexNormals(); return G;
+    }
+    var M4 = new THREE.Matrix4(), Q1 = new THREE.Quaternion(), E1 = new THREE.Euler(), S1 = new THREE.Vector3(), P1 = new THREE.Vector3();
+    function armarPalomas(n) {
+      var cuerpo = new THREE.SphereGeometry(0.11, 8, 6); cuerpo.scale(0.85, 0.8, 1.5); cuerpo.translate(0, 0.11, 0);
+      var cabeza = new THREE.SphereGeometry(0.055, 7, 5); cabeza.translate(0, 0.22, 0.14);
+      var cola = new THREE.BoxGeometry(0.09, 0.02, 0.12); cola.translate(0, 0.12, -0.2);
+      var mc = new THREE.MeshLambertMaterial({ color: 0xffffff }), ma = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+      var cu = sinRaycast(new THREE.InstancedMesh(geoUnir([cuerpo, cabeza, cola]), mc, n)), al = sinRaycast(new THREE.InstancedMesh(geoAlas(0.3, 0.22), ma, n));
+      cu.name = 'museo-palomas'; al.name = 'museo-palomas-alas';
+      var tonos = ['#8d8f96', '#a3a4a8', '#6f7178', '#b9b4aa', '#7d7a80'];
+      for (var i = 0; i < n; i++) { var c = new THREE.Color(tonos[i % tonos.length]); cu.setColorAt(i, c); al.setColorAt(i, c.clone().multiplyScalar(0.85)); }
+      [cu, al].forEach(function (m) { m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.count = 0; cot.raiz.add(m); });
+      MOV.palomas = { cu: cu, al: al, n: n, aves: [], lugares: [], tLug: 0 };
+    }
+    function lugaresPalomas(P) {
+      var b = cajaEdificio(); if (!b) return;
+      for (var t = 0; t < 12 && P.lugares.length < 14; t++) {
+        var x = b.min.x - 5 * K + Math.random() * (b.max.x - b.min.x + 10 * K), z = b.min.z - 5 * K + Math.random() * (b.max.z - b.min.z + 10 * K);
+        if (afueraValido(x, z, 0.35 * K)) P.lugares.push({ x: x, z: z });
+      }
+    }
+    function cuadroPalomas(s, p, ahora, cuantas, ver) {
+      var P = MOV.palomas; if (!P) return false;
+      if (P.lugares.length < 3) { if (ahora > P.tLug) { lugaresPalomas(P); P.tLug = ahora + 1500; } return false; }
+      while (P.aves.length < cuantas) P.aves.push({ est: 'fuera', vuelve: ahora + Math.random() * 4000 });
+      var k = 0, mov = false, sueloY = PISO;
+      P.aves.forEach(function (a, i) {
+        if (i >= cuantas || !ver) return;
+        if (a.est === 'fuera') {
+          if (ahora < a.vuelve) return;
+          var L = P.lugares[Math.floor(Math.random() * P.lugares.length)];
+          if (p && Math.hypot(L.x - p.x, L.z - p.z) < 7 * K) { a.vuelve = ahora + 3000; return; }
+          a.est = 'suelo'; a.x = L.x + (Math.random() - 0.5) * 1.2 * K; a.z = L.z + (Math.random() - 0.5) * 1.2 * K; a.y = sueloY; a.yaw = Math.random() * 6.28; a.t = Math.random() * 10; a.paso = 0;
+          if (!afueraValido(a.x, a.z, 0.2 * K)) { a.x = L.x; a.z = L.z; }
+        }
+        if (a.est === 'suelo') {
+          a.t += s;
+          var dP = p ? Math.hypot(a.x - p.x, a.z - p.z) : 99 * K;
+          if (dP < 3 * K || MOV.susto > ahora) {              /* ¡a volar! (lejos de ti) */
+            a.est = 'vuela'; a.tv = 0;
+            var ang = p ? Math.atan2(a.x - p.x, a.z - p.z) + (Math.random() - 0.5) * 0.9 : Math.random() * 6.28;
+            a.vx = Math.sin(ang) * 3.2 * K; a.vz = Math.cos(ang) * 3.2 * K; a.yaw = ang;
+          } else if (a.t > 2 + (i % 3)) {                    /* un saltito a un lugar libre */
+            a.t = 0; var yw = a.yaw + (Math.random() - 0.5) * 2, nx = a.x + Math.sin(yw) * 0.25 * K, nz = a.z + Math.cos(yw) * 0.25 * K;
+            if (abierto(nx, nz) && !enJardin(nx, nz, 0.1 * K)) { a.x = nx; a.z = nz; a.yaw = yw; }
+          }
+        }
+        if (a.est === 'vuela') {
+          a.tv += s; a.x += a.vx * s; a.z += a.vz * s; a.y += (1.4 + a.tv * 1.2) * K * s;
+          if (a.tv > 3.5) { a.est = 'fuera'; a.vuelve = ahora + 20000 + Math.random() * 25000; return; }
+        }
+        var pica = a.est === 'suelo' ? Math.max(0, Math.sin(a.t * 5.5)) * 0.45 : -0.15;
+        E1.set(pica, a.yaw, 0); Q1.setFromEuler(E1); P1.set(a.x, a.y, a.z); S1.setScalar(K * (0.9 + (i % 3) * 0.06));
+        M4.compose(P1, Q1, S1); P.cu.setMatrixAt(k, M4);
+        var aleteo = a.est === 'vuela' ? 0.15 + 0.85 * Math.abs(Math.cos(a.tv * 26)) : 0.12;
+        S1.set(K * aleteo, K, K); P1.y += 0.16 * K; M4.compose(P1, Q1, S1); P.al.setMatrixAt(k, M4);
+        k++; mov = true;
+      });
+      P.cu.count = P.al.count = k;
+      if (mov) { P.cu.instanceMatrix.needsUpdate = true; P.al.instanceMatrix.needsUpdate = true; }
+      return mov;
+    }
+
+    /* ---------- 7. MARIPOSAS sobre los jardines (de día, sin lluvia) ---------- */
+    function armarMariposas(n) {
+      enJardin(0, 0, 0);
+      var anclas = (cajasJardin || []).map(function (b) { return { x: (b.min.x + b.max.x) / 2, z: (b.min.z + b.max.z) / 2, y: b.max.y, rx: Math.max(0.4 * K, (b.max.x - b.min.x) / 2), rz: Math.max(0.4 * K, (b.max.z - b.min.z) / 2) }; });
+      if (!anclas.length) return;
+      var m = sinRaycast(new THREE.InstancedMesh(geoAlas(0.09, 0.1), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }), n));
+      m.name = 'museo-mariposas'; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      var tonos = ['#f2c14e', '#f7f3e8', '#e07a3f', '#9cc5e8', '#f2c14e', '#d9604c'];
+      var M = [];
+      for (var i = 0; i < n; i++) { m.setColorAt(i, new THREE.Color(tonos[i % tonos.length])); M.push({ a: anclas[i % anclas.length], f: Math.random() * 10, w: 0.35 + Math.random() * 0.3 }); }
+      m.count = 0; cot.raiz.add(m);
+      MOV.mariposas = { m: m, M: M };
+    }
+    function cuadroMariposas(s, p, cuantas, ver) {
+      var B = MOV.mariposas; if (!B) return false;
+      if (!ver) { B.m.count = 0; return false; }
+      var k = 0;
+      B.M.forEach(function (b, i) {
+        if (i >= cuantas) return;
+        if (p && Math.hypot(b.a.x - p.x, b.a.z - p.z) > 25 * K) return;
+        b.f += s; var t = b.f * b.w;
+        var x = b.a.x + Math.sin(t * 1.3 + i) * b.a.rx * 0.9, z = b.a.z + Math.sin(t * 0.9 + i * 2.1) * b.a.rz * 0.9;
+        var y = b.a.y + (0.35 + 0.25 * Math.sin(t * 2.3 + i)) * K;
+        var yaw = Math.atan2(Math.cos(t * 1.3 + i) * 1.3 * b.a.rx, Math.cos(t * 0.9 + i * 2.1) * 0.9 * b.a.rz);
+        E1.set(0, yaw, 0); Q1.setFromEuler(E1); P1.set(x, y, z);
+        S1.set(K * (0.12 + 0.88 * Math.abs(Math.cos(b.f * 17 + i))), K, K);
+        M4.compose(P1, Q1, S1); B.m.setMatrixAt(k++, M4);
+      });
+      B.m.count = k; if (k) B.m.instanceMatrix.needsUpdate = true;
+      return k > 0;
+    }
+
+    /* ---------- 8. SILUETAS que pasan por fuera de las ventanas (solo alta, de día, cuando estás adentro viendo) ---------- */
+    function ventanasAfuera() {
+      if (MOV.vent) return MOV.vent;
+      var H = null; try { H = window.VentanasMuseo && VentanasMuseo.huecos(); } catch (e) {}
+      if (!H || !H.length) return null;
+      var mod = document.getElementById('museo-modelo'); if (!mod || !mod.object3D) return null;
+      mod.object3D.updateMatrixWorld(true);
+      var L = [];
+      H.forEach(function (h) {
+        if (h.tipo === 'puerta' || h.alto < 0.5) return;
+        var c = new THREE.Vector3().fromArray(h.centro), n = new THREE.Vector3().fromArray(h.normal);
+        mod.object3D.localToWorld(c); n.transformDirection(mod.object3D.matrixWorld); n.y = 0; if (n.lengthSq() < 1e-4) return; n.normalize();
+        var dist = 2.2 * K, sg = 0;
+        if (abierto(c.x + n.x * dist, c.z + n.z * dist) && !abierto(c.x - n.x * dist, c.z - n.z * dist)) sg = 1;
+        else if (abierto(c.x - n.x * dist, c.z - n.z * dist) && !abierto(c.x + n.x * dist, c.z + n.z * dist)) sg = -1;
+        if (!sg) return;
+        n.multiplyScalar(sg);
+        var ux = -n.z, uz = n.x, ok = true, L0 = 2.6 * K;
+        for (var t = -1; t <= 1 && ok; t += 0.5) { var x = c.x + n.x * dist + ux * L0 * t, z = c.z + n.z * dist + uz * L0 * t; if (!abierto(x, z) || enJardin(x, z, 0.2 * K)) ok = false; }
+        if (ok) L.push({ c: c, n: n, ux: ux, uz: uz, dist: dist, L: L0 });
+      });
+      MOV.vent = L; return L;
+    }
+    function armarSilueta() {
+      var S = new THREE.Shape();
+      S.moveTo(-0.2, 0); S.lineTo(-0.17, 0.85); S.lineTo(-0.23, 1.35); S.quadraticCurveTo(0, 1.5, 0.23, 1.35); S.lineTo(0.17, 0.85); S.lineTo(0.2, 0); S.lineTo(-0.2, 0);
+      var cab = new THREE.Shape(); cab.absarc(0, 1.6, 0.12, 0, Math.PI * 2, false);
+      var g = new THREE.ShapeGeometry([S, cab], 6);
+      var m = sinRaycast(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x1b1712, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })));
+      m.name = 'museo-silueta-ventana'; m.visible = false; m.renderOrder = 2; cot.raiz.add(m);
+      MOV.silueta = { m: m, activo: null };
+    }
+    function cuadroSilueta(s, p, ahora, puede, cam) {
+      var Sl = MOV.silueta; if (!Sl) return false;
+      if (!Sl.activo) {
+        Sl.m.visible = false;
+        if (!puede || ahora < MOV.tSil || !p || !cam) return false;
+        MOV.tSil = ahora + 4000;
+        var V = ventanasAfuera(); if (!V || !V.length || (mapa && abierto(p.x, p.z))) return false;
+        var mejor = null;
+        V.forEach(function (v) {
+          var dx = v.c.x - p.x, dz = v.c.z - p.z, d = Math.hypot(dx, dz);
+          if (d < 3 * K || d > 14 * K) return;
+          if ((dx * V4.x + dz * V4.z) / d < 0.75) return;                 /* tienes que estar viendo hacia esa ventana */
+          if (dx * v.n.x + dz * v.n.z < 0) return;                         /* y estar del lado de adentro */
+          if (!mejor || d < mejor.d) mejor = { v: v, d: d };
+        });
+        if (!mejor) return false;
+        Sl.activo = { v: mejor.v, t: 0, dir: Math.random() < 0.5 ? 1 : -1, dur: 5 + Math.random() * 2 };
+        MOV.tSil = ahora + 40000 + Math.random() * 40000;
+        Sl.m.scale.setScalar(K * (0.95 + Math.random() * 0.12));
+      }
+      var A = Sl.activo, v = A.v; A.t += s;
+      var u = (A.t / A.dur) * 2 - 1, fd = Math.min(1, (1 - Math.abs(u)) * 5);
+      var x = v.c.x + v.n.x * v.dist + v.ux * v.L * u * A.dir, z = v.c.z + v.n.z * v.dist + v.uz * v.L * u * A.dir;
+      Sl.m.position.set(x, PISO + Math.abs(Math.sin(A.t * 6)) * 0.025 * K, z);
+      Sl.m.rotation.set(0, Math.atan2(v.n.x, v.n.z), 0);
+      Sl.m.material.opacity = 0.72 * fd; Sl.m.visible = true;
+      if (A.t >= A.dur) { Sl.activo = null; Sl.m.visible = false; }
+      return true;
+    }
+
+    /* ---------- 9. TELAS que se mecen con el viento (cortinas, papel picado, mantas, pendones del modelo) ---------- */
+    var TELA_RE = /cortina|manta|papel.?picado|picado|pendon|pend[oó]n|liston|list[oó]n|bandera|lona|toldo/i;
+    function prepararTelas() {
+      if (MOV.telas) return;
+      MOV.telas = { uA: { value: 0 }, n: 0 };
+      var mod = document.getElementById('museo-modelo'); if (!mod || !mod.object3D) return;
+      var porMat = new Map(), otros = new Set();
+      mod.object3D.traverse(function (o) {
+        if (!o.isMesh || !o.material) return;
+        var mats = Array.isArray(o.material) ? o.material : [o.material];
+        var esTela = !o.isInstancedMesh && !Array.isArray(o.material) && (TELA_RE.test(o.name || '') || TELA_RE.test(o.material.name || '') || TELA_RE.test((o.parent && o.parent.name) || ''));
+        if (!esTela) { mats.forEach(function (m) { otros.add(m); }); return; }
+        o.geometry.computeBoundingBox(); var b = o.geometry.boundingBox; if (!b) return;
+        var e = porMat.get(o.material) || { y0: Infinity, y1: -Infinity };
+        e.y0 = Math.min(e.y0, b.min.y); e.y1 = Math.max(e.y1, b.max.y); porMat.set(o.material, e);
+      });
+      otros.forEach(function (m) { porMat.delete(m); });        /* un material que también usa un muro no se toca (se movería el muro) */
+      porMat.forEach(function (e, mat) {
+        if (mat.userData.telaMovida) return; mat.userData.telaMovida = true;
+        var uY = { value: new THREE.Vector2(e.y0, Math.max(e.y1, e.y0 + 1e-3)) }, prev = mat.onBeforeCompile;
+        mat.onBeforeCompile = function (sh, r) {
+          if (prev) prev.call(this, sh, r);
+          sh.uniforms.uTelaT = VIENTO.uT; sh.uniforms.uTelaF = VIENTO.uF; sh.uniforms.uTelaA = MOV.telas.uA; sh.uniforms.uTelaY = uY;
+          sh.vertexShader = 'uniform float uTelaT, uTelaF, uTelaA; uniform vec2 uTelaY;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+            '#include <begin_vertex>\n  { float hT = clamp((uTelaY.y - position.y) / (uTelaY.y - uTelaY.x), 0.0, 1.0); hT *= hT;\n' +
+            '    float fT = uTelaA * (0.35 + 0.65 * uTelaF) * (uTelaY.y - uTelaY.x);\n' +
+            '    transformed.x += sin(uTelaT * 1.7 + position.y * 3.1 + position.z * 1.3) * 0.045 * fT * hT;\n' +
+            '    transformed.z += sin(uTelaT * 2.3 + position.x * 2.7) * 0.03 * fT * hT; }');
+        };
+        var k0 = mat.customProgramCacheKey ? mat.customProgramCacheKey.bind(mat) : null;
+        mat.customProgramCacheKey = function () { return (k0 ? k0() : '') + '|tela'; };
+        mat.needsUpdate = true; MOV.telas.n++;
+      });
+      if (MOV.telas.n) console.info('[Sala 3D] Telas que se mecen: ' + MOV.telas.n + ' material(es)');
+    }
+
+    /* ---------- reparto según la calidad y el momento ---------- */
+    function armarMov() {
+      if (MOV.hecho || !rej() || !(Museo.obras || []).length || !cot.raiz) return;
+      MOV.hecho = true;
+      try { armarPaseantes(2); } catch (e) { console.warn('[Sala 3D] paseantes', e); }
+      try { armarPalomas(8); } catch (e) { console.warn('[Sala 3D] palomas', e); }
+      try { armarMariposas(6); } catch (e) { console.warn('[Sala 3D] mariposas', e); }
+      try { armarSilueta(); } catch (e) { console.warn('[Sala 3D] silueta', e); }
+      try { prepararTelas(); } catch (e) { console.warn('[Sala 3D] telas', e); }
+      MOV.listoNinos = false;
+      console.info('[Sala 3D] Museo en movimiento: ' + MOV.paseantes.length + ' paseantes · ' + MOV.sentados.length + ' en bancas · ' + puntosDeObras().length + ' lugares para ver obras');
+    }
+    /* revisa de a poco (unas cientos de casillas cada vez) contra los choques, para que buscar un camino nunca dé tirones */
+    function calentarChoques() {
+      var R = rej(); if (!R || !colisiones()) return;
+      var rj = R.rej; if (memoChoque.length !== rj.N) { memoChoque = new Int8Array(rj.N); MOV.memoI = 0; }
+      var i = MOV.memoI || 0, hechas = 0, t0 = performance.now();
+      while (i < rj.N && hechas < 250 && performance.now() - t0 < 3) {
+        if (!memoChoque[i] && !rj.lleno[i] && rj.dm[i] >= 0.55 * K && !(mapa && abierto(R.cx(i), R.cz(i)))) { pasoLibre(i, R); hechas++; }
+        i++;
+      }
+      MOV.memoI = i;
+    }
+    function revisarMov(p) {
+      var n = nivelMov(); MOV.nivel = n;
+      if (n && (MOV.memoI || 0) < ((rej() || {}).rej || {}).N) try { calentarChoques(); } catch (e) {}
+      if (n && !MOV.hecho) armarMov();
+      if (!MOV.hecho) return;
+      if (n === 2 && !MOV.listoNinos && on('ninosJuegan')) { MOV.listoNinos = true; try { armarNinos(); } catch (e) {} }
+      if (n && MOV.paseantes.length < 2) try { armarPaseantes(2); } catch (e) {}          /* las obras llegan por zonas */
+      if (n && MOV.sentados.length < 2 && bancas.length) try { armarSentados(2 - MOV.sentados.length); } catch (e) {}
+      var fs = fase(), noche = fs === 'noche', lluvia = clima.tormenta || clima.lluvia > 0.3, h = horaVida();
+      MOV.cuantos = {
+        paseantes: !on('paseantes') ? 0 : n === 2 ? (noche ? 1 : 2) : n === 1 ? 1 : 0,
+        ninos: n === 2 && on('ninosJuegan') && !noche,
+        sentados: !on('gentePorBancas') ? 0 : n === 2 ? 2 : n === 1 ? 1 : 0,
+        perro: n === 2 && on('perroSigue'),
+        palomas: !on('palomas') || noche || lluvia ? 0 : n === 2 ? 8 : n === 1 ? 4 : 0,
+        mariposas: !on('mariposas') || noche || lluvia ? 0 : n === 2 ? 6 : n === 1 ? 3 : 0,
+        silueta: n === 2 && on('siluetasVentanas') && !noche && !lluvia,
+        telas: !on('telasMueven') ? 0 : n === 2 ? 1 : n === 1 ? 0.5 : 0
+      };
+      var C = MOV.cuantos;
+      MOV.paseantes.forEach(function (w, i) { if (i >= C.paseantes) { verFig(w.f, false); w.fuera = true; } else w.fuera = false; });
+      MOV.sentados.forEach(function (st, i) { st.fuera = i >= C.sentados || (st.b.jardin && (lluvia || noche)); if (st.fuera) verFig(st.f, false); });
+      if (MOV.ninos && !C.ninos) MOV.ninos.figs.forEach(function (f) { verFig(f, false); });
+      if (MOV.telas) MOV.telas.uA.value = animan() ? C.telas : 0;
+      if (!C.palomas && MOV.palomas) { MOV.palomas.cu.count = MOV.palomas.al.count = 0; }
+      if (!C.mariposas && MOV.mariposas) MOV.mariposas.m.count = 0;
+      if (!C.silueta && MOV.silueta) { MOV.silueta.activo = null; MOV.silueta.m.visible = false; }
+      if (!C.perro && MOV.perro && cot.perro) { var cs = MOV.perro.casa; MOV.perro.sigue = 0; if (Math.hypot(cot.perro.x - cs.x, cot.perro.z - cs.z) > 0.01) { moverFig(cot.perro, cs.x, cs.z, cs.yaw); } }
+      /* el grupo de escuela: entre semana o no, de 8 a 14 h, de vez en cuando */
+      if (n === 2 && on('grupoEscuela') && h >= 8 && h < 14 && !noche && (!MOV.escuela || !MOV.escuela.va) && performance.now() > MOV.tEscuela && p && Math.hypot(p.x, p.z) >= 0) {
+        if (!MOV.tEscuela) MOV.tEscuela = performance.now() + 60000;
+        else try { lanzarEscuela(p); } catch (e) { MOV.tEscuela = performance.now() + 120000; }
+      }
+      if (n !== 2 && MOV.escuela && MOV.escuela.va) { MOV.escuela.va = false; MOV.escuela.figs.forEach(function (f) { verFig(f, false); }); }
+    }
+    function cuadroMov(s, p, cam) {
+      if (!MOV.hecho || !MOV.nivel || !MOV.cuantos) return false;
+      var C = MOV.cuantos, ahora = performance.now(), pedir = false, lejos = 30 * K;
+      var cerca = function (f) { return !p || Math.hypot(p.x - f.x, p.z - f.z) < lejos; };
+      var vivos = MOV.paseantes.filter(function (w) { return !w.fuera; });
+      if (vivos.length) { var g = MOV.paseantes; MOV.paseantes = vivos; try { pedir = cuadroPaseantes(s, p, ahora, cerca) || pedir; } finally { MOV.paseantes = g; } }
+      if (C.ninos && cuadroNinos(s, p, ahora, cerca)) pedir = true;
+      if (MOV.escuela && MOV.escuela.va && cuadroEscuela(s, p, ahora)) pedir = true;
+      if (MOV.sentados.length) { var vs = MOV.sentados.filter(function (st) { return !st.fuera; }); var gs = MOV.sentados; MOV.sentados = vs; try { if (cuadroSentados(s, p, cerca)) pedir = true; } finally { MOV.sentados = gs; } }
+      if (C.perro && cuadroPerro(s, p, ahora)) pedir = true;
+      var afueraCerca = !!(p && cajaEdificio());
+      if (C.palomas && cuadroPalomas(s, p, ahora, C.palomas, afueraCerca)) pedir = true;
+      if (C.mariposas && cuadroMariposas(s, p, C.mariposas, true)) pedir = true;
+      if (cuadroSilueta(s, p, ahora, C.silueta, cam)) pedir = true;
+      return pedir;
+    }
+    try { document.addEventListener('mm-trueno', function () { MOV.susto = performance.now() + 600; }); } catch (e) {}
+
     function revisarCotidiano(p) {
       if (!cot.raiz) return;
       var ocultar = sinAdornos() || Museo.enPortada;
       cot.raiz.visible = !ocultar;
       if (ocultar) { mostrarChipObj(null); pararEscoba(); return; }
+      try { revisarMov(p); } catch (e) { console.warn('[Sala 3D] movimiento', e); }
       var ahora = performance.now(), lejos = 30 * K, fiesta = fase();
       cot.figuras.forEach(function (f) {
         if (f.fuera || f === cot.vendedor) return;
@@ -3703,6 +4287,8 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           }
         }
       }
+      /* dic. 2026: el museo en movimiento (paseantes, niños, escuela, bancas, palomas, mariposas, siluetas) */
+      if (A) { try { if (cuadroMov(s, p, cam)) pedir = true; } catch (e) { if (!MOV.err) { MOV.err = 1; console.warn('[Sala 3D] movimiento', e); } } }
       /* el perro */
       if (cot.perro && cot.perro.m.visible) {
         var pr = cot.perro, meta = (pr.alzarMeta || 0) * -0.5, o = pr.u.off.value[2];
@@ -3807,7 +4393,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       [3, 4, 5, 6].forEach(function (i) { u.amp.value[i].x = base[i].x * k; });
       u.bob.value = TIPOS_BOB[f.tipo] * k;
     }
-    var TIPOS_BOB = { panadero: 0.57 * (1 - Math.cos(0.36)) };
+    var TIPOS_BOB = { panadero: 0.57 * (1 - Math.cos(0.36)), paseaH: 0.57 * (1 - Math.cos(0.34)), paseaM: 0.012, ninoCorre: 0.57 * (1 - Math.cos(0.45)) };
 
     /* ---------- objetos que suenan ---------- */
     var chipObj = null;

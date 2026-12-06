@@ -868,7 +868,8 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
           V1.set(l.x, l.y + 0.012, l.z); Q1.identity(); S1.set(K, K, K); M1.compose(V1, Q1, S1);
           vis.discos.setMatrixAt(np, M1); vis.discos.setColorAt(np, C1.setRGB(ap, 0, 0));
           S1.set(K * 1.02, K * 1.05, K * 1.02); M1.compose(V1, Q1, S1);
-          vis.conos.setMatrixAt(np, M1); vis.conos.setColorAt(np, C1.setRGB(ap * 0.16 * (0.55 + 0.45 * armado), 0, 0)); np++;
+          vis.conos.setMatrixAt(np, M1); vis.conos.setColorAt(np, C1.setRGB(ap * 0.16 * (0.55 + 0.45 * armado), 0, 0));
+          var hs = efx.holo[np] || (efx.holo[np] = {}); hs.x = l.x; hs.y = l.y; hs.z = l.z; hs.ap = ap; hs.arm = armado; np++;
         }
         if (dig || l.a > 0.003) sigue = sigue || (mov && (l.d || 0) < 16 * K);       /* respiran y el holograma corre: se sigue animando */
       });
@@ -892,6 +893,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
           if (hay) { im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; }
         });
       }
+      if (efx.nivel || (efx.chispas && efx.chispas.visible)) { if (cuadroChispas(dig && CONFIG.proyectoresHolograma !== false ? np : 0, dt)) sigue = sigue || mov === 1; }
       vis.anima = sigue;
       return sigue;
     }
@@ -1490,6 +1492,181 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
 
     /* ------------------------------------------------------------------ */
     var pj = new THREE.Vector3(), ultX = 1e9, ultZ = 1e9, ultYaw = 1e9, ultRev = { x: 1e9, z: 1e9 };
+    /* ------------------------------------------------------------------
+       EFECTOS DE HOLOGRAMA (dic. 2026), solo en modo Digital:
+       · chispas que suben dentro del cono de cada proyector y un zumbido suave cuando estás cerca;
+       · LA FOTO COBRA VIDA: al detenerte frente a un retrato, la persona sale del cuadro hecha de partículas,
+         dice una frase y regresa; en fotos de fiestas, bodas, mercados, procesiones… salen 2 o 3 siluetas que se mecen.
+       Calidad alta: todo · media: menos partículas · baja: nada (lo de siempre). Todo es una o dos llamadas de dibujo.
+       ------------------------------------------------------------------ */
+    var efx = { nivel: 0, chispas: null, holo: [], foto: null, cool: 0, usadas: {}, dir: new THREE.Vector3(0, 0, -1), zumbido: null };
+    var RE_ESCENA = /feria|boda|mercado|fiesta|baile|procesi|danza|desfile|kermes|carnaval|tianguis|peregrin|celebra/i;
+    var RE_PERSONA = /retrato|señor|senor|señora|senora|\bdon\b|doña|dona\b|niñ|joven|muchach|abuel|mujer|hombre|familia|maestr|campesin|novia|novio|madre|padre|herman|retratad/i;
+    function nivelEfx() {
+      if (!digital() || quieto() || sinAdornos() || CONFIG.efectosHolograma === false) return 0;
+      var G = S3D.Gama; if (!G) return 1;
+      return G.alMenos('alta') ? 2 : G.alMenos('media') ? 1 : 0;
+    }
+    function texPunto() {
+      var cv = document.createElement('canvas'); cv.width = cv.height = 32;
+      var c = cv.getContext('2d'), g = c.createRadialGradient(16, 16, 0, 16, 16, 16);
+      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,0.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = g; c.fillRect(0, 0, 32, 32); return texturaCanvas(cv);
+    }
+    function nubePuntos(n, tam, nombre) {
+      var g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage));
+      g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage));
+      g.setDrawRange(0, 0);
+      efx.tex = efx.tex || texPunto();
+      var m = new THREE.Points(g, new THREE.PointsMaterial({ size: tam, map: efx.tex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false, sizeAttenuation: true }));
+      m.frustumCulled = false; m.renderOrder = 5; m.name = nombre; sinRaycast(m); m.visible = false; raiz.add(m);
+      return m;
+    }
+    /* chispas en los conos: se llama al final de cuadroVisitantes con los proyectores encendidos */
+    function cuadroChispas(np, dt) {
+      var nv = efx.nivel, por = nv === 2 ? 10 : nv === 1 ? 5 : 0;
+      if (!por || !np || CONFIG.particulasHolograma === false) { if (efx.chispas) efx.chispas.visible = false; return false; }
+      if (!efx.chispas) efx.chispas = nubePuntos(MAXV * 10, 0.05 * K, 'holograma-chispas');
+      var P = efx.chispas.geometry.attributes.position.array, C = efx.chispas.geometry.attributes.color.array, t = uniVis.uT.value, k = 0;
+      for (var j = 0; j < np; j++) {
+        var h = efx.holo[j]; if (!h || h.ap < 0.02) continue;
+        for (var q = 0; q < por; q++) {
+          var s1 = azar(j * 31 + q * 7.3), s2 = azar(j * 17 + q * 3.1 + 5), s3 = azar(q * 11.7 + j);
+          var ph = (s1 + t * (0.18 + 0.12 * s2)) % 1, y = ph * 1.85 * K, r = (0.1 + 0.25 * s3) * K * (1 - ph * 0.25), a = s2 * 6.2832 + t * (0.5 + s1);
+          /* mientras el holograma se arma, una franja brillante sube con él */
+          var arma = h.arm < 1 ? Math.max(0, 1 - Math.abs(ph - h.arm) * 6) * 1.5 : 0;
+          var b = h.ap * (Math.sin(ph * Math.PI) * 0.55 + arma) * (0.6 + 0.4 * Math.sin(t * 7 + q));
+          P[k * 3] = h.x + Math.cos(a) * r; P[k * 3 + 1] = h.y + y; P[k * 3 + 2] = h.z + Math.sin(a) * r;
+          C[k * 3] = 0.45 * b; C[k * 3 + 1] = 0.95 * b; C[k * 3 + 2] = 0.9 * b; k++;
+        }
+      }
+      var G = efx.chispas.geometry; G.setDrawRange(0, k); G.attributes.position.needsUpdate = true; G.attributes.color.needsUpdate = true;
+      efx.chispas.visible = k > 0;
+      return k > 0;
+    }
+    /* zumbido suave cerca de los hologramas (dos osciladores muy bajos, filtrados) */
+    function revisarZumbido(p) {
+      var dmin = Infinity;
+      if (efx.nivel && CONFIG.zumbidoHolograma !== false) (vis.activos || []).forEach(function (l) { if (l.a > 0.3) { var d = Math.hypot(l.x - p.x, l.z - p.z); if (d < dmin) dmin = d; } });
+      var meta = dmin < 5 * K ? 0.014 * (1 - dmin / (5 * K)) : 0;
+      var n = Sonido.nucleo ? Sonido.nucleo() : null;
+      if (!n || !n.ctx || n.ctx.state !== 'running') return;
+      if (!efx.zumbido) {
+        if (!meta) return;
+        var ctx = n.ctx, g = ctx.createGain(), f = ctx.createBiquadFilter(), o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+        g.gain.value = 0; f.type = 'lowpass'; f.frequency.value = 420; f.Q.value = 0.7;
+        o1.type = 'sine'; o1.frequency.value = 110; o2.type = 'triangle'; o2.frequency.value = 220.7;
+        lfo.frequency.value = 0.31; lg.gain.value = 18; lfo.connect(lg); lg.connect(f.frequency);
+        o1.connect(f); o2.connect(f); f.connect(g); g.connect(n.destino || ctx.destination);
+        o1.start(); o2.start(); lfo.start();
+        efx.zumbido = { g: g, o: [o1, o2, lfo], ctx: ctx, mudo: 0 };
+      }
+      var Z = efx.zumbido; Z.g.gain.setTargetAtTime(meta, Z.ctx.currentTime, 0.4);
+      if (!meta) { if (!Z.mudo) Z.mudo = performance.now(); else if (performance.now() - Z.mudo > 8000) { Z.o.forEach(function (o) { try { o.stop(); } catch (e) {} }); try { Z.g.disconnect(); } catch (e) {} efx.zumbido = null; } }
+      else Z.mudo = 0;
+    }
+    /* ---- la foto cobra vida ---- */
+    function silueta(n, alto, out, x0) {
+      /* puntos sobre la silueta de una persona de pie (en metros; y desde el piso) */
+      var k = 0, h = alto / 1.65, guard = 0;
+      while (k < n && guard++ < n * 30) {
+        var x = (Math.random() - 0.5) * 0.6, y = Math.random() * 1.7, ok = false;
+        if (Math.hypot(x, (y - 1.55) * 0.9) < 0.11) ok = true;                                   /* cabeza */
+        else if (y > 0.85 && y < 1.42 && Math.abs(x) < 0.17 + (y - 0.85) * 0.09) ok = true;      /* torso */
+        else if (y > 0.82 && y < 1.38 && Math.abs(Math.abs(x) - 0.25) < 0.04) ok = true;         /* brazos */
+        else if (y < 0.86 && Math.abs(Math.abs(x) - 0.085) < 0.065) ok = true;                   /* piernas */
+        if (ok) { out.push([x * h + x0, y * h]); k++; }
+      }
+    }
+    function textoObra(it) { return String((it && (it.titulo || it.nombre)) || '') + ' ' + String((it && (it.descripcion || it.desc || it.texto)) || ''); }
+    function buscarFoto(p) {
+      var mejor = null, obras = Museo.obras || [];
+      for (var i = 0; i < obras.length; i++) {
+        var el = obras[i], O = el && el.__obra; if (!O || !el.object3D || efx.usadas[O.indice]) continue;
+        if (O.tipoReal && !/cuadro|foto|marco|pared/i.test(O.tipoReal)) continue;
+        el.object3D.getWorldPosition(V1);
+        var dx = V1.x - p.x, dz = V1.z - p.z, d = Math.hypot(dx, dz);
+        if (d > 3.4 * K || d < 1.1 * K) continue;
+        if ((dx * efx.dir.x + dz * efx.dir.z) / d < 0.82) continue;                    /* la estás viendo */
+        var txt = textoObra(O.item), modo = RE_ESCENA.test(txt) ? 'escena' : RE_PERSONA.test(txt) ? 'persona' : '';
+        if (!modo) continue;
+        if (!mejor || d < mejor.d) mejor = { el: el, O: O, d: d, modo: modo };
+      }
+      return mejor;
+    }
+    function lanzarFoto(c, p) {
+      var el = c.el, caja = new THREE.Box3().setFromObject(el.object3D); if (caja.isEmpty()) return false;
+      var cen = caja.getCenter(new THREE.Vector3()), n = new THREE.Vector3();
+      el.object3D.getWorldDirection(n); n.y = 0; if (n.lengthSq() < 1e-4) return false; n.normalize();
+      if ((p.x - cen.x) * n.x + (p.z - cen.z) * n.z < 0) n.negate();               /* hacia ti */
+      var rx = n.z, rz = -n.x, tam = caja.getSize(new THREE.Vector3()), ancho = Math.max(0.3 * K, Math.abs(tam.x * rx) + Math.abs(tam.z * rz)), alto = Math.max(0.3 * K, tam.y);
+      var bx = cen.x + n.x * 1.25 * K, bz = cen.z + n.z * 1.25 * K, suelo = p.y;
+      if (muroEntre(cen.x, cen.z, bx, bz, suelo + 1.0 * K) || muroEntre(bx, bz, p.x, p.z, suelo + 1.0 * K)) return false;   /* nada en medio */
+      var nv = efx.nivel, N = c.modo === 'escena' ? (nv === 2 ? 420 : 210) : (nv === 2 ? 320 : 160);
+      if (!efx.foto) efx.foto = { pts: nubePuntos(420, 0.045 * K, 'foto-que-revive') };
+      var F = efx.foto, dest = [];
+      if (c.modo === 'escena') { var alts = [1.62, 1.1, 1.55]; [-0.72, 0, 0.72].forEach(function (x0, i) { silueta(Math.floor(N / 3), alts[i], dest, x0); }); }
+      else silueta(N, 1.62, dest, 0);
+      F.src = []; F.dst = []; F.fase = 0; F.t = 0; F.modo = c.modo; F.n = dest.length; F.dicho = false; F.obra = c.O;
+      for (var i = 0; i < dest.length; i++) {
+        var u = Math.random() - 0.5, v = Math.random() - 0.5;
+        F.src.push([cen.x + rx * u * ancho, cen.y + v * alto, cen.z + rz * u * ancho]);
+        var d = dest[i]; F.dst.push([bx + rx * d[0] * K, suelo + d[1] * K, bz + rz * d[0] * K, d[0]]);
+      }
+      F.cen = cen; F.base = { x: bx, y: suelo, z: bz }; F.rx = rx; F.rz = rz; F.pts.visible = true;
+      efx.usadas[c.O.indice] = 1; efx.cool = performance.now() + (nv === 2 ? 70000 : 120000);
+      return true;
+    }
+    function cuadroFoto(dt) {
+      var F = efx.foto; if (!F || !F.pts.visible) return false;
+      F.t += dt / 1000;
+      var IDA = 1.6, QUIETO = F.modo === 'escena' ? 6 : 5, VUELTA = 1.4, T = F.t, t = uniVis.uT.value;
+      var P = F.pts.geometry.attributes.position.array, C = F.pts.geometry.attributes.color.array;
+      if (T > IDA && !F.dicho) {
+        F.dicho = true;
+        var it = F.obra && F.obra.item, anio = anioDe((it && (it.anio || it.fecha || it.year)) || textoObra(it)), tit = String((it && (it.titulo || it.nombre)) || '').trim();
+        var txt = F.modo === 'escena' ? ('Así se vivía' + (tit ? ': ' + tit : '') + (anio ? ', ' + anio : '') + '.')
+          : (['Esta foto guarda un pedacito de mi vida.', 'Me tomaron esta foto' + (anio ? ' en ' + anio : ' hace mucho') + '. ¿Me reconoces?', 'Aquí sigo, en la memoria del valle.'][Math.floor(Math.random() * 3)]);
+        try { var SV = S3D.SalaViva; if (SV && SV.decir) SV.decir({ x: F.base.x, y: F.base.y, z: F.base.z, a: 1 }, txt, F.modo === 'escena' ? 'La foto revive' : 'Desde la foto', 1.9); } catch (e) {}
+      }
+      for (var i = 0; i < F.n; i++) {
+        var s = F.src[i], d = F.dst[i], r = azar(i * 1.37), u, x, y, z, b;
+        var sway = F.modo === 'escena' ? Math.sin(t * 1.4 + Math.floor((d[3] + 1.2) / 0.72) * 1.7) * 0.06 * K * (d[1] - F.base.y) / (1.6 * K) : 0;
+        var dx = d[0] + sway * (F.rx || 0), dz2 = d[2] + sway * (F.rz || 0);
+        if (T < IDA) {                                                        /* salen del cuadro en remolino */
+          u = Math.min(1, Math.max(0, (T - r * 0.5) / (IDA - 0.5))); u = u * u * (3 - 2 * u);
+          var arco = Math.sin(u * Math.PI) * 0.35 * K, gi = (1 - u) * 6.2832 * r;
+          x = s[0] + (dx - s[0]) * u + Math.cos(gi + t) * arco * 0.4; y = s[1] + (d[1] - s[1]) * u + arco * 0.5; z = s[2] + (dz2 - s[2]) * u + Math.sin(gi + t) * arco * 0.4;
+          b = 0.35 + 0.65 * u;
+        } else if (T < IDA + QUIETO) {                                        /* la persona (o la escena) frente a ti */
+          var tw = Math.sin(t * 9 + i) * 0.006 * K;
+          x = dx + tw; y = d[1] + Math.sin(t * 2 + i * 0.3) * 0.004 * K; z = dz2 + tw;
+          b = 0.8 + 0.2 * Math.sin(t * 6 + i * 2.1);
+        } else {                                                              /* y regresan a la foto */
+          u = Math.min(1, Math.max(0, (T - IDA - QUIETO - r * 0.4) / (VUELTA - 0.4))); u = u * u;
+          x = dx + (s[0] - dx) * u; y = d[1] + (s[1] - d[1]) * u + Math.sin(u * Math.PI) * 0.25 * K; z = dz2 + (s[2] - dz2) * u;
+          b = 1 - u * 0.8;
+        }
+        P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z;
+        C[i * 3] = 0.5 * b; C[i * 3 + 1] = 0.95 * b; C[i * 3 + 2] = 0.95 * b;
+      }
+      var G = F.pts.geometry; G.setDrawRange(0, F.n); G.attributes.position.needsUpdate = true; G.attributes.color.needsUpdate = true;
+      if (T > IDA + QUIETO + VUELTA) { F.pts.visible = false; G.setDrawRange(0, 0); }
+      return true;
+    }
+    function revisarEfx(p) {
+      efx.nivel = nivelEfx();
+      try { revisarZumbido(p); } catch (e) {}
+      if (!efx.nivel) { if (efx.foto) efx.foto.pts.visible = false; if (efx.chispas) efx.chispas.visible = false; return; }
+      if (CONFIG.holoDelCuadro === false || (efx.foto && efx.foto.pts.visible) || performance.now() < efx.cool || Museo.abierto || Museo.enPortada) return;
+      var c = buscarFoto(p); if (!c) return;
+      if (c.modo === 'escena' && CONFIG.holoEscena === false) return;
+      if (!efx.mira || efx.mira.el !== c.el) { efx.mira = { el: c.el, t: performance.now() }; return; }
+      if (performance.now() - efx.mira.t < 1600) return;                 /* te detuviste a verla un momento */
+      efx.mira = null;
+      if (lanzarFoto(c, p)) vis.anima = true;
+    }
     function posJugador() {
       if (!jugador) return null;
       jugador.object3D.getWorldPosition(pj);
@@ -1518,6 +1695,8 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         var anima = false;
         if (cuadroVisitantes(p, dt || 16, movido)) anima = true;
         if (cuadroLuz(dt || 16)) anima = true;
+        cam.getWorldDirection(efx.dir);
+        if (efx.foto && efx.foto.pts.visible && cuadroFoto(dt || 16)) anima = true;
         cuadroSombra(p, cam);
         if (foco.on) {
           cam.getWorldDirection(V2); var yaw = Math.atan2(V2.x, V2.z) + V2.y;
@@ -1550,6 +1729,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         try { revisarLuz(secActual); } catch (e) {}
         try { revisarRadio(p); } catch (e) {}
         try { revisarFoco(t, movido); } catch (e) {}
+        try { revisarEfx(p); } catch (e) {}
       }
     };
   })(); S3D.Habitada = Habitada;
