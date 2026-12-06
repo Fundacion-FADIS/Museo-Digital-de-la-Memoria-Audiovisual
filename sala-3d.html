@@ -550,6 +550,31 @@
             if (!seguro && ms && Date.now() - (ms.t || 0) < 30 * 864e5 && !/[?&]gama=(alta|media)\b/.test(q)) seguro = true;
           } catch (e) {}
           if (seguro) { window.FOCINE_MODO_SEGURO = true; debil = true; }
+          /* WEBGPU (dic. 2026): los navegadores nuevos (Chrome/Edge 113+, Safari 26+) dicen por WebGPU qué tarjeta de video
+             hay, de forma más confiable que WebGL (que a veces la esconde). La sala NO dibuja con WebGPU (A-Frame usa WebGL);
+             solo lo lee para elegir mejor la calidad. Se pregunta en segundo plano y se guarda para la próxima visita. */
+          var gpuGuardada = null; try { gpuGuardada = JSON.parse(localStorage.getItem('focine-webgpu') || 'null'); } catch (e) {}
+          if (gpuGuardada) {
+            window.FOCINE_WEBGPU = gpuGuardada;
+            if (gpuGuardada.respaldo) debil = true;                                                   /* sin tarjeta real: dibujo por software */
+            if (/intel/i.test(gpuGuardada.fabricante || '') && /^gen-([4-9]|1[01])\b/i.test(gpuGuardada.arquitectura || '')) debil = true;   /* Intel de 4.ª a 11.ª generación */
+            if (/intel|amd|ati/i.test(gpuGuardada.fabricante || '') && gpuGuardada.integrada) window.FOCINE_GPU_INTEGRADA = true;
+          }
+          try {
+            if (navigator.gpu && navigator.gpu.requestAdapter) navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }).then(function (a) {
+              if (!a) return;
+              var leer = function (inf) {
+                inf = inf || {};
+                var g = { fabricante: String(inf.vendor || ''), arquitectura: String(inf.architecture || ''), dispositivo: String(inf.device || inf.description || ''),
+                  respaldo: !!(a.isFallbackAdapter || inf.isFallbackAdapter), t: Date.now() };
+                /* integrada: Intel siempre; AMD si la arquitectura es de APU (rdna2/3 en portátiles se distingue mal: se deja a WebGL) */
+                g.integrada = /intel/i.test(g.fabricante) || /apu|vega/i.test(g.arquitectura + ' ' + g.dispositivo);
+                window.FOCINE_WEBGPU = g;
+                try { localStorage.setItem('focine-webgpu', JSON.stringify(g)); } catch (e) {}
+              };
+              if (a.info) leer(a.info); else if (a.requestAdapterInfo) a.requestAdapterInfo().then(leer, function () {});
+            }, function () {});
+          } catch (e) {}
           if (!seguro && /[?&]gama=(alta|media)\b/.test(q)) return;
           var r = null; try { r = JSON.parse(localStorage.getItem('focine-gama-equipo-v2') || 'null'); } catch (e) {}
           if (r && (r.debil || r.nivel === 'baja')) debil = true;

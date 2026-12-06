@@ -211,6 +211,7 @@
     boton('Volver a intentar', function () { location.reload(); }, seguro);
     var info = ['Tarjeta: ' + (window.FOCINE_TARJETA || '¿?'), 'Memoria: ' + (navigator.deviceMemory || '¿?') + ' GB · núcleos: ' + (navigator.hardwareConcurrency || '¿?'),
       'Equipo modesto: ' + (window.FOCINE_EQUIPO_MODESTO ? 'sí' : 'no') + ' · integrada: ' + (window.FOCINE_GPU_INTEGRADA ? 'sí' : 'no') + ' · seguro: ' + (seguro ? 'sí' : 'no'),
+      'WebGPU: ' + (window.FOCINE_WEBGPU ? [window.FOCINE_WEBGPU.fabricante, window.FOCINE_WEBGPU.arquitectura, window.FOCINE_WEBGPU.respaldo ? 'por software' : ''].filter(Boolean).join(' · ') || 'sí' : (navigator.gpu ? 'sin respuesta' : 'no lo tiene este navegador')),
       'Navegador: ' + navigator.userAgent].concat((window.__mmErr || []).map(function (e) { return '· ' + e; }));
     caja.querySelector('pre').textContent = info.join('\n');
     var dentro = carga.querySelector('.carga__estado'); (dentro && dentro.parentNode ? dentro.parentNode : carga).appendChild(caja);

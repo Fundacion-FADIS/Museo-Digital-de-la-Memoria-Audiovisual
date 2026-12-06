@@ -45,3 +45,27 @@ sitios enlacen al museo (ver «Ideas para darlo a conocer»).
 
 Sube el número de `VERSION` en `sw.js` (por ejemplo `focine-134`) para que los visitantes reciban
 la versión nueva en lugar de la guardada en su navegador.
+
+## El robot del museo (GitHub Actions)
+
+El repositorio trae dos robots en `.github/workflows/`. Trabajan solos; sus resultados se ven en la pestaña **Actions**, con un resumen en español.
+
+**Publicar el museo** (`publicar.yml`). Corre cada vez que subes cambios a `main`:
+
+1. Revisa `assets/js/data.js`. Si está mal escrito, **no publica** y dice la línea, así el museo en internet nunca se rompe.
+2. Convierte a WebP las fotos `.jpg`/`.png` que usa `data.js`, las reduce a 1600 px, les quita los datos ocultos (GPS, cámara) y corrige el nombre en `data.js`.
+3. Empaqueta la sala 3D (`herramientas/empaquetar-sala.py`).
+4. Sube el número de versión de `sw.js`, si no lo subiste tú.
+5. Guarda esos cambios y publica en GitHub Pages.
+
+> **Una sola vez:** en GitHub ve a **Settings › Pages › Build and deployment › Source** y elige **GitHub Actions**. Antes de que publique el robot, haz **Pull** en GitHub Desktop para traer lo que él guardó.
+
+**Revisión semanal** (`revision-semanal.yml`). Cada lunes a las 7:17 a. m. revisa fotos y archivos que faltan, videos de YouTube borrados o privados, archivos de Drive sin permiso y enlaces rotos. Si encuentra algo, abre o actualiza el issue **«Revisión semanal del museo»**; cuando todo está bien, lo cierra. Las dos se pueden correr a mano desde **Actions › (el robot) › Run workflow**.
+
+Las mismas revisiones se pueden correr en tu computadora:
+
+```bash
+node herramientas/revisar-datos.js              # ¿data.js está bien escrito? ¿falta algún archivo?
+python3 herramientas/optimizar-imagenes.py --probar   # qué fotos convertiría o reduciría
+node herramientas/revision-semanal.js           # la revisión completa (necesita internet)
+```
