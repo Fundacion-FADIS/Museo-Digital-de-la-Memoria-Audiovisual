@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[461,"terminal-rendimiento.js"],[808,"ajustes-accesibilidad.js"],[992,"estado-y-utilidades.js"],[1298,"en-vista.js"],[1392,"avisos-accesibles.js"],[1545,"hud-y-portada.js"],[1950,"sonido-ambiental.js"],[2575,"recorrido-guiado.js"],[2959,"notificaciones.js"],[3226,"recursos-3d-y-placas.js"],[3518,"cambio-de-modo.js"],[3610,"cuadros.js"],[4020,"atmosfera.js"],[4158,"vida-de-la-sala.js"],[6834,"conexiones.js"],[7245,"visitas.js"],[7556,"fluidez-al-caminar.js"],[7974,"juegos-de-la-sala.js"],[8416,"entrada-teclado-y-mouse.js"],[8527,"controles-tactiles.js"],[8771,"colocacion-en-puntos.js"],[8886,"secciones-por-vitrina.js"],[9209,"miniaturas-y-texturas.js"],[9769,"carga-por-zonas.js"],[10574,"edificio-y-rayos.js"],[10869,"modal.js"],[11587,"placas-creditos-y-nombre.js"],[11918,"interfaz-limpia.js"],[12096,"minimapa.js"],[12595,"progreso-y-favoritas.js"],[12728,"guia-por-secciones.js"],[13000,"movimiento.js"],[13106,"brujula.js"],[13203,"huellas-guia.js"],[16816,"indice-de-obras.js"],[17064,"encabezado.js"],[17129,"barra.js"],[17472,"menu.js"],[17702,"extras-favorita-y-compartir.js"],[17927,"cargar-menu-accesibilidad.js"],[17978,"dinamica.js"],[18380,"voz-lector.js"],[18590,"avisos-en-voz.js"],[18736,"panel-accesibilidad.js"],[18835,"proteccion.js"],[19035,"abrir-y-cerrar-ficha.js"],[19137,"medidor-rendimiento.js"],[19364,"sala-habitada.js"],[20572,"sala-viva.js"],[22313,"gama-fluidez.js"],[22700,"entorno-vivo.js"],[27000,"escena-efectos.js"],[28742,"vitrina-de-las-cartas.js"],[30010,"sala-de-despedida.js"],[30678,"sala-de-bienvenida.js"],[32449,"vestibulo-galeria.js"],[33178,"muro-de-nombres.js"],[33928,"retablos-de-creditos.js"],[35250,"prologo-y-epilogo.js"],[35456,"telon.js"],[35492,"punto-de-aparicion.js"],[35564,"maqueta.js"],[40646,"inicio-de-la-sala.js"],[40810,"diseno-del-index.js"],[41553,"avisos-sin-tapar-el-mapa.js"],[41629,"adornos-de-secciones.js"],[42295,"puerta-recompensa.js"],[42518,"tutorial-videojuego.js"],[46111,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[485,"terminal-rendimiento.js"],[832,"ajustes-accesibilidad.js"],[1016,"estado-y-utilidades.js"],[1322,"en-vista.js"],[1416,"avisos-accesibles.js"],[1569,"hud-y-portada.js"],[1974,"sonido-ambiental.js"],[2599,"recorrido-guiado.js"],[2983,"notificaciones.js"],[3250,"recursos-3d-y-placas.js"],[3542,"cambio-de-modo.js"],[3634,"cuadros.js"],[4044,"atmosfera.js"],[4182,"vida-de-la-sala.js"],[6858,"conexiones.js"],[7269,"visitas.js"],[7580,"fluidez-al-caminar.js"],[8002,"juegos-de-la-sala.js"],[8444,"entrada-teclado-y-mouse.js"],[8555,"controles-tactiles.js"],[8799,"colocacion-en-puntos.js"],[8914,"secciones-por-vitrina.js"],[9237,"miniaturas-y-texturas.js"],[9797,"carga-por-zonas.js"],[10602,"edificio-y-rayos.js"],[10897,"modal.js"],[11615,"placas-creditos-y-nombre.js"],[11946,"interfaz-limpia.js"],[12124,"minimapa.js"],[12623,"progreso-y-favoritas.js"],[12756,"guia-por-secciones.js"],[13028,"movimiento.js"],[13134,"brujula.js"],[13231,"huellas-guia.js"],[16844,"indice-de-obras.js"],[17092,"encabezado.js"],[17157,"barra.js"],[17500,"menu.js"],[17730,"extras-favorita-y-compartir.js"],[17955,"cargar-menu-accesibilidad.js"],[18006,"dinamica.js"],[18408,"voz-lector.js"],[18618,"avisos-en-voz.js"],[18764,"panel-accesibilidad.js"],[18863,"proteccion.js"],[19063,"abrir-y-cerrar-ficha.js"],[19165,"medidor-rendimiento.js"],[19392,"sala-habitada.js"],[20600,"sala-viva.js"],[22341,"gama-fluidez.js"],[22729,"entorno-vivo.js"],[27029,"escena-efectos.js"],[28771,"vitrina-de-las-cartas.js"],[30039,"sala-de-despedida.js"],[30707,"sala-de-bienvenida.js"],[32478,"vestibulo-galeria.js"],[33207,"muro-de-nombres.js"],[33957,"retablos-de-creditos.js"],[35279,"prologo-y-epilogo.js"],[35485,"telon.js"],[35521,"punto-de-aparicion.js"],[35593,"maqueta.js"],[40675,"inicio-de-la-sala.js"],[40852,"diseno-del-index.js"],[41595,"avisos-sin-tapar-el-mapa.js"],[41671,"adornos-de-secciones.js"],[42337,"puerta-recompensa.js"],[42560,"tutorial-videojuego.js"],[46153,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -427,6 +427,30 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     filo: 0.052,
     lienzo: 0.062      // el filete dorado (0.075) y la madera (0.09) siguen al frente
   }; S3D.CAPAS = CAPAS;
+
+  /* SEGÚN EL EQUIPO (dic. 2026): que la sala SE VEA en cualquier computadora, también en laptops viejas.
+     sala-3d.html revisa la tarjeta de video antes de arrancar y deja tres avisos:
+       · FOCINE_GPU_INTEGRADA  (Intel, Radeon integrada…): comparte la RAM del equipo → no se guardan todas las secciones
+         armadas, no se arman solas en reposo y los sombreadores de lo oculto no se preparan de golpe.
+       · FOCINE_EQUIPO_MODESTO (Intel HD/UHD viejas, 4 GB…): además, sin los detalles nuevos más pesados de afuera.
+       · FOCINE_MODO_SEGURO    (?seguro=1, o la tarjeta de video ya se reinició una vez en este equipo): lo mínimo.
+     El modo depuración puede volver a encender cualquier cosa desde ⚙ Ajustes. */
+  (function () {
+    var poner = function (o) { Object.keys(o).forEach(function (k) { CONFIG[k] = o[k]; }); };
+    if (window.FOCINE_GPU_INTEGRADA || window.FOCINE_EQUIPO_MODESTO || window.FOCINE_MODO_SEGURO) {
+      poner({ seccionesQuedan: false, armarEnReposo: false, precalentarOcultos: false, calentarPorPartes: true });
+    }
+    if (window.FOCINE_EQUIPO_MODESTO || window.FOCINE_MODO_SEGURO) {
+      poner({ plantasConTextura: false, sueloNatural: false, paisajeConTextura: false, sombrasNubes: false, maquetaVivaEnSala: false,
+        texturaMax: Math.min(CONFIG.texturaMax, 1024), nitidasMax: Math.min(CONFIG.nitidasMax, 10), texturaEdificioPC: Math.min(CONFIG.texturaEdificioPC, 1024) });
+    }
+    if (window.FOCINE_MODO_SEGURO) {
+      poner({ gama: 'baja', texturasValle: false, plantasChocan: false, manchasSol: false, sombrasContacto: false, estrellasFugaces: false,
+        lluviaVisible: false, relampagos: false, vidaAfuera: false, golondrinas: false, genteEpoca: false, gentePasa: false, animalesSala: false,
+        vistaPreviaVideo: false, haces: false, barniz: false, profundidad: false, texturaMax: 768, texturaBaja: 384, nitidasMax: 6,
+        texturaEdificioPC: 512, modeloLigero: true, seccionesMax: 2, maquetaVerHasta: 12, distanciaVisible: 30, precargar: 3, cargasSimultaneas: 2 });
+    }
+  })();
 
   // Agrega ?debug=1 a la URL (ej. sala-3d.html?sala=1&debug=1) para ver
   // sobre cada cuadro su número en data.js y el empty donde quedó.
@@ -7706,6 +7730,10 @@ SalaPartes.parte('navegacion/fluidez-al-caminar', function* (S3D) {
       if (asincrono) {
         /* todos juntos en un grupo temporal: una sola llamada que no bloquea */
         var lista = colaCompilar.filter(function (o) { return o && o.parent; }); colaCompilar = [];
+        /* dic. 2026: en gráficas integradas, pocos objetos por vez (lo que queda se toma en la siguiente vuelta): muchos
+           sombreadores juntos en una Intel vieja pueden tardar segundos y Windows reinicia la tarjeta (pantalla negra) */
+        var tope = window.FOCINE_EQUIPO_MODESTO ? 4 : window.FOCINE_GPU_INTEGRADA ? 8 : 60;
+        if (lista.length > tope) lista = lista.slice(0, tope);
         var hecho = function () {
           lista.forEach(function (o) { materialesDe(o).forEach(function (m) { if (m) materialesListos.add(m); }); });
           compilando = false; compilaciones++;
@@ -7719,7 +7747,7 @@ SalaPartes.parte('navegacion/fluidez-al-caminar', function* (S3D) {
            (la parte que recorre la escena es inmediata) y se regresan como estaban: en pantalla no cambia nada. */
         lista.forEach(function (o) {
           var ocultos = [];
-          o.traverse(function (x) { if (!x.visible) { ocultos.push(x); x.visible = true; } });
+          if (!S3D.CONFIG || S3D.CONFIG.precalentarOcultos !== false) o.traverse(function (x) { if (!x.visible) { ocultos.push(x); x.visible = true; } });
           try { var pr = r.compileAsync(o, cam, escena.object3D); if (pr && pr.then) pr.then(uno, uno); else uno(); } catch (e) { uno(); }
           for (var k = 0; k < ocultos.length; k++) ocultos[k].visible = false;
         });
@@ -22406,7 +22434,7 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
         if (/swiftshader|llvmpipe|software|basic render/i.test(t)) pts += 4;                      /* sin tarjeta de video de verdad */
         /* dic. 2026: las Intel HD / UHD de 4.ª a 9.ª generación (HD 4xx–6xx, UHD 6xx: casi todas las laptops de
            2015–2020, como la del i5-7300U con HD 620) rinden la mitad que una Radeon Vega: son «modestas» */
-        else if (/mali-[234]\d\d|mali-t[678]|mali-g(31|51|52|57)\b|adreno[^0-9]*[2-5]\d\d\b|powervr|\bgma\b|intel\(r\) hd graphics( [2-5]\d{3})?\s*$|hd graphics( p)?\s*\d{3,4}\b|uhd graphics [56]\d\d\b|intel\(r\) hd graphics\b(?! \d)|iris\(r\)? (graphics )?[45]\d\d\b|iris plus graphics 6\d\d\b|radeon r[2-7]\b/i.test(t)) pts += 2;   /* modestas */
+        else if (/mali-[234]\d\d|mali-t[678]|mali-g(31|51|52|57)\b|adreno[^0-9]*[2-5]\d\d\b|powervr|\bgma\b|intel\(r\) hd graphics( [2-5]\d{3})?\s*$|hd graphics( p)?\s*\d{3,4}\b|uhd graphics\b(?!\s*7\d\d)|intel\(r\) hd graphics\b(?! \d)|iris\(r\)? (graphics )?[45]\d\d\b|iris plus graphics( 6\d\d)?\b|radeon r[2-7]\b/i.test(t)) pts += 2;   /* modestas */
         else if (/intel|uhd|iris|radeon\(tm\) graphics|radeon graphics|vega \d|adreno[^0-9]*6\d\d|mali-g/i.test(t)) pts += 1;              /* integradas */
         else if (/rtx|gtx|geforce|quadro|radeon (rx|pro)|apple m\d|arc\(tm\)|arc a\d|adreno[^0-9]*7\d\d/i.test(t)) pts -= 1;              /* dedicadas */
         try { if ((gl.getParameter(gl.MAX_TEXTURE_SIZE) || 0) < 4096) pts += 1; } catch (e) {}
@@ -22441,6 +22469,7 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
     /* la calidad que se pide: link > menú de accesibilidad > CONFIG > automática */
     function pedida() {
       if (forzada) return forzada;
+      if (window.FOCINE_MODO_SEGURO) return 'baja';                    /* dic. 2026: modo seguro, siempre baja (aunque el menú diga otra) */
       if (modo !== 'auto' && valido(modo)) return modo;
       if (CONFIG.gama && valido(CONFIG.gama)) return CONFIG.gama;
       return '';
@@ -40750,9 +40779,22 @@ SalaPartes.parte('arranque/inicio-de-la-sala', function* (S3D) {
       if (e && e.preventDefault) e.preventDefault();
       if (document.querySelector('.mm-sin-memoria')) return;
       try { sessionStorage.setItem('focine-sala-ligera', 'si'); } catch (er) {}
+      /* dic. 2026: la tarjeta de video se reinició (memoria llena o trabajo de más en una gráfica integrada). Este equipo
+         queda en MODO SEGURO 30 días y la sala se vuelve a abrir sola UNA vez así; si vuelve a pasar, se ofrece el botón. */
+      try {
+        var prev = JSON.parse(localStorage.getItem('focine-modo-seguro') || 'null') || {};
+        localStorage.setItem('focine-modo-seguro', JSON.stringify({ t: Date.now(), n: (prev.n || 0) + 1, tarjeta: window.FOCINE_TARJETA || '' }));
+      } catch (er) {}
+      var yaRecargo = false; try { yaRecargo = sessionStorage.getItem('focine-recarga-segura') === '1'; } catch (er) {}
+      if (!yaRecargo && !window.FOCINE_MODO_SEGURO && !S3D.DEPURAR) {
+        try { sessionStorage.setItem('focine-recarga-segura', '1'); } catch (er) {}
+        var u0 = new URL(location.href); u0.searchParams.set('seguro', '1');
+        setTimeout(function () { location.replace(u0.toString()); }, 400);
+        return;
+      }
       var c = document.createElement('div'); c.className = 'mm-sin-memoria'; c.setAttribute('role', 'alertdialog');
             c.innerHTML = plantilla('tpl-sin-memoria');
-      c.querySelector('button').addEventListener('click', function () { var u = new URL(location.href); u.searchParams.set('ligero', '1'); location.replace(u.toString()); });
+      c.querySelector('button').addEventListener('click', function () { var u = new URL(location.href); u.searchParams.set('ligero', '1'); u.searchParams.set('seguro', '1'); location.replace(u.toString()); });
       document.body.appendChild(c);
     }
     var ponerVigia = function () { var cv = escena.canvas; if (cv) cv.addEventListener('webglcontextlost', sinMemoria, false); };

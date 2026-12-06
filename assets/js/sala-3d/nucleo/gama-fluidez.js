@@ -94,7 +94,7 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
         if (/swiftshader|llvmpipe|software|basic render/i.test(t)) pts += 4;                      /* sin tarjeta de video de verdad */
         /* dic. 2026: las Intel HD / UHD de 4.ª a 9.ª generación (HD 4xx–6xx, UHD 6xx: casi todas las laptops de
            2015–2020, como la del i5-7300U con HD 620) rinden la mitad que una Radeon Vega: son «modestas» */
-        else if (/mali-[234]\d\d|mali-t[678]|mali-g(31|51|52|57)\b|adreno[^0-9]*[2-5]\d\d\b|powervr|\bgma\b|intel\(r\) hd graphics( [2-5]\d{3})?\s*$|hd graphics( p)?\s*\d{3,4}\b|uhd graphics [56]\d\d\b|intel\(r\) hd graphics\b(?! \d)|iris\(r\)? (graphics )?[45]\d\d\b|iris plus graphics 6\d\d\b|radeon r[2-7]\b/i.test(t)) pts += 2;   /* modestas */
+        else if (/mali-[234]\d\d|mali-t[678]|mali-g(31|51|52|57)\b|adreno[^0-9]*[2-5]\d\d\b|powervr|\bgma\b|intel\(r\) hd graphics( [2-5]\d{3})?\s*$|hd graphics( p)?\s*\d{3,4}\b|uhd graphics\b(?!\s*7\d\d)|intel\(r\) hd graphics\b(?! \d)|iris\(r\)? (graphics )?[45]\d\d\b|iris plus graphics( 6\d\d)?\b|radeon r[2-7]\b/i.test(t)) pts += 2;   /* modestas */
         else if (/intel|uhd|iris|radeon\(tm\) graphics|radeon graphics|vega \d|adreno[^0-9]*6\d\d|mali-g/i.test(t)) pts += 1;              /* integradas */
         else if (/rtx|gtx|geforce|quadro|radeon (rx|pro)|apple m\d|arc\(tm\)|arc a\d|adreno[^0-9]*7\d\d/i.test(t)) pts -= 1;              /* dedicadas */
         try { if ((gl.getParameter(gl.MAX_TEXTURE_SIZE) || 0) < 4096) pts += 1; } catch (e) {}
@@ -129,6 +129,7 @@ SalaPartes.parte('nucleo/gama-fluidez', function* (S3D) {
     /* la calidad que se pide: link > menú de accesibilidad > CONFIG > automática */
     function pedida() {
       if (forzada) return forzada;
+      if (window.FOCINE_MODO_SEGURO) return 'baja';                    /* dic. 2026: modo seguro, siempre baja (aunque el menú diga otra) */
       if (modo !== 'auto' && valido(modo)) return modo;
       if (CONFIG.gama && valido(CONFIG.gama)) return CONFIG.gama;
       return '';

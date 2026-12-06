@@ -308,6 +308,30 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     lienzo: 0.062      // el filete dorado (0.075) y la madera (0.09) siguen al frente
   }; S3D.CAPAS = CAPAS;
 
+  /* SEGÚN EL EQUIPO (dic. 2026): que la sala SE VEA en cualquier computadora, también en laptops viejas.
+     sala-3d.html revisa la tarjeta de video antes de arrancar y deja tres avisos:
+       · FOCINE_GPU_INTEGRADA  (Intel, Radeon integrada…): comparte la RAM del equipo → no se guardan todas las secciones
+         armadas, no se arman solas en reposo y los sombreadores de lo oculto no se preparan de golpe.
+       · FOCINE_EQUIPO_MODESTO (Intel HD/UHD viejas, 4 GB…): además, sin los detalles nuevos más pesados de afuera.
+       · FOCINE_MODO_SEGURO    (?seguro=1, o la tarjeta de video ya se reinició una vez en este equipo): lo mínimo.
+     El modo depuración puede volver a encender cualquier cosa desde ⚙ Ajustes. */
+  (function () {
+    var poner = function (o) { Object.keys(o).forEach(function (k) { CONFIG[k] = o[k]; }); };
+    if (window.FOCINE_GPU_INTEGRADA || window.FOCINE_EQUIPO_MODESTO || window.FOCINE_MODO_SEGURO) {
+      poner({ seccionesQuedan: false, armarEnReposo: false, precalentarOcultos: false, calentarPorPartes: true });
+    }
+    if (window.FOCINE_EQUIPO_MODESTO || window.FOCINE_MODO_SEGURO) {
+      poner({ plantasConTextura: false, sueloNatural: false, paisajeConTextura: false, sombrasNubes: false, maquetaVivaEnSala: false,
+        texturaMax: Math.min(CONFIG.texturaMax, 1024), nitidasMax: Math.min(CONFIG.nitidasMax, 10), texturaEdificioPC: Math.min(CONFIG.texturaEdificioPC, 1024) });
+    }
+    if (window.FOCINE_MODO_SEGURO) {
+      poner({ gama: 'baja', texturasValle: false, plantasChocan: false, manchasSol: false, sombrasContacto: false, estrellasFugaces: false,
+        lluviaVisible: false, relampagos: false, vidaAfuera: false, golondrinas: false, genteEpoca: false, gentePasa: false, animalesSala: false,
+        vistaPreviaVideo: false, haces: false, barniz: false, profundidad: false, texturaMax: 768, texturaBaja: 384, nitidasMax: 6,
+        texturaEdificioPC: 512, modeloLigero: true, seccionesMax: 2, maquetaVerHasta: 12, distanciaVisible: 30, precargar: 3, cargasSimultaneas: 2 });
+    }
+  })();
+
   // Agrega ?debug=1 a la URL (ej. sala-3d.html?sala=1&debug=1) para ver
   // sobre cada cuadro su número en data.js y el empty donde quedó.
   var DEPURAR = /[?&]debug=1\b/.test(window.location.search); S3D.DEPURAR = DEPURAR;

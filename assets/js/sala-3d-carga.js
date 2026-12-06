@@ -108,6 +108,10 @@
     if (hay.calentando) return; hay.calentando = true;
     var hecho = function () { hay.calentado = true; hay.calentando = false; setTimeout(revisar, 60); };
     /* se espera un cuadro para que el texto «Preparando la vista…» alcance a verse */
+    /* dic. 2026: EN GRÁFICAS INTEGRADAS, POR PARTES. Dibujar toda la sala de un golpe sube TODAS las texturas y
+       sombreadores en un solo cuadro; en una Intel de laptop eso puede pasar de 2 s y Windows reinicia la tarjeta de
+       video (pantalla negra, la sala «no carga»). Aquí se dibuja de a pocas piezas por cuadro, con la misma pantalla puesta. */
+    if (window.FOCINE_GPU_INTEGRADA || window.FOCINE_EQUIPO_MODESTO || window.FOCINE_MODO_SEGURO) { calentarPorPartes(hecho); return; }
     requestAnimationFrame(function () { setTimeout(function () {
       var r = escena.renderer, cam = escena.camera, sc = escena.object3D, quitados = [];
       try {
@@ -122,6 +126,29 @@
       hecho();
     }, 30); });
   };
+  function calentarPorPartes(hecho) {
+    var r = escena.renderer, cam = escena.camera, sc = escena.object3D;
+    if (!r || !cam || !sc) { hecho(); return; }
+    var piezas = [];
+    sc.traverse(function (o) { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.visible) piezas.push(o); });
+    var tanda = window.FOCINE_MODO_SEGURO ? 12 : window.FOCINE_EQUIPO_MODESTO ? 24 : 48, i = 0, t00 = performance.now();
+    var paso = function () {
+      if (i >= piezas.length || performance.now() - t00 > 20000) { hecho(); return; }    /* nunca más de 20 s */
+      var fin = Math.min(piezas.length, i + tanda), k, apagadas = [], quitados = [];
+      for (k = 0; k < piezas.length; k++) {
+        var o = piezas[k];
+        if (k >= i && k < fin) { if (o.frustumCulled) { o.frustumCulled = false; quitados.push(o); } }
+        else if (o.visible) { o.visible = false; apagadas.push(o); }
+      }
+      try { r.render(sc, cam); } catch (e) {}
+      for (k = 0; k < apagadas.length; k++) apagadas[k].visible = true;
+      for (k = 0; k < quitados.length; k++) quitados[k].frustumCulled = true;
+      i = fin;
+      /* un respiro entre tandas: la tarjeta termina lo suyo antes de la siguiente */
+      requestAnimationFrame(function () { setTimeout(paso, 16); });
+    };
+    requestAnimationFrame(function () { setTimeout(paso, 30); });
+  }
   var revisar = function () {
     if (cerrado || !hay.colisiones || !hay.rincones || !hay.adornos) return;
     if (!hay.bienvenida) { poner(98, 'Preparando la recepción…'); return; }
@@ -168,4 +195,38 @@
     revisar();
   });
   setTimeout(cerrar, 60000);   // respaldo: nunca dejar la pantalla bloqueada
+
+  /* ¿NO TERMINA DE CARGAR? (dic. 2026) — si el edificio no llega, la tarjeta de video falla o pasan 35 s, la pantalla
+     ofrece abrir la sala en MODO SEGURO (lo mínimo, para equipos viejos) y muestra qué falló, para poder arreglarlo. */
+  var ayudaPuesta = false;
+  var ofrecerAyuda = function (motivo) {
+    if (cerrado || ayudaPuesta || !carga.parentNode) return; ayudaPuesta = true;
+    var caja = document.createElement('div'); caja.className = 'carga__ayuda'; caja.setAttribute('role', 'alert');
+    var seguro = !!window.FOCINE_MODO_SEGURO;
+    caja.innerHTML = '<p class="carga__ayuda-t"></p><div class="carga__ayuda-b"></div><details class="carga__ayuda-d"><summary>Detalles para el equipo del museo</summary><pre></pre></details>';
+    caja.querySelector('.carga__ayuda-t').textContent = motivo + (seguro ? ' Prueba recargar la página.' : ' Puedes abrir la sala en modo seguro: se ve más sencilla, pero funciona en equipos viejos.');
+    var bs = caja.querySelector('.carga__ayuda-b');
+    var boton = function (txt, fn, pri) { var b = document.createElement('button'); b.type = 'button'; b.textContent = txt; if (pri) b.className = 'es-pri'; b.addEventListener('click', fn); bs.appendChild(b); };
+    if (!seguro) boton('Abrir en modo seguro', function () { var u = new URL(location.href); u.searchParams.set('seguro', '1'); location.replace(u.toString()); }, true);
+    boton('Volver a intentar', function () { location.reload(); }, seguro);
+    var info = ['Tarjeta: ' + (window.FOCINE_TARJETA || '¿?'), 'Memoria: ' + (navigator.deviceMemory || '¿?') + ' GB · núcleos: ' + (navigator.hardwareConcurrency || '¿?'),
+      'Equipo modesto: ' + (window.FOCINE_EQUIPO_MODESTO ? 'sí' : 'no') + ' · integrada: ' + (window.FOCINE_GPU_INTEGRADA ? 'sí' : 'no') + ' · seguro: ' + (seguro ? 'sí' : 'no'),
+      'Navegador: ' + navigator.userAgent].concat((window.__mmErr || []).map(function (e) { return '· ' + e; }));
+    caja.querySelector('pre').textContent = info.join('\n');
+    var dentro = carga.querySelector('.carga__estado'); (dentro && dentro.parentNode ? dentro.parentNode : carga).appendChild(caja);
+  };
+  setTimeout(function () { ofrecerAyuda('La sala está tardando más de lo normal.'); }, 35000);
+  modelo.addEventListener('model-error', function () { ofrecerAyuda('No se pudo abrir el edificio 3D en este equipo.'); });
+  document.getElementById('museo-modelo').addEventListener('model-error', function () { ofrecerAyuda('No se pudo abrir el edificio 3D en este equipo.'); });
+  escena.addEventListener('renderstart', function () {
+    var cv = escena.canvas; if (cv) cv.addEventListener('webglcontextlost', function () { setTimeout(function () { ofrecerAyuda('La tarjeta de video de este equipo se reinició.'); }, 1500); });
+  });
+  if (!window.WebGLRenderingContext) ofrecerAyuda('Este navegador no puede mostrar 3D.');
+  var est = document.createElement('style');
+  est.textContent = '.carga__ayuda{margin:14px auto 0;max-width:520px;padding:14px 16px;border-radius:14px;background:rgba(20,12,6,.82);color:#fbf1da;border:1px solid rgba(240,197,106,.5);font:14px/1.45 system-ui,sans-serif;text-align:left}' +
+    '.carga__ayuda-t{margin:0 0 10px}.carga__ayuda-b{display:flex;flex-wrap:wrap;gap:8px}' +
+    '.carga__ayuda-b button{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid rgba(240,197,106,.6);background:transparent;color:inherit;font:700 14px system-ui,sans-serif;cursor:pointer}' +
+    '.carga__ayuda-b button.es-pri{background:#f0c56a;color:#2a1d10;border-color:transparent}' +
+    '.carga__ayuda-d{margin-top:10px;font-size:12px;opacity:.85}.carga__ayuda-d pre{white-space:pre-wrap;word-break:break-word;margin:6px 0 0;font:11px/1.4 ui-monospace,monospace;max-height:160px;overflow:auto}';
+  document.head.appendChild(est);
 })();

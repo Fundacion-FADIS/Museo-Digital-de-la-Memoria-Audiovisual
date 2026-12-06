@@ -105,9 +105,22 @@ SalaPartes.parte('arranque/inicio-de-la-sala', function* (S3D) {
       if (e && e.preventDefault) e.preventDefault();
       if (document.querySelector('.mm-sin-memoria')) return;
       try { sessionStorage.setItem('focine-sala-ligera', 'si'); } catch (er) {}
+      /* dic. 2026: la tarjeta de video se reinició (memoria llena o trabajo de más en una gráfica integrada). Este equipo
+         queda en MODO SEGURO 30 días y la sala se vuelve a abrir sola UNA vez así; si vuelve a pasar, se ofrece el botón. */
+      try {
+        var prev = JSON.parse(localStorage.getItem('focine-modo-seguro') || 'null') || {};
+        localStorage.setItem('focine-modo-seguro', JSON.stringify({ t: Date.now(), n: (prev.n || 0) + 1, tarjeta: window.FOCINE_TARJETA || '' }));
+      } catch (er) {}
+      var yaRecargo = false; try { yaRecargo = sessionStorage.getItem('focine-recarga-segura') === '1'; } catch (er) {}
+      if (!yaRecargo && !window.FOCINE_MODO_SEGURO && !S3D.DEPURAR) {
+        try { sessionStorage.setItem('focine-recarga-segura', '1'); } catch (er) {}
+        var u0 = new URL(location.href); u0.searchParams.set('seguro', '1');
+        setTimeout(function () { location.replace(u0.toString()); }, 400);
+        return;
+      }
       var c = document.createElement('div'); c.className = 'mm-sin-memoria'; c.setAttribute('role', 'alertdialog');
             c.innerHTML = plantilla('tpl-sin-memoria');
-      c.querySelector('button').addEventListener('click', function () { var u = new URL(location.href); u.searchParams.set('ligero', '1'); location.replace(u.toString()); });
+      c.querySelector('button').addEventListener('click', function () { var u = new URL(location.href); u.searchParams.set('ligero', '1'); u.searchParams.set('seguro', '1'); location.replace(u.toString()); });
       document.body.appendChild(c);
     }
     var ponerVigia = function () { var cv = escena.canvas; if (cv) cv.addEventListener('webglcontextlost', sinMemoria, false); };

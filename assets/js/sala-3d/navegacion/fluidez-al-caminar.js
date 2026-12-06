@@ -151,6 +151,10 @@ SalaPartes.parte('navegacion/fluidez-al-caminar', function* (S3D) {
       if (asincrono) {
         /* todos juntos en un grupo temporal: una sola llamada que no bloquea */
         var lista = colaCompilar.filter(function (o) { return o && o.parent; }); colaCompilar = [];
+        /* dic. 2026: en gráficas integradas, pocos objetos por vez (lo que queda se toma en la siguiente vuelta): muchos
+           sombreadores juntos en una Intel vieja pueden tardar segundos y Windows reinicia la tarjeta (pantalla negra) */
+        var tope = window.FOCINE_EQUIPO_MODESTO ? 4 : window.FOCINE_GPU_INTEGRADA ? 8 : 60;
+        if (lista.length > tope) lista = lista.slice(0, tope);
         var hecho = function () {
           lista.forEach(function (o) { materialesDe(o).forEach(function (m) { if (m) materialesListos.add(m); }); });
           compilando = false; compilaciones++;
@@ -164,7 +168,7 @@ SalaPartes.parte('navegacion/fluidez-al-caminar', function* (S3D) {
            (la parte que recorre la escena es inmediata) y se regresan como estaban: en pantalla no cambia nada. */
         lista.forEach(function (o) {
           var ocultos = [];
-          o.traverse(function (x) { if (!x.visible) { ocultos.push(x); x.visible = true; } });
+          if (!S3D.CONFIG || S3D.CONFIG.precalentarOcultos !== false) o.traverse(function (x) { if (!x.visible) { ocultos.push(x); x.visible = true; } });
           try { var pr = r.compileAsync(o, cam, escena.object3D); if (pr && pr.then) pr.then(uno, uno); else uno(); } catch (e) { uno(); }
           for (var k = 0; k < ocultos.length; k++) ocultos[k].visible = false;
         });

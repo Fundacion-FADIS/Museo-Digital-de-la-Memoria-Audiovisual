@@ -399,7 +399,7 @@
       (function () {
         var suelto = /[?&](debug|suelto)=1\b/.test(location.search);
         if (suelto) { window.__salaSuelta = true; return; }
-        document.write('<script src="assets/js/sala-3d/paquete-sala.js?v=20b2283c02" onerror="window.__salaSuelta=true"><\/script>');
+        document.write('<script src="assets/js/sala-3d/paquete-sala.js?v=2610caa956" onerror="window.__salaSuelta=true"><\/script>');
       })();
     </script>
     <script>
@@ -533,27 +533,47 @@
          cuesta casi lo mismo que dibujar todo dos veces) y con el lienzo topado a 1280×720. Se decide aquí porque solo
          se puede elegir antes de que arranque la sala. ?gama=alta o ?gama=media lo evitan; ?gama=baja lo fuerza. */
       (function () {
+        /* dic. 2026: errores desde el primer momento (también sin ?debug=1): si la sala no abre, la pantalla de
+           carga los muestra para saber qué pasó en ese equipo */
+        window.__mmErr = [];
+        window.addEventListener('error', function (e) {
+          try { if (window.__mmErr.length < 12) window.__mmErr.push(String(e.message || (e.target && (e.target.src || e.target.href) ? 'No cargó: ' + (e.target.src || e.target.href) : 'error')).slice(0, 160) + (e.filename ? ' · ' + String(e.filename).split('/').pop() + ':' + e.lineno : '')); } catch (er) {}
+        }, true);
         try {
           var q = location.search, debil = /[?&]gama=baja\b/.test(q);
-          if (/[?&]gama=(alta|media)\b/.test(q)) return;
+          /* MODO SEGURO (dic. 2026): con ?seguro=1, o si en este equipo la tarjeta de video ya se reinició una vez
+             (se recuerda 30 días), la sala arranca con lo mínimo para que SIEMPRE se vea. ?seguro=0 lo quita. */
+          var seguro = /[?&]seguro=1\b/.test(q);
+          try {
+            if (/[?&]seguro=0\b/.test(q)) localStorage.removeItem('focine-modo-seguro');
+            var ms = JSON.parse(localStorage.getItem('focine-modo-seguro') || 'null');
+            if (!seguro && ms && Date.now() - (ms.t || 0) < 30 * 864e5 && !/[?&]gama=(alta|media)\b/.test(q)) seguro = true;
+          } catch (e) {}
+          if (seguro) { window.FOCINE_MODO_SEGURO = true; debil = true; }
+          if (!seguro && /[?&]gama=(alta|media)\b/.test(q)) return;
           var r = null; try { r = JSON.parse(localStorage.getItem('focine-gama-equipo-v2') || 'null'); } catch (e) {}
           if (r && (r.debil || r.nivel === 'baja')) debil = true;
-          var mem = +navigator.deviceMemory || 0, nuc = +navigator.hardwareConcurrency || 0;
+          var mem = +navigator.deviceMemory || 0;
           if (!debil && mem && mem <= 4) debil = true;
-          if (!debil && (!nuc || nuc <= 8)) {
-            var cv = document.createElement('canvas'), gl = cv.getContext('webgl');
-            if (gl) {
-              var ext = gl.getExtension('WEBGL_debug_renderer_info'), t = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
-              if (/swiftshader|llvmpipe|software|hd graphics( p)?\s*\d{3,4}\b|uhd graphics [56]\d\d\b|intel\(r\) hd graphics\b(?! \d)|iris\(r\)? (graphics )?[45]\d\d\b|iris plus graphics 6\d\d\b|radeon r[2-7]\b|\bgma\b/i.test(t)) debil = true;
-              var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
-            }
-          }
+          /* la tarjeta de video se revisa SIEMPRE (antes solo con 8 núcleos o menos) */
+          var cv = document.createElement('canvas'), gl = cv.getContext('webgl');
+          if (gl) {
+            var ext = gl.getExtension('WEBGL_debug_renderer_info'), t = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+            window.FOCINE_TARJETA = t;
+            /* gráfica integrada (comparte la RAM del equipo): no se guardan todas las secciones ni se sube todo de golpe */
+            if (/intel|uhd|iris|radeon\(tm\) graphics|radeon graphics|vega \d|\bgma\b|swiftshader|llvmpipe|software/i.test(t)) window.FOCINE_GPU_INTEGRADA = true;
+            /* integradas viejas: Intel HD/UHD de 4.ª a 10.ª generación — también las que solo dicen «Intel(R) UHD Graphics»
+               o «Intel(R) HD Graphics» sin número (así las reportan los controladores nuevos), Iris 5xx/6xx, Radeon R2–R7 */
+            if (/swiftshader|llvmpipe|software|hd graphics( p)?\s*\d{3,4}\b|uhd graphics\b(?!\s*7\d\d)|intel\(r\) hd graphics\b(?! \d)|iris\(r\)? (graphics )?[45]\d\d\b|iris plus graphics( 6\d\d)?\b|radeon r[2-7]\b|\bgma\b/i.test(t)) debil = true;
+            if ((gl.getParameter(gl.MAX_TEXTURE_SIZE) || 0) < 8192) debil = true;
+            var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+          } else debil = true;
           if (!debil) return;
           window.FOCINE_EQUIPO_MODESTO = true;
           document.addEventListener('DOMContentLoaded', function () {
             var esc = document.querySelector('a-scene'); if (!esc) return;
             var raw = Element.prototype.getAttribute.call(esc, 'renderer') || '';
-            raw = raw.replace(/antialias:\s*\w+/, 'antialias: false').replace(/maxCanvasWidth:\s*\d+/, 'maxCanvasWidth: 1280').replace(/maxCanvasHeight:\s*\d+/, 'maxCanvasHeight: 720');
+            raw = raw.replace(/antialias:\s*\w+/, 'antialias: false').replace(/maxCanvasWidth:\s*\d+/, 'maxCanvasWidth: ' + (seguro ? 1024 : 1280)).replace(/maxCanvasHeight:\s*\d+/, 'maxCanvasHeight: ' + (seguro ? 576 : 720));
             Element.prototype.setAttribute.call(esc, 'renderer', raw);
           });
         } catch (e) {}
