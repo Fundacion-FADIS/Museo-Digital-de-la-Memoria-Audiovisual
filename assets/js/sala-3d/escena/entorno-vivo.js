@@ -4077,20 +4077,26 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     }
 
     /* ---------- 9. TELAS que se mecen con el viento (cortinas, papel picado, mantas, pendones del modelo) ---------- */
-    var TELA_RE = /cortina|manta|papel.?picado|picado|pendon|pend[oó]n|liston|list[oó]n|bandera|lona|toldo/i;
+    var TELA_RE = /cortina|manta|papel.?picado|picado|pendon|pend[oó]n|liston|list[oó]n|bandera|lona|toldo|_ropa|ropa_/i;
     function prepararTelas() {
       if (MOV.telas) return;
       MOV.telas = { uA: { value: 0 }, n: 0 };
       var mod = document.getElementById('museo-modelo'); if (!mod || !mod.object3D) return;
       var porMat = new Map(), otros = new Set();
+      mod.object3D.updateMatrixWorld(true);
       mod.object3D.traverse(function (o) {
         if (!o.isMesh || !o.material) return;
         var mats = Array.isArray(o.material) ? o.material : [o.material];
-        var esTela = !o.isInstancedMesh && !Array.isArray(o.material) && (TELA_RE.test(o.name || '') || TELA_RE.test(o.material.name || '') || TELA_RE.test((o.parent && o.parent.name) || ''));
-        if (!esTela) { mats.forEach(function (m) { otros.add(m); }); return; }
-        o.geometry.computeBoundingBox(); var b = o.geometry.boundingBox; if (!b) return;
-        var e = porMat.get(o.material) || { y0: Infinity, y1: -Infinity };
-        e.y0 = Math.min(e.y0, b.min.y); e.y1 = Math.max(e.y1, b.max.y); porMat.set(o.material, e);
+        if (o.isInstancedMesh || mats.length > 1) { mats.forEach(function (m) { otros.add(m); }); return; }
+        var mat = mats[0], ud = mat.userData;
+        /* el edificio ya juntado guarda en el material los nombres de sus piezas: se mueve solo si TODAS son telas
+           (por nombre de la pieza; el nombre del material no basta: «Manta_mamparas» es la tela de una mampara rígida) */
+        var noms = ud.mmMallas && ud.mmMallas.length ? ud.mmMallas : [((o.name || '') + ' ' + ((o.parent && o.parent.name) || '')).trim()];
+        if (!noms.every(function (n) { return TELA_RE.test(n); })) { otros.add(mat); return; }
+        var y0 = ud.mmY0, y1 = ud.mmY1;
+        if (y0 == null || !isFinite(y0)) { var bx = new THREE.Box3().setFromObject(o); if (bx.isEmpty()) return; y0 = bx.min.y; y1 = bx.max.y; }
+        var e = porMat.get(mat) || { y0: Infinity, y1: -Infinity };
+        e.y0 = Math.min(e.y0, y0); e.y1 = Math.max(e.y1, y1); porMat.set(mat, e);
       });
       otros.forEach(function (m) { porMat.delete(m); });        /* un material que también usa un muro no se toca (se movería el muro) */
       porMat.forEach(function (e, mat) {
@@ -4100,7 +4106,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           if (prev) prev.call(this, sh, r);
           sh.uniforms.uTelaT = VIENTO.uT; sh.uniforms.uTelaF = VIENTO.uF; sh.uniforms.uTelaA = MOV.telas.uA; sh.uniforms.uTelaY = uY;
           sh.vertexShader = 'uniform float uTelaT, uTelaF, uTelaA; uniform vec2 uTelaY;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-            '#include <begin_vertex>\n  { float hT = clamp((uTelaY.y - position.y) / (uTelaY.y - uTelaY.x), 0.0, 1.0); hT *= hT;\n' +
+            '#include <begin_vertex>\n  { float wyT = (modelMatrix * vec4(position, 1.0)).y; float hT = clamp((uTelaY.y - wyT) / (uTelaY.y - uTelaY.x), 0.0, 1.0); hT *= hT;\n' +
             '    float fT = uTelaA * (0.35 + 0.65 * uTelaF) * (uTelaY.y - uTelaY.x);\n' +
             '    transformed.x += sin(uTelaT * 1.7 + position.y * 3.1 + position.z * 1.3) * 0.045 * fT * hT;\n' +
             '    transformed.z += sin(uTelaT * 2.3 + position.x * 2.7) * 0.03 * fT * hT; }');

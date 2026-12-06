@@ -202,6 +202,11 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
       var r = c && +c.radio;
       return Math.max(0.3, Math.min(0.55, (r || 0.6) * 0.7));
     }
+    function altoCabeza() {
+      var j = document.getElementById('player'), c = j && j.getAttribute('caminante');
+      var ojos = (c && +c.alturaOjos) || 3.2;
+      return Math.max(2, Math.min(3.9, ojos * 0.85 + 0.15));   /* hasta el pecho, como choca el visitante (rodilla, cadera, pecho) */
+    }
     function construir(sis) {
       var n = sis.nTri, tri = sis.tri, vivo = sis.vivo;
       if (!n || !tri) return null;
@@ -218,22 +223,27 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
       G = 0.35;
       var W = Math.ceil((x1 - x0) / G), H = Math.ceil((z1 - z0) / G);
       if (W * H > 400000) { G = Math.sqrt((x1 - x0) * (z1 - z0) / 400000); W = Math.ceil((x1 - x0) / G); H = Math.ceil((z1 - z0) / G); }
-      var N = W * H, lleno = new Uint8Array(N), y0 = pisoCache != null ? pisoCache : pisoY(), ya = y0 + 0.25, yb = y0 + 2;
+      /* dic. 2026: la franja llega hasta la CABEZA (antes solo hasta ~1 m): las vitrinas de pared que empiezan a la
+         altura del pecho, las vitrinas de mesa sobre patas y lo que cuelga a la altura de la cara ya cuentan como
+         estorbo, y el camino (huellas, recorrido y gente que camina) las rodea en vez de pasar por debajo */
+      var N = W * H, lleno = new Uint8Array(N), y0 = pisoCache != null ? pisoCache : pisoY(), ya = y0 + 0.25, yb = y0 + altoCabeza();
       /* dic. 2026: MUROS DEL PLANO aparte de lo que estorba al caminar: las plantas de afuera chocan (las huellas las rodean)
          pero no se dibujan en los mapas, que muestran solo la estructura */
       var ocultos = sis.ocultosMapa ? sis.ocultosMapa() : null, muro = ocultos ? new Uint8Array(N) : lleno, enMuro = true;
+      /* dic. 2026: los MUEBLES (vitrinas, maquetas, mamparas…) se guardan aparte para que el camino nunca se les pegue */
+      var muebT = sis.mueblesMapa ? sis.mueblesMapa() : null, mueble = new Uint8Array(N), enMueble = false;
       function marcar(ax, az, bx, bz) {
         var L = Math.hypot(bx - ax, bz - az), pasos = Math.max(1, Math.ceil(L / (G * 0.45)));
         for (var s = 0; s <= pasos; s++) {
           var f = s / pasos, ix = Math.floor((ax + (bx - ax) * f - x0) / G), iz = Math.floor((az + (bz - az) * f - z0) / G);
-          if (ix >= 0 && iz >= 0 && ix < W && iz < H) { lleno[iz * W + ix] = 1; if (enMuro) muro[iz * W + ix] = 1; }
+          if (ix >= 0 && iz >= 0 && ix < W && iz < H) { lleno[iz * W + ix] = 1; if (enMuro) muro[iz * W + ix] = 1; if (enMueble) mueble[iz * W + ix] = 1; }
         }
       }
       for (t = 0; t < n; t++) {
         if (!vivo[t]) continue; o = t * 9;
         var ymin = Math.min(tri[o + 1], tri[o + 4], tri[o + 7]), ymax = Math.max(tri[o + 1], tri[o + 4], tri[o + 7]);
         if (ymax < ya || ymin > yb) continue;            /* solo lo que estorba a la altura de una persona */
-        enMuro = !ocultos || !ocultos[t];
+        enMuro = !ocultos || !ocultos[t]; enMueble = !!(muebT && muebT[t]);
         marcar(tri[o], tri[o + 2], tri[o + 3], tri[o + 5]);
         marcar(tri[o + 3], tri[o + 5], tri[o + 6], tri[o + 8]);
         marcar(tri[o + 6], tri[o + 8], tri[o], tri[o + 2]);
@@ -265,11 +275,34 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
         dm[i] = u;
       }
       /* dónde cabe una persona (estricto) y dónde al menos no hay muro (suelto) */
-      var R = radioCaminante(), ancho = new Uint8Array(N), medio = new Uint8Array(N), suelto = new Uint8Array(N);
-      for (i = 0; i < N; i++) { suelto[i] = lleno[i] ? 0 : 1; ancho[i] = dm[i] >= R ? 1 : 0; medio[i] = dm[i] >= R * 0.5 ? 1 : 0; }
-      /* niveles: primero donde cabe holgado; si una puerta angosta deja algo sin conexión,
-         se afloja (nunca se atraviesa un muro) */
-      return { x0: x0, z0: z0, W: W, H: H, N: N, lleno: lleno, muro: muro, dm: dm, ancho: ancho, suelto: suelto, niveles: [ancho, medio, suelto] };
+      var R = radioCaminante(), ancho = new Uint8Array(N), medio = new Uint8Array(N), suelto = new Uint8Array(N), ultimo = new Uint8Array(N);
+      var dmM = distanciaA(mueble, W, H, G);
+      for (i = 0; i < N; i++) {
+        var lejosMueble = dmM[i] >= R;                      /* junto a una vitrina siempre cabe una persona completa */
+        ultimo[i] = lleno[i] ? 0 : 1; suelto[i] = ultimo[i] && lejosMueble ? 1 : 0;
+        ancho[i] = dm[i] >= R ? 1 : 0; medio[i] = dm[i] >= R * 0.5 && lejosMueble ? 1 : 0;
+      }
+      /* niveles: primero donde cabe holgado; si una puerta angosta deja algo sin conexión, se afloja SOLO junto a los
+         muros (nunca junto a una vitrina ni a través de nada). El último nivel (sin muro) queda por si una vitrina
+         casi tapa un paso: aun así nunca se atraviesa nada */
+      return { x0: x0, z0: z0, W: W, H: H, N: N, lleno: lleno, muro: muro, mueble: mueble, dm: dm, dmM: dmM, ancho: ancho, suelto: suelto, niveles: [ancho, medio, suelto, ultimo] };
+    }
+    function distanciaA(m, W, H, G) {
+      var N = W * H, d = new Float32Array(N), INF = 1e9, D1 = G, D2 = G * 1.4142, ix, iz, i, v;
+      for (i = 0; i < N; i++) d[i] = m[i] ? 0 : INF;
+      for (iz = 0; iz < H; iz++) for (ix = 0; ix < W; ix++) {
+        i = iz * W + ix; if (!d[i]) continue; v = d[i];
+        if (ix > 0 && d[i - 1] + D1 < v) v = d[i - 1] + D1;
+        if (iz > 0) { if (d[i - W] + D1 < v) v = d[i - W] + D1; if (ix > 0 && d[i - W - 1] + D2 < v) v = d[i - W - 1] + D2; if (ix < W - 1 && d[i - W + 1] + D2 < v) v = d[i - W + 1] + D2; }
+        d[i] = v;
+      }
+      for (iz = H - 1; iz >= 0; iz--) for (ix = W - 1; ix >= 0; ix--) {
+        i = iz * W + ix; if (!d[i]) continue; v = d[i];
+        if (ix < W - 1 && d[i + 1] + D1 < v) v = d[i + 1] + D1;
+        if (iz < H - 1) { if (d[i + W] + D1 < v) v = d[i + W] + D1; if (ix < W - 1 && d[i + W + 1] + D2 < v) v = d[i + W + 1] + D2; if (ix > 0 && d[i + W - 1] + D2 < v) v = d[i + W - 1] + D2; }
+        d[i] = v;
+      }
+      return d;
     }
     function idx(x, z) {
       var ix = Math.floor((x - rej.x0) / G), iz = Math.floor((z - rej.z0) / G);
@@ -470,8 +503,9 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
           if (!sc) { var L = secciones(); for (var k = 0; k < L.length && !sc; k++) if (!(zonas[L[k].num] && zonas[L[k].num].ver === rejVer)) sc = L[k]; }
           if (!sc) return;
           var fuentes = [];
-          sc.obras.forEach(function (o) { alrededor(o.x, o.z, 1.8, function (j) { if (rej.suelto[j]) fuentes.push(j); }); });
-          zonaTarea = { sc: sc, ver: rejVer, gen: dijkstraPasos(fuentes, rej.suelto, false, 40) };
+          var libreZ = rej.niveles[3] || rej.suelto;        /* la zona mide distancias: basta con no cruzar nada */
+          sc.obras.forEach(function (o) { alrededor(o.x, o.z, 1.8, function (j) { if (libreZ[j]) fuentes.push(j); }); });
+          zonaTarea = { sc: sc, ver: rejVer, gen: dijkstraPasos(fuentes, libreZ, false, 40) };
         }
         var r = zonaTarea.gen.next();
         if (r.done) { if (zonaTarea.ver === rejVer) zonas[zonaTarea.sc.num] = { ver: rejVer, d: r.value }; zonaTarea = null; }
@@ -557,6 +591,9 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
     }
     /* Esquinas redondeadas: en cada vuelta se recorta hasta 0.6 m y se une con una curva
        suave (las pisadas giran poco a poco, como al caminar de verdad) */
+    /* ¿la curva pasa holgada? (al redondear una esquina la curva se acerca a lo que rodea: si roza una vitrina o un muro,
+       esa esquina se deja en punta) */
+    function holgado(x, z) { if (!rej) return true; var i = idx(x, z); return i >= 0 && !rej.lleno[i] && rej.dm[i] >= radioCaminante() * 0.8; }
     function redondear(p) {
       if (p.length < 3) return p;
       var out = [p[0]];
@@ -566,12 +603,17 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
         if (l1 < 1e-3 || l2 < 1e-3) { out.push(v); continue; }
         var c1 = Math.min(0.6, l1 * 0.4), c2 = Math.min(0.6, l2 * 0.4);
         var A = [v[0] - (v[0] - a[0]) / l1 * c1, v[1] - (v[1] - a[1]) / l1 * c1], B = [v[0] + (b[0] - v[0]) / l2 * c2, v[1] + (b[1] - v[1]) / l2 * c2];
-        out.push(A);
+        var curva = [A];
         for (var k = 1; k < 4; k++) {                    /* curva de Bézier A → v → B */
           var f = k / 4, g = 1 - f;
-          out.push([g * g * A[0] + 2 * g * f * v[0] + f * f * B[0], g * g * A[1] + 2 * g * f * v[1] + f * f * B[1]]);
+          curva.push([g * g * A[0] + 2 * g * f * v[0] + f * f * B[0], g * g * A[1] + 2 * g * f * v[1] + f * f * B[1]]);
         }
-        out.push(B);
+        curva.push(B);
+        var bien = true;
+        for (var q = 0; q < curva.length - 1 && bien; q++) for (var m = 0; m <= 3; m++) {
+          var u2 = m / 4; if (!holgado(curva[q][0] + (curva[q + 1][0] - curva[q][0]) * u2, curva[q][1] + (curva[q + 1][1] - curva[q][1]) * u2)) { bien = false; break; }
+        }
+        if (bien) curva.forEach(function (c) { out.push(c); }); else out.push(v);
       }
       out.push(p[p.length - 1]);
       return out;

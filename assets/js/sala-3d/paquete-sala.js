@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[513,"terminal-rendimiento.js"],[860,"ajustes-accesibilidad.js"],[1044,"estado-y-utilidades.js"],[1350,"en-vista.js"],[1444,"avisos-accesibles.js"],[1597,"hud-y-portada.js"],[2002,"sonido-ambiental.js"],[2627,"recorrido-guiado.js"],[3011,"notificaciones.js"],[3278,"recursos-3d-y-placas.js"],[3570,"cambio-de-modo.js"],[3662,"cuadros.js"],[4136,"atmosfera.js"],[4274,"vida-de-la-sala.js"],[6958,"conexiones.js"],[7369,"visitas.js"],[7680,"fluidez-al-caminar.js"],[8102,"juegos-de-la-sala.js"],[8544,"entrada-teclado-y-mouse.js"],[8655,"controles-tactiles.js"],[8899,"colocacion-en-puntos.js"],[9014,"secciones-por-vitrina.js"],[9337,"miniaturas-y-texturas.js"],[9913,"carga-por-zonas.js"],[10718,"edificio-y-rayos.js"],[11013,"modal.js"],[11731,"placas-creditos-y-nombre.js"],[12062,"interfaz-limpia.js"],[12240,"minimapa.js"],[12742,"progreso-y-favoritas.js"],[12875,"guia-por-secciones.js"],[13147,"movimiento.js"],[13253,"brujula.js"],[13350,"huellas-guia.js"],[16967,"indice-de-obras.js"],[17215,"encabezado.js"],[17280,"barra.js"],[17623,"menu.js"],[17853,"extras-favorita-y-compartir.js"],[18078,"cargar-menu-accesibilidad.js"],[18129,"dinamica.js"],[18531,"voz-lector.js"],[18741,"avisos-en-voz.js"],[18887,"panel-accesibilidad.js"],[18986,"proteccion.js"],[19186,"abrir-y-cerrar-ficha.js"],[19288,"medidor-rendimiento.js"],[19515,"sala-habitada.js"],[21254,"sala-viva.js"],[23035,"gama-fluidez.js"],[23423,"entorno-vivo.js"],[28574,"escena-efectos.js"],[30316,"vitrina-de-las-cartas.js"],[31584,"sala-de-despedida.js"],[32252,"sala-de-bienvenida.js"],[34023,"vestibulo-galeria.js"],[34752,"muro-de-nombres.js"],[35502,"retablos-de-creditos.js"],[36824,"prologo-y-epilogo.js"],[37030,"telon.js"],[37066,"punto-de-aparicion.js"],[37138,"maqueta.js"],[42220,"inicio-de-la-sala.js"],[42397,"diseno-del-index.js"],[43140,"avisos-sin-tapar-el-mapa.js"],[43216,"adornos-de-secciones.js"],[43882,"puerta-recompensa.js"],[44105,"tutorial-videojuego.js"],[47698,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[513,"terminal-rendimiento.js"],[860,"ajustes-accesibilidad.js"],[1044,"estado-y-utilidades.js"],[1350,"en-vista.js"],[1444,"avisos-accesibles.js"],[1597,"hud-y-portada.js"],[2002,"sonido-ambiental.js"],[2627,"recorrido-guiado.js"],[3032,"notificaciones.js"],[3299,"recursos-3d-y-placas.js"],[3591,"cambio-de-modo.js"],[3683,"cuadros.js"],[4157,"atmosfera.js"],[4295,"vida-de-la-sala.js"],[6979,"conexiones.js"],[7390,"visitas.js"],[7701,"fluidez-al-caminar.js"],[8123,"juegos-de-la-sala.js"],[8565,"entrada-teclado-y-mouse.js"],[8676,"controles-tactiles.js"],[8920,"colocacion-en-puntos.js"],[9035,"secciones-por-vitrina.js"],[9358,"miniaturas-y-texturas.js"],[9934,"carga-por-zonas.js"],[10739,"edificio-y-rayos.js"],[11041,"modal.js"],[11759,"placas-creditos-y-nombre.js"],[12090,"interfaz-limpia.js"],[12268,"minimapa.js"],[12770,"progreso-y-favoritas.js"],[12903,"guia-por-secciones.js"],[13175,"movimiento.js"],[13281,"brujula.js"],[13378,"huellas-guia.js"],[17037,"indice-de-obras.js"],[17285,"encabezado.js"],[17350,"barra.js"],[17693,"menu.js"],[17923,"extras-favorita-y-compartir.js"],[18148,"cargar-menu-accesibilidad.js"],[18199,"dinamica.js"],[18601,"voz-lector.js"],[18811,"avisos-en-voz.js"],[18957,"panel-accesibilidad.js"],[19056,"proteccion.js"],[19256,"abrir-y-cerrar-ficha.js"],[19358,"medidor-rendimiento.js"],[19585,"sala-habitada.js"],[21324,"sala-viva.js"],[23105,"gama-fluidez.js"],[23493,"entorno-vivo.js"],[28650,"escena-efectos.js"],[30392,"vitrina-de-las-cartas.js"],[31660,"sala-de-despedida.js"],[32328,"sala-de-bienvenida.js"],[34099,"vestibulo-galeria.js"],[34828,"muro-de-nombres.js"],[35578,"retablos-de-creditos.js"],[36900,"prologo-y-epilogo.js"],[37106,"telon.js"],[37142,"punto-de-aparicion.js"],[37214,"maqueta.js"],[42296,"inicio-de-la-sala.js"],[42473,"diseno-del-index.js"],[43216,"avisos-sin-tapar-el-mapa.js"],[43292,"adornos-de-secciones.js"],[43958,"puerta-recompensa.js"],[44181,"tutorial-videojuego.js"],[47774,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -2747,6 +2747,22 @@ SalaPartes.parte('recorrido/recorrido-guiado', function* (S3D) {
       if (el && el.__obra) abrirModal(el.__obra.item);
     }
 
+    function lugarLibre(o, n, distancia) {
+      var H = S3D.Huellas, R = H && H.rejilla && H.rejilla(); if (!R || !R.rej) return null;
+      var rj = R.rej, w = new THREE.Vector3(); o.getWorldPosition(w);
+      var off = o.position.x - w.x, offz = o.position.z - w.z;                 /* por si el contenedor está desplazado */
+      var j = document.getElementById('player'), c = j && j.getAttribute('caminante'), rad = Math.max(0.35, Math.min(0.6, ((c && +c.radio) || 0.6) * 0.75));
+      var rx = n.z, rz = -n.x, fact = [1, 0.85, 1.15, 0.7, 1.3, 0.55], lado = [0, 0.8, -0.8, 1.6, -1.6];
+      function libre(x, z, r) { var i = R.idx(x, z); return i >= 0 && !rj.lleno[i] && rj.dm[i] >= r; }
+      for (var a = 0; a < lado.length; a++) for (var b = 0; b < fact.length; b++) {
+        var d = distancia * fact[b], x = w.x + n.x * d + rx * lado[a], z = w.z + n.z * d + rz * lado[a];
+        if (!libre(x, z, rad)) continue;
+        var L = Math.hypot(x - w.x, z - w.z), pasos = Math.ceil(L / (R.G * 0.5)), ok = true;
+        for (var k = 1; k < pasos && ok; k++) { var f = k / pasos; if (f * L < 1.6) continue;   /* lo que está pegado a la obra (su marco, la vitrina que la guarda) no cuenta */ if (!libre(w.x + (x - w.x) * f, w.z + (z - w.z) * f, 0.01)) ok = false; }
+        if (ok) return { x: x + off, z: z + offz, ox: o.position.x, oz: o.position.z, d: L };
+      }
+      return null;
+    }
     function colocar(el) {
       var escena = Museo.escena || document.querySelector('a-scene');
       var jugador = document.getElementById('player');
@@ -2761,8 +2777,13 @@ SalaPartes.parte('recorrido/recorrido-guiado', function* (S3D) {
       var distancia = Math.max(3.4, alto * 1.35 + 1.2);
       distancia = Math.min(distancia, CONFIG.distanciaInteraccion - 0.4);
 
-      jugador.object3D.position.x = o.position.x + n.x * distancia;
-      jugador.object3D.position.z = o.position.z + n.z * distancia;
+      /* dic. 2026: NUNCA DENTRO NI DETRÁS DE UNA VITRINA. El lugar frente a la obra se revisa en el plano de caminar:
+         que quepa una persona y que entre ella y la obra no haya nada (vitrina, mampara, maqueta). Si estorba algo,
+         se prueba un poco más cerca, más lejos o a un lado. */
+      var sp = lugarLibre(o, n, distancia);
+      jugador.object3D.position.x = sp ? sp.x : o.position.x + n.x * distancia;
+      jugador.object3D.position.z = sp ? sp.z : o.position.z + n.z * distancia;
+      if (sp) { n.set(sp.ox - sp.x, 0, sp.oz - sp.z).normalize().negate(); distancia = sp.d; }
 
       var lc = cam && cam.components['look-controls'];
       if (lc && lc.yawObject && lc.pitchObject) {
@@ -10885,6 +10906,13 @@ SalaPartes.parte('escena/edificio-y-rayos', function* (S3D) {
       var clave = o.material.uuid + '|' + attrs.join(',') + '|' + (o.renderOrder || 0) + '|' + (o.frustumCulled ? 1 : 0);
       if (!grupos.has(clave)) grupos.set(clave, []);
       grupos.get(clave).push(o);
+      /* dic. 2026: al juntar se pierden los nombres; se guardan en el material (las telas que se mecen los usan) */
+      var ud = o.material.userData, nom = ((o.name || '') + ' ' + ((o.parent && o.parent.name) || '')).trim();
+      (ud.mmMallas || (ud.mmMallas = [])).push(nom);
+      if (/cortina|manta|picado|pend[oó]n|list[oó]n|bandera|lona|toldo|_ropa|ropa_/i.test(nom)) {
+        var bx = new THREE.Box3().setFromObject(o);
+        if (!bx.isEmpty()) { ud.mmY0 = Math.min(ud.mmY0 == null ? Infinity : ud.mmY0, bx.min.y); ud.mmY1 = Math.max(ud.mmY1 == null ? -Infinity : ud.mmY1, bx.max.y); }
+      }
     });
     var unidas = 0, antes = 0, zonasHechas = 0, m4 = new THREE.Matrix4(), m3 = new THREE.Matrix3(), v = new THREE.Vector3();
     /* dic. 2026: POR ZONAS. Cada unión abarcaba el edificio entero, así que la tarjeta de video dibujaba también lo
@@ -13551,6 +13579,11 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
       var r = c && +c.radio;
       return Math.max(0.3, Math.min(0.55, (r || 0.6) * 0.7));
     }
+    function altoCabeza() {
+      var j = document.getElementById('player'), c = j && j.getAttribute('caminante');
+      var ojos = (c && +c.alturaOjos) || 3.2;
+      return Math.max(2, Math.min(3.9, ojos * 0.85 + 0.15));   /* hasta el pecho, como choca el visitante (rodilla, cadera, pecho) */
+    }
     function construir(sis) {
       var n = sis.nTri, tri = sis.tri, vivo = sis.vivo;
       if (!n || !tri) return null;
@@ -13567,22 +13600,27 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
       G = 0.35;
       var W = Math.ceil((x1 - x0) / G), H = Math.ceil((z1 - z0) / G);
       if (W * H > 400000) { G = Math.sqrt((x1 - x0) * (z1 - z0) / 400000); W = Math.ceil((x1 - x0) / G); H = Math.ceil((z1 - z0) / G); }
-      var N = W * H, lleno = new Uint8Array(N), y0 = pisoCache != null ? pisoCache : pisoY(), ya = y0 + 0.25, yb = y0 + 2;
+      /* dic. 2026: la franja llega hasta la CABEZA (antes solo hasta ~1 m): las vitrinas de pared que empiezan a la
+         altura del pecho, las vitrinas de mesa sobre patas y lo que cuelga a la altura de la cara ya cuentan como
+         estorbo, y el camino (huellas, recorrido y gente que camina) las rodea en vez de pasar por debajo */
+      var N = W * H, lleno = new Uint8Array(N), y0 = pisoCache != null ? pisoCache : pisoY(), ya = y0 + 0.25, yb = y0 + altoCabeza();
       /* dic. 2026: MUROS DEL PLANO aparte de lo que estorba al caminar: las plantas de afuera chocan (las huellas las rodean)
          pero no se dibujan en los mapas, que muestran solo la estructura */
       var ocultos = sis.ocultosMapa ? sis.ocultosMapa() : null, muro = ocultos ? new Uint8Array(N) : lleno, enMuro = true;
+      /* dic. 2026: los MUEBLES (vitrinas, maquetas, mamparas…) se guardan aparte para que el camino nunca se les pegue */
+      var muebT = sis.mueblesMapa ? sis.mueblesMapa() : null, mueble = new Uint8Array(N), enMueble = false;
       function marcar(ax, az, bx, bz) {
         var L = Math.hypot(bx - ax, bz - az), pasos = Math.max(1, Math.ceil(L / (G * 0.45)));
         for (var s = 0; s <= pasos; s++) {
           var f = s / pasos, ix = Math.floor((ax + (bx - ax) * f - x0) / G), iz = Math.floor((az + (bz - az) * f - z0) / G);
-          if (ix >= 0 && iz >= 0 && ix < W && iz < H) { lleno[iz * W + ix] = 1; if (enMuro) muro[iz * W + ix] = 1; }
+          if (ix >= 0 && iz >= 0 && ix < W && iz < H) { lleno[iz * W + ix] = 1; if (enMuro) muro[iz * W + ix] = 1; if (enMueble) mueble[iz * W + ix] = 1; }
         }
       }
       for (t = 0; t < n; t++) {
         if (!vivo[t]) continue; o = t * 9;
         var ymin = Math.min(tri[o + 1], tri[o + 4], tri[o + 7]), ymax = Math.max(tri[o + 1], tri[o + 4], tri[o + 7]);
         if (ymax < ya || ymin > yb) continue;            /* solo lo que estorba a la altura de una persona */
-        enMuro = !ocultos || !ocultos[t];
+        enMuro = !ocultos || !ocultos[t]; enMueble = !!(muebT && muebT[t]);
         marcar(tri[o], tri[o + 2], tri[o + 3], tri[o + 5]);
         marcar(tri[o + 3], tri[o + 5], tri[o + 6], tri[o + 8]);
         marcar(tri[o + 6], tri[o + 8], tri[o], tri[o + 2]);
@@ -13614,11 +13652,34 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
         dm[i] = u;
       }
       /* dónde cabe una persona (estricto) y dónde al menos no hay muro (suelto) */
-      var R = radioCaminante(), ancho = new Uint8Array(N), medio = new Uint8Array(N), suelto = new Uint8Array(N);
-      for (i = 0; i < N; i++) { suelto[i] = lleno[i] ? 0 : 1; ancho[i] = dm[i] >= R ? 1 : 0; medio[i] = dm[i] >= R * 0.5 ? 1 : 0; }
-      /* niveles: primero donde cabe holgado; si una puerta angosta deja algo sin conexión,
-         se afloja (nunca se atraviesa un muro) */
-      return { x0: x0, z0: z0, W: W, H: H, N: N, lleno: lleno, muro: muro, dm: dm, ancho: ancho, suelto: suelto, niveles: [ancho, medio, suelto] };
+      var R = radioCaminante(), ancho = new Uint8Array(N), medio = new Uint8Array(N), suelto = new Uint8Array(N), ultimo = new Uint8Array(N);
+      var dmM = distanciaA(mueble, W, H, G);
+      for (i = 0; i < N; i++) {
+        var lejosMueble = dmM[i] >= R;                      /* junto a una vitrina siempre cabe una persona completa */
+        ultimo[i] = lleno[i] ? 0 : 1; suelto[i] = ultimo[i] && lejosMueble ? 1 : 0;
+        ancho[i] = dm[i] >= R ? 1 : 0; medio[i] = dm[i] >= R * 0.5 && lejosMueble ? 1 : 0;
+      }
+      /* niveles: primero donde cabe holgado; si una puerta angosta deja algo sin conexión, se afloja SOLO junto a los
+         muros (nunca junto a una vitrina ni a través de nada). El último nivel (sin muro) queda por si una vitrina
+         casi tapa un paso: aun así nunca se atraviesa nada */
+      return { x0: x0, z0: z0, W: W, H: H, N: N, lleno: lleno, muro: muro, mueble: mueble, dm: dm, dmM: dmM, ancho: ancho, suelto: suelto, niveles: [ancho, medio, suelto, ultimo] };
+    }
+    function distanciaA(m, W, H, G) {
+      var N = W * H, d = new Float32Array(N), INF = 1e9, D1 = G, D2 = G * 1.4142, ix, iz, i, v;
+      for (i = 0; i < N; i++) d[i] = m[i] ? 0 : INF;
+      for (iz = 0; iz < H; iz++) for (ix = 0; ix < W; ix++) {
+        i = iz * W + ix; if (!d[i]) continue; v = d[i];
+        if (ix > 0 && d[i - 1] + D1 < v) v = d[i - 1] + D1;
+        if (iz > 0) { if (d[i - W] + D1 < v) v = d[i - W] + D1; if (ix > 0 && d[i - W - 1] + D2 < v) v = d[i - W - 1] + D2; if (ix < W - 1 && d[i - W + 1] + D2 < v) v = d[i - W + 1] + D2; }
+        d[i] = v;
+      }
+      for (iz = H - 1; iz >= 0; iz--) for (ix = W - 1; ix >= 0; ix--) {
+        i = iz * W + ix; if (!d[i]) continue; v = d[i];
+        if (ix < W - 1 && d[i + 1] + D1 < v) v = d[i + 1] + D1;
+        if (iz < H - 1) { if (d[i + W] + D1 < v) v = d[i + W] + D1; if (ix < W - 1 && d[i + W + 1] + D2 < v) v = d[i + W + 1] + D2; if (ix > 0 && d[i + W - 1] + D2 < v) v = d[i + W - 1] + D2; }
+        d[i] = v;
+      }
+      return d;
     }
     function idx(x, z) {
       var ix = Math.floor((x - rej.x0) / G), iz = Math.floor((z - rej.z0) / G);
@@ -13819,8 +13880,9 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
           if (!sc) { var L = secciones(); for (var k = 0; k < L.length && !sc; k++) if (!(zonas[L[k].num] && zonas[L[k].num].ver === rejVer)) sc = L[k]; }
           if (!sc) return;
           var fuentes = [];
-          sc.obras.forEach(function (o) { alrededor(o.x, o.z, 1.8, function (j) { if (rej.suelto[j]) fuentes.push(j); }); });
-          zonaTarea = { sc: sc, ver: rejVer, gen: dijkstraPasos(fuentes, rej.suelto, false, 40) };
+          var libreZ = rej.niveles[3] || rej.suelto;        /* la zona mide distancias: basta con no cruzar nada */
+          sc.obras.forEach(function (o) { alrededor(o.x, o.z, 1.8, function (j) { if (libreZ[j]) fuentes.push(j); }); });
+          zonaTarea = { sc: sc, ver: rejVer, gen: dijkstraPasos(fuentes, libreZ, false, 40) };
         }
         var r = zonaTarea.gen.next();
         if (r.done) { if (zonaTarea.ver === rejVer) zonas[zonaTarea.sc.num] = { ver: rejVer, d: r.value }; zonaTarea = null; }
@@ -13906,6 +13968,9 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
     }
     /* Esquinas redondeadas: en cada vuelta se recorta hasta 0.6 m y se une con una curva
        suave (las pisadas giran poco a poco, como al caminar de verdad) */
+    /* ¿la curva pasa holgada? (al redondear una esquina la curva se acerca a lo que rodea: si roza una vitrina o un muro,
+       esa esquina se deja en punta) */
+    function holgado(x, z) { if (!rej) return true; var i = idx(x, z); return i >= 0 && !rej.lleno[i] && rej.dm[i] >= radioCaminante() * 0.8; }
     function redondear(p) {
       if (p.length < 3) return p;
       var out = [p[0]];
@@ -13915,12 +13980,17 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
         if (l1 < 1e-3 || l2 < 1e-3) { out.push(v); continue; }
         var c1 = Math.min(0.6, l1 * 0.4), c2 = Math.min(0.6, l2 * 0.4);
         var A = [v[0] - (v[0] - a[0]) / l1 * c1, v[1] - (v[1] - a[1]) / l1 * c1], B = [v[0] + (b[0] - v[0]) / l2 * c2, v[1] + (b[1] - v[1]) / l2 * c2];
-        out.push(A);
+        var curva = [A];
         for (var k = 1; k < 4; k++) {                    /* curva de Bézier A → v → B */
           var f = k / 4, g = 1 - f;
-          out.push([g * g * A[0] + 2 * g * f * v[0] + f * f * B[0], g * g * A[1] + 2 * g * f * v[1] + f * f * B[1]]);
+          curva.push([g * g * A[0] + 2 * g * f * v[0] + f * f * B[0], g * g * A[1] + 2 * g * f * v[1] + f * f * B[1]]);
         }
-        out.push(B);
+        curva.push(B);
+        var bien = true;
+        for (var q = 0; q < curva.length - 1 && bien; q++) for (var m = 0; m <= 3; m++) {
+          var u2 = m / 4; if (!holgado(curva[q][0] + (curva[q + 1][0] - curva[q][0]) * u2, curva[q][1] + (curva[q + 1][1] - curva[q][1]) * u2)) { bien = false; break; }
+        }
+        if (bien) curva.forEach(function (c) { out.push(c); }); else out.push(v);
       }
       out.push(p[p.length - 1]);
       return out;
@@ -27499,20 +27569,26 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     }
 
     /* ---------- 9. TELAS que se mecen con el viento (cortinas, papel picado, mantas, pendones del modelo) ---------- */
-    var TELA_RE = /cortina|manta|papel.?picado|picado|pendon|pend[oó]n|liston|list[oó]n|bandera|lona|toldo/i;
+    var TELA_RE = /cortina|manta|papel.?picado|picado|pendon|pend[oó]n|liston|list[oó]n|bandera|lona|toldo|_ropa|ropa_/i;
     function prepararTelas() {
       if (MOV.telas) return;
       MOV.telas = { uA: { value: 0 }, n: 0 };
       var mod = document.getElementById('museo-modelo'); if (!mod || !mod.object3D) return;
       var porMat = new Map(), otros = new Set();
+      mod.object3D.updateMatrixWorld(true);
       mod.object3D.traverse(function (o) {
         if (!o.isMesh || !o.material) return;
         var mats = Array.isArray(o.material) ? o.material : [o.material];
-        var esTela = !o.isInstancedMesh && !Array.isArray(o.material) && (TELA_RE.test(o.name || '') || TELA_RE.test(o.material.name || '') || TELA_RE.test((o.parent && o.parent.name) || ''));
-        if (!esTela) { mats.forEach(function (m) { otros.add(m); }); return; }
-        o.geometry.computeBoundingBox(); var b = o.geometry.boundingBox; if (!b) return;
-        var e = porMat.get(o.material) || { y0: Infinity, y1: -Infinity };
-        e.y0 = Math.min(e.y0, b.min.y); e.y1 = Math.max(e.y1, b.max.y); porMat.set(o.material, e);
+        if (o.isInstancedMesh || mats.length > 1) { mats.forEach(function (m) { otros.add(m); }); return; }
+        var mat = mats[0], ud = mat.userData;
+        /* el edificio ya juntado guarda en el material los nombres de sus piezas: se mueve solo si TODAS son telas
+           (por nombre de la pieza; el nombre del material no basta: «Manta_mamparas» es la tela de una mampara rígida) */
+        var noms = ud.mmMallas && ud.mmMallas.length ? ud.mmMallas : [((o.name || '') + ' ' + ((o.parent && o.parent.name) || '')).trim()];
+        if (!noms.every(function (n) { return TELA_RE.test(n); })) { otros.add(mat); return; }
+        var y0 = ud.mmY0, y1 = ud.mmY1;
+        if (y0 == null || !isFinite(y0)) { var bx = new THREE.Box3().setFromObject(o); if (bx.isEmpty()) return; y0 = bx.min.y; y1 = bx.max.y; }
+        var e = porMat.get(mat) || { y0: Infinity, y1: -Infinity };
+        e.y0 = Math.min(e.y0, y0); e.y1 = Math.max(e.y1, y1); porMat.set(mat, e);
       });
       otros.forEach(function (m) { porMat.delete(m); });        /* un material que también usa un muro no se toca (se movería el muro) */
       porMat.forEach(function (e, mat) {
@@ -27522,7 +27598,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           if (prev) prev.call(this, sh, r);
           sh.uniforms.uTelaT = VIENTO.uT; sh.uniforms.uTelaF = VIENTO.uF; sh.uniforms.uTelaA = MOV.telas.uA; sh.uniforms.uTelaY = uY;
           sh.vertexShader = 'uniform float uTelaT, uTelaF, uTelaA; uniform vec2 uTelaY;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-            '#include <begin_vertex>\n  { float hT = clamp((uTelaY.y - position.y) / (uTelaY.y - uTelaY.x), 0.0, 1.0); hT *= hT;\n' +
+            '#include <begin_vertex>\n  { float wyT = (modelMatrix * vec4(position, 1.0)).y; float hT = clamp((uTelaY.y - wyT) / (uTelaY.y - uTelaY.x), 0.0, 1.0); hT *= hT;\n' +
             '    float fT = uTelaA * (0.35 + 0.65 * uTelaF) * (uTelaY.y - uTelaY.x);\n' +
             '    transformed.x += sin(uTelaT * 1.7 + position.y * 3.1 + position.z * 1.3) * 0.045 * fT * hT;\n' +
             '    transformed.z += sin(uTelaT * 2.3 + position.x * 2.7) * 0.03 * fT * hT; }');

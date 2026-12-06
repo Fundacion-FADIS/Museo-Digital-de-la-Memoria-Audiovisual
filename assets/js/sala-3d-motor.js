@@ -53,13 +53,15 @@ AFRAME.registerSystem('colisiones', {
     if (minimo <= this.cap) return;
     var cap = Math.max(minimo, this.cap * 2, 4096);
     var tri = new Float32Array(cap * 9);
-    var vivo = new Uint8Array(cap);
+    var vivo = new Uint8Array(cap), mueb = new Uint8Array(cap);
     if (this.tri) {
       tri.set(this.tri.subarray(0, this.nTri * 9));
       vivo.set(this.vivo.subarray(0, this.nTri));
+      if (this.mueb) mueb.set(this.mueb.subarray(0, this.nTri));
     }
     this.tri = tri;
     this.vivo = vivo;
+    this.mueb = mueb;        // dic. 2026: 1 = es un MUEBLE (vitrina, maqueta, mampara…): el camino nunca se le pega
     this.marca = new Uint32Array(cap);
     this.cand = new Int32Array(cap);
     this.sello = 0;
@@ -87,7 +89,10 @@ AFRAME.registerSystem('colisiones', {
     return marca;
   },
 
-  encolar: function (id, malla, yMin, yMax) {
+  /* dic. 2026: qué triángulos son muebles (vitrinas, maquetas, mamparas, retablos…) y no muros */
+  mueblesMapa: function () { return this.mueb; },
+
+  encolar: function (id, malla, yMin, yMax, mueble) {
     var cuerpo = this.cuerpos.get(id);
     var geo = malla.geometry;
     if (!cuerpo || !geo || !geo.attributes.position) return;
@@ -97,7 +102,7 @@ AFRAME.registerSystem('colisiones', {
       c: cuerpo, pos: pos, idx: geo.index,
       m: malla.matrixWorld.clone(),       // copia: la posición al momento de agregar
       i: 0, total: geo.index ? geo.index.count : pos.count,
-      yMin: yMin, yMax: yMax
+      yMin: yMin, yMax: yMax, mueble: mueble ? 1 : 0
     });
   },
 
@@ -114,11 +119,12 @@ AFRAME.registerSystem('colisiones', {
     if (this.muertos > 20000 && this.muertos > this.nTri * 0.5) this.compactar();
   },
 
-  insertar: function (cuerpo, src, o) {
+  insertar: function (cuerpo, src, o, mueble) {
     if (this.nTri >= this.cap) this.asegurarCapacidad(this.nTri + 1);
     var t = this.nTri++, d = t * 9, tri = this.tri;
     for (var k = 0; k < 9; k++) tri[d + k] = src[o + k];
     this.vivo[t] = 1;
+    this.mueb[t] = mueble ? 1 : 0;
     cuerpo.tris.push(t);
 
     var cel = this.cel;
@@ -164,7 +170,7 @@ AFRAME.registerSystem('colisiones', {
       tmp[0] = a.x; tmp[1] = a.y; tmp[2] = a.z;
       tmp[3] = b.x; tmp[4] = b.y; tmp[5] = b.z;
       tmp[6] = c.x; tmp[7] = c.y; tmp[8] = c.z;
-      this.insertar(job.c, tmp, 0);
+      this.insertar(job.c, tmp, 0, job.mueble);
     }
     job.i = i;
     return true;
@@ -172,9 +178,9 @@ AFRAME.registerSystem('colisiones', {
 
   // Rehace la memoria solo con triángulos vivos (ocurre muy de vez en cuando)
   compactar: function () {
-    var viejoTri = this.tri, viejoVivo = this.vivo;
+    var viejoTri = this.tri, viejoVivo = this.vivo, viejoMueb = this.mueb;
     var vivos = this.nTri - this.muertos;
-    this.tri = null; this.vivo = null; this.cap = 0; this.nTri = 0;
+    this.tri = null; this.vivo = null; this.mueb = null; this.cap = 0; this.nTri = 0;
     this.asegurarCapacidad(Math.ceil(vivos * 1.25) + 1);
     this.celdas = new Map();
     var self = this;
@@ -182,7 +188,7 @@ AFRAME.registerSystem('colisiones', {
       var lista = cuerpo.tris;
       cuerpo.tris = [];
       for (var i = 0; i < lista.length; i++) {
-        if (viejoVivo[lista[i]]) self.insertar(cuerpo, viejoTri, lista[i] * 9);
+        if (viejoVivo[lista[i]]) self.insertar(cuerpo, viejoTri, lista[i] * 9, viejoMueb && viejoMueb[lista[i]]);
       }
     });
     this.muertos = 0;
@@ -397,7 +403,11 @@ AFRAME.registerComponent('colisionable', {
     }
 
     this.cuerpo = s.crearCuerpo(this.el);
-    elegidas.forEach(function (malla) { s.encolar(self.cuerpo, malla, d.alturaMin, d.alturaMax); });
+    /* dic. 2026: las piezas que son MUEBLES (vitrinas, maquetas, mamparas, retablos…) se marcan aparte: el camino
+       de las huellas, el recorrido y la gente que camina las rodean siempre con espacio para una persona */
+    var MUEBLE = /vitrina|maqueta|mampara|pedestal|peana|mesa|exhib|retablo|carta|cube|banca|biombo|panel|vitral_obra|ofrenda|altar/;
+    var etiq = ((this.el.id || '') + ' ' + (this.el.getAttribute('class') || '')).toLowerCase(), todoMueble = this.el.id !== 'museo-modelo' && MUEBLE.test(etiq);
+    elegidas.forEach(function (malla) { s.encolar(self.cuerpo, malla, d.alturaMin, d.alturaMax, todoMueble || MUEBLE.test(self.nombres(malla, raiz).join(' '))); });
     if (!elegidas.length) s.terminarCuerpo(s.cuerpos.get(this.cuerpo));
     this.liberarEspera();
 

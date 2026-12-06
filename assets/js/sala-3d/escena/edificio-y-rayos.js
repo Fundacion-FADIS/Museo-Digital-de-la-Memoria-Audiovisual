@@ -168,6 +168,13 @@ SalaPartes.parte('escena/edificio-y-rayos', function* (S3D) {
       var clave = o.material.uuid + '|' + attrs.join(',') + '|' + (o.renderOrder || 0) + '|' + (o.frustumCulled ? 1 : 0);
       if (!grupos.has(clave)) grupos.set(clave, []);
       grupos.get(clave).push(o);
+      /* dic. 2026: al juntar se pierden los nombres; se guardan en el material (las telas que se mecen los usan) */
+      var ud = o.material.userData, nom = ((o.name || '') + ' ' + ((o.parent && o.parent.name) || '')).trim();
+      (ud.mmMallas || (ud.mmMallas = [])).push(nom);
+      if (/cortina|manta|picado|pend[oó]n|list[oó]n|bandera|lona|toldo|_ropa|ropa_/i.test(nom)) {
+        var bx = new THREE.Box3().setFromObject(o);
+        if (!bx.isEmpty()) { ud.mmY0 = Math.min(ud.mmY0 == null ? Infinity : ud.mmY0, bx.min.y); ud.mmY1 = Math.max(ud.mmY1 == null ? -Infinity : ud.mmY1, bx.max.y); }
+      }
     });
     var unidas = 0, antes = 0, zonasHechas = 0, m4 = new THREE.Matrix4(), m3 = new THREE.Matrix3(), v = new THREE.Vector3();
     /* dic. 2026: POR ZONAS. Cada unión abarcaba el edificio entero, así que la tarjeta de video dibujaba también lo

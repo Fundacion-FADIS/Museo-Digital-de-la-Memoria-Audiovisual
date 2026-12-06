@@ -121,6 +121,22 @@ SalaPartes.parte('recorrido/recorrido-guiado', function* (S3D) {
       if (el && el.__obra) abrirModal(el.__obra.item);
     }
 
+    function lugarLibre(o, n, distancia) {
+      var H = S3D.Huellas, R = H && H.rejilla && H.rejilla(); if (!R || !R.rej) return null;
+      var rj = R.rej, w = new THREE.Vector3(); o.getWorldPosition(w);
+      var off = o.position.x - w.x, offz = o.position.z - w.z;                 /* por si el contenedor está desplazado */
+      var j = document.getElementById('player'), c = j && j.getAttribute('caminante'), rad = Math.max(0.35, Math.min(0.6, ((c && +c.radio) || 0.6) * 0.75));
+      var rx = n.z, rz = -n.x, fact = [1, 0.85, 1.15, 0.7, 1.3, 0.55], lado = [0, 0.8, -0.8, 1.6, -1.6];
+      function libre(x, z, r) { var i = R.idx(x, z); return i >= 0 && !rj.lleno[i] && rj.dm[i] >= r; }
+      for (var a = 0; a < lado.length; a++) for (var b = 0; b < fact.length; b++) {
+        var d = distancia * fact[b], x = w.x + n.x * d + rx * lado[a], z = w.z + n.z * d + rz * lado[a];
+        if (!libre(x, z, rad)) continue;
+        var L = Math.hypot(x - w.x, z - w.z), pasos = Math.ceil(L / (R.G * 0.5)), ok = true;
+        for (var k = 1; k < pasos && ok; k++) { var f = k / pasos; if (f * L < 1.6) continue;   /* lo que está pegado a la obra (su marco, la vitrina que la guarda) no cuenta */ if (!libre(w.x + (x - w.x) * f, w.z + (z - w.z) * f, 0.01)) ok = false; }
+        if (ok) return { x: x + off, z: z + offz, ox: o.position.x, oz: o.position.z, d: L };
+      }
+      return null;
+    }
     function colocar(el) {
       var escena = Museo.escena || document.querySelector('a-scene');
       var jugador = document.getElementById('player');
@@ -135,8 +151,13 @@ SalaPartes.parte('recorrido/recorrido-guiado', function* (S3D) {
       var distancia = Math.max(3.4, alto * 1.35 + 1.2);
       distancia = Math.min(distancia, CONFIG.distanciaInteraccion - 0.4);
 
-      jugador.object3D.position.x = o.position.x + n.x * distancia;
-      jugador.object3D.position.z = o.position.z + n.z * distancia;
+      /* dic. 2026: NUNCA DENTRO NI DETRÁS DE UNA VITRINA. El lugar frente a la obra se revisa en el plano de caminar:
+         que quepa una persona y que entre ella y la obra no haya nada (vitrina, mampara, maqueta). Si estorba algo,
+         se prueba un poco más cerca, más lejos o a un lado. */
+      var sp = lugarLibre(o, n, distancia);
+      jugador.object3D.position.x = sp ? sp.x : o.position.x + n.x * distancia;
+      jugador.object3D.position.z = sp ? sp.z : o.position.z + n.z * distancia;
+      if (sp) { n.set(sp.ox - sp.x, 0, sp.oz - sp.z).normalize().negate(); distancia = sp.d; }
 
       var lc = cam && cam.components['look-controls'];
       if (lc && lc.yawObject && lc.pitchObject) {
