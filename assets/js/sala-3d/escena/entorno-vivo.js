@@ -678,6 +678,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       if (sonLluvia.gGotas) sonLluvia.gGotas.gain.setTargetAtTime((0.25 + 0.75 * Math.min(1, clima.lluvia)) * (LLUVIA_MOVIL ? 0.6 : 1), t, 1.5);   /* más lluvia, más gotas (los golpecitos son picos: en el teléfono, más suaves) */
     }
     function trueno(lejos) {
+      try { document.dispatchEvent(new CustomEvent('mm-trueno', { detail: { lejos: !!lejos } })); } catch (e) {}   /* la gente se sobresalta */
       var n = Sonido.nucleo && Sonido.nucleo(); if (!n) return;
       /* (antes el trueno apartaba 4–5 s a todos los demás sonidos; ahora suena encima y nadie se calla) */
       var ctx = n.ctx, t = ctx.currentTime + 0.02, pan = Math.random() * 1.2 - 0.6, g = salida(n, pan, 0.7, lejos ? 0.6 : 0.25, 'truenos'), vol = lejos ? 0.1 : 0.19;   /* eran lo más fuerte de todo */
@@ -3092,6 +3093,15 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       return f;
     }
     /* la cabeza hacia ti (como mucho ~60° a cada lado), suave; con «Animaciones: nada» no se mueve */
+    var sobreT = 0;
+    document.addEventListener('mm-trueno', function (ev) { if (!ev.detail || !ev.detail.lejos) sobreT = performance.now(); });
+    /* ¡un trueno cerca!: un brinquito de quien esté cerca y a la vista */
+    function sobresalto(f, p) {
+      var t = performance.now() - sobreT;
+      if (t > 520 || !p || f.anda || Math.hypot(f.x - p.x, f.z - p.z) > 14 * K) { if (f.brinco) { f.brinco = 0; f.m.position.y = f.y; f.m.updateMatrix(); } return false; }
+      f.brinco = 0.04 * K * Math.sin(t / 520 * Math.PI); f.m.position.y = f.y + f.brinco; f.m.updateMatrix();
+      return true;
+    }
     function mirarte(f, p, s, A) {
       if (f.cab == null || !p) return false;
       var meta = 0, ahora = performance.now();
@@ -3635,8 +3645,20 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var vmeta = !on('vientoMueve') || sinAdornos() ? 0 : anim() === 2 ? Math.min(0.8, 0.12 + (clima.viento || 2) / 10) : anim() === 1 ? 0.06 : 0;
       VIENTO.uF.value += (vmeta - VIENTO.uF.value) * 0.2;
     }
+    /* RUTINAS SEGÚN LA HORA (dic. 2026): el panadero sale en la mañana (6–12) y al caer la tarde (17–19:30); la señora
+       del cántaro va por agua temprano (6–11:30); el arriero con su burro pasa de 9 a 18:30; de noche nadie camina afuera.
+       Con lluvia nadie sale a la calle. La hora es la real (o la de prueba con ?debug=1). */
+    function horaVida() { try { return S3D.Vida && S3D.Vida.hora ? S3D.Vida.hora() : new Date().getHours(); } catch (e) { return 12; } }
+    function tocaPanadero() { if (CONFIG.rutinasPorHora === false) return true; var h = horaVida(); return (h >= 6 && h < 12) || (h >= 17 && h < 19.5); }
+    function quienAfuera() {
+      if (CONFIG.rutinasPorHora === false) return Math.random() < 0.55 ? 'cantaro' : 'arriero';
+      var h = horaVida(), cant = h >= 6 && h < 11.5, arr = h >= 9 && h < 18.5;
+      if ((clima.lluvia || 0) > 0.2) return null;                         /* llueve: nadie sale */
+      return cant && arr ? (Math.random() < 0.5 ? 'cantaro' : 'arriero') : cant ? 'cantaro' : arr ? 'arriero' : null;
+    }
     function revisarPanadero(p, ahora) {
       var f = cot.vendedor;
+      if (f.estado === 'espera' && ahora > f.espera && !tocaPanadero()) { f.espera = ahora + 60000; return; }   /* no es su hora */
       if (f.estado === 'espera' && ahora > f.espera && on('genteEpoca') && Gama.alMenos('media') && animan()) {
         /* sale por la puerta de un lado solo si no estás parado ahí mismo */
         /* si se topó con algo, antes de volver a salir recalcula su camino (ya con todo lo colisionable) */
@@ -3651,7 +3673,8 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var A = cot.afuera, mejor = null, dm = 1e9;
       A.lineas.forEach(function (l) { var d = Math.hypot(p.x - l.puerta.x, p.z - l.puerta.z); if (d < dm) { dm = d; mejor = l; } });
       if (!mejor || dm > 22 * K) { cot.tAfuera = performance.now() + 15000; return; }
-      var quien = Math.random() < 0.55 ? 'cantaro' : 'arriero', dir = Math.random() < 0.5 ? 1 : -1;
+      var quien = quienAfuera(), dir = Math.random() < 0.5 ? 1 : -1;
+      if (!quien) { cot.tAfuera = performance.now() + 60000; return; }
       A.va = { l: mejor, quien: quien, dir: dir, s: 0, L: Math.hypot(mejor.b[0] - mejor.a[0], mejor.b[1] - mejor.a[1]), vel: (quien === 'cantaro' ? 0.75 : 0.8) * K };
       var figs = quien === 'cantaro' ? [A.figs.cantaro] : [A.figs.arriero, A.figs.burro];
       figs.forEach(function (f) { f.m.visible = true; if (f.sombra) f.sombra.visible = true; });
@@ -3673,6 +3696,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           if (EV && !EV.objeto(f.m, 60 * K)) continue;        /* no la ves (o está muy lejos): se queda quieta hasta que voltees */
           if (!f.anda) f.u.t.value += s;                       /* los que caminan llevan el paso en moverFig */
           if (mirarte(f, p, s, A)) pedir = true;
+          if (sobreT && sobresalto(f, p)) pedir = true;
           if (!pedir && p) {
             var dx = f.x - p.x, dz = f.z - p.z, d = Math.hypot(dx, dz);
             if (d < 11 * K && (dx * V4.x + dz * V4.z) / (d || 1) > 0.35) pedir = true;   /* cerca y a la vista: que se vea fluido */
@@ -3742,7 +3766,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       /* afuera */
       var a = cot.afuera && cot.afuera.va;
       if (a) {
-        a.s += a.vel * s;
+        a.s += a.vel * s * ((clima.lluvia || 0) > 0.2 ? 1.7 : 1);          /* lo agarró la lluvia: apresura el paso */
         var u = a.dir > 0 ? a.s / a.L : 1 - a.s / a.L, l = a.l, x = l.a[0] + (l.b[0] - l.a[0]) * u, z = l.a[1] + (l.b[1] - l.a[1]) * u;
         var yw = Math.atan2((l.b[0] - l.a[0]) * a.dir, (l.b[1] - l.a[1]) * a.dir), lx = Math.cos(yw), lz = -Math.sin(yw);
         var suaveYaw = function (f) { var dg = Math.atan2(Math.sin(yw - f.yaw), Math.cos(yw - f.yaw)); return Math.abs(dg) > 2.6 ? yw : f.yaw + dg * Math.min(1, s * 3); };

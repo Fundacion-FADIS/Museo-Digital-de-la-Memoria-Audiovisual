@@ -241,6 +241,10 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     sombrasContacto: true,           // sombra suave al pie de muros, vitrinas, caballetes y bases
     sombrasSol: true,                // sombras REALES del sol en el terreno y los patios (edificio, árboles, magueyes);
                                      // solo con tarjeta de video dedicada y calidad alta o media; se recalculan cuando el sol avanza
+    visitantesEnGrupo: true,         // parejas de visitantes que platican y mamá con su niño frente a una foto
+    ropaPorEpoca: true,              // los visitantes se visten según la época de la sección (data.js: epoca, o los años de sus obras)
+    farolDeNoche: true,              // de noche hay menos visitantes y la mitad lleva farol
+    rutinasPorHora: true,            // panadero en la mañana y al atardecer, gente de afuera según la hora, nadie sale con lluvia
     proyectoresHolograma: true,      // modo Digital: disco de luz y cono tenue bajo cada holograma de visitante
     panaderoHabla: true,             // el panadero pregona («¡Pan calientito!») cuando pasa cerca y lo ves
     sombraCuadros: true,             // sombra suave de cada cuadro sobre la pared (todas juntas: una sola llamada de dibujo)

@@ -212,7 +212,8 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
        de video, sin volver a armar nada. */
     function armarFigura(tipo, detalle) {
       var SEG = detalle ? (ESTA_TACTIL ? 9 : 12) : (ESTA_TACTIL ? 6 : 7);      /* (tapa al SEG de afuera dentro de esta función) */
-      var pos = [], nor = [], ton = [], par = [], piv = [], esTipo = tipo, NM = new THREE.Matrix3(), PV = new THREE.Vector3(), NV = new THREE.Vector3();
+      var CAT = { ropa: 1, ropa2: 2, claro: 3, oscuro: 4, sombrero: 5, cinta: 5, tirantes: 5, bolsa: 5, morral: 5, liston: 5, cinto: 5, baston: 5 };
+      var pos = [], nor = [], ton = [], cat = [], par = [], piv = [], esTipo = tipo, NM = new THREE.Matrix3(), PV = new THREE.Vector3(), NV = new THREE.Vector3();
       var PARTE = { p: 0, x: 0, y: 0, z: 0 };
       function parte(p, x, y, z) { PARTE.p = p; PARTE.x = x || 0; PARTE.y = y || 0; PARTE.z = z || 0; }
       function poner(geo, m, tono) {
@@ -222,7 +223,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         for (var i = 0; i < p.count; i++) {
           PV.fromBufferAttribute(p, i).applyMatrix4(m); NV.fromBufferAttribute(n, i).applyMatrix3(NM).normalize();
           var cp = colorParte(esTipo, tono); pos.push(PV.x, PV.y, PV.z); nor.push(NV.x, NV.y, NV.z); ton.push(cp[0], cp[1], cp[2]);
-          par.push(PARTE.p); piv.push(PARTE.x, PARTE.y, PARTE.z);
+          par.push(PARTE.p); piv.push(PARTE.x, PARTE.y, PARTE.z); cat.push(CAT[tono] || 0);
         }
         g.dispose(); if (g !== geo) geo.dispose();
       }
@@ -401,6 +402,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
       g.setAttribute('aCol', new THREE.Float32BufferAttribute(ton, 3));
       g.setAttribute('aParte', new THREE.Float32BufferAttribute(par, 1));
+      g.setAttribute('aTono', new THREE.Float32BufferAttribute(cat, 1));        /* 0 piel/pelo/zapato · 1–4 ropa · 5 sombrero y accesorios */
       g.setAttribute('aPiv', new THREE.Float32BufferAttribute(piv, 3));
       /* por persona (instancia): x = giro de la cabeza · y = su fase · z = brazo (+ saluda, − señala) · w = armado del holograma */
       var anim = new THREE.InstancedBufferAttribute(new Float32Array(MAXV * 4), 4); anim.setUsage(THREE.DynamicDrawUsage);
@@ -410,8 +412,17 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
     }
     /* Un solo material para las 6 figuras (un solo programa en la tarjeta de video).
        Por persona: r del color de instancia = transparencia. */
+    /* ROPA SEGÚN LA ÉPOCA DE LA SECCIÓN (dic. 2026): 3 épocas × 5 colores (ropa, ropa 2, claro, oscuro, sombrero y
+       accesorios). La piel, el cabello y los zapatos no cambian. Se mezcla con el color propio de cada figura (no
+       quedan todos iguales). Época 0 = los colores de siempre. */
+    var EPOCAS = [
+      ['#3a3330', '#4b4038', '#e8e0cc', '#2a211c', '#6b5a44'],      /* 1: años 10–30: sobrios, manta, café y negro */
+      ['#2f4a6e', '#b8483e', '#f1e6c9', '#33302c', '#c9a24a'],      /* 2: años 40–60: azul marino, rojo, crema, palma */
+      ['#c4732e', '#3f5f8a', '#d8b44a', '#5a4a2e', '#6e7b3a']       /* 3: años 70 en adelante: naranja, mezclilla, mostaza, olivo */
+    ];
+    var PAL = []; EPOCAS.forEach(function (e) { e.forEach(function (h) { PAL.push(new THREE.Color(h)); }); });
     var uniVis = { uOrilla: { value: new THREE.Color() }, uFuerza: { value: 0.5 }, uLuzPropia: { value: 0.15 }, uDig: { value: 0 },
-      uT: { value: 0 }, uMov: { value: 1 } };
+      uT: { value: 0 }, uMov: { value: 1 }, uPal: { value: PAL } };
     /* MOVIMIENTO EN LA TARJETA DE VIDEO (dic. 2026), igual en el color y en el molde de profundidad:
        respiran (el pecho), cambian el peso de una pierna a otra, la cabeza mira a los lados o hacia ti, el brazo saluda
        (+) o señala la foto (−) y, en Digital, el holograma tiene un pequeño corte de señal de vez en cuando.
@@ -462,9 +473,12 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       var m = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, depthWrite: true });
       m.onBeforeCompile = function (sh) {
         Object.keys(uniVis).forEach(function (k) { sh.uniforms[k] = uniVis[k]; });
-        sh.vertexShader = 'attribute vec3 aCol;\nvarying vec3 vCol;\nvarying float vAlfa;\nvarying float vAltura;\nvarying vec3 vNormalV;\n' + VIS_VERT + '\n' + sh.vertexShader
+        sh.vertexShader = 'attribute vec3 aCol;\nattribute float aTono;\nuniform vec3 uPal[15];\nvarying vec3 vCol;\nvarying float vAlfa;\nvarying float vAltura;\nvarying vec3 vNormalV;\n' + VIS_VERT + '\n' + sh.vertexShader
           .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n vec3 mmP = vAnimar(position, objectNormal);')
-          .replace('#include <begin_vertex>', 'vec3 transformed = mmP;\n vCol = aCol;\n vAltura = position.y;\n#ifdef USE_INSTANCING_COLOR\n vAlfa = instanceColor.r;\n#else\n vAlfa = 1.0;\n#endif')
+          .replace('#include <begin_vertex>', 'vec3 transformed = mmP;\n vCol = aCol;\n vAltura = position.y;\n#ifdef USE_INSTANCING_COLOR\n vAlfa = instanceColor.r;\n' +
+            ' float mmEra = floor(instanceColor.g * 3.0 + 0.5);\n' +
+            ' if (mmEra > 0.5 && aTono > 0.5) { int ix = int((mmEra - 1.0) * 5.0 + aTono - 0.5); vCol = mix(aCol, uPal[ix], 0.72); }\n' +
+            '#else\n vAlfa = 1.0;\n#endif')
           .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\n vNormalV = normalize(transformedNormal);');
         sh.fragmentShader = 'uniform vec3 uOrilla;\nuniform float uFuerza;\nuniform float uLuzPropia;\n' + VIS_FRAG + '\nvarying vec3 vCol;\nvarying float vAlfa;\nvarying float vAltura;\nvarying vec3 vNormalV;\n' + sh.fragmentShader
           .replace('#include <color_fragment>', VIS_RECORTE + 'diffuseColor.rgb *= vCol;')
@@ -526,6 +540,8 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       }
       vis.malla = vis.mallas[0];
       try { crearProyectores(); } catch (e) { console.warn('[Sala 3D] Proyectores de hologramas no disponibles:', e); }
+      try { crearFaroles(); } catch (e) { console.warn('[Sala 3D] Faroles no disponibles:', e); }
+      document.addEventListener('mm-trueno', function (ev) { if (!ev.detail || !ev.detail.lejos) { vis.sobreT = performance.now(); vis.anima = true; } });
       /* sombra suave de cada visitante en el piso (otra sola llamada de dibujo para todas) */
       var cs = document.createElement('canvas'); cs.width = cs.height = 64;
       var cc = cs.getContext('2d'), gs = cc.createRadialGradient(32, 32, 1, 32, 32, 31);
@@ -586,28 +602,99 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         raiz.add(im);
       });
     }
+    /* FAROL DE NOCHE (dic. 2026): una lámpara de mano encendida y su resplandor. Todos los faroles = 2 llamadas de dibujo,
+       y solo de noche. No es una luz de verdad (no cuesta): el brillo está pintado. */
+    function crearFaroles() {
+      var g = new THREE.BufferGeometry(), partes = [new THREE.CylinderGeometry(0.045, 0.05, 0.12, 8), new THREE.ConeGeometry(0.06, 0.05, 8), new THREE.TorusGeometry(0.03, 0.006, 4, 10)];
+      partes[1].translate(0, 0.085, 0); partes[2].translate(0, 0.13, 0);
+      var pos = [], nor = [];
+      partes.forEach(function (p) { var q = p.toNonIndexed(); pos.push.apply(pos, q.attributes.position.array); nor.push.apply(nor, q.attributes.normal.array); });
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+      var mf = new THREE.MeshBasicMaterial({ color: 0xffc46a, toneMapped: false, fog: false });
+      var gh = new THREE.SphereGeometry(0.22, 12, 8);
+      var mh = new THREE.MeshBasicMaterial({ color: 0xffa64a, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false });
+      mh.onBeforeCompile = function (sh) {
+        sh.vertexShader = 'varying float vAlfa;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING_COLOR\n vAlfa = instanceColor.r;\n#else\n vAlfa = 1.0;\n#endif');
+        sh.fragmentShader = 'varying float vAlfa;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.a *= vAlfa;');
+      };
+      mh.customProgramCacheKey = function () { return 'mm-farol-halo'; };
+      vis.faroles = new THREE.InstancedMesh(g, mf, MAXV); vis.halos = new THREE.InstancedMesh(gh, mh, MAXV);
+      [vis.faroles, vis.halos].forEach(function (im, k) {
+        im.frustumCulled = false; im.renderOrder = k ? 5 : 3; sinRaycast(im); im.count = 0; im.visible = false;
+        im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        for (var j = 0; j < MAXV; j++) im.setColorAt(j, C1.setRGB(0, 0, 0));
+        raiz.add(im);
+      });
+    }
     /* Lugares posibles: 1 o 2 por sección, frente a fotos y videos (Punto_cuadro / Punto_video);
        la semblanza se deja libre (ahí está el radio y es a donde llevan las huellas) */
+    /* ÉPOCA DE UNA SECCIÓN: la que dice data.js (epoca: 1950 / "años 50") o, si no, la mediana de los años de sus obras.
+       1 = hasta 1937 · 2 = 1938–1965 · 3 = desde 1966 · 0 = no se sabe (colores de siempre) */
+    function anioDe(v) {
+      var t = String(v == null ? '' : v), m = t.match(/1[89]\d\d|20\d\d/);
+      if (m) return +m[0];
+      m = t.match(/(?:años|anos|decada|década)\s*(\d0)\b/i) || t.match(/^\s*(\d0)\s*$/);
+      return m ? 1900 + (+m[1]) : 0;
+    }
+    function epocaDe(s, obras) {
+      var sala = Museo.sala || {}, e = sala.epocas && sala.epocas[s], y = anioDe(e);
+      if (!y) {
+        var ys = obras.map(function (o) { var it = o.el.__obra && o.el.__obra.item; return it ? anioDe(it.anio) : 0; }).filter(Boolean).sort();
+        if (ys.length) y = ys[Math.floor(ys.length / 2)];
+      }
+      return !y ? 0 : y < 1938 ? 1 : y < 1966 ? 2 : 3;
+    }
+    /* quiénes van según la época: así no se ve una joven de los 50 en la sección de 1920 */
+    var FIG_EPOCA = [[0, 1, 2, 3, 4, 5], [0, 1, 3, 5, 2], [4, 0, 1, 2, 5], [4, 2, 0, 5, 1]], ADULTOS = [0, 1, 3, 4, 5], MAMAS = [1, 4];
+    /* LA HORA CAMBIA CUÁNTA GENTE HAY (dic. 2026): de noche, poca y con farol; en la tarde, más parejas platicando */
+    function franja() {
+      var h = 12; try { h = S3D.Vida && S3D.Vida.hora ? S3D.Vida.hora() : new Date().getHours(); } catch (e) {}
+      return h >= 20.5 || h < 6 ? 'noche' : h >= 17 ? 'tarde' : 'dia';
+    }
     function lugaresVisitantes() {
-      var nObras = (Museo.obras || []).length;
-      if (vis.lugares && vis.lugaresN === nObras) return vis.lugares;
+      var nObras = (Museo.obras || []).length, fr = franja();
+      if (vis.lugares && vis.lugaresN === nObras && vis.lugaresFr === fr) return vis.lugares;
       var porSec = {}, lista = [];
       (Museo.obras || []).forEach(function (el, i) {
         if (!el || !el.__obra || !el.object3D) return;
         var s = el.__obra.seccion || 1;
         (porSec[s] = porSec[s] || []).push({ el: el, i: i, retrato: el.__obra.tipoPunto === 'personaje' || esPersonaje(el.__obra.item) });
       });
+      var nuevo = function (o, s, fig, lado, ep) {
+        var l = { n: lista.length, el: o.el, fig: fig, lado: lado, epoca: ep, seccion: +s, ok: null, x: 0, z: 0, y: 0, yaw0: 0, a: 0, meta: 0, slot: -1 };
+        lista.push(l); return l;
+      };
       Object.keys(porSec).forEach(function (s) {
-        var obras = porSec[s].filter(function (o) { return !o.retrato; });
-        if (!obras.length) obras = porSec[s];
-        var cuantos = obras.length >= 4 ? 2 : 1;
+        var todas = porSec[s], obras = todas.filter(function (o) { return !o.retrato; });
+        if (!obras.length) obras = todas;
+        var ep = CONFIG.ropaPorEpoca === false ? 0 : epocaDe(+s, todas), figs = FIG_EPOCA[ep];
+        /* de noche, solo en la mitad de las secciones y una persona */
+        if (fr === 'noche' && azar(+s * 2.7) < 0.5) return;
+        var cuantos = fr === 'noche' ? 1 : obras.length >= 4 ? 2 : 1;
+        var pGrupo = CONFIG.visitantesEnGrupo === false ? 0 : fr === 'tarde' ? 0.6 : fr === 'noche' ? 0 : 0.32;
         for (var q = 0; q < cuantos; q++) {
           var o = obras[Math.floor(azar(+s * 7 + q * 13) * obras.length)];
           if (lista.some(function (l) { return l.el === o.el; })) continue;
-          lista.push({ n: lista.length, el: o.el, fig: (lista.length + (+s) * 3) % NFIG, lado: azar(o.i + 0.5) - 0.5, ok: null, x: 0, z: 0, y: 0, yaw0: 0, a: 0, meta: 0, slot: -1 });
+          var lado = azar(o.i + 0.5) - 0.5, r = azar(+s * 5.3 + q * 1.7);
+          var fig = figs[(lista.length + (+s) * 3) % figs.length];
+          if (r < pGrupo && lista.length < 60) {
+            /* EN GRUPO: o dos adultos platicando entre ellos, o mamá con su niño de la mano frente a la foto */
+            if (azar(+s * 9.1 + q) < 0.5 && ep !== 3) {
+              var mama = nuevo(o, s, MAMAS[Math.floor(azar(+s + 0.3) * MAMAS.length)] === 4 && ep === 1 ? 1 : MAMAS[Math.floor(azar(+s + 0.3) * MAMAS.length)], lado - 0.12, ep);
+              var hijo = nuevo(o, s, 2, lado + 0.2, ep);
+              mama.rol = 'mama'; hijo.rol = 'hijo'; mama.pareja = hijo; hijo.pareja = mama;
+            } else {
+              var adultos = figs.filter(function (f) { return ADULTOS.indexOf(f) >= 0; });
+              var p1 = nuevo(o, s, adultos[Math.floor(azar(+s * 3.3) * adultos.length)], lado - 0.33, ep);
+              var p2 = nuevo(o, s, adultos[(Math.floor(azar(+s * 3.3) * adultos.length) + 1) % adultos.length], lado + 0.33, ep);
+              p1.rol = p2.rol = 'platica'; p1.pareja = p2; p2.pareja = p1; p1.habla0 = 0; p2.habla0 = 1;
+            }
+          } else nuevo(o, s, fig, lado, ep);
         }
       });
-      vis.lugares = lista; vis.lugaresN = nObras;
+      /* las parejas guardan su lugar juntos: se reacomodan al medir (asentar) */
+      vis.lugares = lista; vis.lugaresN = nObras; vis.lugaresFr = fr;
+      vis.activos = []; vis.anima = true;
       return lista;
     }
     /* La primera vez que hace falta: dónde se para (frente a la obra, un poco de lado) y si cabe ahí */
@@ -656,8 +743,12 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         if (l.meta > 0 || l.a > 0.01) cand.push(l);
       }
       else L.forEach(function (l) { l.meta = 0; });
-      /* solo las más cercanas ocupan un lugar */
+      /* solo las más cercanas ocupan un lugar (una pareja cuenta junta: si uno entra, el otro también) */
       cand.sort(function (a, b) { return a.d - b.d; });
+      var orden = [];
+      cand.forEach(function (l) { if (orden.indexOf(l) < 0) { orden.push(l); if (l.pareja && cand.indexOf(l.pareja) >= 0 && orden.indexOf(l.pareja) < 0) orden.push(l.pareja); } });
+      if (orden.length > MAXV && orden[MAXV - 1].pareja === orden[MAXV]) orden.splice(MAXV - 1, 1);   /* no dejar a uno sin su pareja */
+      cand = orden;
       var usados = {};
       cand.slice(0, MAXV).forEach(function (l) { if (l.slot >= 0) usados[l.slot] = l; });
       cand.slice(0, MAXV).forEach(function (l) {
@@ -690,8 +781,23 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         l.miraSig = ahora + 10000 + Math.random() * 14000;
       }
       var interes = habla || (cerca && deFrente && ahora < (l.miraHasta || 0));
-      var metaCuerpo = 0, metaCab = 0;
-      if (interes) { metaCuerpo = Math.max(-0.3, Math.min(0.3, ang * 0.25)); metaCab = Math.max(-1.0, Math.min(1.0, ang - metaCuerpo)); }
+      var metaCuerpo = 0, metaCab = 0, gesto = null;
+      /* EN GRUPO (dic. 2026): la pareja platica entre sí (se voltean un poco uno al otro, se turnan para hablar: quien
+         habla mueve la mano, quien escucha asiente) y a ratos miran la foto; la mamá a veces voltea a ver a su niño */
+      var P = l.pareja, conPareja = P && P.ok && P.a > 0.1 && P.slot >= 0;
+      if (conPareja) {
+        var angP = angulo(Math.atan2(P.x - l.x, P.z - l.z) - yawBase);
+        if (l.rol === 'platica') {
+          l.giroFijo = Math.max(-1.0, Math.min(1.0, angP * 0.55));
+          var ciclo = (uniVis.uT.value + (l.seccion || 0) * 1.7) % 16, alaFoto = ciclo > 12.5;
+          if (!alaFoto) { metaCab = Math.max(-1.0, Math.min(1.0, angP - l.giroFijo)); var turno = Math.floor(ciclo / 3.1) % 2; gesto = turno === l.habla0 ? 0.24 : 2.45; }
+        } else if (l.rol === 'mama') {
+          l.giroFijo = 0;
+          if ((uniVis.uT.value + l.n) % 11 > 8.6) metaCab = Math.max(-0.9, Math.min(0.9, angP));
+        }
+      } else l.giroFijo = 0;
+      if (interes) { metaCuerpo = Math.max(-0.3, Math.min(0.3, ang * 0.25)); metaCab = Math.max(-1.0, Math.min(1.0, ang - metaCuerpo)); gesto = null; }
+      metaCuerpo += l.giroFijo || 0;
       var brazo = 0, fig = l.fig % NFIG;
       if (l.saludo && ahora - l.saludo < 2400) {
         var ts = (ahora - l.saludo) / 2400, curva = Math.sin(Math.min(1, ts * 1.25) * Math.PI);
@@ -705,6 +811,9 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
           if (tp >= 1) l.senalaT = ahora + 14000 + Math.random() * 12000; else brazo = -SENALA[fig] * Math.sin(tp * Math.PI);
         }
       }
+      if (gesto != null && !(l.saludo && ahora - l.saludo < 2400)) brazo = gesto;
+      /* ¡un trueno! un brinquito y se encogen de hombros un momento */
+      if (vis.sobreT && ahora - vis.sobreT < 900 && (l.d || 0) < 14 * K) brazo = -0.4 * Math.sin((ahora - vis.sobreT) / 900 * Math.PI);
       if (quieto()) brazo = 0;
       if (brazo >= 1.5) { l.brazo = brazo; brazo = -99; }                  /* el saludo de cabeza no se suaviza: va directo */
       var k1 = Math.min(1, dt / 650), k2 = Math.min(1, dt / 380), k3 = Math.min(1, dt / 220);
@@ -717,7 +826,9 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
     }
     function cuadroVisitantes(pj, dt, movido) {
       if (!vis.mallas.length || !vis.anima) return false;        /* nadie a la vista: no se recalcula nada aunque camines */
-      var sigue = false, esc = 1.62 * K * 1.05 / 1.7, cuenta = [], tenue = [], ns = 0, np = 0, dig = digital(), ahora = performance.now();
+      var sigue = false, esc = 1.62 * K * 1.05 / 1.7, cuenta = [], tenue = [], ns = 0, np = 0, nf = 0, dig = digital(), ahora = performance.now();
+      var noche = false; try { noche = CONFIG.farolDeNoche !== false && S3D.Vida && S3D.Vida.fase && S3D.Vida.fase() === 'noche'; } catch (e) {}
+      if (vis.sobreT && ahora - vis.sobreT < 1000) sigue = true;
       for (var c0 = 0; c0 < vis.mallas.length; c0++) cuenta.push(0);
       var mov = quieto() ? 0 : 1;
       uniVis.uMov.value = mov;
@@ -738,7 +849,14 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         var alfa = dig ? (a > 0.003 ? (l.metaMax || 0.75) : 0) : a;
         if (alfa < 0.995) tenue[f] = true;
         E1.set(0, l.yaw0 + Math.PI + (l.cuerpo || 0), 0); Q1.setFromEuler(E1); V1.set(l.x, l.y, l.z); S1.set(esc, esc, esc);
-        M1.compose(V1, Q1, S1); m.setMatrixAt(i, M1); m.setColorAt(i, C1.setRGB(alfa, 0, 0));
+        if (mov && vis.sobreT && ahora - vis.sobreT < 450) V1.y += 0.045 * K * Math.sin((ahora - vis.sobreT) / 450 * Math.PI);   /* brinquito */
+        M1.compose(V1, Q1, S1); m.setMatrixAt(i, M1); m.setColorAt(i, C1.setRGB(alfa, (l.epoca || 0) / 3, 0));
+        /* de noche, la mitad de los adultos lleva farol (en la mano que no saluda) */
+        if (vis.faroles && noche && l.n % 2 === 0 && (l.fig % NFIG) !== 2 && l.rol !== 'hijo') {
+          V2.set(-0.26, 0.93, 0.12).applyMatrix4(M1);
+          M1.compose(V2, Q1, S1); vis.faroles.setMatrixAt(nf, M1); vis.faroles.setColorAt(nf, C1.setRGB(alfa, 0, 0));
+          S1.multiplyScalar(1); vis.halos.setMatrixAt(nf, M1); vis.halos.setColorAt(nf, C1.setRGB(alfa * (0.8 + 0.2 * Math.sin(uniVis.uT.value * 9 + l.n)), 0, 0)); nf++;
+        }
         var an = m.geometry.attributes.aAnim; an.setXYZW(i, l.cab || 0, azar(l.n + 0.37), l.brazo || 0, armado); an.needsUpdate = true;
         if (vis.sombras) {
           E1.set(0, l.yaw0, 0); Q1.setFromEuler(E1); V1.set(l.x, l.y + 0.004, l.z); S1.set(1.0 * K, 1, 0.62 * K);
@@ -762,6 +880,10 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       if (vis.sombras) {
         vis.sombras.count = ns; vis.sombras.visible = ns > 0;
         if (ns) { vis.sombras.instanceMatrix.needsUpdate = true; vis.sombras.instanceColor.needsUpdate = true; }
+      }
+      if (vis.faroles) {
+        [vis.faroles, vis.halos].forEach(function (im) { im.count = nf; im.visible = nf > 0; if (nf) { im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; } });
+        if (nf) sigue = sigue || mov === 1;
       }
       if (vis.discos) {
         var hay = dig && np > 0 && CONFIG.proyectoresHolograma !== false;

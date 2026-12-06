@@ -109,6 +109,8 @@
                    rutas: [ { nombre: "…", descripcion: "…", obras: ["Serenata", "Barda de Adobe"] } ]
                    En "obras" escribe el título de la foto o video, el nombre del personaje,
                    el número de inventario (FADIS-FOT-0001) o el lugar (cuadro3, personaje2).
+       Época:      en una sección,  epoca: 1950  (o "años 20", "1970"…): los visitantes de esa sección se visten de
+                   esa época (años 20–30, 40–60 o 70 en adelante). Si no la escribes, se toma de los años de sus obras.
        Recuerdos:  lo que dicen en voz alta los visitantes de otra época (globo «Un visitante recuerda»).
                    En una obra:  recuerdo: "Aquí pasaba la feria cada año."   o varios:  recuerdos: ["…", "…"]
                    En la sala, para cualquier obra:  frasesVisitantes: ["Mi abuela vendía aquí.", "…"]
@@ -172,7 +174,7 @@ function crearMuseo(datos) {
         var donde = 'Sala ' + sala.id;
         var cf = sala.carpetaFotos || '', cv = sala.carpetaVideos || cf, ca = sala.carpetaAudios || cf;
         var elementos = [], usados = {}, archivos = {};
-        var infoSecciones = {}, participantes = [], seccionCreditos = 0, puntoCreditos = '';   // secciones sin personaje y placa de créditos
+        var infoSecciones = {}, epocas = {}, participantes = [], seccionCreditos = 0, puntoCreditos = '';   // secciones sin personaje y placa de créditos
         /* RECUENTO (salas 2 y 3): si ninguna sección tiene personaje, cada sección ocupa solo los lugares
            que trae y la siguiente empieza justo después (sin huecos de 7 en 7) */
         var porTemas = !(sala.unir && sala.unir.length) && (sala.secciones || []).length > 0 &&
@@ -228,6 +230,8 @@ function crearMuseo(datos) {
             /* número de sección que se ve en la sala = su espacio.
                En un grupo: cada integrante toma un espacio del grupo, en orden. */
             var seccionVisible = bloque ? bloque.esp[Math.min(bloque.secciones.indexOf(n), bloque.esp.length - 1)] : espacio;
+            /* dic. 2026: época de la sección (para la ropa de los visitantes de la sala 3D): epoca: 1950 o "años 50" */
+            if (sec.epoca != null && sec.epoca !== '') epocas[seccionVisible] = sec.epoca;
             function espacioDe(lugar) {
                 if (porTemas) return seccionVisible;      // la sección es la de data.js, no la de 7 en 7
                 var m = /^cuadro(\d+)$/.exec(lugar || ''); if (m) return aSala(Math.ceil(parseInt(m[1], 10) / FOTOS_POR_SECCION));
@@ -370,7 +374,8 @@ function crearMuseo(datos) {
         lista.descripcion = limpio(sala.descripcion);
         lista.elementos = elementos;
         lista.totalSecciones = Math.max(0, espacioSig - 1);      // secciones que se ven en la sala (espacios)
-        lista.infoSecciones = infoSecciones;                      // { 3: { nombre: "Iglesia", descripcion: "…" } } secciones sin personaje
+        lista.infoSecciones = infoSecciones;
+        lista.epocas = epocas;                                    // { 3: 1950 } época de cada sección (ropa de los visitantes)                      // { 3: { nombre: "Iglesia", descripcion: "…" } } secciones sin personaje
         lista.participantes = participantes;                      // personas de la placa de créditos
         if (seccionCreditos) lista.seccionCreditos = seccionCreditos;   // sección donde se cuelga la placa
         if (puntoCreditos) lista.puntoCreditos = puntoCreditos;         // y en qué Punto_cuadro (si lo escribiste)

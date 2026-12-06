@@ -2639,6 +2639,8 @@ SalaPartes.parte('escena/vida-de-la-sala', function* (S3D) {
       boleto: function () { Boleto.alternar(); },
       boletoAbierto: function () { return Boleto.abierto(); },
       fase: function () { return faseClave; },
+      /* dic. 2026: la hora (real, o la de prueba de ?debug=1) en horas con decimales: la usan las rutinas de la gente */
+      hora: function () { return horaLocal(); },
       /* dic. 2026: lo usa el Entorno para las sombras reales del sol (dónde está el terreno y qué proyecta sombra) */
       exterior: function () {
         return { listo: !!(ext.listo && (sueloMalla || baseMalla)), cx: ext.cx, cz: ext.cz, caja: ext.caja,
