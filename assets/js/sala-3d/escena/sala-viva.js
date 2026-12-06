@@ -1604,7 +1604,17 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
       }
       function ano(t) { var m = String(t || '').match(/1[89]\d\d|20\d\d/); return m ? m[0] : ''; }
       function corto(t) { t = limpiarTexto(t).replace(/\.$/, ''); return t.length > 58 ? t.slice(0, 55).replace(/\s+\S*$/, '') + '…' : t; }
+      /* dic. 2026: FRASES PROPIAS desde data.js (sin tocar código). En la obra: recuerdo: "…" o recuerdos: ["…", "…"];
+         en la sala: frasesVisitantes: ["…"] (sirven para cualquier obra). Si hay, se usan la mayoría de las veces. */
+      function frasesPropias(it) {
+        var L = [];
+        [it.recuerdo, it.recuerdos].forEach(function (x) { if (typeof x === 'string' && x.trim()) L.push(x.trim()); else if (Array.isArray(x)) x.forEach(function (y) { if (typeof y === 'string' && y.trim()) L.push(y.trim()); }); });
+        var sala = Museo.sala || {}; if (!L.length && Array.isArray(sala.frasesVisitantes)) sala.frasesVisitantes.forEach(function (y) { if (typeof y === 'string' && y.trim()) L.push(y.trim()); });
+        return L;
+      }
       function frase(it) {
+        var propias = frasesPropias(it);
+        if (propias.length && Math.random() < 0.75) return propias[Math.floor(Math.random() * propias.length)];
         var t = corto(it.titulo || it.nombre), a = ano(it.anio), L;
         if (it.esPlaca) L = [t + '… su nombre todavía se escucha en el pueblo.', 'A ' + t + ' la buscaban de todos los ranchos.', 'Mi madre hablaba mucho de ' + t + '.'];
         else if (esPersonaje(it) || it.tipo === 'personaje') L = ['¿Te acuerdas de ' + t + '? Yo sí.', 'Todo el pueblo conocía a ' + t + '.', t + '… cuántas historias nos dejó.'];
@@ -1643,6 +1653,23 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
           document.head.appendChild(st);
         }
       }
+      /* dic. 2026: otras figuras también hablan (el panadero): mismo globo, con su propia etiqueta y su altura */
+      function decir(quien, txt, etiqueta, alto) {
+        if (!quien || !txt || Museo.abierto || Museo.enPortada || sinAdornos()) return false;
+        if (actual && performance.now() < hastaT) return false;                  /* uno a la vez */
+        if (!globo) crearGlobo();
+        globo.querySelector('.mm-recuerdo__eti').textContent = etiqueta || 'Un visitante recuerda';
+        globo.querySelector('.mm-recuerdo__txt').textContent = txt;
+        visAnt = ''; trAnt = '';
+        if (!window.ResizeObserver) (window.requestIdleCallback || setTimeout)(function () { var r = globo.getBoundingClientRect(); tamGlobo.w = r.width; tamGlobo.h = r.height; });
+        var ahoraT = performance.now();
+        actual = quien; actual.altoGlobo = alto || 2.0; tapado = false; muroT = ahoraT; hastaT = ahoraT + 5500 * (typeof factorTiempo === 'function' ? factorTiempo() : 1);
+        globo.style.visibility = 'hidden';
+        requestAnimationFrame(function () { globo.classList.add('is-visible'); });
+        if (!raf) raf = requestAnimationFrame(seguir);
+        if (S3D.A11Y.audio && typeof Voz !== 'undefined' && !Voz.leyendo()) Voz.anunciar((etiqueta || 'Un visitante') + ': ' + txt);
+        return true;
+      }
       function seguir() {
         raf = 0;
         if (!actual || !globo) return;
@@ -1659,8 +1686,8 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
             muroPend = false; if (actual === l) tapado = hayMuro(l);
           }, { timeout: 600 });
         }
-        V.set(l.x, l.y + 2.0 * K * 1.05, l.z).project(cam);
-        var fuera = tapado || V.z > 1 || Math.abs(V.x) > 1.1 || Math.abs(V.y) > 1.1 || l.a < 0.3;
+        V.set(l.x, l.y + (l.altoGlobo || 2.0) * K * 1.05, l.z).project(cam);
+        var fuera = tapado || V.z > 1 || Math.abs(V.x) > 1.1 || Math.abs(V.y) > 1.1 || (l.a != null && l.a < 0.3) || (l.m && !l.m.visible);
         var vis = fuera ? 'hidden' : 'visible';
         if (vis !== visAnt) { globo.style.visibility = vis; visAnt = vis; }
         if (!fuera && tamGlobo.w) {
@@ -1678,8 +1705,15 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
       function revisar() {
         var ahoraT = performance.now();
         if (actual || CONFIG.visitanteRecuerda === false || sinAdornos() || Museo.abierto || Museo.enPortada) return;
-        if (!siguiente) siguiente = ahoraT + 40000;                      /* el primero, ya que llevas un rato */
-        if (ahoraT < siguiente) return;
+        if (!siguiente) siguiente = ahoraT + 15000;                      /* el primero, ya que llevas un ratito (dic. 2026: antes 40 s) */
+        /* dic. 2026: AL ACERCARTE a alguien que todavía no ha dicho nada, habla aunque falte para el turno
+           (con un mínimo de 12 s entre globos, para que no se amontonen) */
+        var alLlegar = false;
+        if (ahoraT < siguiente && ahoraT - ultimo > 12000 && typeof Habitada !== 'undefined' && Habitada.visitantes) {
+          var pp = pos();
+          if (pp) alLlegar = Habitada.visitantes().some(function (l) { var dd = Math.hypot(l.x - pp.x, l.z - pp.z); return !l.yaHablo && dd > 2.6 * escala() && dd < 5.5 * escala(); });
+        }
+        if (ahoraT < siguiente && !alLlegar) return;
         if (document.querySelector('.mm-aviso.is-visible')) return;      /* no se encima con un aviso */
         if (typeof Habitada === 'undefined' || !Habitada.visitantes) return;
         var p0 = pos(), cam = escena && escena.camera; if (!p0 || !cam) return;
@@ -1695,22 +1729,26 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
         var l = null;
         for (var iz = 0; iz < Math.min(3, cand.length); iz++) if (!hayMuro(cand[iz])) { l = cand[iz]; break; }
         if (!l) { siguiente = ahoraT + 5000; return; }
+        if (alLlegar) { var sinHablar = cand.filter(function (c) { return !c.yaHablo && !hayMuro(c); }); if (!sinHablar.length) return; l = sinHablar[0]; }
         var it = l.el && l.el.__obra && l.el.__obra.item; if (!it) return;
+        l.yaHablo = true; ultimo = ahoraT;
         var txt = frase(it), clave = (it.__id || it.titulo) + txt;
         if (dichas[clave]) txt = frase(it);
         dichas[clave] = true;
         if (!globo) crearGlobo();
+        globo.querySelector('.mm-recuerdo__eti').textContent = 'Un visitante recuerda';
         globo.querySelector('.mm-recuerdo__txt').textContent = txt;
         visAnt = ''; trAnt = '';
         if (!window.ResizeObserver) (window.requestIdleCallback || setTimeout)(function () { var r = globo.getBoundingClientRect(); tamGlobo.w = r.width; tamGlobo.h = r.height; });
-        actual = l; tapado = false; muroT = ahoraT; hastaT = ahoraT + 7000 * (typeof factorTiempo === 'function' ? factorTiempo() : 1);
-        siguiente = ahoraT + (+CONFIG.recuerdoCada || 80) * 1000 * (0.8 + Math.random() * 0.5);
+        actual = l; l.altoGlobo = 2.0; tapado = false; muroT = ahoraT; hastaT = ahoraT + 7000 * (typeof factorTiempo === 'function' ? factorTiempo() : 1);
+        try { if (Habitada.hablar) Habitada.hablar(l, hastaT - ahoraT); } catch (e) {}   /* te mira y señala la foto mientras habla */
+        siguiente = ahoraT + (+CONFIG.recuerdoCada || 45) * 1000 * (0.8 + Math.random() * 0.5);
         globo.style.visibility = 'hidden';
         requestAnimationFrame(function () { globo.classList.add('is-visible'); });
         if (!raf) raf = requestAnimationFrame(seguir);
         if (S3D.A11Y.audio && typeof Voz !== 'undefined' && !Voz.leyendo()) Voz.anunciar('Un visitante recuerda: ' + txt);
       }
-      return { revisar: revisar };
+      return { revisar: revisar, decir: decir };
     })();
 
     return {
@@ -1731,6 +1769,8 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
       adornarLetrero: function (c, W, H, x0, y0, w, h, dig) { try { Calendario.adornar(c, W, H, x0, y0, w, h, dig); } catch (e) {} },
       temporada: function () { return Calendario.hoy(); },
       temaSonido: function () { return Ambiente.tema(); },
+      /* que una figura diga algo en el globo: decir(objeto con x, y, z; texto; etiqueta; altura en metros) */
+      decir: function (quien, txt, etiqueta, alto) { try { return Recuerdos.decir(quien, txt, etiqueta, alto); } catch (e) { return false; } },
       _recuerdos: Recuerdos,                                       /* para la terminal de rendimiento (?debug=1) */
       _calendario: Calendario
     };

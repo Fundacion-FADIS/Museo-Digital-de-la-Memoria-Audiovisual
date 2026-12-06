@@ -3081,8 +3081,28 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
          si se detienen, las piernas se detienen; si van más rápido, dan pasos más rápidos. Así nunca caminan en
          el mismo lugar ni patinan (antes las figuras de afuera avanzaban su paso DOS veces por cuadro) */
       if (ANDAN[tipo]) f.anda = ANDAN[tipo] * K;
+      /* dic. 2026: los que tienen cabeza con coyuntura voltean a verte cuando estás cerca; los que no caminan, respiran */
+      var U = f.u;
+      if (U && U.piv.value[2] && U.piv.value[2].w >= 0 && U.piv.value[2].y > 0.2) { f.cab = 0; f.cab0 = U.off.value[2].y; }
+      if (!f.anda && U && U.piv.value[1] && U.piv.value[1].y > 0.3 && U.w.value === 1) {
+        var a1 = U.amp.value[1];
+        if (Math.abs(a1.x) + Math.abs(a1.y) + Math.abs(a1.z) < 1e-4) { a1.x = 0.011; U.fr.value[1].x = 1.05; }
+      }
       cot.figuras.push(f);
       return f;
+    }
+    /* la cabeza hacia ti (como mucho ~60° a cada lado), suave; con «Animaciones: nada» no se mueve */
+    function mirarte(f, p, s, A) {
+      if (f.cab == null || !p) return false;
+      var meta = 0;
+      if (A) {
+        var dx = p.x - f.x, dz = p.z - f.z, d = Math.hypot(dx, dz);
+        if (d < 5.2 * K) { var ang = Math.atan2(dx, dz) - f.yaw; ang = Math.atan2(Math.sin(ang), Math.cos(ang)); if (Math.abs(ang) < 2.0) meta = Math.max(-1.0, Math.min(1.0, ang)); }
+      }
+      if (Math.abs(meta - f.cab) < 0.003) return false;
+      f.cab += (meta - f.cab) * Math.min(1, s * 3);
+      f.u.off.value[2].y = f.cab0 + f.cab;
+      return true;
     }
     /* metros por segundo a los que su animación de paso se ve natural (a esa velocidad, un segundo de reloj de paso) */
     var ANDAN = { panadero: 0.9, cantaro: 0.75, arriero: 0.8, burro: 0.8 };
@@ -3643,6 +3663,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         if (A && f.mueve) {
           if (EV && !EV.objeto(f.m, 60 * K)) continue;        /* no la ves (o está muy lejos): se queda quieta hasta que voltees */
           if (!f.anda) f.u.t.value += s;                       /* los que caminan llevan el paso en moverFig */
+          if (mirarte(f, p, s, A)) pedir = true;
           if (!pedir && p) {
             var dx = f.x - p.x, dz = f.z - p.z, d = Math.hypot(dx, dz);
             if (d < 11 * K && (dx * V4.x + dz * V4.z) / (d || 1) > 0.35) pedir = true;   /* cerca y a la vista: que se vea fluido */
@@ -3665,16 +3686,40 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           v.miraT = 0;
           var ad2 = puntoRuta(v.ruta, Math.max(0, Math.min(v.ruta.largo, v.s + v.dir * 0.7 * K)));
           if (chocaEn(ad2.x, ad2.z, PISO, 0.32 * K)) { v.dir = -v.dir; v.rehacer = true; v.bloqueo = 0; olvidarChoques(ad2.x, ad2.z, 4 * K); }
+          /* dic. 2026: SE APARTA. Si estás en su camino, se hace a un lado (al lado contrario de donde estás) y sigue,
+             más despacio; solo si ese lado está ocupado se detiene y espera como antes */
+          v.ladoMeta = 0;
+          var qa = puntoRuta(v.ruta, Math.max(0, Math.min(v.ruta.largo, v.s))), yawR = v.dir > 0 ? qa.yaw : qa.yaw + Math.PI;
+          var fx = Math.sin(yawR), fz = Math.cos(yawR), nx = Math.cos(yawR), nz = -Math.sin(yawR);
+          var rx = p.x - qa.x, rz = p.z - qa.z, adelante = rx * fx + rz * fz, deLado = rx * nx + rz * nz;
+          if (adelante > -0.3 * K && adelante < 2.2 * K && Math.abs(deLado) < 0.9 * K) {
+            var L = (deLado > 0 ? -1 : 1) * 0.62 * K;
+            if (!chocaEn(qa.x + fx * 0.8 * K + nx * L, qa.z + fz * 0.8 * K + nz * L, PISO, 0.3 * K)) v.ladoMeta = L;
+          }
+          /* ¡Pan calientito! cuando pasa cerca y lo estás viendo (una vez por pasada, como mucho cada minuto) */
+          var dP = Math.hypot(v.x - p.x, v.z - p.z);
+          if (dP < 6 * K && dP > 1.6 * K && (!v.dijoT || performance.now() - v.dijoT > 60000) && S3D.SalaViva && S3D.SalaViva.decir && CONFIG.panaderoHabla !== false) {
+            var cam2 = camara();
+            if (cam2) { V3.set(v.x, v.y + 1.8 * K, v.z).project(cam2);
+              if (V3.z < 1 && Math.abs(V3.x) < 0.8 && Math.abs(V3.y) < 0.9) {
+                var PREGON = ['¡Pan calientito! ¡Pan!', '¡Hay conchas, bolillos y cuernitos!', '¡El pan de hoy, recién salido del horno!', 'Buenas… ¿va a querer pan?', '¡Lleve su pan para el cafecito!'];
+                v.a = 1;
+                if (S3D.SalaViva.decir(v, PREGON[Math.floor(Math.random() * PREGON.length)], 'El panadero', 2.05)) v.dijoT = performance.now();
+              } }
+          }
         }
+        v.lado = (v.lado || 0) + ((v.ladoMeta || 0) - (v.lado || 0)) * Math.min(1, s * 2.5);
+        if (v.ladoMeta) parar = false;
         /* si te quedas parado en su camino, espera un poco y luego da la vuelta (antes se quedaba quieto para siempre) */
         v.bloqueo = parar ? (v.bloqueo || 0) + s : 0;
         if (v.bloqueo > 5) { v.dir = -v.dir; v.bloqueo = 0; parar = false; }
-        var metaPaso = parar ? 0 : 1; v.paso += (metaPaso - v.paso) * Math.min(1, s * 4);
+        var metaPaso = parar ? 0 : (v.ladoMeta ? 0.65 : 1); v.paso += (metaPaso - v.paso) * Math.min(1, s * 4);
         if (A) escalarPaso(v, v.paso);
         v.s += v.dir * v.vel * s * v.paso;
         var q = puntoRuta(v.ruta, Math.max(0, Math.min(v.ruta.largo, v.s))), yaw = v.dir > 0 ? q.yaw : q.yaw + Math.PI;
         var dy = Math.atan2(Math.sin(yaw - v.yaw), Math.cos(yaw - v.yaw));
-        moverFig(v, q.x, q.z, v.yaw + dy * Math.min(1, s * 5));
+        var nlx = Math.cos(yaw), nlz = -Math.sin(yaw), ld = v.lado || 0;
+        moverFig(v, q.x + nlx * ld, q.z + nlz * ld, v.yaw + dy * Math.min(1, s * 3.5));   /* giros más suaves (antes ×5) */
         if ((v.dir > 0 && v.s >= v.ruta.largo) || (v.dir < 0 && v.s <= 0)) {
           var alFondo = !v.ruta.ida && v.dir > 0;                         /* llegó al fondo y regresa por donde vino */
           v.estado = 'espera'; v.espera = performance.now() + (alFondo ? 3000 + Math.random() * 4000 : 50000 + Math.random() * 70000);   /* al fondo: pausa corta, no 1–2 min parado */
@@ -3691,10 +3736,11 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         a.s += a.vel * s;
         var u = a.dir > 0 ? a.s / a.L : 1 - a.s / a.L, l = a.l, x = l.a[0] + (l.b[0] - l.a[0]) * u, z = l.a[1] + (l.b[1] - l.a[1]) * u;
         var yw = Math.atan2((l.b[0] - l.a[0]) * a.dir, (l.b[1] - l.a[1]) * a.dir), lx = Math.cos(yw), lz = -Math.sin(yw);
-        if (a.quien === 'cantaro') moverFig(cot.afuera.figs.cantaro, x, z, yw);
+        var suaveYaw = function (f) { var dg = Math.atan2(Math.sin(yw - f.yaw), Math.cos(yw - f.yaw)); return Math.abs(dg) > 2.6 ? yw : f.yaw + dg * Math.min(1, s * 3); };
+        if (a.quien === 'cantaro') moverFig(cot.afuera.figs.cantaro, x, z, suaveYaw(cot.afuera.figs.cantaro));
         else {
-          moverFig(cot.afuera.figs.burro, x, z, yw);
-          moverFig(cot.afuera.figs.arriero, x + lx * 0.75 * K - Math.sin(yw) * 0.5 * K, z + lz * 0.75 * K - Math.cos(yw) * 0.5 * K, yw);
+          moverFig(cot.afuera.figs.burro, x, z, suaveYaw(cot.afuera.figs.burro));
+          moverFig(cot.afuera.figs.arriero, x + lx * 0.75 * K - Math.sin(yw) * 0.5 * K, z + lz * 0.75 * K - Math.cos(yw) * 0.5 * K, suaveYaw(cot.afuera.figs.arriero));
         }
         if (a.s >= a.L) {
           ['cantaro', 'arriero', 'burro'].forEach(function (k) { var f = cot.afuera.figs[k]; f.m.visible = false; if (f.sombra) f.sombra.visible = false; });

@@ -109,6 +109,10 @@
                    rutas: [ { nombre: "…", descripcion: "…", obras: ["Serenata", "Barda de Adobe"] } ]
                    En "obras" escribe el título de la foto o video, el nombre del personaje,
                    el número de inventario (FADIS-FOT-0001) o el lugar (cuadro3, personaje2).
+       Recuerdos:  lo que dicen en voz alta los visitantes de otra época (globo «Un visitante recuerda»).
+                   En una obra:  recuerdo: "Aquí pasaba la feria cada año."   o varios:  recuerdos: ["…", "…"]
+                   En la sala, para cualquier obra:  frasesVisitantes: ["Mi abuela vendía aquí.", "…"]
+                   Si no escribes nada, la sala inventa una frase con el título y el año de la obra.
                    Se recorren en el orden en que las escribas. Si una no se encuentra, sale
                    un aviso en la consola (F12). Si la sala no tiene rutas, la opción no aparece.
        Glosario:   palabras del lugar (arriba de "salas"). En la ficha se subraya la primera vez que

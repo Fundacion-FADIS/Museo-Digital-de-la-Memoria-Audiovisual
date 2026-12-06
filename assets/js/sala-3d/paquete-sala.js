@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[490,"terminal-rendimiento.js"],[837,"ajustes-accesibilidad.js"],[1021,"estado-y-utilidades.js"],[1327,"en-vista.js"],[1421,"avisos-accesibles.js"],[1574,"hud-y-portada.js"],[1979,"sonido-ambiental.js"],[2604,"recorrido-guiado.js"],[2988,"notificaciones.js"],[3255,"recursos-3d-y-placas.js"],[3547,"cambio-de-modo.js"],[3639,"cuadros.js"],[4113,"atmosfera.js"],[4251,"vida-de-la-sala.js"],[6933,"conexiones.js"],[7344,"visitas.js"],[7655,"fluidez-al-caminar.js"],[8077,"juegos-de-la-sala.js"],[8519,"entrada-teclado-y-mouse.js"],[8630,"controles-tactiles.js"],[8874,"colocacion-en-puntos.js"],[8989,"secciones-por-vitrina.js"],[9312,"miniaturas-y-texturas.js"],[9888,"carga-por-zonas.js"],[10693,"edificio-y-rayos.js"],[10988,"modal.js"],[11706,"placas-creditos-y-nombre.js"],[12037,"interfaz-limpia.js"],[12215,"minimapa.js"],[12714,"progreso-y-favoritas.js"],[12847,"guia-por-secciones.js"],[13119,"movimiento.js"],[13225,"brujula.js"],[13322,"huellas-guia.js"],[16935,"indice-de-obras.js"],[17183,"encabezado.js"],[17248,"barra.js"],[17591,"menu.js"],[17821,"extras-favorita-y-compartir.js"],[18046,"cargar-menu-accesibilidad.js"],[18097,"dinamica.js"],[18499,"voz-lector.js"],[18709,"avisos-en-voz.js"],[18855,"panel-accesibilidad.js"],[18954,"proteccion.js"],[19154,"abrir-y-cerrar-ficha.js"],[19256,"medidor-rendimiento.js"],[19483,"sala-habitada.js"],[20691,"sala-viva.js"],[22432,"gama-fluidez.js"],[22820,"entorno-vivo.js"],[27306,"escena-efectos.js"],[29048,"vitrina-de-las-cartas.js"],[30316,"sala-de-despedida.js"],[30984,"sala-de-bienvenida.js"],[32755,"vestibulo-galeria.js"],[33484,"muro-de-nombres.js"],[34234,"retablos-de-creditos.js"],[35556,"prologo-y-epilogo.js"],[35762,"telon.js"],[35798,"punto-de-aparicion.js"],[35870,"maqueta.js"],[40952,"inicio-de-la-sala.js"],[41129,"diseno-del-index.js"],[41872,"avisos-sin-tapar-el-mapa.js"],[41948,"adornos-de-secciones.js"],[42614,"puerta-recompensa.js"],[42837,"tutorial-videojuego.js"],[46430,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[492,"terminal-rendimiento.js"],[839,"ajustes-accesibilidad.js"],[1023,"estado-y-utilidades.js"],[1329,"en-vista.js"],[1423,"avisos-accesibles.js"],[1576,"hud-y-portada.js"],[1981,"sonido-ambiental.js"],[2606,"recorrido-guiado.js"],[2990,"notificaciones.js"],[3257,"recursos-3d-y-placas.js"],[3549,"cambio-de-modo.js"],[3641,"cuadros.js"],[4115,"atmosfera.js"],[4253,"vida-de-la-sala.js"],[6935,"conexiones.js"],[7346,"visitas.js"],[7657,"fluidez-al-caminar.js"],[8079,"juegos-de-la-sala.js"],[8521,"entrada-teclado-y-mouse.js"],[8632,"controles-tactiles.js"],[8876,"colocacion-en-puntos.js"],[8991,"secciones-por-vitrina.js"],[9314,"miniaturas-y-texturas.js"],[9890,"carga-por-zonas.js"],[10695,"edificio-y-rayos.js"],[10990,"modal.js"],[11708,"placas-creditos-y-nombre.js"],[12039,"interfaz-limpia.js"],[12217,"minimapa.js"],[12716,"progreso-y-favoritas.js"],[12849,"guia-por-secciones.js"],[13121,"movimiento.js"],[13227,"brujula.js"],[13324,"huellas-guia.js"],[16937,"indice-de-obras.js"],[17185,"encabezado.js"],[17250,"barra.js"],[17593,"menu.js"],[17823,"extras-favorita-y-compartir.js"],[18048,"cargar-menu-accesibilidad.js"],[18099,"dinamica.js"],[18501,"voz-lector.js"],[18711,"avisos-en-voz.js"],[18857,"panel-accesibilidad.js"],[18956,"proteccion.js"],[19156,"abrir-y-cerrar-ficha.js"],[19258,"medidor-rendimiento.js"],[19485,"sala-habitada.js"],[20899,"sala-viva.js"],[22680,"gama-fluidez.js"],[23068,"entorno-vivo.js"],[27600,"escena-efectos.js"],[29342,"vitrina-de-las-cartas.js"],[30610,"sala-de-despedida.js"],[31278,"sala-de-bienvenida.js"],[33049,"vestibulo-galeria.js"],[33778,"muro-de-nombres.js"],[34528,"retablos-de-creditos.js"],[35850,"prologo-y-epilogo.js"],[36056,"telon.js"],[36092,"punto-de-aparicion.js"],[36164,"maqueta.js"],[41246,"inicio-de-la-sala.js"],[41423,"diseno-del-index.js"],[42166,"avisos-sin-tapar-el-mapa.js"],[42242,"adornos-de-secciones.js"],[42908,"puerta-recompensa.js"],[43131,"tutorial-videojuego.js"],[46724,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -361,6 +361,8 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     sombrasContacto: true,           // sombra suave al pie de muros, vitrinas, caballetes y bases
     sombrasSol: true,                // sombras REALES del sol en el terreno y los patios (edificio, árboles, magueyes);
                                      // solo con tarjeta de video dedicada y calidad alta o media; se recalculan cuando el sol avanza
+    proyectoresHolograma: true,      // modo Digital: disco de luz y cono tenue bajo cada holograma de visitante
+    panaderoHabla: true,             // el panadero pregona («¡Pan calientito!») cuando pasa cerca y lo ves
     sombraCuadros: true,             // sombra suave de cada cuadro sobre la pared (todas juntas: una sola llamada de dibujo)
     golondrinas: true,               // nidos en las vigas; entran y salen por los arcos
     gato: true,                      // el gato de la casa
@@ -19687,8 +19689,15 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       if (!c) { var cc = new THREE.Color(hex); c = CACHE_COL[hex] = [cc.r, cc.g, cc.b]; }
       return c;
     }
-    function armarFigura(tipo) {
-      var pos = [], nor = [], ton = [], esTipo = tipo, NM = new THREE.Matrix3(), PV = new THREE.Vector3(), NV = new THREE.Vector3();
+    /* dic. 2026: cada figura se arma en dos versiones: CERCA (más caras redondas, nariz, mentón, pulgares, flecos,
+       pliegues, botones) y LEJOS (sencilla, menos caras). Cada vértice sabe a qué parte pertenece (0 cuerpo · 1 cabeza ·
+       2 brazo que saluda · 3 el otro brazo) y alrededor de qué punto gira: así respiran, voltean y saludan en la tarjeta
+       de video, sin volver a armar nada. */
+    function armarFigura(tipo, detalle) {
+      var SEG = detalle ? (ESTA_TACTIL ? 9 : 12) : (ESTA_TACTIL ? 6 : 7);      /* (tapa al SEG de afuera dentro de esta función) */
+      var pos = [], nor = [], ton = [], par = [], piv = [], esTipo = tipo, NM = new THREE.Matrix3(), PV = new THREE.Vector3(), NV = new THREE.Vector3();
+      var PARTE = { p: 0, x: 0, y: 0, z: 0 };
+      function parte(p, x, y, z) { PARTE.p = p; PARTE.x = x || 0; PARTE.y = y || 0; PARTE.z = z || 0; }
       function poner(geo, m, tono) {
         var g = geo.index ? geo.toNonIndexed() : geo;            /* conserva las normales suaves de cada forma */
         var p = g.attributes.position, n = g.attributes.normal;
@@ -19696,6 +19705,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         for (var i = 0; i < p.count; i++) {
           PV.fromBufferAttribute(p, i).applyMatrix4(m); NV.fromBufferAttribute(n, i).applyMatrix3(NM).normalize();
           var cp = colorParte(esTipo, tono); pos.push(PV.x, PV.y, PV.z); nor.push(NV.x, NV.y, NV.z); ton.push(cp[0], cp[1], cp[2]);
+          par.push(PARTE.p); piv.push(PARTE.x, PARTE.y, PARTE.z);
         }
         g.dispose(); if (g !== geo) geo.dispose();
       }
@@ -19749,91 +19759,164 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         tramo.sinTapa = false;
         var d = new THREE.Vector3(mano[0] - codo[0], mano[1] - codo[1], mano[2] - codo[2]).normalize();
         ovalo(0.04, mano[0] + d.x * 0.045, mano[1] + d.y * 0.045, mano[2] + d.z * 0.045, 0.8, 1.25, 0.55, TONO.piel);
+        if (detalle) ovalo(0.016, mano[0] + d.x * 0.03 - s * 0.02, mano[1] + d.y * 0.03, mano[2] + d.z * 0.03 + 0.022, 0.8, 1.4, 0.8, TONO.piel);   /* pulgar */
       }
       function cabeza(y, z, inclina, cabello) {
         capsula(0.044, [0, y - 0.17, (z || 0) * 0.5], [0, y - 0.07, (z || 0) * 0.8], TONO.piel);                /* cuello */
         ovalo(0.098, 0, y, z || 0, 0.9, 1.1, 1, TONO.piel, inclina || 0);
         ovalo(0.018, -0.088, y - 0.008, (z || 0) - 0.004, 0.55, 1.2, 1, TONO.piel); ovalo(0.018, 0.088, y - 0.008, (z || 0) - 0.004, 0.55, 1.2, 1, TONO.piel);
         if (cabello !== false) ovalo(0.101, 0, y + 0.018, (z || 0) - 0.014, 0.91, 1.02, 0.98, 'cabello', (inclina || 0) - 0.25);   /* cabello corto atrás */
+        if (detalle) {                                                                         /* rasgos de escultura: sin ojos ni boca */
+          var zc = z || 0, ti = (inclina || 0);
+          ovalo(0.021, 0, y - 0.012 + ti * 0.06, zc + 0.094, 0.75, 1.05, 1.15, TONO.piel);    /* nariz */
+          ovalo(0.058, 0, y + 0.022 + ti * 0.03, zc + 0.066, 1.25, 0.3, 0.55, TONO.piel);     /* arco de las cejas */
+          ovalo(0.036, 0, y - 0.078 + ti * 0.09, zc + 0.058, 1.15, 0.75, 0.9, TONO.piel);     /* mentón */
+        }
       }
 
+      var D = detalle;
       if (tipo === 0) {              /* señor de traje y sombrero de fieltro, manos atrás */
         piernas(0.092, 0.9, 1, TONO.ropa2);
         torno([[0, 0.82], [0.172, 0.83], [0.19, 0.96], [0.188, 1.12], [0.205, 1.3], [0.215, 1.38], [0.19, 1.44], [0.12, 1.48], [0.05, 1.5], [0, 1.5]], 0.6, TONO.ropa);   /* saco */
+        if (D) for (var b0 = 0; b0 < 3; b0++) ovalo(0.011, 0, 1.05 + b0 * 0.11, 0.118 - b0 * 0.004, 1, 1, 0.5, 'oscuro');   /* botones */
+        parte(3, -0.2, 1.39, -0.01); brazo(-1, [-0.2, 1.39, -0.01], [-0.215, 1.13, -0.07], [-0.06, 0.99, -0.15], TONO.ropa);
+        parte(2, 0.2, 1.39, -0.01);  brazo(1, [0.2, 1.39, -0.01], [0.215, 1.13, -0.07], [0.06, 0.99, -0.15], TONO.ropa);
+        parte(1, 0, 1.47, 0);
         cabeza(1.64);
-        brazo(-1, [-0.2, 1.39, -0.01], [-0.215, 1.13, -0.07], [-0.06, 0.99, -0.15], TONO.ropa);
-        brazo(1, [0.2, 1.39, -0.01], [0.215, 1.13, -0.07], [0.06, 0.99, -0.15], TONO.ropa);
         disco(0.19, 0.012, 0, 1.722, 0, 'sombrero', 0, 0, 0.188);                            /* ala */
         torno([[0, 1.72], [0.098, 1.72], [0.095, 1.78], [0.084, 1.82], [0.05, 1.836], [0, 1.83]], 0.9, 'sombrero');   /* copa */
         disco(0.0985, 0.024, 0, 1.736, 0, 'cinta');                                         /* cinta */
+        parte(0);
       } else if (tipo === 1) {       /* señora con rebozo de flecos y trenza */
         for (var s1 = -1; s1 <= 1; s1 += 2) ovalo(0.045, s1 * 0.075, 0.04, 0.05, 1, 0.7, 1.9, 'zapato');
         torno([[0, 0.025], [0.3, 0.025], [0.29, 0.12], [0.26, 0.32], [0.21, 0.62], [0.165, 0.88], [0.135, 0.98], [0, 0.99]], 0.82, TONO.ropa2);   /* falda amplia */
         torno([[0, 0.95], [0.138, 0.96], [0.148, 1.16], [0.165, 1.34], [0.11, 1.44], [0, 1.46]], 0.64, TONO.ropa);
         torno([[0, 1.0], [0.252, 1.0], [0.272, 1.1], [0.262, 1.26], [0.225, 1.37], [0.15, 1.45], [0.07, 1.49], [0, 1.495]], 0.68, TONO.claro);   /* rebozo */
-        for (var f = -6; f <= 6; f++) { var an = f / 6 * 1.35, rr = 0.262; capsula(0.007, [Math.sin(an) * rr, 1.0, -Math.cos(an) * rr * 0.68], [Math.sin(an) * rr * 1.02, 0.95, -Math.cos(an) * rr * 0.7], TONO.claro); }   /* flecos */
-        brazo(-1, [-0.19, 1.36, 0.02], [-0.22, 1.12, 0.07], [-0.1, 1.05, 0.17], TONO.claro, 0.055, 0.05);   /* brazos bajo el rebozo, al frente */
-        brazo(1, [0.19, 1.36, 0.02], [0.22, 1.12, 0.07], [0.1, 1.05, 0.17], TONO.claro, 0.055, 0.05);
+        if (D) {
+          for (var f = -6; f <= 6; f++) { var an = f / 6 * 1.35, rr = 0.262; capsula(0.007, [Math.sin(an) * rr, 1.0, -Math.cos(an) * rr * 0.68], [Math.sin(an) * rr * 1.02, 0.95, -Math.cos(an) * rr * 0.7], TONO.claro); }   /* flecos */
+          for (var pl = -2; pl <= 2; pl++) { var ap = pl / 2 * 1.1; capsula(0.009, [Math.sin(ap) * 0.268, 1.04, -Math.cos(ap) * 0.268 * 0.68], [Math.sin(ap) * 0.255, 1.3, -Math.cos(ap) * 0.255 * 0.68], TONO.claro); }   /* pliegues del rebozo */
+          for (var pf = -3; pf <= 3; pf++) { var af = pf / 3 * 2.4; capsula(0.012, [Math.sin(af) * 0.292, 0.06, Math.cos(af) * 0.292 * 0.82], [Math.sin(af) * 0.215, 0.6, Math.cos(af) * 0.215 * 0.82], TONO.ropa2); }   /* pliegues de la falda */
+        }
+        parte(3, -0.19, 1.36, 0.02); brazo(-1, [-0.19, 1.36, 0.02], [-0.22, 1.12, 0.07], [-0.1, 1.05, 0.17], TONO.claro, 0.055, 0.05);   /* brazos bajo el rebozo, al frente */
+        parte(2, 0.19, 1.36, 0.02);  brazo(1, [0.19, 1.36, 0.02], [0.22, 1.12, 0.07], [0.1, 1.05, 0.17], TONO.claro, 0.055, 0.05);
+        parte(1, 0, 1.43, 0);
         cabeza(1.6, 0, 0, false);
         ovalo(0.104, 0, 1.618, -0.01, 0.94, 1.02, 1.02, 'cabello');                          /* cabello recogido */
-        for (var t = 0; t < 8; t++) ovalo(0.026, (t % 2 ? 0.006 : -0.006), 1.53 - t * 0.052, -0.118 - t * 0.004, 1.15, 1.35, 1, 'cabello');   /* trenza */
+        for (var t = 0; t < (D ? 8 : 4); t++) { var tt = D ? t : t * 2; ovalo(D ? 0.026 : 0.03, (tt % 2 ? 0.006 : -0.006), 1.53 - tt * 0.052, -0.118 - tt * 0.004, 1.15, D ? 1.35 : 2.2, 1, 'cabello'); }   /* trenza */
         ovalo(0.026, 0, 1.11, -0.15, 1.6, 0.7, 0.8, 'liston');                               /* listón */
+        parte(0);
       } else if (tipo === 2) {       /* niño de tirantes y gorra que señala la foto */
         piernas(0.068, 0.6, 0.78, TONO.ropa2, TONO.oscuro, 1.9);
         torno([[0, 0.55], [0.13, 0.56], [0.136, 0.7], [0.14, 0.86], [0.11, 0.92], [0.05, 0.95], [0, 0.95]], 0.66, TONO.ropa);
+        capsula(0.012, [-0.075, 0.58, -0.088], [-0.072, 0.9, -0.08], 'tirantes'); capsula(0.012, [0.075, 0.58, -0.088], [0.072, 0.9, -0.08], 'tirantes');   /* tirantes */
+        if (D) { capsula(0.012, [-0.075, 0.58, 0.088], [-0.072, 0.9, 0.08], 'tirantes'); capsula(0.012, [0.075, 0.58, 0.088], [0.072, 0.9, 0.08], 'tirantes'); }
+        parte(3, -0.145, 0.88, 0); brazo(-1, [-0.145, 0.88, 0], [-0.165, 0.7, 0.02], [-0.155, 0.54, 0.04], TONO.ropa, 0.042, 0.036);
+        parte(2, 0.145, 0.88, 0);  brazo(1, [0.145, 0.88, 0], [0.18, 1.04, 0.12], [0.2, 1.2, 0.26], TONO.ropa, 0.042, 0.036);   /* señala */
+        parte(1, 0, 0.9, 0.005);
         cabeza(1.065, 0.01, -0.28);                                                             /* mira hacia arriba, a la foto */
         torno([[0, 1.1], [0.098, 1.1], [0.094, 1.14], [0.07, 1.175], [0, 1.185]], 1, 'sombrero', 0.01, -0.28, 1.065);   /* gorra */
         caja(0.13, 0.012, 0.085, 0, 1.151, 0.078, 'sombrero', -0.28);                           /* visera */
-        brazo(-1, [-0.145, 0.88, 0], [-0.165, 0.7, 0.02], [-0.155, 0.54, 0.04], TONO.ropa, 0.042, 0.036);
-        brazo(1, [0.145, 0.88, 0], [0.18, 1.04, 0.12], [0.2, 1.2, 0.26], TONO.ropa, 0.042, 0.036);   /* señala */
-        capsula(0.012, [-0.075, 0.58, -0.088], [-0.072, 0.9, -0.08], 'tirantes'); capsula(0.012, [0.075, 0.58, -0.088], [0.072, 0.9, -0.08], 'tirantes');   /* tirantes */
+        parte(0);
       } else if (tipo === 3) {       /* abuelo con sombrero de palma y bastón, un poco encorvado */
         piernas(0.09, 0.86, 1, TONO.ropa2);
         torno([[0, 0.8], [0.17, 0.81], [0.185, 1.0], [0.198, 1.2], [0.205, 1.32], [0.16, 1.41], [0.07, 1.46], [0, 1.47]], 0.64, TONO.ropa, 0, 0.14, 0.82);   /* espalda encorvada */
         torno([[0, 1.02], [0.226, 1.02], [0.24, 1.16], [0.228, 1.3], [0.165, 1.4], [0.06, 1.45], [0, 1.45]], 0.7, TONO.claro, 0, 0.14, 0.82);   /* jorongo */
+        if (D) for (var fj = -5; fj <= 5; fj++) { var aj = fj / 5 * 1.5; capsula(0.006, [Math.sin(aj) * 0.226, 1.02, Math.cos(aj) * 0.226 * 0.7 + 0.02], [Math.sin(aj) * 0.23, 0.97, Math.cos(aj) * 0.23 * 0.7 + 0.025], TONO.claro); }   /* flecos del jorongo */
+        parte(3, -0.2, 1.31, 0.06); brazo(-1, [-0.2, 1.31, 0.06], [-0.225, 1.06, 0.08], [-0.21, 0.84, 0.11], TONO.claro);
+        parte(2, 0.2, 1.31, 0.06);  brazo(1, [0.2, 1.31, 0.06], [0.245, 1.08, 0.13], [0.255, 0.9, 0.21], TONO.claro);
+        capsula(0.015, [0.262, 0.92, 0.24], [0.29, 0.02, 0.28], 'baston');                 /* bastón (en la mano que saluda: lo levanta) */
+        capsula(0.02, [0.24, 0.94, 0.235], [0.3, 0.94, 0.245], 'baston');
+        parte(1, 0, 1.39, 0.1);
         cabeza(1.555, 0.12, 0.06);
         disco(0.27, 0.014, 0, 1.655, 0.12, 'sombrero', 0.12, 0, 0.265);                          /* ala ancha de palma */
         torno([[0, 1.655], [0.1, 1.655], [0.09, 1.72], [0.06, 1.77], [0, 1.785]], 1, 'sombrero', 0.12, 0.12, 1.655);
-        brazo(-1, [-0.2, 1.31, 0.06], [-0.225, 1.06, 0.08], [-0.21, 0.84, 0.11], TONO.claro);
-        brazo(1, [0.2, 1.31, 0.06], [0.245, 1.08, 0.13], [0.255, 0.9, 0.21], TONO.claro);
-        capsula(0.015, [0.262, 0.92, 0.24], [0.29, 0.02, 0.28], 'baston');                 /* bastón */
-        capsula(0.02, [0.24, 0.94, 0.235], [0.3, 0.94, 0.245], 'baston');
+        if (D) disco(0.101, 0.02, 0, 1.672, 0.12, 'oscuro', 0.12);                               /* toquilla */
+        parte(0);
       } else if (tipo === 4) {       /* joven de vestido de los 50, peinado de ondas y bolsa */
         for (var s4 = -1; s4 <= 1; s4 += 2) {
           tramo(0.05, 0.036, [s4 * 0.07, 0.6, 0], [s4 * 0.074, 0.09, 0.005], TONO.piel);
           ovalo(0.042, s4 * 0.075, 0.035, 0.04, 1, 0.75, 1.9, 'zapato');
         }
         torno([[0, 0.48], [0.31, 0.48], [0.3, 0.53], [0.27, 0.64], [0.2, 0.83], [0.135, 0.97], [0, 0.98]], 0.8, TONO.ropa2);   /* falda acampanada */
+        if (D) for (var p4 = -4; p4 <= 4; p4++) { var a4 = p4 / 4 * 2.6; capsula(0.01, [Math.sin(a4) * 0.305, 0.5, Math.cos(a4) * 0.305 * 0.8], [Math.sin(a4) * 0.15, 0.94, Math.cos(a4) * 0.15 * 0.8], TONO.ropa2); }   /* pliegues */
         torno([[0, 0.95], [0.122, 0.96], [0.13, 1.08], [0.155, 1.3], [0.15, 1.38], [0.1, 1.44], [0, 1.45]], 0.62, TONO.ropa);
         disco(0.128, 0.03, 0, 0.975, 0, 'cinto');                                          /* cinturón */
+        parte(3, -0.165, 1.37, 0); brazo(-1, [-0.165, 1.37, 0], [-0.19, 1.12, 0.01], [-0.18, 0.91, 0.04], TONO.ropa, 0.044, 0.038);
+        parte(2, 0.165, 1.37, 0);  brazo(1, [0.165, 1.37, 0], [0.2, 1.16, 0.05], [0.13, 1.07, 0.15], TONO.ropa, 0.044, 0.038);
+        caja(0.17, 0.12, 0.065, 0.225, 1.04, 0.09, 'bolsa', 0, 0.3);                       /* bolsa en el brazo */
+        capsula(0.008, [0.17, 1.12, 0.06], [0.26, 1.13, 0.11], 'bolsa');
+        parte(1, 0, 1.41, 0);
         cabeza(1.58, 0, 0, false);
         ovalo(0.108, 0, 1.6, -0.012, 0.98, 1.0, 1.0, 'cabello');
         ovalo(0.058, -0.082, 1.525, -0.03, 1, 0.85, 1, 'cabello'); ovalo(0.058, 0.082, 1.525, -0.03, 1, 0.85, 1, 'cabello'); ovalo(0.068, 0, 1.51, -0.065, 1.35, 0.8, 1, 'cabello');   /* ondas */
-        brazo(-1, [-0.165, 1.37, 0], [-0.19, 1.12, 0.01], [-0.18, 0.91, 0.04], TONO.ropa, 0.044, 0.038);
-        brazo(1, [0.165, 1.37, 0], [0.2, 1.16, 0.05], [0.13, 1.07, 0.15], TONO.ropa, 0.044, 0.038);
-        caja(0.17, 0.12, 0.065, 0.225, 1.04, 0.09, 'bolsa', 0, 0.3);                       /* bolsa en el brazo */
-        capsula(0.008, [0.17, 1.12, 0.06], [0.26, 1.13, 0.11], 'bolsa');
+        parte(0);
       } else {                       /* campesino con sombrero ancho, camisa de manta y morral */
         piernas(0.094, 0.9, 1, TONO.ropa, TONO.oscuro, 1.9);
         torno([[0, 0.82], [0.172, 0.83], [0.186, 1.0], [0.198, 1.2], [0.21, 1.34], [0.19, 1.43], [0.12, 1.48], [0.05, 1.5], [0, 1.5]], 0.6, TONO.claro);
-        cabeza(1.64);
-        brazo(-1, [-0.2, 1.39, 0], [-0.222, 1.12, 0.01], [-0.212, 0.88, 0.05], TONO.claro);
-        brazo(1, [0.2, 1.39, 0], [0.222, 1.12, 0.01], [0.212, 0.88, 0.05], TONO.claro);
-        disco(0.3, 0.014, 0, 1.726, 0, 'sombrero', -0.05, 0, 0.296);                          /* sombrero ancho */
-        torno([[0, 1.72], [0.1, 1.72], [0.092, 1.8], [0.07, 1.87], [0.03, 1.9], [0, 1.9]], 1, 'sombrero');
+        if (D) { for (var b5 = 0; b5 < 3; b5++) ovalo(0.009, 0, 1.16 + b5 * 0.09, 0.122, 1, 1, 0.5, 'oscuro'); disco(0.13, 0.03, 0, 0.88, 0, 'oscuro'); }   /* botones y faja */
         caja(0.2, 0.18, 0.07, 0.21, 0.92, -0.06, 'morral', 0, 0.15);                        /* morral */
         capsula(0.011, [-0.17, 1.42, -0.105], [0.22, 1.0, -0.105], 'morral');               /* correa cruzada */
+        parte(3, -0.2, 1.39, 0); brazo(-1, [-0.2, 1.39, 0], [-0.222, 1.12, 0.01], [-0.212, 0.88, 0.05], TONO.claro);
+        parte(2, 0.2, 1.39, 0);  brazo(1, [0.2, 1.39, 0], [0.222, 1.12, 0.01], [0.212, 0.88, 0.05], TONO.claro);
+        parte(1, 0, 1.47, 0);
+        cabeza(1.64);
+        disco(0.3, 0.014, 0, 1.726, 0, 'sombrero', -0.05, 0, 0.296);                          /* sombrero ancho */
+        torno([[0, 1.72], [0.1, 1.72], [0.092, 1.8], [0.07, 1.87], [0.03, 1.9], [0, 1.9]], 1, 'sombrero');
+        if (D) disco(0.1, 0.022, 0, 1.738, 0, 'oscuro');                                    /* toquilla */
+        parte(0);
       }
       var g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
       g.setAttribute('aCol', new THREE.Float32BufferAttribute(ton, 3));
+      g.setAttribute('aParte', new THREE.Float32BufferAttribute(par, 1));
+      g.setAttribute('aPiv', new THREE.Float32BufferAttribute(piv, 3));
+      /* por persona (instancia): x = giro de la cabeza · y = su fase · z = brazo (+ saluda, − señala) · w = armado del holograma */
+      var anim = new THREE.InstancedBufferAttribute(new Float32Array(MAXV * 4), 4); anim.setUsage(THREE.DynamicDrawUsage);
+      g.setAttribute('aAnim', anim);
       g.computeBoundingSphere();
       return g;
     }
     /* Un solo material para las 6 figuras (un solo programa en la tarjeta de video).
        Por persona: r del color de instancia = transparencia. */
-    var uniVis = { uOrilla: { value: new THREE.Color() }, uFuerza: { value: 0.5 }, uLuzPropia: { value: 0.15 }, uDig: { value: 0 } };
+    var uniVis = { uOrilla: { value: new THREE.Color() }, uFuerza: { value: 0.5 }, uLuzPropia: { value: 0.15 }, uDig: { value: 0 },
+      uT: { value: 0 }, uMov: { value: 1 } };
+    /* MOVIMIENTO EN LA TARJETA DE VIDEO (dic. 2026), igual en el color y en el molde de profundidad:
+       respiran (el pecho), cambian el peso de una pierna a otra, la cabeza mira a los lados o hacia ti, el brazo saluda
+       (+) o señala la foto (−) y, en Digital, el holograma tiene un pequeño corte de señal de vez en cuando.
+       uMov = 0 con «Animaciones: pocas/nada»: solo queda el giro de la cabeza, suave. */
+    var VIS_VERT = [
+      'attribute float aParte;', 'attribute vec3 aPiv;', 'attribute vec4 aAnim;',
+      'uniform float uT;', 'uniform float uMov;', 'uniform float uDig;',
+      'varying float vArmado;', 'varying float vFase;', 'varying float vAlturaO;',
+      'mat3 vRotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c); }',
+      'mat3 vRotX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }',
+      'mat3 vRotZ(float a) { float c = cos(a), s = sin(a); return mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0); }',
+      'vec3 vAnimar(vec3 p, inout vec3 n) {',
+      '  float ph = aAnim.y * 6.2831, resp = sin(uT * 1.55 + ph) * uMov;',
+      '  if (aParte < 0.5) { float pecho = smoothstep(0.95, 1.28, p.y) * (1.0 - smoothstep(1.42, 1.56, p.y)); p.xz *= 1.0 + 0.014 * resp * pecho; }',
+      '  else if (aParte < 1.5) {',
+      '    float yaw = aAnim.x + 0.08 * sin(uT * 0.37 + ph) * uMov;',
+      '    float soloCab = step(1.5, aAnim.z), saludoCab = soloCab > 0.5 ? aAnim.z - 2.0 : max(aAnim.z, 0.0);',
+      '    float nod = 0.035 * sin(uT * 0.61 + ph * 1.3) * uMov + saludoCab * 0.12 * sin(uT * 5.5) * uMov;',
+      '    mat3 R = vRotY(yaw) * vRotX(nod); p = R * (p - aPiv) + aPiv; n = R * n;',
+      '  } else if (aParte < 2.5) {',
+      '    float k = abs(aAnim.z) * (1.0 - step(1.5, aAnim.z)), ola = aAnim.z > 0.0 ? 0.32 * k * sin(uT * 8.5) * uMov : 0.0;',
+      '    mat3 R = vRotZ((0.22 * k + ola) * sign(aPiv.x + 0.0001)) * vRotX(-2.25 * k); p = R * (p - aPiv) + aPiv; n = R * n;',
+      '  }',
+      '  p.x += 0.011 * sin(uT * 0.43 + ph) * uMov * p.y;',                         /* cambio de peso, desde los pies */
+      '  p.y += 0.005 * resp * smoothstep(0.8, 1.5, p.y);',
+      '  float corte = uDig * uMov * step(0.93, fract(sin(floor(uT * 1.7) + ph * 7.0) * 999.0)) * step(0.82, fract(sin(floor(p.y * 9.0) + floor(uT * 14.0)) * 43758.5));',
+      '  p.x += corte * 0.035;',                                                     /* señal que se corta: una franja se corre */
+      '  vArmado = aAnim.w; vFase = aAnim.y; vAlturaO = position.y;',
+      '  return p; }'
+    ].join('\n');
+    var VIS_FRAG = [
+      'uniform float uT;', 'uniform float uMov;', 'uniform float uDig;', 'varying float vArmado;', 'varying float vFase;', 'varying float vAlturaO;',
+      'float vArmadoLim() { return vArmado * 2.15; }'
+    ].join('\n');
+    /* en Digital el holograma se arma de abajo hacia arriba: lo que está más alto que la línea no se dibuja */
+    var VIS_RECORTE = ' if (uDig > 0.5 && vAlturaO > vArmadoLim()) discard;\n';
     function colorearVisitantes() {
       var dig = digital();
       uniVis.uOrilla.value.set(dig ? '#c8fff8' : '#ffd99a');
@@ -19848,29 +19931,43 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       var m = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, depthWrite: true });
       m.onBeforeCompile = function (sh) {
         Object.keys(uniVis).forEach(function (k) { sh.uniforms[k] = uniVis[k]; });
-        sh.vertexShader = 'attribute vec3 aCol;\nvarying vec3 vCol;\nvarying float vAlfa;\nvarying float vAltura;\nvarying vec3 vNormalV;\n' + sh.vertexShader
-          .replace('#include <begin_vertex>', '#include <begin_vertex>\n vCol = aCol;\n vAltura = position.y;\n#ifdef USE_INSTANCING_COLOR\n vAlfa = instanceColor.r;\n#else\n vAlfa = 1.0;\n#endif')
+        sh.vertexShader = 'attribute vec3 aCol;\nvarying vec3 vCol;\nvarying float vAlfa;\nvarying float vAltura;\nvarying vec3 vNormalV;\n' + VIS_VERT + '\n' + sh.vertexShader
+          .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n vec3 mmP = vAnimar(position, objectNormal);')
+          .replace('#include <begin_vertex>', 'vec3 transformed = mmP;\n vCol = aCol;\n vAltura = position.y;\n#ifdef USE_INSTANCING_COLOR\n vAlfa = instanceColor.r;\n#else\n vAlfa = 1.0;\n#endif')
           .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\n vNormalV = normalize(transformedNormal);');
-        sh.fragmentShader = 'uniform vec3 uOrilla;\nuniform float uFuerza;\nuniform float uLuzPropia;\nuniform float uDig;\nvarying vec3 vCol;\nvarying float vAlfa;\nvarying float vAltura;\nvarying vec3 vNormalV;\n' + sh.fragmentShader
-          .replace('#include <color_fragment>', 'diffuseColor.rgb *= vCol;')
+        sh.fragmentShader = 'uniform vec3 uOrilla;\nuniform float uFuerza;\nuniform float uLuzPropia;\n' + VIS_FRAG + '\nvarying vec3 vCol;\nvarying float vAlfa;\nvarying float vAltura;\nvarying vec3 vNormalV;\n' + sh.fragmentShader
+          .replace('#include <color_fragment>', VIS_RECORTE + 'diffuseColor.rgb *= vCol;')
           .replace('#include <opaque_fragment>',
             ' float orilla = pow(1.0 - abs(dot(normalize(vNormalV), normalize(vViewPosition))), 2.0);\n' +
             ' float pies = smoothstep(0.0, 0.45, vAltura);\n' +                                   /* hacia los pies se apaga un poco */
-            ' outgoingLight += diffuseColor.rgb * uLuzPropia + uOrilla * orilla * uFuerza;\n' +
+            ' outgoingLight += diffuseColor.rgb * uLuzPropia + uOrilla * orilla * uFuerza * (1.0 + uDig * 0.8 * orilla);\n' +
             ' outgoingLight *= mix(0.72, 1.0, pies);\n' +
-            ' float barrido = mix(1.0, 0.7 + 0.3 * step(0.5, fract(gl_FragCoord.y * 0.25)), uDig);\n' +
+            /* Digital: líneas finas que SUBEN, una banda de luz que recorre el cuerpo, la orilla de la línea de armado
+               encendida y un parpadeo raro (nunca rítmico) */
+            ' float lineas = 0.74 + 0.26 * step(0.45, fract(vAltura * 26.0 - uT * 0.9 * uMov));\n' +
+            ' float banda = pow(1.0 - abs(fract(vAltura * 0.42 - uT * 0.28 * uMov) * 2.0 - 1.0), 14.0);\n' +
+            ' float borde = (1.0 - smoothstep(0.0, 0.07, vArmadoLim() - vAltura)) * step(vArmado, 0.999);\n' +
+            ' float parpadeo = 1.0 - 0.4 * uMov * step(0.986, fract(sin(floor(uT * 11.0) + vFase * 77.0) * 43758.5));\n' +
+            ' outgoingLight += uDig * uOrilla * (banda * 0.55 + borde * 1.6);\n' +
+            ' float barrido = mix(1.0, lineas * parpadeo, uDig);\n' +
             ' float grano = mix(0.93 + 0.07 * fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453), 1.0, uDig);\n' +
             ' outgoingLight *= grano;\n' +
-            ' diffuseColor.a = vAlfa * barrido * mix(1.0, (0.4 + 0.6 * orilla) * mix(0.55, 1.0, pies), uDig);\n' +
+            ' diffuseColor.a = vAlfa * barrido * mix(1.0, (0.4 + 0.6 * orilla) * mix(0.55, 1.0, pies) + borde, uDig);\n' +
             '#include <opaque_fragment>');
       };
-      m.customProgramCacheKey = function () { return 'mm-visitantes-3d-color'; };
+      m.customProgramCacheKey = function () { return 'mm-visitantes-3d-vivos'; };
       return m;
     }
     /* Pasada previa SOLO de profundidad (no pinta nada): así de cada figura se ve únicamente
        su superficie de afuera, sin brazos ni piernas "por dentro" cuando es translúcida. */
     function materialProfundidad() {
       var m = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true });
+      m.onBeforeCompile = function (sh) {
+        ['uT', 'uMov', 'uDig'].forEach(function (k) { sh.uniforms[k] = uniVis[k]; });
+        sh.vertexShader = VIS_VERT + '\n' + sh.vertexShader.replace('#include <begin_vertex>', 'vec3 mmN = vec3(0.0, 1.0, 0.0);\n vec3 transformed = vAnimar(position, mmN);');
+        sh.fragmentShader = VIS_FRAG + '\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + VIS_RECORTE);
+      };
+      m.customProgramCacheKey = function () { return 'mm-visitantes-molde-vivo'; };
       return m;
     }
     function crearMallaVisitantes() {
@@ -19879,8 +19976,10 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       colorearVisitantes();
       vis.mallas = []; vis.profundas = [];
       var prof = materialProfundidad();
-      for (var f = 0; f < NFIG; f++) {
-        var geo = armarFigura(f);
+      /* 2 × NFIG mallas: las primeras NFIG son la versión CERCA (con detalle) y las siguientes la versión LEJOS.
+         Una malla sin nadie no se dibuja: en pantalla nunca hay más llamadas de dibujo que personas a la vista. */
+      for (var f = 0; f < NFIG * 2; f++) {
+        var geo = armarFigura(f % NFIG, f < NFIG);
         var malla = new THREE.InstancedMesh(geo, vis.material, MAXV);
         malla.frustumCulled = false; malla.renderOrder = 3; sinRaycast(malla);
         malla.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -19895,6 +19994,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         vis.mallas.push(malla); vis.profundas.push(molde);
       }
       vis.malla = vis.mallas[0];
+      try { crearProyectores(); } catch (e) { console.warn('[Sala 3D] Proyectores de hologramas no disponibles:', e); }
       /* sombra suave de cada visitante en el piso (otra sola llamada de dibujo para todas) */
       var cs = document.createElement('canvas'); cs.width = cs.height = 64;
       var cc = cs.getContext('2d'), gs = cc.createRadialGradient(32, 32, 1, 32, 32, 31);
@@ -19914,6 +20014,46 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       sombras.instanceMatrix.needsUpdate = true; sombras.instanceColor.needsUpdate = true;
       raiz.add(sombras);
       vis.sombras = sombras;
+    }
+    /* PROYECTOR DE CADA HOLOGRAMA (solo Digital): un disco de luz en el piso que gira despacio y un cono muy tenue
+       hacia arriba. Todos los discos son una sola llamada de dibujo y todos los conos otra; en Antiguo no se dibujan. */
+    var uniProy = { uT: uniVis.uT };
+    function crearProyectores() {
+      var cv = document.createElement('canvas'); cv.width = cv.height = 128;
+      var c = cv.getContext('2d'), g = c.createRadialGradient(64, 64, 4, 64, 64, 62);
+      g.addColorStop(0, 'rgba(255,255,255,0.55)'); g.addColorStop(0.45, 'rgba(255,255,255,0.12)'); g.addColorStop(0.8, 'rgba(255,255,255,0.5)');
+      g.addColorStop(0.86, 'rgba(255,255,255,0.08)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = g; c.fillRect(0, 0, 128, 128);
+      c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 3;                                  /* marcas que giran */
+      for (var i = 0; i < 12; i++) { var a = i / 12 * 6.2832; c.beginPath(); c.arc(64, 64, 54, a, a + 0.22); c.stroke(); }
+      var texD = texturaCanvas(cv);
+      var cv2 = document.createElement('canvas'); cv2.width = 4; cv2.height = 64;
+      var c2 = cv2.getContext('2d'), g2 = c2.createLinearGradient(0, 64, 0, 0);
+      g2.addColorStop(0, 'rgba(255,255,255,0.9)'); g2.addColorStop(0.35, 'rgba(255,255,255,0.25)'); g2.addColorStop(1, 'rgba(255,255,255,0)');
+      c2.fillStyle = g2; c2.fillRect(0, 0, 4, 64);
+      var texC = texturaCanvas(cv2);
+      function matProy(tex, gira) {
+        var m = new THREE.MeshBasicMaterial({ map: tex, color: 0x7ff3e6, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide, fog: false });
+        m.onBeforeCompile = function (sh) {
+          sh.uniforms.uT = uniProy.uT;
+          sh.vertexShader = 'varying float vAlfa;\nuniform float uT;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n' +
+            (gira ? '#ifdef USE_MAP\n { float a = uT * 0.35; vec2 q = vMapUv - 0.5; vMapUv = vec2(q.x * cos(a) - q.y * sin(a), q.x * sin(a) + q.y * cos(a)) + 0.5; }\n#endif\n' : ''))
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING_COLOR\n vAlfa = instanceColor.r;\n#else\n vAlfa = 1.0;\n#endif');
+          sh.fragmentShader = 'varying float vAlfa;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.a *= vAlfa;');
+        };
+        m.customProgramCacheKey = function () { return gira ? 'mm-proyector-disco' : 'mm-proyector-cono'; };
+        return m;
+      }
+      var geoD = new THREE.CircleGeometry(0.5, 40); geoD.rotateX(-Math.PI / 2);
+      var geoC = new THREE.CylinderGeometry(0.3, 0.42, 1.9, 28, 1, true); geoC.translate(0, 0.95, 0);
+      vis.discos = new THREE.InstancedMesh(geoD, matProy(texD, true), MAXV);
+      vis.conos = new THREE.InstancedMesh(geoC, matProy(texC, false), MAXV);
+      [vis.discos, vis.conos].forEach(function (im, k) {
+        im.frustumCulled = false; im.renderOrder = k ? 4 : 1; sinRaycast(im); im.count = 0; im.visible = false;
+        im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        for (var j = 0; j < MAXV; j++) im.setColorAt(j, C1.setRGB(0, 0, 0));
+        raiz.add(im);
+      });
     }
     /* Lugares posibles: 1 o 2 por sección, frente a fotos y videos (Punto_cuadro / Punto_video);
        la semblanza se deja libre (ahí está el radio y es a donde llevan las huellas) */
@@ -19964,7 +20104,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       return L.ok;
     }
     function alfaPorDistancia(d) {
-      var cerca0 = 1.3 * K, cerca1 = 2.6 * K, lejos1 = 13 * K, lejos0 = 16 * K;   /* al acercarte a ver la foto ya se fueron */
+      var cerca0 = 1.0 * K, cerca1 = 1.9 * K, lejos1 = 13 * K, lejos0 = 16 * K;   /* al acercarte mucho a la foto ya se fueron (dic. 2026: un poco más cerca, para verlos reaccionar) */
       if (d <= cerca0 || d >= lejos0) return 0;
       if (d < cerca1) return (d - cerca0) / (cerca1 - cerca0);
       if (d > lejos1) return 1 - (d - lejos1) / (lejos0 - lejos1);
@@ -19979,7 +20119,8 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         if (!el.object3D.visible || el.__fuera) { l.meta = 0; continue; }
         if (sombraY == null || !asentar(l, pj.y, sombraY)) continue;
         var d = Math.hypot(l.x - pj.x, l.z - pj.z);
-        l.meta = alfaPorDistancia(d) * (digital() ? 0.75 : 1)    /* Antiguo: escultura sólida; Digital: holograma */ * (html.classList.contains('a11y-contraste-alto') ? 0.6 : 1);
+        l.metaMax = (digital() ? 0.75 : 1) * (html.classList.contains('a11y-contraste-alto') ? 0.6 : 1);
+        l.meta = alfaPorDistancia(d) * l.metaMax;    /* Antiguo: escultura sólida; Digital: holograma */
         l.d = d;
         if (l.meta > 0 || l.a > 0.01) cand.push(l);
       }
@@ -19996,25 +20137,83 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       vis.activos = L.filter(function (l) { return l.slot >= 0; });
       vis.anima = true;
     }
+    /* QUÉ HACE CADA PERSONA (dic. 2026), sin costo: solo se calculan unos números por persona a la vista.
+         · Te mira: si estás a menos de ~6 m, voltea el cuerpo un poco y la cabeza el resto (como sobre el hombro).
+         · Te saluda la primera vez que te acercas (el señor de traje y el niño solo inclinan la cabeza; el abuelo alza el bastón).
+         · De vez en cuando señala la foto que está viendo.
+         · Mientras «recuerda» en voz alta (globo), te mira y señala la foto.
+       Respeta «Animaciones: pocas / nada» (sin saludo agitado ni respiración: solo voltean, suave). */
+    var SALUDA = [0, 1, 0, 0.55, 1, 1], SENALA = [0, 0.75, 0, 0.5, 0.8, 0.8];
+    function angulo(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
+    function animarPersona(l, pj, ahora, dt, dig) {
+      var yawBase = l.yaw0 + Math.PI, dx = pj.x - l.x, dz = pj.z - l.z, d = Math.hypot(dx, dz);
+      var ang = angulo(Math.atan2(dx, dz) - yawBase), habla = l.hablaHasta && ahora < l.hablaHasta;
+      var interes = (d < 6.2 * K && Math.abs(ang) < 2.5) || habla;
+      var metaCuerpo = 0, metaCab = 0;
+      if (interes) { metaCuerpo = Math.max(-0.55, Math.min(0.55, ang * 0.4)); metaCab = Math.max(-1.05, Math.min(1.05, ang - metaCuerpo)); }
+      /* saludo: la primera vez que llegas cerca y la ves */
+      if (!l.saludo && d < 4.6 * K && Math.abs(ang) < 2.1 && l.a > 0.5) l.saludo = ahora;
+      var brazo = 0, fig = l.fig % NFIG;
+      if (l.saludo && ahora - l.saludo < 2400) {
+        var ts = (ahora - l.saludo) / 2400, curva = Math.sin(Math.min(1, ts * 1.25) * Math.PI);
+        brazo = SALUDA[fig] ? SALUDA[fig] * curva : 2 + curva;           /* 2 + k: solo inclina la cabeza (señor de traje, niño) */
+      }
+      else if (habla) { var th = 1 - (l.hablaHasta - ahora) / 6000; if (th > 0.25 && th < 0.75) brazo = -SENALA[fig] * Math.sin((th - 0.25) * 2 * Math.PI); }
+      else if (!interes && SENALA[fig]) {
+        if (!l.senalaT) l.senalaT = ahora + 6000 + azar(l.n * 3.1) * 12000;
+        if (ahora > l.senalaT) {
+          var tp = (ahora - l.senalaT) / 2600;
+          if (tp >= 1) l.senalaT = ahora + 14000 + Math.random() * 12000; else brazo = -SENALA[fig] * Math.sin(tp * Math.PI);
+        }
+      }
+      if (quieto()) brazo = 0;
+      if (brazo >= 1.5) { l.brazo = brazo; brazo = -99; }                  /* el saludo de cabeza no se suaviza: va directo */
+      var k1 = Math.min(1, dt / 650), k2 = Math.min(1, dt / 380), k3 = Math.min(1, dt / 220);
+      l.cuerpo = (l.cuerpo || 0) + (metaCuerpo - (l.cuerpo || 0)) * k1;
+      l.cab = (l.cab || 0) + (metaCab - (l.cab || 0)) * k2;
+      if (brazo === -99) return true;
+      if ((l.brazo || 0) >= 1.5) l.brazo = 0;                                 /* terminó el saludo de cabeza */
+      l.brazo = (l.brazo || 0) + (brazo - (l.brazo || 0)) * k3;
+      return Math.abs(metaCuerpo - l.cuerpo) > 0.004 || Math.abs(metaCab - l.cab) > 0.004 || Math.abs(brazo - l.brazo) > 0.004 || brazo !== 0;
+    }
     function cuadroVisitantes(pj, dt, movido) {
-      if (!vis.mallas.length || !vis.anima) return false;        /* quietos: no se recalcula nada aunque camines */
-      var sigue = false, esc = 1.62 * K * 1.05 / 1.7, cuenta = [0, 0, 0, 0, 0, 0], tenue = [], ns = 0, dig = digital();
+      if (!vis.mallas.length || !vis.anima) return false;        /* nadie a la vista: no se recalcula nada aunque camines */
+      var sigue = false, esc = 1.62 * K * 1.05 / 1.7, cuenta = [], tenue = [], ns = 0, np = 0, dig = digital(), ahora = performance.now();
+      for (var c0 = 0; c0 < vis.mallas.length; c0++) cuenta.push(0);
+      var mov = quieto() ? 0 : 1;
+      uniVis.uMov.value = mov;
+      if (mov) uniVis.uT.value += dt / 1000;
       vis.activos.forEach(function (l) {
         var paso = quieto() ? 1 : Math.min(1, dt / 600);
         var a = l.a + (l.meta - l.a) * paso;
         if (Math.abs(a - l.meta) < 0.004) a = l.meta; else sigue = true;
         l.a = a;
         if (a <= 0.003) return;
-        /* de frente a la foto (de espaldas al cuarto), en 3D: se ve bien desde cualquier lado */
-        var m = vis.mallas[l.fig], i = cuenta[l.fig]++;
-        if (a < 0.995) tenue[l.fig] = true;
-        E1.set(0, l.yaw0 + Math.PI, 0); Q1.setFromEuler(E1); V1.set(l.x, l.y, l.z); S1.set(esc, esc, esc);
-        M1.compose(V1, Q1, S1); m.setMatrixAt(i, M1); m.setColorAt(i, C1.setRGB(a, 0, 0));
+        if (animarPersona(l, pj, ahora, dt, dig)) sigue = true;
+        /* cerca (menos de ~7 m): la versión con detalle; lejos, la sencilla */
+        var lejos = (l.d || 0) > 7 * K ? NFIG : 0, f = (l.fig % NFIG) + lejos;
+        var m = vis.mallas[f], i = cuenta[f]++;
+        /* Digital: el holograma se ARMA de abajo hacia arriba (y se desarma al irse) con su brillo fijo;
+           Antiguo: la escultura aparece con transparencia, como antes */
+        var armado = dig ? Math.max(0, Math.min(1, a / Math.max(0.05, l.metaMax || 0.75))) : 1;
+        var alfa = dig ? (a > 0.003 ? (l.metaMax || 0.75) : 0) : a;
+        if (alfa < 0.995) tenue[f] = true;
+        E1.set(0, l.yaw0 + Math.PI + (l.cuerpo || 0), 0); Q1.setFromEuler(E1); V1.set(l.x, l.y, l.z); S1.set(esc, esc, esc);
+        M1.compose(V1, Q1, S1); m.setMatrixAt(i, M1); m.setColorAt(i, C1.setRGB(alfa, 0, 0));
+        var an = m.geometry.attributes.aAnim; an.setXYZW(i, l.cab || 0, azar(l.n + 0.37), l.brazo || 0, armado); an.needsUpdate = true;
         if (vis.sombras) {
           E1.set(0, l.yaw0, 0); Q1.setFromEuler(E1); V1.set(l.x, l.y + 0.004, l.z); S1.set(1.0 * K, 1, 0.62 * K);
           M1.compose(V1, Q1, S1); vis.sombras.setMatrixAt(ns, M1);
-          vis.sombras.setColorAt(ns, C1.setRGB(a * (dig ? 0.45 : 0.65), 0, 0)); ns++;
+          vis.sombras.setColorAt(ns, C1.setRGB(a * (dig ? 0.3 : 0.65), 0, 0)); ns++;
         }
+        if (dig && vis.discos) {
+          var ap = Math.min(1, a / 0.3) * 0.9;
+          V1.set(l.x, l.y + 0.012, l.z); Q1.identity(); S1.set(K, K, K); M1.compose(V1, Q1, S1);
+          vis.discos.setMatrixAt(np, M1); vis.discos.setColorAt(np, C1.setRGB(ap, 0, 0));
+          S1.set(K * 1.02, K * 1.05, K * 1.02); M1.compose(V1, Q1, S1);
+          vis.conos.setMatrixAt(np, M1); vis.conos.setColorAt(np, C1.setRGB(ap * 0.16 * (0.55 + 0.45 * armado), 0, 0)); np++;
+        }
+        if (dig || l.a > 0.003) sigue = sigue || (mov && (l.d || 0) < 16 * K);       /* respiran y el holograma corre: se sigue animando */
       });
       vis.mallas.forEach(function (m, f) {
         m.count = cuenta[f]; m.visible = cuenta[f] > 0;
@@ -20024,6 +20223,13 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       if (vis.sombras) {
         vis.sombras.count = ns; vis.sombras.visible = ns > 0;
         if (ns) { vis.sombras.instanceMatrix.needsUpdate = true; vis.sombras.instanceColor.needsUpdate = true; }
+      }
+      if (vis.discos) {
+        var hay = dig && np > 0 && CONFIG.proyectoresHolograma !== false;
+        [vis.discos, vis.conos].forEach(function (im) {
+          im.count = np; im.visible = hay;
+          if (hay) { im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; }
+        });
       }
       vis.anima = sigue;
       return sigue;
@@ -20663,6 +20869,8 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       musica: function () { var e = estiloMusica(); return { estilo: e, nombre: ESTILOS[e].nombre, sonando: radio.pieza ? radio.pieza.nombre : null }; },
       estilosMusica: function () { return Object.keys(ESTILOS).map(function (k) { return { id: k, nombre: ESTILOS[k].nombre }; }); },
       visitantes: function () { return (vis.activos || []).filter(function (l) { return l.a > 0.55 && l.ok; }); },
+      /* dic. 2026: mientras recuerda en voz alta, te mira y señala la foto (ms: cuánto dura el globo) */
+      hablar: function (l, ms) { if (l) { l.hablaHasta = performance.now() + (ms || 6000); vis.anima = true; } },
       /* ¿hay muro entre dos puntos? (para que los globos de diálogo no se vean a través de las paredes) */
       muroEntre: function (ax, az, bx, bz, y) { return listo ? !!muroEntre(ax, az, bx, bz, y) : false; },
       escala: function () { return K; },
@@ -22294,7 +22502,17 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
       }
       function ano(t) { var m = String(t || '').match(/1[89]\d\d|20\d\d/); return m ? m[0] : ''; }
       function corto(t) { t = limpiarTexto(t).replace(/\.$/, ''); return t.length > 58 ? t.slice(0, 55).replace(/\s+\S*$/, '') + '…' : t; }
+      /* dic. 2026: FRASES PROPIAS desde data.js (sin tocar código). En la obra: recuerdo: "…" o recuerdos: ["…", "…"];
+         en la sala: frasesVisitantes: ["…"] (sirven para cualquier obra). Si hay, se usan la mayoría de las veces. */
+      function frasesPropias(it) {
+        var L = [];
+        [it.recuerdo, it.recuerdos].forEach(function (x) { if (typeof x === 'string' && x.trim()) L.push(x.trim()); else if (Array.isArray(x)) x.forEach(function (y) { if (typeof y === 'string' && y.trim()) L.push(y.trim()); }); });
+        var sala = Museo.sala || {}; if (!L.length && Array.isArray(sala.frasesVisitantes)) sala.frasesVisitantes.forEach(function (y) { if (typeof y === 'string' && y.trim()) L.push(y.trim()); });
+        return L;
+      }
       function frase(it) {
+        var propias = frasesPropias(it);
+        if (propias.length && Math.random() < 0.75) return propias[Math.floor(Math.random() * propias.length)];
         var t = corto(it.titulo || it.nombre), a = ano(it.anio), L;
         if (it.esPlaca) L = [t + '… su nombre todavía se escucha en el pueblo.', 'A ' + t + ' la buscaban de todos los ranchos.', 'Mi madre hablaba mucho de ' + t + '.'];
         else if (esPersonaje(it) || it.tipo === 'personaje') L = ['¿Te acuerdas de ' + t + '? Yo sí.', 'Todo el pueblo conocía a ' + t + '.', t + '… cuántas historias nos dejó.'];
@@ -22333,6 +22551,23 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
           document.head.appendChild(st);
         }
       }
+      /* dic. 2026: otras figuras también hablan (el panadero): mismo globo, con su propia etiqueta y su altura */
+      function decir(quien, txt, etiqueta, alto) {
+        if (!quien || !txt || Museo.abierto || Museo.enPortada || sinAdornos()) return false;
+        if (actual && performance.now() < hastaT) return false;                  /* uno a la vez */
+        if (!globo) crearGlobo();
+        globo.querySelector('.mm-recuerdo__eti').textContent = etiqueta || 'Un visitante recuerda';
+        globo.querySelector('.mm-recuerdo__txt').textContent = txt;
+        visAnt = ''; trAnt = '';
+        if (!window.ResizeObserver) (window.requestIdleCallback || setTimeout)(function () { var r = globo.getBoundingClientRect(); tamGlobo.w = r.width; tamGlobo.h = r.height; });
+        var ahoraT = performance.now();
+        actual = quien; actual.altoGlobo = alto || 2.0; tapado = false; muroT = ahoraT; hastaT = ahoraT + 5500 * (typeof factorTiempo === 'function' ? factorTiempo() : 1);
+        globo.style.visibility = 'hidden';
+        requestAnimationFrame(function () { globo.classList.add('is-visible'); });
+        if (!raf) raf = requestAnimationFrame(seguir);
+        if (S3D.A11Y.audio && typeof Voz !== 'undefined' && !Voz.leyendo()) Voz.anunciar((etiqueta || 'Un visitante') + ': ' + txt);
+        return true;
+      }
       function seguir() {
         raf = 0;
         if (!actual || !globo) return;
@@ -22349,8 +22584,8 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
             muroPend = false; if (actual === l) tapado = hayMuro(l);
           }, { timeout: 600 });
         }
-        V.set(l.x, l.y + 2.0 * K * 1.05, l.z).project(cam);
-        var fuera = tapado || V.z > 1 || Math.abs(V.x) > 1.1 || Math.abs(V.y) > 1.1 || l.a < 0.3;
+        V.set(l.x, l.y + (l.altoGlobo || 2.0) * K * 1.05, l.z).project(cam);
+        var fuera = tapado || V.z > 1 || Math.abs(V.x) > 1.1 || Math.abs(V.y) > 1.1 || (l.a != null && l.a < 0.3) || (l.m && !l.m.visible);
         var vis = fuera ? 'hidden' : 'visible';
         if (vis !== visAnt) { globo.style.visibility = vis; visAnt = vis; }
         if (!fuera && tamGlobo.w) {
@@ -22368,8 +22603,15 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
       function revisar() {
         var ahoraT = performance.now();
         if (actual || CONFIG.visitanteRecuerda === false || sinAdornos() || Museo.abierto || Museo.enPortada) return;
-        if (!siguiente) siguiente = ahoraT + 40000;                      /* el primero, ya que llevas un rato */
-        if (ahoraT < siguiente) return;
+        if (!siguiente) siguiente = ahoraT + 15000;                      /* el primero, ya que llevas un ratito (dic. 2026: antes 40 s) */
+        /* dic. 2026: AL ACERCARTE a alguien que todavía no ha dicho nada, habla aunque falte para el turno
+           (con un mínimo de 12 s entre globos, para que no se amontonen) */
+        var alLlegar = false;
+        if (ahoraT < siguiente && ahoraT - ultimo > 12000 && typeof Habitada !== 'undefined' && Habitada.visitantes) {
+          var pp = pos();
+          if (pp) alLlegar = Habitada.visitantes().some(function (l) { var dd = Math.hypot(l.x - pp.x, l.z - pp.z); return !l.yaHablo && dd > 2.6 * escala() && dd < 5.5 * escala(); });
+        }
+        if (ahoraT < siguiente && !alLlegar) return;
         if (document.querySelector('.mm-aviso.is-visible')) return;      /* no se encima con un aviso */
         if (typeof Habitada === 'undefined' || !Habitada.visitantes) return;
         var p0 = pos(), cam = escena && escena.camera; if (!p0 || !cam) return;
@@ -22385,22 +22627,26 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
         var l = null;
         for (var iz = 0; iz < Math.min(3, cand.length); iz++) if (!hayMuro(cand[iz])) { l = cand[iz]; break; }
         if (!l) { siguiente = ahoraT + 5000; return; }
+        if (alLlegar) { var sinHablar = cand.filter(function (c) { return !c.yaHablo && !hayMuro(c); }); if (!sinHablar.length) return; l = sinHablar[0]; }
         var it = l.el && l.el.__obra && l.el.__obra.item; if (!it) return;
+        l.yaHablo = true; ultimo = ahoraT;
         var txt = frase(it), clave = (it.__id || it.titulo) + txt;
         if (dichas[clave]) txt = frase(it);
         dichas[clave] = true;
         if (!globo) crearGlobo();
+        globo.querySelector('.mm-recuerdo__eti').textContent = 'Un visitante recuerda';
         globo.querySelector('.mm-recuerdo__txt').textContent = txt;
         visAnt = ''; trAnt = '';
         if (!window.ResizeObserver) (window.requestIdleCallback || setTimeout)(function () { var r = globo.getBoundingClientRect(); tamGlobo.w = r.width; tamGlobo.h = r.height; });
-        actual = l; tapado = false; muroT = ahoraT; hastaT = ahoraT + 7000 * (typeof factorTiempo === 'function' ? factorTiempo() : 1);
-        siguiente = ahoraT + (+CONFIG.recuerdoCada || 80) * 1000 * (0.8 + Math.random() * 0.5);
+        actual = l; l.altoGlobo = 2.0; tapado = false; muroT = ahoraT; hastaT = ahoraT + 7000 * (typeof factorTiempo === 'function' ? factorTiempo() : 1);
+        try { if (Habitada.hablar) Habitada.hablar(l, hastaT - ahoraT); } catch (e) {}   /* te mira y señala la foto mientras habla */
+        siguiente = ahoraT + (+CONFIG.recuerdoCada || 45) * 1000 * (0.8 + Math.random() * 0.5);
         globo.style.visibility = 'hidden';
         requestAnimationFrame(function () { globo.classList.add('is-visible'); });
         if (!raf) raf = requestAnimationFrame(seguir);
         if (S3D.A11Y.audio && typeof Voz !== 'undefined' && !Voz.leyendo()) Voz.anunciar('Un visitante recuerda: ' + txt);
       }
-      return { revisar: revisar };
+      return { revisar: revisar, decir: decir };
     })();
 
     return {
@@ -22421,6 +22667,8 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
       adornarLetrero: function (c, W, H, x0, y0, w, h, dig) { try { Calendario.adornar(c, W, H, x0, y0, w, h, dig); } catch (e) {} },
       temporada: function () { return Calendario.hoy(); },
       temaSonido: function () { return Ambiente.tema(); },
+      /* que una figura diga algo en el globo: decir(objeto con x, y, z; texto; etiqueta; altura en metros) */
+      decir: function (quien, txt, etiqueta, alto) { try { return Recuerdos.decir(quien, txt, etiqueta, alto); } catch (e) { return false; } },
       _recuerdos: Recuerdos,                                       /* para la terminal de rendimiento (?debug=1) */
       _calendario: Calendario
     };
@@ -25900,8 +26148,28 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
          si se detienen, las piernas se detienen; si van más rápido, dan pasos más rápidos. Así nunca caminan en
          el mismo lugar ni patinan (antes las figuras de afuera avanzaban su paso DOS veces por cuadro) */
       if (ANDAN[tipo]) f.anda = ANDAN[tipo] * K;
+      /* dic. 2026: los que tienen cabeza con coyuntura voltean a verte cuando estás cerca; los que no caminan, respiran */
+      var U = f.u;
+      if (U && U.piv.value[2] && U.piv.value[2].w >= 0 && U.piv.value[2].y > 0.2) { f.cab = 0; f.cab0 = U.off.value[2].y; }
+      if (!f.anda && U && U.piv.value[1] && U.piv.value[1].y > 0.3 && U.w.value === 1) {
+        var a1 = U.amp.value[1];
+        if (Math.abs(a1.x) + Math.abs(a1.y) + Math.abs(a1.z) < 1e-4) { a1.x = 0.011; U.fr.value[1].x = 1.05; }
+      }
       cot.figuras.push(f);
       return f;
+    }
+    /* la cabeza hacia ti (como mucho ~60° a cada lado), suave; con «Animaciones: nada» no se mueve */
+    function mirarte(f, p, s, A) {
+      if (f.cab == null || !p) return false;
+      var meta = 0;
+      if (A) {
+        var dx = p.x - f.x, dz = p.z - f.z, d = Math.hypot(dx, dz);
+        if (d < 5.2 * K) { var ang = Math.atan2(dx, dz) - f.yaw; ang = Math.atan2(Math.sin(ang), Math.cos(ang)); if (Math.abs(ang) < 2.0) meta = Math.max(-1.0, Math.min(1.0, ang)); }
+      }
+      if (Math.abs(meta - f.cab) < 0.003) return false;
+      f.cab += (meta - f.cab) * Math.min(1, s * 3);
+      f.u.off.value[2].y = f.cab0 + f.cab;
+      return true;
     }
     /* metros por segundo a los que su animación de paso se ve natural (a esa velocidad, un segundo de reloj de paso) */
     var ANDAN = { panadero: 0.9, cantaro: 0.75, arriero: 0.8, burro: 0.8 };
@@ -26462,6 +26730,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         if (A && f.mueve) {
           if (EV && !EV.objeto(f.m, 60 * K)) continue;        /* no la ves (o está muy lejos): se queda quieta hasta que voltees */
           if (!f.anda) f.u.t.value += s;                       /* los que caminan llevan el paso en moverFig */
+          if (mirarte(f, p, s, A)) pedir = true;
           if (!pedir && p) {
             var dx = f.x - p.x, dz = f.z - p.z, d = Math.hypot(dx, dz);
             if (d < 11 * K && (dx * V4.x + dz * V4.z) / (d || 1) > 0.35) pedir = true;   /* cerca y a la vista: que se vea fluido */
@@ -26484,16 +26753,40 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           v.miraT = 0;
           var ad2 = puntoRuta(v.ruta, Math.max(0, Math.min(v.ruta.largo, v.s + v.dir * 0.7 * K)));
           if (chocaEn(ad2.x, ad2.z, PISO, 0.32 * K)) { v.dir = -v.dir; v.rehacer = true; v.bloqueo = 0; olvidarChoques(ad2.x, ad2.z, 4 * K); }
+          /* dic. 2026: SE APARTA. Si estás en su camino, se hace a un lado (al lado contrario de donde estás) y sigue,
+             más despacio; solo si ese lado está ocupado se detiene y espera como antes */
+          v.ladoMeta = 0;
+          var qa = puntoRuta(v.ruta, Math.max(0, Math.min(v.ruta.largo, v.s))), yawR = v.dir > 0 ? qa.yaw : qa.yaw + Math.PI;
+          var fx = Math.sin(yawR), fz = Math.cos(yawR), nx = Math.cos(yawR), nz = -Math.sin(yawR);
+          var rx = p.x - qa.x, rz = p.z - qa.z, adelante = rx * fx + rz * fz, deLado = rx * nx + rz * nz;
+          if (adelante > -0.3 * K && adelante < 2.2 * K && Math.abs(deLado) < 0.9 * K) {
+            var L = (deLado > 0 ? -1 : 1) * 0.62 * K;
+            if (!chocaEn(qa.x + fx * 0.8 * K + nx * L, qa.z + fz * 0.8 * K + nz * L, PISO, 0.3 * K)) v.ladoMeta = L;
+          }
+          /* ¡Pan calientito! cuando pasa cerca y lo estás viendo (una vez por pasada, como mucho cada minuto) */
+          var dP = Math.hypot(v.x - p.x, v.z - p.z);
+          if (dP < 6 * K && dP > 1.6 * K && (!v.dijoT || performance.now() - v.dijoT > 60000) && S3D.SalaViva && S3D.SalaViva.decir && CONFIG.panaderoHabla !== false) {
+            var cam2 = camara();
+            if (cam2) { V3.set(v.x, v.y + 1.8 * K, v.z).project(cam2);
+              if (V3.z < 1 && Math.abs(V3.x) < 0.8 && Math.abs(V3.y) < 0.9) {
+                var PREGON = ['¡Pan calientito! ¡Pan!', '¡Hay conchas, bolillos y cuernitos!', '¡El pan de hoy, recién salido del horno!', 'Buenas… ¿va a querer pan?', '¡Lleve su pan para el cafecito!'];
+                v.a = 1;
+                if (S3D.SalaViva.decir(v, PREGON[Math.floor(Math.random() * PREGON.length)], 'El panadero', 2.05)) v.dijoT = performance.now();
+              } }
+          }
         }
+        v.lado = (v.lado || 0) + ((v.ladoMeta || 0) - (v.lado || 0)) * Math.min(1, s * 2.5);
+        if (v.ladoMeta) parar = false;
         /* si te quedas parado en su camino, espera un poco y luego da la vuelta (antes se quedaba quieto para siempre) */
         v.bloqueo = parar ? (v.bloqueo || 0) + s : 0;
         if (v.bloqueo > 5) { v.dir = -v.dir; v.bloqueo = 0; parar = false; }
-        var metaPaso = parar ? 0 : 1; v.paso += (metaPaso - v.paso) * Math.min(1, s * 4);
+        var metaPaso = parar ? 0 : (v.ladoMeta ? 0.65 : 1); v.paso += (metaPaso - v.paso) * Math.min(1, s * 4);
         if (A) escalarPaso(v, v.paso);
         v.s += v.dir * v.vel * s * v.paso;
         var q = puntoRuta(v.ruta, Math.max(0, Math.min(v.ruta.largo, v.s))), yaw = v.dir > 0 ? q.yaw : q.yaw + Math.PI;
         var dy = Math.atan2(Math.sin(yaw - v.yaw), Math.cos(yaw - v.yaw));
-        moverFig(v, q.x, q.z, v.yaw + dy * Math.min(1, s * 5));
+        var nlx = Math.cos(yaw), nlz = -Math.sin(yaw), ld = v.lado || 0;
+        moverFig(v, q.x + nlx * ld, q.z + nlz * ld, v.yaw + dy * Math.min(1, s * 3.5));   /* giros más suaves (antes ×5) */
         if ((v.dir > 0 && v.s >= v.ruta.largo) || (v.dir < 0 && v.s <= 0)) {
           var alFondo = !v.ruta.ida && v.dir > 0;                         /* llegó al fondo y regresa por donde vino */
           v.estado = 'espera'; v.espera = performance.now() + (alFondo ? 3000 + Math.random() * 4000 : 50000 + Math.random() * 70000);   /* al fondo: pausa corta, no 1–2 min parado */
@@ -26510,10 +26803,11 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         a.s += a.vel * s;
         var u = a.dir > 0 ? a.s / a.L : 1 - a.s / a.L, l = a.l, x = l.a[0] + (l.b[0] - l.a[0]) * u, z = l.a[1] + (l.b[1] - l.a[1]) * u;
         var yw = Math.atan2((l.b[0] - l.a[0]) * a.dir, (l.b[1] - l.a[1]) * a.dir), lx = Math.cos(yw), lz = -Math.sin(yw);
-        if (a.quien === 'cantaro') moverFig(cot.afuera.figs.cantaro, x, z, yw);
+        var suaveYaw = function (f) { var dg = Math.atan2(Math.sin(yw - f.yaw), Math.cos(yw - f.yaw)); return Math.abs(dg) > 2.6 ? yw : f.yaw + dg * Math.min(1, s * 3); };
+        if (a.quien === 'cantaro') moverFig(cot.afuera.figs.cantaro, x, z, suaveYaw(cot.afuera.figs.cantaro));
         else {
-          moverFig(cot.afuera.figs.burro, x, z, yw);
-          moverFig(cot.afuera.figs.arriero, x + lx * 0.75 * K - Math.sin(yw) * 0.5 * K, z + lz * 0.75 * K - Math.cos(yw) * 0.5 * K, yw);
+          moverFig(cot.afuera.figs.burro, x, z, suaveYaw(cot.afuera.figs.burro));
+          moverFig(cot.afuera.figs.arriero, x + lx * 0.75 * K - Math.sin(yw) * 0.5 * K, z + lz * 0.75 * K - Math.cos(yw) * 0.5 * K, suaveYaw(cot.afuera.figs.arriero));
         }
         if (a.s >= a.L) {
           ['cantaro', 'arriero', 'burro'].forEach(function (k) { var f = cot.afuera.figs[k]; f.m.visible = false; if (f.sombra) f.sombra.visible = false; });
