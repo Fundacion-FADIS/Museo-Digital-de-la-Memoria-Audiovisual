@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[516,"terminal-rendimiento.js"],[864,"ajustes-accesibilidad.js"],[1048,"estado-y-utilidades.js"],[1354,"en-vista.js"],[1448,"avisos-accesibles.js"],[1601,"hud-y-portada.js"],[2006,"sonido-ambiental.js"],[2631,"recorrido-guiado.js"],[3036,"notificaciones.js"],[3303,"recursos-3d-y-placas.js"],[3595,"cambio-de-modo.js"],[3687,"cuadros.js"],[4161,"atmosfera.js"],[4299,"vida-de-la-sala.js"],[6983,"conexiones.js"],[7394,"visitas.js"],[7705,"fluidez-al-caminar.js"],[8127,"juegos-de-la-sala.js"],[8569,"entrada-teclado-y-mouse.js"],[8680,"controles-tactiles.js"],[8924,"colocacion-en-puntos.js"],[9039,"secciones-por-vitrina.js"],[9362,"miniaturas-y-texturas.js"],[9938,"carga-por-zonas.js"],[10743,"edificio-y-rayos.js"],[11045,"modal.js"],[11763,"placas-creditos-y-nombre.js"],[12094,"interfaz-limpia.js"],[12272,"minimapa.js"],[12774,"progreso-y-favoritas.js"],[12907,"guia-por-secciones.js"],[13179,"movimiento.js"],[13285,"brujula.js"],[13382,"huellas-guia.js"],[17042,"indice-de-obras.js"],[17290,"encabezado.js"],[17355,"barra.js"],[17698,"menu.js"],[17928,"extras-favorita-y-compartir.js"],[18153,"cargar-menu-accesibilidad.js"],[18204,"dinamica.js"],[18606,"voz-lector.js"],[18816,"avisos-en-voz.js"],[18962,"panel-accesibilidad.js"],[19061,"proteccion.js"],[19261,"abrir-y-cerrar-ficha.js"],[19363,"medidor-rendimiento.js"],[19590,"sala-habitada.js"],[21556,"sala-viva.js"],[23337,"gama-fluidez.js"],[23725,"entorno-vivo.js"],[29421,"escena-efectos.js"],[31163,"vitrina-de-las-cartas.js"],[32431,"sala-de-despedida.js"],[33099,"sala-de-bienvenida.js"],[34870,"vestibulo-galeria.js"],[35599,"muro-de-nombres.js"],[36349,"retablos-de-creditos.js"],[37671,"prologo-y-epilogo.js"],[37877,"telon.js"],[37913,"punto-de-aparicion.js"],[37985,"maqueta.js"],[43067,"inicio-de-la-sala.js"],[43244,"diseno-del-index.js"],[43987,"avisos-sin-tapar-el-mapa.js"],[44063,"adornos-de-secciones.js"],[44729,"puerta-recompensa.js"],[44952,"tutorial-videojuego.js"],[48545,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[516,"terminal-rendimiento.js"],[864,"ajustes-accesibilidad.js"],[1048,"estado-y-utilidades.js"],[1354,"en-vista.js"],[1448,"avisos-accesibles.js"],[1601,"hud-y-portada.js"],[2006,"sonido-ambiental.js"],[2631,"recorrido-guiado.js"],[3036,"notificaciones.js"],[3303,"recursos-3d-y-placas.js"],[3595,"cambio-de-modo.js"],[3687,"cuadros.js"],[4161,"atmosfera.js"],[4299,"vida-de-la-sala.js"],[6983,"conexiones.js"],[7394,"visitas.js"],[7705,"fluidez-al-caminar.js"],[8127,"juegos-de-la-sala.js"],[8569,"entrada-teclado-y-mouse.js"],[8680,"controles-tactiles.js"],[8924,"colocacion-en-puntos.js"],[9039,"secciones-por-vitrina.js"],[9362,"miniaturas-y-texturas.js"],[9938,"carga-por-zonas.js"],[10743,"edificio-y-rayos.js"],[11045,"modal.js"],[11763,"placas-creditos-y-nombre.js"],[12094,"interfaz-limpia.js"],[12272,"minimapa.js"],[12774,"progreso-y-favoritas.js"],[12907,"guia-por-secciones.js"],[13179,"movimiento.js"],[13285,"brujula.js"],[13382,"huellas-guia.js"],[17042,"indice-de-obras.js"],[17290,"encabezado.js"],[17355,"barra.js"],[17698,"menu.js"],[17928,"extras-favorita-y-compartir.js"],[18153,"cargar-menu-accesibilidad.js"],[18204,"dinamica.js"],[18606,"voz-lector.js"],[18816,"avisos-en-voz.js"],[18962,"panel-accesibilidad.js"],[19061,"proteccion.js"],[19261,"abrir-y-cerrar-ficha.js"],[19363,"medidor-rendimiento.js"],[19590,"sala-habitada.js"],[21556,"sala-viva.js"],[23337,"gama-fluidez.js"],[23725,"entorno-vivo.js"],[29443,"escena-efectos.js"],[31185,"vitrina-de-las-cartas.js"],[32453,"sala-de-despedida.js"],[33121,"sala-de-bienvenida.js"],[34892,"vestibulo-galeria.js"],[35621,"muro-de-nombres.js"],[36371,"retablos-de-creditos.js"],[37693,"prologo-y-epilogo.js"],[37899,"telon.js"],[37935,"punto-de-aparicion.js"],[38007,"maqueta.js"],[43089,"inicio-de-la-sala.js"],[43266,"diseno-del-index.js"],[44009,"avisos-sin-tapar-el-mapa.js"],[44085,"adornos-de-secciones.js"],[44751,"puerta-recompensa.js"],[44974,"tutorial-videojuego.js"],[48567,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -20351,7 +20351,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       L.yaw0 = Math.atan2(L.x - ox, L.z - oz);           /* de espaldas al cuarto y con la vista puesta en el centro de la foto */
       var y = piso(L.x, L.z, ojos);                      /* desde la altura de los ojos (debajo del techo y las lámparas) */
       if (y === undefined) { L.pidiendo = false; return false; }   /* los rayos rápidos aún no están: se mide después */
-      if (y == null || Math.abs(y - suelo) > 0.6 * K) { L.ok = false; return false; }   /* mismo piso que tú */
+      if (y == null || Math.abs(y - suelo) > 0.3 * K) { L.ok = false; return false; }   /* mismo piso que tú (dic. 2026: más estricto: nunca sobre la tierra de una jardinera) */
       L.y = y + 0.01;
       var mu = muroEntre(ox + V2.x * 0.2 * K, oz + V2.z * 0.2 * K, L.x, L.z, y + 1.1 * K);   /* no detrás de un muro */
       if (mu === undefined) { L.pidiendo = false; return false; }
@@ -27116,8 +27116,8 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         var x = R.cx(i), z = R.cz(i), c = 1 + Math.max(0, 1.6 * K - rj.dm[i]) / K * 2;
         if (!libreDeOcupados(x, z, 1.1 * K) || (mapa && abierto(x, z))) { costo[i] = -1; continue; }   /* por dentro del edificio */
         if (hayCol) {                                                                                  /* sin colisiones listas no se guarda nada (se revisa después) */
-          if (memoChoque.length !== N) memoChoque = new Int8Array(N);                                 /* 0 = sin revisar, 1 = libre, 2 = choca */
-          if (!memoChoque[i]) memoChoque[i] = chocaEn(x, z, PISO, 0.5 * K) ? 2 : 1;
+          if (memoChoque.length !== N) { memoChoque = new Int8Array(N); MOV.alto = new Float32Array(N); }   /* 0 = sin revisar, 1 = libre, 2 = choca */
+          if (!memoChoque[i]) { memoChoque[i] = 0; pasoLibre(i, R, 0.01); }                         /* (guarda también la altura del piso) */
           if (memoChoque[i] === 2) { costo[i] = -1; continue; }
         }                                         /* vitrinas, maquetas, muros */
         if (cercaObra[i]) c += 5;
@@ -27424,8 +27424,16 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     function pasoLibre(i, R, r) {
       var rj = R.rej;
       if (i < 0 || rj.lleno[i] || rj.dm[i] < (r || 0.55) * K) return false;
-      if (memoChoque.length !== rj.N) memoChoque = new Int8Array(rj.N);
-      if (!memoChoque[i]) { if (!colisiones()) return false; memoChoque[i] = chocaEn(R.cx(i), R.cz(i), PISO, 0.5 * K) ? 2 : 1; }
+      if (memoChoque.length !== rj.N) { memoChoque = new Int8Array(rj.N); MOV.alto = new Float32Array(rj.N); }
+      if (!memoChoque[i]) {
+        if (!colisiones()) return false;
+        var cxI = R.cx(i), czI = R.cz(i);
+        /* dic. 2026: se guarda la ALTURA DEL PISO de cada casilla: al buscar caminos no se puede pasar a una casilla
+           mucho más alta o más baja (la tierra de una jardinera, el borde de un patio hundido); escalones bajos sí */
+        var yP = pisoEn(cxI, czI);
+        MOV.alto[i] = yP == null ? NaN : yP;
+        memoChoque[i] = yP == null || chocaEn(cxI, czI, PISO, 0.5 * K) || enJardin(cxI, czI, 0.3 * K) ? 2 : 1;
+      }
       return memoChoque[i] === 1;
     }
     /* CAMINO ENTRE DOS PUNTOS (A* sobre el plano; se queda adentro salvo que se pida el patio) */
@@ -27473,6 +27481,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           var nx = ux + DX[q], nz = uz + DZ[q]; if (nx < 0 || nz < 0 || nx >= W || nz >= H) continue;
           var v = nz * W + nx; if (!ok(v)) continue;
           if (q >= 4 && (!ok(uz * W + nx) || !ok(nz * W + ux))) continue;      /* no cortar esquinas */
+          if (!(Math.abs(MOV.alto[v] - MOV.alto[u]) < 0.22 * K)) continue;    /* ni subir a una jardinera ni bajar un desnivel */
           var c = (q >= 4 ? 1.414 : 1) * (1 + Math.max(0, 1.2 * K - rj.dm[v]) / K);   /* mejor por el centro de los pasillos */
           var ng = gu + c;
           if (ng < g[v]) { g[v] = ng; prev[v] = u; meter(v, ng + Math.hypot(nx - bxI, nz - bzI)); }
@@ -27486,8 +27495,13 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       /* jalar la cuerda: tramos rectos solo si todo el tramo está libre */
       var claro = function (a, b) {
         var x0 = R.cx(a), z0 = R.cz(a), x1 = R.cx(b), z1 = R.cz(b), L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L / (R.G * 0.5)));
-        for (var s2 = 1; s2 < n; s2++) if (!ok(R.idx(x0 + (x1 - x0) * s2 / n, z0 + (z1 - z0) * s2 / n))) return false;
-        return true;
+        var antes = a;
+        for (var s2 = 1; s2 < n; s2++) {
+          var ci = R.idx(x0 + (x1 - x0) * s2 / n, z0 + (z1 - z0) * s2 / n);
+          if (!ok(ci) || !(Math.abs(MOV.alto[ci] - MOV.alto[antes]) < 0.22 * K)) return false;
+          antes = ci;
+        }
+        return Math.abs(MOV.alto[b] - MOV.alto[antes]) < 0.22 * K;
       };
       var pts = [celdas[0]], i0 = 0;
       while (i0 < celdas.length - 1) { var mj = i0 + 1; for (var t3 = Math.min(celdas.length - 1, i0 + 24); t3 > i0 + 1; t3--) if (claro(celdas[i0], celdas[t3])) { mj = t3; break; } pts.push(celdas[mj]); i0 = mj; }
@@ -27511,10 +27525,18 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         if (performance.now() - t0 > 3) break;
         MOV.poiHecho.set(el, 1);
         el.object3D.getWorldPosition(V1); el.object3D.getWorldDirection(V2); V2.y = 0; if (V2.lengthSq() < 1e-4) continue; V2.normalize();
-        var hecho = false;
-        for (var sg = 1; sg >= -1 && !hecho; sg -= 2) for (var d = 1.5; d <= 2.4 && !hecho; d += 0.3) {     /* al frente (o atrás, si la obra quedó al revés) */
-          var x = V1.x + V2.x * d * K * sg, z = V1.z + V2.z * d * K * sg, i = R.idx(x, z);
-          if (pasoLibre(i, R) && !(mapa && abierto(x, z))) { MOV.poi.push({ el: el, x: x, z: z, ox: V1.x, oz: V1.z, sec: (el.__obra && el.__obra.seccion) || 0 }); hecho = true; }
+        /* dic. 2026: SIEMPRE DE FRENTE a la foto (el mismo frente que usan los hologramas), nunca detrás: antes, si el
+           frente no cabía, se probaba atrás y quedaban en una jardinera o del lado donde no se ve la foto.
+           Además: en el mismo piso que tú (no sobre la tierra de una jardinera) y sin nada entre ellos y la foto */
+        var hecho = false, y0 = pisoReal();
+        for (var d = 1.5; d <= 2.4 && !hecho; d += 0.3) for (var ld = 0; ld <= 2 && !hecho; ld++) {
+          var lat = ld === 0 ? 0 : (ld === 1 ? 0.6 : -0.6) * K;
+          var x = V1.x + V2.x * d * K - V2.z * lat, z = V1.z + V2.z * d * K + V2.x * lat, i = R.idx(x, z);
+          if (!pasoLibre(i, R) || (mapa && abierto(x, z)) || enJardin(x, z, 0.4 * K)) continue;
+          var ys = pisoEn(x, z); if (ys == null || Math.abs(ys - y0) > 0.25 * K) continue;
+          var L0 = Math.hypot(x - V1.x, z - V1.z);
+          if (rayo(V1.x, y0 + 1.1 * K, V1.z, x - V1.x, 0, z - V1.z, L0)) continue;           /* algo en medio (muro, mampara) */
+          MOV.poi.push({ el: el, x: x, z: z, ox: V1.x, oz: V1.z, sec: (el.__obra && el.__obra.seccion) || 0 }); hecho = true;
         }
       }
       return MOV.poi;
@@ -28363,7 +28385,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     /* revisa de a poco (unas cientos de casillas cada vez) contra los choques, para que buscar un camino nunca dé tirones */
     function calentarChoques() {
       var R = rej(); if (!R || !colisiones()) return;
-      var rj = R.rej; if (memoChoque.length !== rj.N) { memoChoque = new Int8Array(rj.N); MOV.memoI = 0; }
+      var rj = R.rej; if (memoChoque.length !== rj.N) { memoChoque = new Int8Array(rj.N); MOV.alto = new Float32Array(rj.N); MOV.memoI = 0; }
       var i = MOV.memoI || 0, hechas = 0, t0 = performance.now();
       while (i < rj.N && hechas < 250 && performance.now() - t0 < 3) {
         if (!memoChoque[i] && !rj.lleno[i] && rj.dm[i] >= 0.45 * K) { pasoLibre(i, R); hechas++; }   /* adentro y afuera (los niños andan por el patio) */
@@ -28378,7 +28400,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var paso = function (dl) {
         var R = rej();
         if (!R || !colisiones() || !nivelMov()) { MOV.ocioCal = false; return; }
-        var rj = R.rej; if (memoChoque.length !== rj.N) { memoChoque = new Int8Array(rj.N); MOV.memoI = 0; }
+        var rj = R.rej; if (memoChoque.length !== rj.N) { memoChoque = new Int8Array(rj.N); MOV.alto = new Float32Array(rj.N); MOV.memoI = 0; }
         var i = MOV.memoI || 0, t0 = performance.now();
         while (i < rj.N && dl.timeRemaining() > 2 && performance.now() - t0 < 2.5) {   /* poquito cada vez (~2.5 ms) */ if (!memoChoque[i] && !rj.lleno[i] && rj.dm[i] >= 0.45 * K) pasoLibre(i, R); i++; }
         MOV.memoI = i;

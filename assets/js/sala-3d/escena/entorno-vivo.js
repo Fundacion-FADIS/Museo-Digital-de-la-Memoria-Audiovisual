@@ -3392,8 +3392,8 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         var x = R.cx(i), z = R.cz(i), c = 1 + Math.max(0, 1.6 * K - rj.dm[i]) / K * 2;
         if (!libreDeOcupados(x, z, 1.1 * K) || (mapa && abierto(x, z))) { costo[i] = -1; continue; }   /* por dentro del edificio */
         if (hayCol) {                                                                                  /* sin colisiones listas no se guarda nada (se revisa después) */
-          if (memoChoque.length !== N) memoChoque = new Int8Array(N);                                 /* 0 = sin revisar, 1 = libre, 2 = choca */
-          if (!memoChoque[i]) memoChoque[i] = chocaEn(x, z, PISO, 0.5 * K) ? 2 : 1;
+          if (memoChoque.length !== N) { memoChoque = new Int8Array(N); MOV.alto = new Float32Array(N); }   /* 0 = sin revisar, 1 = libre, 2 = choca */
+          if (!memoChoque[i]) { memoChoque[i] = 0; pasoLibre(i, R, 0.01); }                         /* (guarda también la altura del piso) */
           if (memoChoque[i] === 2) { costo[i] = -1; continue; }
         }                                         /* vitrinas, maquetas, muros */
         if (cercaObra[i]) c += 5;
@@ -3700,8 +3700,16 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     function pasoLibre(i, R, r) {
       var rj = R.rej;
       if (i < 0 || rj.lleno[i] || rj.dm[i] < (r || 0.55) * K) return false;
-      if (memoChoque.length !== rj.N) memoChoque = new Int8Array(rj.N);
-      if (!memoChoque[i]) { if (!colisiones()) return false; memoChoque[i] = chocaEn(R.cx(i), R.cz(i), PISO, 0.5 * K) ? 2 : 1; }
+      if (memoChoque.length !== rj.N) { memoChoque = new Int8Array(rj.N); MOV.alto = new Float32Array(rj.N); }
+      if (!memoChoque[i]) {
+        if (!colisiones()) return false;
+        var cxI = R.cx(i), czI = R.cz(i);
+        /* dic. 2026: se guarda la ALTURA DEL PISO de cada casilla: al buscar caminos no se puede pasar a una casilla
+           mucho más alta o más baja (la tierra de una jardinera, el borde de un patio hundido); escalones bajos sí */
+        var yP = pisoEn(cxI, czI);
+        MOV.alto[i] = yP == null ? NaN : yP;
+        memoChoque[i] = yP == null || chocaEn(cxI, czI, PISO, 0.5 * K) || enJardin(cxI, czI, 0.3 * K) ? 2 : 1;
+      }
       return memoChoque[i] === 1;
     }
     /* CAMINO ENTRE DOS PUNTOS (A* sobre el plano; se queda adentro salvo que se pida el patio) */
@@ -3749,6 +3757,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           var nx = ux + DX[q], nz = uz + DZ[q]; if (nx < 0 || nz < 0 || nx >= W || nz >= H) continue;
           var v = nz * W + nx; if (!ok(v)) continue;
           if (q >= 4 && (!ok(uz * W + nx) || !ok(nz * W + ux))) continue;      /* no cortar esquinas */
+          if (!(Math.abs(MOV.alto[v] - MOV.alto[u]) < 0.22 * K)) continue;    /* ni subir a una jardinera ni bajar un desnivel */
           var c = (q >= 4 ? 1.414 : 1) * (1 + Math.max(0, 1.2 * K - rj.dm[v]) / K);   /* mejor por el centro de los pasillos */
           var ng = gu + c;
           if (ng < g[v]) { g[v] = ng; prev[v] = u; meter(v, ng + Math.hypot(nx - bxI, nz - bzI)); }
@@ -3762,8 +3771,13 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       /* jalar la cuerda: tramos rectos solo si todo el tramo está libre */
       var claro = function (a, b) {
         var x0 = R.cx(a), z0 = R.cz(a), x1 = R.cx(b), z1 = R.cz(b), L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L / (R.G * 0.5)));
-        for (var s2 = 1; s2 < n; s2++) if (!ok(R.idx(x0 + (x1 - x0) * s2 / n, z0 + (z1 - z0) * s2 / n))) return false;
-        return true;
+        var antes = a;
+        for (var s2 = 1; s2 < n; s2++) {
+          var ci = R.idx(x0 + (x1 - x0) * s2 / n, z0 + (z1 - z0) * s2 / n);
+          if (!ok(ci) || !(Math.abs(MOV.alto[ci] - MOV.alto[antes]) < 0.22 * K)) return false;
+          antes = ci;
+        }
+        return Math.abs(MOV.alto[b] - MOV.alto[antes]) < 0.22 * K;
       };
       var pts = [celdas[0]], i0 = 0;
       while (i0 < celdas.length - 1) { var mj = i0 + 1; for (var t3 = Math.min(celdas.length - 1, i0 + 24); t3 > i0 + 1; t3--) if (claro(celdas[i0], celdas[t3])) { mj = t3; break; } pts.push(celdas[mj]); i0 = mj; }
@@ -3787,10 +3801,18 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         if (performance.now() - t0 > 3) break;
         MOV.poiHecho.set(el, 1);
         el.object3D.getWorldPosition(V1); el.object3D.getWorldDirection(V2); V2.y = 0; if (V2.lengthSq() < 1e-4) continue; V2.normalize();
-        var hecho = false;
-        for (var sg = 1; sg >= -1 && !hecho; sg -= 2) for (var d = 1.5; d <= 2.4 && !hecho; d += 0.3) {     /* al frente (o atrás, si la obra quedó al revés) */
-          var x = V1.x + V2.x * d * K * sg, z = V1.z + V2.z * d * K * sg, i = R.idx(x, z);
-          if (pasoLibre(i, R) && !(mapa && abierto(x, z))) { MOV.poi.push({ el: el, x: x, z: z, ox: V1.x, oz: V1.z, sec: (el.__obra && el.__obra.seccion) || 0 }); hecho = true; }
+        /* dic. 2026: SIEMPRE DE FRENTE a la foto (el mismo frente que usan los hologramas), nunca detrás: antes, si el
+           frente no cabía, se probaba atrás y quedaban en una jardinera o del lado donde no se ve la foto.
+           Además: en el mismo piso que tú (no sobre la tierra de una jardinera) y sin nada entre ellos y la foto */
+        var hecho = false, y0 = pisoReal();
+        for (var d = 1.5; d <= 2.4 && !hecho; d += 0.3) for (var ld = 0; ld <= 2 && !hecho; ld++) {
+          var lat = ld === 0 ? 0 : (ld === 1 ? 0.6 : -0.6) * K;
+          var x = V1.x + V2.x * d * K - V2.z * lat, z = V1.z + V2.z * d * K + V2.x * lat, i = R.idx(x, z);
+          if (!pasoLibre(i, R) || (mapa && abierto(x, z)) || enJardin(x, z, 0.4 * K)) continue;
+          var ys = pisoEn(x, z); if (ys == null || Math.abs(ys - y0) > 0.25 * K) continue;
+          var L0 = Math.hypot(x - V1.x, z - V1.z);
+          if (rayo(V1.x, y0 + 1.1 * K, V1.z, x - V1.x, 0, z - V1.z, L0)) continue;           /* algo en medio (muro, mampara) */
+          MOV.poi.push({ el: el, x: x, z: z, ox: V1.x, oz: V1.z, sec: (el.__obra && el.__obra.seccion) || 0 }); hecho = true;
         }
       }
       return MOV.poi;
@@ -4639,7 +4661,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     /* revisa de a poco (unas cientos de casillas cada vez) contra los choques, para que buscar un camino nunca dé tirones */
     function calentarChoques() {
       var R = rej(); if (!R || !colisiones()) return;
-      var rj = R.rej; if (memoChoque.length !== rj.N) { memoChoque = new Int8Array(rj.N); MOV.memoI = 0; }
+      var rj = R.rej; if (memoChoque.length !== rj.N) { memoChoque = new Int8Array(rj.N); MOV.alto = new Float32Array(rj.N); MOV.memoI = 0; }
       var i = MOV.memoI || 0, hechas = 0, t0 = performance.now();
       while (i < rj.N && hechas < 250 && performance.now() - t0 < 3) {
         if (!memoChoque[i] && !rj.lleno[i] && rj.dm[i] >= 0.45 * K) { pasoLibre(i, R); hechas++; }   /* adentro y afuera (los niños andan por el patio) */
@@ -4654,7 +4676,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var paso = function (dl) {
         var R = rej();
         if (!R || !colisiones() || !nivelMov()) { MOV.ocioCal = false; return; }
-        var rj = R.rej; if (memoChoque.length !== rj.N) { memoChoque = new Int8Array(rj.N); MOV.memoI = 0; }
+        var rj = R.rej; if (memoChoque.length !== rj.N) { memoChoque = new Int8Array(rj.N); MOV.alto = new Float32Array(rj.N); MOV.memoI = 0; }
         var i = MOV.memoI || 0, t0 = performance.now();
         while (i < rj.N && dl.timeRemaining() > 2 && performance.now() - t0 < 2.5) {   /* poquito cada vez (~2.5 ms) */ if (!memoChoque[i] && !rj.lleno[i] && rj.dm[i] >= 0.45 * K) pasoLibre(i, R); i++; }
         MOV.memoI = i;

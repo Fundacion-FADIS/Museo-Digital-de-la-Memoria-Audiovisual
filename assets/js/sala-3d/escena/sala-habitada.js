@@ -762,7 +762,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       L.yaw0 = Math.atan2(L.x - ox, L.z - oz);           /* de espaldas al cuarto y con la vista puesta en el centro de la foto */
       var y = piso(L.x, L.z, ojos);                      /* desde la altura de los ojos (debajo del techo y las lámparas) */
       if (y === undefined) { L.pidiendo = false; return false; }   /* los rayos rápidos aún no están: se mide después */
-      if (y == null || Math.abs(y - suelo) > 0.6 * K) { L.ok = false; return false; }   /* mismo piso que tú */
+      if (y == null || Math.abs(y - suelo) > 0.3 * K) { L.ok = false; return false; }   /* mismo piso que tú (dic. 2026: más estricto: nunca sobre la tierra de una jardinera) */
       L.y = y + 0.01;
       var mu = muroEntre(ox + V2.x * 0.2 * K, oz + V2.z * 0.2 * K, L.x, L.z, y + 1.1 * K);   /* no detrás de un muro */
       if (mu === undefined) { L.pidiendo = false; return false; }
