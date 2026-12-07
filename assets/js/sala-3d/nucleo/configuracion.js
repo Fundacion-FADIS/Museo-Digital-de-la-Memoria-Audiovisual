@@ -265,6 +265,7 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     holoDelCuadro: true,             // la persona de un retrato sale del cuadro hecha de luz, dice algo y regresa
     holoEscena: true,                // en fotos de fiesta, boda, mercado, procesión… salen 2 o 3 siluetas que se mecen
     hologramasRecorren: true,        // (alta y media) cada visitante que va solo pasa a la siguiente foto de su sección: camina sin atravesar nada o, en Digital, se desarma y se arma en la otra
+    visitantesMax: 0,                // 0 = según la fluidez (alta 10 · media 6 · baja 3; celular 5 · 4 · 2). Un número lo limita más (nunca pasa del de su calidad)
     sombraCuadros: true,             // sombra suave de cada cuadro sobre la pared (todas juntas: una sola llamada de dibujo)
     golondrinas: true,               // nidos en las vigas; entran y salen por los arcos
     gato: true,                      // el gato de la casa

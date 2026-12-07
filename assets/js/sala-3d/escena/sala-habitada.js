@@ -186,7 +186,14 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
        Cada parte lleva su color (ver PALETAS: piel, ropa, sombrero, cabello, zapatos…),
        los mismos de la gente de la vida cotidiana; sin texturas, todo va en la geometría.
        ------------------------------------------------------------------ */
-    var NFIG = 6, MAXV = ESTA_TACTIL ? 3 : 4, SEG = ESTA_TACTIL ? 7 : 10;
+    var NFIG = 6, MAXV = ESTA_TACTIL ? 6 : 12, SEG = ESTA_TACTIL ? 7 : 10;     /* MAXV = cupo de las mallas; cuántos se ven a la vez lo decide la calidad (limiteVis) */
+    /* dic. 2026: CUÁNTOS VISITANTES A LA VEZ según la fluidez: alta 10 · media 6 · baja 3 (en celular 5 · 4 · 2).
+       Siempre los más cercanos; los demás siguen en el museo y aparecen al acercarte. */
+    function limiteVis() {
+      var G = S3D.Gama, n = !G ? 'media' : G.alMenos('alta') ? 'alta' : G.alMenos('media') ? 'media' : 'baja';
+      var t = ESTA_TACTIL ? { alta: 5, media: 4, baja: 2 } : { alta: 10, media: 6, baja: 3 };
+      var m = +CONFIG.visitantesMax; return Math.max(1, Math.min(MAXV, m > 0 ? Math.min(m, t[n]) : t[n]));
+    }
     var TONO = { piel: 'piel', ropa: 'ropa', ropa2: 'ropa2', oscuro: 'oscuro', claro: 'claro' };
     /* LOS COLORES DE CADA PERSONA (los mismos de la gente de la época: manta, rebozo, palma, mezclilla…).
        Cada parte nombra su color; lo que no esté en la lista usa el de "ropa". */
@@ -311,8 +318,10 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         piernas(0.092, 0.9, 1, TONO.ropa2);
         torno([[0, 0.82], [0.172, 0.83], [0.19, 0.96], [0.188, 1.12], [0.205, 1.3], [0.215, 1.38], [0.19, 1.44], [0.12, 1.48], [0.05, 1.5], [0, 1.5]], 0.6, TONO.ropa);   /* saco */
         if (D) for (var b0 = 0; b0 < 3; b0++) ovalo(0.011, 0, 1.05 + b0 * 0.11, 0.118 - b0 * 0.004, 1, 1, 0.5, 'oscuro');   /* botones */
-        parte(3, -0.2, 1.39, -0.01); brazo(-1, [-0.2, 1.39, -0.01], [-0.215, 1.13, -0.07], [-0.06, 0.99, -0.15], TONO.ropa);
-        parte(2, 0.2, 1.39, -0.01);  brazo(1, [0.2, 1.39, -0.01], [0.215, 1.13, -0.07], [0.06, 0.99, -0.15], TONO.ropa);
+        parte(3.25, -0.2, 1.39, -0.01); brazo(-1, [-0.2, 1.39, -0.01], [-0.215, 1.13, -0.07], [-0.06, 0.99, -0.15], TONO.ropa);   /* manos atrás (al caminar se sueltan) */
+        parte(2.25, 0.2, 1.39, -0.01);  brazo(1, [0.2, 1.39, -0.01], [0.215, 1.13, -0.07], [0.06, 0.99, -0.15], TONO.ropa);
+        parte(4, -0.2, 1.39, -0.01); brazo(-1, [-0.2, 1.39, -0.01], [-0.218, 1.13, 0.0], [-0.208, 0.89, 0.04], TONO.ropa);      /* brazos sueltos para caminar */
+        parte(4, 0.2, 1.39, -0.01);  brazo(1, [0.2, 1.39, -0.01], [0.218, 1.13, 0.0], [0.208, 0.89, 0.04], TONO.ropa);
         parte(1, 0, 1.47, 0);
         cabeza(1.64);
         disco(0.19, 0.012, 0, 1.722, 0, 'sombrero', 0, 0, 0.188);                            /* ala */
@@ -320,6 +329,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         disco(0.0985, 0.024, 0, 1.736, 0, 'cinta');                                         /* cinta */
         parte(0);
       } else if (tipo === 1) {       /* señora con rebozo de flecos y trenza */
+        parte(0.5);                                                                           /* falda hasta el piso: las piernas no se abren */
         for (var s1 = -1; s1 <= 1; s1 += 2) ovalo(0.045, s1 * 0.075, 0.04, 0.05, 1, 0.7, 1.9, 'zapato');
         torno([[0, 0.025], [0.3, 0.025], [0.29, 0.12], [0.26, 0.32], [0.21, 0.62], [0.165, 0.88], [0.135, 0.98], [0, 0.99]], 0.82, TONO.ropa2);   /* falda amplia */
         torno([[0, 0.95], [0.138, 0.96], [0.148, 1.16], [0.165, 1.34], [0.11, 1.44], [0, 1.46]], 0.64, TONO.ropa);
@@ -329,8 +339,8 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
           for (var pl = -2; pl <= 2; pl++) { var ap = pl / 2 * 1.1; capsula(0.009, [Math.sin(ap) * 0.268, 1.04, -Math.cos(ap) * 0.268 * 0.68], [Math.sin(ap) * 0.255, 1.3, -Math.cos(ap) * 0.255 * 0.68], TONO.claro); }   /* pliegues del rebozo */
           for (var pf = -3; pf <= 3; pf++) { var af = pf / 3 * 2.4; capsula(0.012, [Math.sin(af) * 0.292, 0.06, Math.cos(af) * 0.292 * 0.82], [Math.sin(af) * 0.215, 0.6, Math.cos(af) * 0.215 * 0.82], TONO.ropa2); }   /* pliegues de la falda */
         }
-        parte(3, -0.19, 1.36, 0.02); brazo(-1, [-0.19, 1.36, 0.02], [-0.22, 1.12, 0.07], [-0.1, 1.05, 0.17], TONO.claro, 0.055, 0.05);   /* brazos bajo el rebozo, al frente */
-        parte(2, 0.19, 1.36, 0.02);  brazo(1, [0.19, 1.36, 0.02], [0.22, 1.12, 0.07], [0.1, 1.05, 0.17], TONO.claro, 0.055, 0.05);
+        parte(3.5, -0.19, 1.36, 0.02); brazo(-1, [-0.19, 1.36, 0.02], [-0.22, 1.12, 0.07], [-0.1, 1.05, 0.17], TONO.claro, 0.055, 0.05);   /* brazos bajo el rebozo, al frente */
+        parte(2.5, 0.19, 1.36, 0.02);  brazo(1, [0.19, 1.36, 0.02], [0.22, 1.12, 0.07], [0.1, 1.05, 0.17], TONO.claro, 0.055, 0.05);
         parte(1, 0, 1.43, 0);
         cabeza(1.6, 0, 0, false);
         ovalo(0.102, 0, 1.632, -0.036, 0.97, 0.98, 0.9, 'cabello', -0.2);                     /* cabello recogido (arriba y atrás) */
@@ -343,7 +353,8 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         capsula(0.012, [-0.075, 0.58, -0.088], [-0.072, 0.9, -0.08], 'tirantes'); capsula(0.012, [0.075, 0.58, -0.088], [0.072, 0.9, -0.08], 'tirantes');   /* tirantes */
         if (D) { capsula(0.012, [-0.075, 0.58, 0.088], [-0.072, 0.9, 0.08], 'tirantes'); capsula(0.012, [0.075, 0.58, 0.088], [0.072, 0.9, 0.08], 'tirantes'); }
         parte(3, -0.145, 0.88, 0); brazo(-1, [-0.145, 0.88, 0], [-0.165, 0.7, 0.02], [-0.155, 0.54, 0.04], TONO.ropa, 0.042, 0.036);
-        parte(2, 0.145, 0.88, 0);  brazo(1, [0.145, 0.88, 0], [0.18, 1.04, 0.12], [0.2, 1.2, 0.26], TONO.ropa, 0.042, 0.036);   /* señala */
+        parte(2.25, 0.145, 0.88, 0);  brazo(1, [0.145, 0.88, 0], [0.18, 1.04, 0.12], [0.2, 1.2, 0.26], TONO.ropa, 0.042, 0.036);   /* señala */
+        parte(4, 0.145, 0.88, 0);  brazo(1, [0.145, 0.88, 0], [0.165, 0.7, 0.02], [0.155, 0.54, 0.04], TONO.ropa, 0.042, 0.036);   /* suelto, para caminar */
         parte(1, 0, 0.9, 0.005);
         cabeza(1.065, 0.01, -0.28);                                                             /* mira hacia arriba, a la foto */
         torno([[0, 1.1], [0.098, 1.1], [0.094, 1.14], [0.07, 1.175], [0, 1.185]], 1, 'sombrero', 0.01, -0.28, 1.065);   /* gorra */
@@ -355,7 +366,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         torno([[0, 1.02], [0.226, 1.02], [0.24, 1.16], [0.228, 1.3], [0.165, 1.4], [0.06, 1.45], [0, 1.45]], 0.7, TONO.claro, 0, 0.14, 0.82);   /* jorongo */
         if (D) for (var fj = -5; fj <= 5; fj++) { var aj = fj / 5 * 1.5; capsula(0.006, [Math.sin(aj) * 0.226, 1.02, Math.cos(aj) * 0.226 * 0.7 + 0.02], [Math.sin(aj) * 0.23, 0.97, Math.cos(aj) * 0.23 * 0.7 + 0.025], TONO.claro); }   /* flecos del jorongo */
         parte(3, -0.2, 1.31, 0.06); brazo(-1, [-0.2, 1.31, 0.06], [-0.225, 1.06, 0.08], [-0.21, 0.84, 0.11], TONO.claro);
-        parte(2, 0.2, 1.31, 0.06);  brazo(1, [0.2, 1.31, 0.06], [0.245, 1.08, 0.13], [0.255, 0.9, 0.21], TONO.claro);
+        parte(2.5, 0.2, 1.31, 0.06);  brazo(1, [0.2, 1.31, 0.06], [0.245, 1.08, 0.13], [0.255, 0.9, 0.21], TONO.claro);
         capsula(0.015, [0.262, 0.92, 0.24], [0.29, 0.02, 0.28], 'baston');                 /* bastón (en la mano que saluda: lo levanta) */
         capsula(0.02, [0.24, 0.94, 0.235], [0.3, 0.94, 0.245], 'baston');
         parte(1, 0, 1.39, 0.1);
@@ -369,12 +380,14 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
           tramo(0.05, 0.036, [s4 * 0.07, 0.6, 0], [s4 * 0.074, 0.09, 0.005], TONO.piel);
           ovalo(0.042, s4 * 0.075, 0.035, 0.04, 1, 0.75, 1.9, 'zapato');
         }
+        parte(0.5);
         torno([[0, 0.48], [0.31, 0.48], [0.3, 0.53], [0.27, 0.64], [0.2, 0.83], [0.135, 0.97], [0, 0.98]], 0.8, TONO.ropa2);   /* falda acampanada */
         if (D) for (var p4 = -4; p4 <= 4; p4++) { var a4 = p4 / 4 * 2.6; capsula(0.01, [Math.sin(a4) * 0.305, 0.5, Math.cos(a4) * 0.305 * 0.8], [Math.sin(a4) * 0.15, 0.94, Math.cos(a4) * 0.15 * 0.8], TONO.ropa2); }   /* pliegues */
+        parte(0);
         torno([[0, 0.95], [0.122, 0.96], [0.13, 1.08], [0.155, 1.3], [0.15, 1.38], [0.1, 1.44], [0, 1.45]], 0.62, TONO.ropa);
         disco(0.128, 0.03, 0, 0.975, 0, 'cinto');                                          /* cinturón */
         parte(3, -0.165, 1.37, 0); brazo(-1, [-0.165, 1.37, 0], [-0.19, 1.12, 0.01], [-0.18, 0.91, 0.04], TONO.ropa, 0.044, 0.038);
-        parte(2, 0.165, 1.37, 0);  brazo(1, [0.165, 1.37, 0], [0.2, 1.16, 0.05], [0.13, 1.07, 0.15], TONO.ropa, 0.044, 0.038);
+        parte(2.5, 0.165, 1.37, 0);  brazo(1, [0.165, 1.37, 0], [0.2, 1.16, 0.05], [0.13, 1.07, 0.15], TONO.ropa, 0.044, 0.038);
         caja(0.17, 0.12, 0.065, 0.225, 1.04, 0.09, 'bolsa', 0, 0.3);                       /* bolsa en el brazo */
         capsula(0.008, [0.17, 1.12, 0.06], [0.26, 1.13, 0.11], 'bolsa');
         parte(1, 0, 1.41, 0);
@@ -408,7 +421,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       var anim = new THREE.InstancedBufferAttribute(new Float32Array(MAXV * 4), 4); anim.setUsage(THREE.DynamicDrawUsage);
       g.setAttribute('aAnim', anim);
       /* dic. 2026: x = fase del paso · y = cuánto camina (0 = parado): piernas y brazos se mueven al ir de una foto a otra */
-      var paso = new THREE.InstancedBufferAttribute(new Float32Array(MAXV * 2), 2); paso.setUsage(THREE.DynamicDrawUsage);
+      var paso = new THREE.InstancedBufferAttribute(new Float32Array(MAXV * 3), 3); paso.setUsage(THREE.DynamicDrawUsage);   /* + z = altura de la cadera */
       g.setAttribute('aPaso', paso);
       g.computeBoundingSphere();
       return g;
@@ -431,7 +444,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
        (+) o señala la foto (−) y, en Digital, el holograma tiene un pequeño corte de señal de vez en cuando.
        uMov = 0 con «Animaciones: pocas/nada»: solo queda el giro de la cabeza, suave. */
     var VIS_VERT = [
-      'attribute float aParte;', 'attribute vec3 aPiv;', 'attribute vec4 aAnim;', 'attribute vec2 aPaso;',
+      'attribute float aParte;', 'attribute vec3 aPiv;', 'attribute vec4 aAnim;', 'attribute vec3 aPaso;',
       'uniform float uT;', 'uniform float uMov;', 'uniform float uDig;',
       'varying float vArmado;', 'varying float vFase;', 'varying float vAlturaO;',
       'mat3 vRotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c); }',
@@ -439,19 +452,30 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       'mat3 vRotZ(float a) { float c = cos(a), s = sin(a); return mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0); }',
       'vec3 vAnimar(vec3 p, inout vec3 n) {',
       '  float ph = aAnim.y * 6.2831, resp = sin(uT * 1.55 + ph) * uMov;',
-      '  float sw = sin(aPaso.x), pas = aPaso.y, lado = sign(p.x + 0.0001);',
-      '  if (aParte < 0.5) { float pecho = smoothstep(0.95, 1.28, p.y) * (1.0 - smoothstep(1.42, 1.56, p.y)); p.xz *= 1.0 + 0.014 * resp * pecho;',
-      '    if (pas > 0.001) { float w = 1.0 - smoothstep(0.78, 0.94, p.y); vec3 cad = vec3(lado * 0.09, 0.9, 0.0); mat3 R = vRotX(pas * 0.42 * sw * lado * w); p = R * (p - cad) + cad; n = R * n; } }',
-      '  else if (aParte < 1.5) {',
+      /* CAMINAR (dic. 2026): la pierna gira desde la cadera y la rodilla se dobla cuando la pierna va atrás; los brazos
+         sueltos se mecen al revés que las piernas. Las poses (manos atrás, señalar) se sueltan al caminar y vuelven al parar */
+      '  float sw = sin(aPaso.x), pas = aPaso.y, cad0 = aPaso.z > 0.1 ? aPaso.z : 0.9, lado = sign(p.x + 0.0001), suelta = smoothstep(0.06, 0.2, pas), fr = fract(aParte + 0.001);',
+      '  if (aParte < 0.9) { float pecho = smoothstep(0.95, 1.28, p.y) * (1.0 - smoothstep(1.42, 1.56, p.y)); p.xz *= 1.0 + 0.014 * resp * pecho;',
+      '    if (pas > 0.001 && aParte < 0.25) {',
+      '      float w = 1.0 - smoothstep(cad0 * 0.87, cad0 * 1.04, p.y), ang = pas * 0.4 * sw * lado;',
+      '      float rod = cad0 * 0.53, kw = 1.0 - smoothstep(rod - 0.03, rod + 0.05, p.y), dobla = pas * 0.55 * max(0.0, -sw * lado);',
+      '      vec3 kn = vec3(lado * 0.09, rod, 0.0); mat3 Rk = vRotX(-dobla * kw); p = Rk * (p - kn) + kn; n = Rk * n;',
+      '      vec3 cad = vec3(lado * 0.09, cad0, 0.0); mat3 R = vRotX(ang * w); p = R * (p - cad) + cad; n = R * n; } }',
+      '  else if (aParte < 1.9) {',
       '    float yaw = aAnim.x + 0.08 * sin(uT * 0.37 + ph) * uMov;',
       '    float soloCab = step(1.5, aAnim.z), saludoCab = soloCab > 0.5 ? aAnim.z - 2.0 : max(aAnim.z, 0.0);',
       '    float nod = 0.035 * sin(uT * 0.61 + ph * 1.3) * uMov + saludoCab * 0.12 * sin(uT * 5.5) * uMov;',
       '    mat3 R = vRotY(yaw) * vRotX(nod); p = R * (p - aPiv) + aPiv; n = R * n;',
-      '  } else if (aParte < 2.5) {',
-      '    float k = abs(aAnim.z) * (1.0 - step(1.5, aAnim.z)), ola = aAnim.z > 0.0 ? 0.32 * k * sin(uT * 8.5) * uMov : 0.0;',
-      '    mat3 R = vRotZ((0.22 * k + ola) * sign(aPiv.x + 0.0001)) * vRotX(-2.25 * k - pas * 0.34 * sw * sign(aPiv.x + 0.0001)); p = R * (p - aPiv) + aPiv; n = R * n;',
-      '  } else if (aParte < 3.5 && pas > 0.001) {',
-      '    mat3 R = vRotX(-pas * 0.34 * sw * sign(aPiv.x + 0.0001)); p = R * (p - aPiv) + aPiv; n = R * n;',
+      '  } else if (aParte < 3.9) {',
+      '    float sa = sign(aPiv.x + 0.0001), mece = fr < 0.1 ? 1.0 : 0.0;',      /* x.0 se mece · x.25 se suelta al caminar · x.5 no se mece */
+      '    mat3 R = vRotX(-pas * 0.36 * sw * sa * mece);',
+      '    if (aParte < 2.9) { float k = abs(aAnim.z) * (1.0 - step(1.5, aAnim.z)), ola = aAnim.z > 0.0 ? 0.32 * k * sin(uT * 8.5) * uMov : 0.0;',
+      '      R = vRotZ((0.22 * k + ola) * sa) * vRotX(-2.25 * k) * R; }',
+      '    p = R * (p - aPiv) + aPiv; n = R * n;',
+      '    if (fr > 0.2 && fr < 0.3) p = aPiv + (p - aPiv) * (1.0 - suelta);',
+      '  } else {',                                                                   /* brazos sueltos: solo al caminar */
+      '    mat3 R = vRotX(-pas * 0.36 * sw * sign(aPiv.x + 0.0001)); p = R * (p - aPiv) + aPiv; n = R * n;',
+      '    p = aPiv + (p - aPiv) * suelta;',
       '  }',
       '  p.y += pas * 0.018 * abs(cos(aPaso.x));',
       '  p.x += 0.011 * sin(uT * 0.43 + ph) * uMov * p.y;',                         /* cambio de peso, desde los pies */
@@ -678,7 +702,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         var ep = CONFIG.ropaPorEpoca === false ? 0 : epocaDe(+s, todas), figs = FIG_EPOCA[ep];
         /* de noche, solo en la mitad de las secciones y una persona */
         if (fr === 'noche' && azar(+s * 2.7) < 0.5) return;
-        var cuantos = fr === 'noche' ? 1 : obras.length >= 4 ? 2 : 1;
+        var cuantos = fr === 'noche' ? 1 : obras.length >= 7 ? 3 : obras.length >= 4 ? 2 : 1;   /* dic. 2026: más gente por sección (se ven solo los más cercanos, según la calidad) */
         var pGrupo = CONFIG.visitantesEnGrupo === false ? 0 : fr === 'tarde' ? 0.6 : fr === 'noche' ? 0 : 0.32;
         for (var q = 0; q < cuantos; q++) {
           var o = obras[Math.floor(azar(+s * 7 + q * 13) * obras.length)];
@@ -756,11 +780,20 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       cand.sort(function (a, b) { return a.d - b.d; });
       var orden = [];
       cand.forEach(function (l) { if (orden.indexOf(l) < 0) { orden.push(l); if (l.pareja && cand.indexOf(l.pareja) >= 0 && orden.indexOf(l.pareja) < 0) orden.push(l.pareja); } });
-      if (orden.length > MAXV && orden[MAXV - 1].pareja === orden[MAXV]) orden.splice(MAXV - 1, 1);   /* no dejar a uno sin su pareja */
+      var LIM = limiteVis();
+      /* que no se encimen: si su lugar queda pegado al de alguien que ya se ve (y no es su pareja), espera su turno */
+      var vistos = [];
+      orden = orden.filter(function (l) {
+        if (l.anda || l.salto || l.a > 0.05) { vistos.push(l); return true; }
+        var pegado = vistos.some(function (o) { return o !== l.pareja && Math.hypot(o.x - l.x, o.z - l.z) < 1.15 * K; });
+        if (pegado) { l.meta = 0; return false; }
+        vistos.push(l); return true;
+      });
+      if (orden.length > LIM && orden[LIM - 1].pareja === orden[LIM]) orden.splice(LIM - 1, 1);   /* no dejar a uno sin su pareja */
       cand = orden;
       var usados = {};
-      cand.slice(0, MAXV).forEach(function (l) { if (l.slot >= 0) usados[l.slot] = l; });
-      cand.slice(0, MAXV).forEach(function (l) {
+      cand.slice(0, LIM).forEach(function (l) { if (l.slot >= 0) usados[l.slot] = l; });
+      cand.slice(0, LIM).forEach(function (l) {
         if (l.slot >= 0) return;
         for (var s = 0; s < MAXV; s++) if (!usados[s]) { l.slot = s; usados[s] = l; l.a = 0; break; }
       });
@@ -842,6 +875,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
        frente a la siguiente foto. Nunca se para donde ya hay alguien (otro visitante o la gente que pasea).
        Calidad alta y media; en baja se quedan en su foto (como antes).
        ------------------------------------------------------------------ */
+    var CADERA = [0.9, 0.9, 0.6, 0.86, 0.6, 0.9];        /* altura de la cadera de cada figura (el niño es más bajito; la joven: piernas bajo la falda) */
     function ocupadoEntorno(x, z, r) { try { var M = S3D.Movimiento; return !!(M && M.ocupado(x, z, r)); } catch (e) { return false; } }
     function puedeRecorrer() {
       if (CONFIG.hologramasRecorren === false || quieto()) return false;
@@ -910,8 +944,9 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         var bloq = estorbaVisitante(l, qa.x, qa.z, pj);
         A.espera = bloq ? A.espera + sP : 0;
         A.k = (A.k || 0) + ((bloq ? 0 : 1) - (A.k || 0)) * Math.min(1, sP * 4);
-        var v = 0.6 * K * A.k * sP; A.s += v;
-        l.fasePaso = (l.fasePaso || 0) + v / (0.36 * K) * Math.PI * 0.5; l.ampPaso = A.k;
+        var fg = l.fig % NFIG, zancada = (fg === 2 ? 1.0 : 1.45) * K;          /* dos pasos (un ciclo) ≈ 1.45 m: los pies no patinan */
+        var v = (fg === 2 ? 0.7 : 0.8) * K * A.k * sP; A.s += v;
+        l.fasePaso = (l.fasePaso || 0) + v / zancada * Math.PI * 2; l.ampPaso = A.k;
         var q = S3D.PuntoRuta(r, Math.min(r.largo, A.s));
         l.x = q.x; l.z = q.z;
         var dy = angulo(q.yaw - l.yawAnda); l.yawAnda += dy * Math.min(1, sP * 4);
@@ -965,7 +1000,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
           S1.multiplyScalar(1); vis.halos.setMatrixAt(nf, M1); vis.halos.setColorAt(nf, C1.setRGB(alfa * (0.8 + 0.2 * Math.sin(uniVis.uT.value * 9 + l.n)), 0, 0)); nf++;
         }
         var an = m.geometry.attributes.aAnim; an.setXYZW(i, l.cab || 0, azar(l.n + 0.37), l.brazo || 0, armado); an.needsUpdate = true;
-        var apz = m.geometry.attributes.aPaso; if (apz) { apz.setXY(i, l.fasePaso || 0, quieto() ? 0 : (l.ampPaso || 0) * ((l.fig % NFIG) === 1 ? 0.35 : 1)); apz.needsUpdate = true; }
+        var apz = m.geometry.attributes.aPaso; if (apz) { var fg = l.fig % NFIG; apz.setXYZ(i, l.fasePaso || 0, quieto() ? 0 : (l.ampPaso || 0) * (fg === 4 ? 0.6 : 1), CADERA[fg]); apz.needsUpdate = true; }
         if (vis.sombras) {
           E1.set(0, l.yaw0, 0); Q1.setFromEuler(E1); V1.set(l.x, l.y + 0.004, l.z); S1.set(1.0 * K, 1, 0.62 * K);
           M1.compose(V1, Q1, S1); vis.sombras.setMatrixAt(ns, M1);
