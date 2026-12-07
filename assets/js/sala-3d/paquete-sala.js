@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[515,"terminal-rendimiento.js"],[862,"ajustes-accesibilidad.js"],[1046,"estado-y-utilidades.js"],[1352,"en-vista.js"],[1446,"avisos-accesibles.js"],[1599,"hud-y-portada.js"],[2004,"sonido-ambiental.js"],[2629,"recorrido-guiado.js"],[3034,"notificaciones.js"],[3301,"recursos-3d-y-placas.js"],[3593,"cambio-de-modo.js"],[3685,"cuadros.js"],[4159,"atmosfera.js"],[4297,"vida-de-la-sala.js"],[6981,"conexiones.js"],[7392,"visitas.js"],[7703,"fluidez-al-caminar.js"],[8125,"juegos-de-la-sala.js"],[8567,"entrada-teclado-y-mouse.js"],[8678,"controles-tactiles.js"],[8922,"colocacion-en-puntos.js"],[9037,"secciones-por-vitrina.js"],[9360,"miniaturas-y-texturas.js"],[9936,"carga-por-zonas.js"],[10741,"edificio-y-rayos.js"],[11043,"modal.js"],[11761,"placas-creditos-y-nombre.js"],[12092,"interfaz-limpia.js"],[12270,"minimapa.js"],[12772,"progreso-y-favoritas.js"],[12905,"guia-por-secciones.js"],[13177,"movimiento.js"],[13283,"brujula.js"],[13380,"huellas-guia.js"],[17039,"indice-de-obras.js"],[17287,"encabezado.js"],[17352,"barra.js"],[17695,"menu.js"],[17925,"extras-favorita-y-compartir.js"],[18150,"cargar-menu-accesibilidad.js"],[18201,"dinamica.js"],[18603,"voz-lector.js"],[18813,"avisos-en-voz.js"],[18959,"panel-accesibilidad.js"],[19058,"proteccion.js"],[19258,"abrir-y-cerrar-ficha.js"],[19360,"medidor-rendimiento.js"],[19587,"sala-habitada.js"],[21472,"sala-viva.js"],[23253,"gama-fluidez.js"],[23641,"entorno-vivo.js"],[28827,"escena-efectos.js"],[30569,"vitrina-de-las-cartas.js"],[31837,"sala-de-despedida.js"],[32505,"sala-de-bienvenida.js"],[34276,"vestibulo-galeria.js"],[35005,"muro-de-nombres.js"],[35755,"retablos-de-creditos.js"],[37077,"prologo-y-epilogo.js"],[37283,"telon.js"],[37319,"punto-de-aparicion.js"],[37391,"maqueta.js"],[42473,"inicio-de-la-sala.js"],[42650,"diseno-del-index.js"],[43393,"avisos-sin-tapar-el-mapa.js"],[43469,"adornos-de-secciones.js"],[44135,"puerta-recompensa.js"],[44358,"tutorial-videojuego.js"],[47951,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[515,"terminal-rendimiento.js"],[862,"ajustes-accesibilidad.js"],[1046,"estado-y-utilidades.js"],[1352,"en-vista.js"],[1446,"avisos-accesibles.js"],[1599,"hud-y-portada.js"],[2004,"sonido-ambiental.js"],[2629,"recorrido-guiado.js"],[3034,"notificaciones.js"],[3301,"recursos-3d-y-placas.js"],[3593,"cambio-de-modo.js"],[3685,"cuadros.js"],[4159,"atmosfera.js"],[4297,"vida-de-la-sala.js"],[6981,"conexiones.js"],[7392,"visitas.js"],[7703,"fluidez-al-caminar.js"],[8125,"juegos-de-la-sala.js"],[8567,"entrada-teclado-y-mouse.js"],[8678,"controles-tactiles.js"],[8922,"colocacion-en-puntos.js"],[9037,"secciones-por-vitrina.js"],[9360,"miniaturas-y-texturas.js"],[9936,"carga-por-zonas.js"],[10741,"edificio-y-rayos.js"],[11043,"modal.js"],[11761,"placas-creditos-y-nombre.js"],[12092,"interfaz-limpia.js"],[12270,"minimapa.js"],[12772,"progreso-y-favoritas.js"],[12905,"guia-por-secciones.js"],[13177,"movimiento.js"],[13283,"brujula.js"],[13380,"huellas-guia.js"],[17039,"indice-de-obras.js"],[17287,"encabezado.js"],[17352,"barra.js"],[17695,"menu.js"],[17925,"extras-favorita-y-compartir.js"],[18150,"cargar-menu-accesibilidad.js"],[18201,"dinamica.js"],[18603,"voz-lector.js"],[18813,"avisos-en-voz.js"],[18959,"panel-accesibilidad.js"],[19058,"proteccion.js"],[19258,"abrir-y-cerrar-ficha.js"],[19360,"medidor-rendimiento.js"],[19587,"sala-habitada.js"],[21488,"sala-viva.js"],[23269,"gama-fluidez.js"],[23657,"entorno-vivo.js"],[28843,"escena-efectos.js"],[30585,"vitrina-de-las-cartas.js"],[31853,"sala-de-despedida.js"],[32521,"sala-de-bienvenida.js"],[34292,"vestibulo-galeria.js"],[35021,"muro-de-nombres.js"],[35771,"retablos-de-creditos.js"],[37093,"prologo-y-epilogo.js"],[37299,"telon.js"],[37335,"punto-de-aparicion.js"],[37407,"maqueta.js"],[42489,"inicio-de-la-sala.js"],[42666,"diseno-del-index.js"],[43409,"avisos-sin-tapar-el-mapa.js"],[43485,"adornos-de-secciones.js"],[44151,"puerta-recompensa.js"],[44374,"tutorial-videojuego.js"],[47967,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -20282,33 +20282,47 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         var l = { n: lista.length, el: o.el, fig: fig, lado: lado, epoca: ep, seccion: +s, ok: null, x: 0, z: 0, y: 0, yaw0: 0, a: 0, meta: 0, slot: -1 };
         lista.push(l); return l;
       };
-      Object.keys(porSec).forEach(function (s) {
+      /* dic. 2026: QUE ESTÉN TODOS. Cada sección lleva primero un GRUPO, alternando entre secciones: dos personas
+         platicando frente a la foto (dos señoras, señor y señora, el abuelo con el campesino, la joven con la señora) y
+         la mamá con su hijo de la mano. Luego visitantes solos, rotando las seis figuras (señor de traje, señora de rebozo,
+         niño, abuelo, joven, campesino) para que en el museo aparezcan todas. De noche, uno por sección. */
+      var PLATICAS = [[1, 1], [0, 1], [3, 5], [4, 1], [5, 0], [1, 4], [0, 3]], kGrupo = 0, kSolo = 0;
+      Object.keys(porSec).sort(function (a, b) { return +a - +b; }).forEach(function (s, si) {
         var todas = porSec[s], obras = todas.filter(function (o) { return !o.retrato; });
         if (!obras.length) obras = todas;
         var ep = CONFIG.ropaPorEpoca === false ? 0 : epocaDe(+s, todas), figs = FIG_EPOCA[ep];
-        /* de noche, solo en la mitad de las secciones y una persona */
         if (fr === 'noche' && azar(+s * 2.7) < 0.5) return;
-        var cuantos = fr === 'noche' ? 1 : obras.length >= 7 ? 3 : obras.length >= 4 ? 2 : 1;   /* dic. 2026: más gente por sección (se ven solo los más cercanos, según la calidad) */
-        var pGrupo = CONFIG.visitantesEnGrupo === false ? 0 : fr === 'tarde' ? 0.6 : fr === 'noche' ? 0 : 0.32;
+        var cuantos = fr === 'noche' ? 1 : obras.length >= 7 ? 3 : obras.length >= 4 ? 2 : 1;
+        var conGrupo = CONFIG.visitantesEnGrupo !== false && fr !== 'noche' && lista.length < 90;
+        var usadas = [];
+        var tomarObra = function (q) {                    /* obras repartidas a lo largo de la sección, sin repetir */
+          for (var t = 0; t < obras.length; t++) {
+            var o = obras[(Math.floor((q + 0.5) * obras.length / cuantos) + t) % obras.length];
+            if (usadas.indexOf(o) < 0) { usadas.push(o); return o; }
+          }
+          return null;
+        };
         for (var q = 0; q < cuantos; q++) {
-          var o = obras[Math.floor(azar(+s * 7 + q * 13) * obras.length)];
-          if (lista.some(function (l) { return l.el === o.el; })) continue;
-          var lado = azar(o.i + 0.5) - 0.5, r = azar(+s * 5.3 + q * 1.7);
-          var fig = figs[(lista.length + (+s) * 3) % figs.length];
-          if (r < pGrupo && lista.length < 60) {
-            /* EN GRUPO: o dos adultos platicando entre ellos, o mamá con su niño de la mano frente a la foto */
-            if (azar(+s * 9.1 + q) < 0.5 && ep !== 3) {
-              var mama = nuevo(o, s, MAMAS[Math.floor(azar(+s + 0.3) * MAMAS.length)] === 4 && ep === 1 ? 1 : MAMAS[Math.floor(azar(+s + 0.3) * MAMAS.length)], lado - 0.12, ep);
+          var o = tomarObra(q); if (!o) break;
+          var lado = azar(o.i + 0.5) - 0.5;
+          if (q === 0 && conGrupo) {
+            var g = kGrupo++;
+            if (g % 2 === 1 && ep !== 3) {
+              /* LA MAMÁ CON SU HIJO de la mano frente a la foto */
+              var mama = nuevo(o, s, MAMAS[Math.floor(g / 2) % MAMAS.length], lado - 0.12, ep);
               var hijo = nuevo(o, s, 2, lado + 0.2, ep);
               mama.rol = 'mama'; hijo.rol = 'hijo'; mama.pareja = hijo; hijo.pareja = mama;
             } else {
-              var adultos = figs.filter(function (f) { return ADULTOS.indexOf(f) >= 0; });
-              var p1 = nuevo(o, s, adultos[Math.floor(azar(+s * 3.3) * adultos.length)], lado - 0.33, ep);
-              var p2 = nuevo(o, s, adultos[(Math.floor(azar(+s * 3.3) * adultos.length) + 1) % adultos.length], lado + 0.33, ep);
+              /* DOS PERSONAS PLATICANDO mientras ven la foto */
+              var par = PLATICAS[Math.floor(g / 2) % PLATICAS.length];
+              var p1 = nuevo(o, s, par[0], lado - 0.33, ep), p2 = nuevo(o, s, par[1], lado + 0.33, ep);
               p1.rol = p2.rol = 'platica'; p1.pareja = p2; p2.pareja = p1; p1.habla0 = 0; p2.habla0 = 1;
             }
-          } else nuevo(o, s, fig, lado, ep);
+          } else {
+            nuevo(o, s, [0, 1, 2, 3, 4, 5][kSolo % 6], lado, ep); kSolo++;     /* las seis figuras, por turno */
+          }
         }
+        void figs; void si;
       });
       /* las parejas guardan su lugar juntos: se reacomodan al medir (asentar) */
       vis.lugares = lista; vis.lugaresN = nObras; vis.lugaresFr = fr;
@@ -20354,6 +20368,8 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         var l = L[i], el = l.el;
         if (!el.object3D.visible || el.__fuera) { l.meta = 0; continue; }
         if (sombraY == null || !asentar(l, pj.y, sombraY)) continue;
+        if (l.pareja && l.pareja.ok === false && !l.pareja.reintento) { var P2 = l.pareja; P2.reintento = true; P2.lado = 2 * l.lado - P2.lado; P2.ok = null; P2.pidiendo = false; }   /* su lugar no cabía: del otro lado */
+        if (l.pareja && (l.pareja.ok === false || (l.pareja.ok === null && sombraY != null && !asentar(l.pareja, pj.y, sombraY)))) { l.meta = 0; if (l.a > 0.01) cand.push(l); continue; }   /* el grupo sale junto o no sale */
         var d = Math.hypot(l.x - pj.x, l.z - pj.z);
         if (l.a < 0.05 && !l.anda && !l.salto && ocupadoEntorno(l.x, l.z, 1.3 * K)) { l.meta = 0; l.d = d; if (l.a > 0.01) cand.push(l); continue; }   /* ahí ya hay alguien viendo la foto */
         l.metaMax = (digital() ? 0.75 : 1) * (html.classList.contains('a11y-contraste-alto') ? 0.6 : 1);
