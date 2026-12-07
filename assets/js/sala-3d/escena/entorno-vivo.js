@@ -4577,7 +4577,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var ocultar = sinAdornos() || Museo.enPortada;
       cot.raiz.visible = !ocultar;
       if (ocultar) { mostrarChipObj(null); pararEscoba(); return; }
-      try { revisarMov(p); } catch (e) { console.warn('[Sala 3D] movimiento', e); }
+      try { PE.movimiento(p); } catch (e) { console.warn('[Sala 3D] movimiento', e); }
       var ahora = performance.now(), lejos = 30 * K, fiesta = fase();
       cot.figuras.forEach(function (f) {
         if (f.fuera || f === cot.vendedor) return;
@@ -4630,7 +4630,14 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       if (f.estado === 'espera' && ahora > f.espera && on('genteEpoca') && Gama.alMenos('media') && animan()) {
         /* sale por la puerta de un lado solo si no estás parado ahí mismo */
         /* si se topó con algo, antes de volver a salir recalcula su camino (ya con todo lo colisionable) */
-        if (f.rehacer && !f.m.visible) { f.rehacer = false; var nr = rutaPanadero(true); if (nr) { f.ruta = nr; f.dir = 1; } }
+        /* dic. 2026: el camino nuevo se busca DE A POCO entre sus dos puertas (antes era el cálculo grande de una vez:
+           ~1 s de tirón cada vez que el panadero se topaba con algo). Mientras tanto espera adentro de su puerta */
+        if (f.rehacer && !f.m.visible) {
+          var pa = f.ruta.pts[0], pb = f.ruta.pts[f.ruta.pts.length - 1], nr = rutaEntre(pa[0], pa[1], pb[0], pb[1]);
+          if (nr && nr.pendiente) { f.espera = ahora + 150; return; }
+          f.rehacer = false;
+          if (nr) { var vieja = f.ruta; f.ruta = { pts: nr.pts, largo: nr.largo, ida: vieja.ida, puertaA: vieja.puertaA, puertaB: vieja.puertaB }; f.dir = 1; }
+        }
         var de = f.dir > 0 ? f.ruta.pts[0] : f.ruta.pts[f.ruta.pts.length - 1];
         /* ya está a la vista (pausa al fondo): sigue aunque estés cerca. Si va a aparecer en su puerta, no enfrente de ti */
         if (f.visibleEspera || Math.hypot(p.x - de[0], p.z - de[1]) > 4 * K) { f.visibleEspera = false; f.estado = 'camina'; if (!f.m.visible) f.s = f.dir > 0 ? 0 : f.ruta.largo; f.m.visible = true; if (f.sombra) f.sombra.visible = true; actividad(300); }
@@ -5295,26 +5302,21 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       }
       return mueve;
     }
+    /* dic. 2026: cada paso de la revisión por separado, para que «🚀 Fluidez» diga cuál tarda (Entorno revisar.xxx) */
+    var PE = {
+      clima: function () { revisarClimaMenu(); }, lluvia: function () { revisarLluvia(); revisarSonLluvia(); revisarTormenta(); },
+      cielo: function () { revisarFugaz(); revisarNubes(); revisarManchas(); revisarBruma(); },
+      sombras: function () { pintarContacto(); tonoContacto(); revisarSombraSol(); },
+      gato: function (p) { revisarGato(p); }, edificio: function (p) { revisarEdificio(p); }, acustica: function (p) { revisarAcustica(p); },
+      bancas: function (p) { revisarBancas(p); }, viento: function () { revisarViento(); },
+      cotidiano: function (p) { revisarCotidiano(p); }, movimiento: function (p) { revisarMov(p); }, lugares: function () { vigilarLugares(); }
+    };
     function revisar() {
       if (!listo) return;
       var p = pos(); if (!p) return;
-      try { revisarClimaMenu(); } catch (e) {}
-      try { revisarLluvia(); } catch (e) { if (DEPURAR) console.warn('[Entorno] lluvia', e); }
-      try { revisarSonLluvia(); } catch (e) {}
-      try { revisarTormenta(); } catch (e) {}
-      try { revisarFugaz(); } catch (e) {}
-      try { revisarNubes(); } catch (e) {}
-      try { revisarManchas(); } catch (e) { if (DEPURAR) console.warn('[Entorno] sol', e); }
-      try { revisarBruma(); } catch (e) {}
-      try { pintarContacto(); tonoContacto(); } catch (e) {}
-      try { revisarSombraSol(); } catch (e) { if (DEPURAR) console.warn('[Entorno] sombras del sol', e); }
-      try { revisarGato(p); } catch (e) {}
-      try { revisarEdificio(p); } catch (e) {}
-      try { revisarAcustica(p); } catch (e) {}
-      try { revisarBancas(p); } catch (e) {}
-      try { revisarViento(); } catch (e) {}
-      try { revisarCotidiano(p); } catch (e) { if (DEPURAR) console.warn('[Vida cotidiana]', e); }
-      try { vigilarLugares(); } catch (e) {}
+      ['clima', 'lluvia', 'cielo', 'sombras', 'gato', 'edificio', 'acustica', 'bancas', 'viento', 'cotidiano', 'lugares'].forEach(function (k) {
+        try { PE[k](p); } catch (e) { if (DEPURAR) console.warn('[Entorno] ' + k, e); }
+      });
     }
     function esperarPlano() {
       /* se revisa seguido mientras está la pantalla de carga (así lo de la sala sale junto con el
@@ -5508,6 +5510,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     }
 
     return {
+      _perf: PE,
       iniciar: iniciar,
       cuadro: cuadro,
       destellando: function () { return destello; },

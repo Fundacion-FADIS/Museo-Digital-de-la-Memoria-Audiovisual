@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[516,"terminal-rendimiento.js"],[863,"ajustes-accesibilidad.js"],[1047,"estado-y-utilidades.js"],[1353,"en-vista.js"],[1447,"avisos-accesibles.js"],[1600,"hud-y-portada.js"],[2005,"sonido-ambiental.js"],[2630,"recorrido-guiado.js"],[3035,"notificaciones.js"],[3302,"recursos-3d-y-placas.js"],[3594,"cambio-de-modo.js"],[3686,"cuadros.js"],[4160,"atmosfera.js"],[4298,"vida-de-la-sala.js"],[6982,"conexiones.js"],[7393,"visitas.js"],[7704,"fluidez-al-caminar.js"],[8126,"juegos-de-la-sala.js"],[8568,"entrada-teclado-y-mouse.js"],[8679,"controles-tactiles.js"],[8923,"colocacion-en-puntos.js"],[9038,"secciones-por-vitrina.js"],[9361,"miniaturas-y-texturas.js"],[9937,"carga-por-zonas.js"],[10742,"edificio-y-rayos.js"],[11044,"modal.js"],[11762,"placas-creditos-y-nombre.js"],[12093,"interfaz-limpia.js"],[12271,"minimapa.js"],[12773,"progreso-y-favoritas.js"],[12906,"guia-por-secciones.js"],[13178,"movimiento.js"],[13284,"brujula.js"],[13381,"huellas-guia.js"],[17041,"indice-de-obras.js"],[17289,"encabezado.js"],[17354,"barra.js"],[17697,"menu.js"],[17927,"extras-favorita-y-compartir.js"],[18152,"cargar-menu-accesibilidad.js"],[18203,"dinamica.js"],[18605,"voz-lector.js"],[18815,"avisos-en-voz.js"],[18961,"panel-accesibilidad.js"],[19060,"proteccion.js"],[19260,"abrir-y-cerrar-ficha.js"],[19362,"medidor-rendimiento.js"],[19589,"sala-habitada.js"],[21555,"sala-viva.js"],[23336,"gama-fluidez.js"],[23724,"entorno-vivo.js"],[29259,"escena-efectos.js"],[31001,"vitrina-de-las-cartas.js"],[32269,"sala-de-despedida.js"],[32937,"sala-de-bienvenida.js"],[34708,"vestibulo-galeria.js"],[35437,"muro-de-nombres.js"],[36187,"retablos-de-creditos.js"],[37509,"prologo-y-epilogo.js"],[37715,"telon.js"],[37751,"punto-de-aparicion.js"],[37823,"maqueta.js"],[42905,"inicio-de-la-sala.js"],[43082,"diseno-del-index.js"],[43825,"avisos-sin-tapar-el-mapa.js"],[43901,"adornos-de-secciones.js"],[44567,"puerta-recompensa.js"],[44790,"tutorial-videojuego.js"],[48383,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[516,"terminal-rendimiento.js"],[864,"ajustes-accesibilidad.js"],[1048,"estado-y-utilidades.js"],[1354,"en-vista.js"],[1448,"avisos-accesibles.js"],[1601,"hud-y-portada.js"],[2006,"sonido-ambiental.js"],[2631,"recorrido-guiado.js"],[3036,"notificaciones.js"],[3303,"recursos-3d-y-placas.js"],[3595,"cambio-de-modo.js"],[3687,"cuadros.js"],[4161,"atmosfera.js"],[4299,"vida-de-la-sala.js"],[6983,"conexiones.js"],[7394,"visitas.js"],[7705,"fluidez-al-caminar.js"],[8127,"juegos-de-la-sala.js"],[8569,"entrada-teclado-y-mouse.js"],[8680,"controles-tactiles.js"],[8924,"colocacion-en-puntos.js"],[9039,"secciones-por-vitrina.js"],[9362,"miniaturas-y-texturas.js"],[9938,"carga-por-zonas.js"],[10743,"edificio-y-rayos.js"],[11045,"modal.js"],[11763,"placas-creditos-y-nombre.js"],[12094,"interfaz-limpia.js"],[12272,"minimapa.js"],[12774,"progreso-y-favoritas.js"],[12907,"guia-por-secciones.js"],[13179,"movimiento.js"],[13285,"brujula.js"],[13382,"huellas-guia.js"],[17042,"indice-de-obras.js"],[17290,"encabezado.js"],[17355,"barra.js"],[17698,"menu.js"],[17928,"extras-favorita-y-compartir.js"],[18153,"cargar-menu-accesibilidad.js"],[18204,"dinamica.js"],[18606,"voz-lector.js"],[18816,"avisos-en-voz.js"],[18962,"panel-accesibilidad.js"],[19061,"proteccion.js"],[19261,"abrir-y-cerrar-ficha.js"],[19363,"medidor-rendimiento.js"],[19590,"sala-habitada.js"],[21556,"sala-viva.js"],[23337,"gama-fluidez.js"],[23725,"entorno-vivo.js"],[29263,"escena-efectos.js"],[31005,"vitrina-de-las-cartas.js"],[32273,"sala-de-despedida.js"],[32941,"sala-de-bienvenida.js"],[34712,"vestibulo-galeria.js"],[35441,"muro-de-nombres.js"],[36191,"retablos-de-creditos.js"],[37513,"prologo-y-epilogo.js"],[37719,"telon.js"],[37755,"punto-de-aparicion.js"],[37827,"maqueta.js"],[42909,"inicio-de-la-sala.js"],[43086,"diseno-del-index.js"],[43829,"avisos-sin-tapar-el-mapa.js"],[43905,"adornos-de-secciones.js"],[44571,"puerta-recompensa.js"],[44794,"tutorial-videojuego.js"],[48387,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -675,6 +675,7 @@ SalaPartes.parte('nucleo/terminal-rendimiento', function* (S3D) {
        ['Huellas paso', S3D.Huellas && S3D.Huellas._perf, ['zonas', 'piso', 'vigilar', 'campo', 'trazar', 'pisadas', 'aro', 'animar', 'marcas', 'mapa', 'extra']],
        ['Sala habitada', S3D.Habitada, ['cuadro', 'revisar']], ['Vida de la sala', S3D.Vida, ['cuadro', 'tick']],
        ['Nitidez', S3D.Nitidez, ['revisar']], ['Zonas', S3D.Zonas, ['revisar']], ['Entorno vivo', S3D.Entorno, ['cuadro']],
+       ['Entorno revisar', S3D.Entorno && S3D.Entorno._perf, ['clima', 'lluvia', 'cielo', 'sombras', 'gato', 'edificio', 'acustica', 'bancas', 'viento', 'cotidiano', 'movimiento', 'lugares']],
        /* la sala de bienvenida: cada pieza por separado (animación, vigía, mira, televisor, saludo, sonido, letrero, polvo) */
        ['Bienvenida', S3D.Bienvenida && S3D.Bienvenida._perf, ['cuadro', 'vigia', 'mira', 'tele', 'saludo', 'globo', 'sonido', 'polvo', 'letrero', 'fotos']],
        ['Visitante recuerda', S3D.SalaViva && S3D.SalaViva._recuerdos, ['revisar']]].forEach(function (q) {
@@ -28300,7 +28301,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var ocultar = sinAdornos() || Museo.enPortada;
       cot.raiz.visible = !ocultar;
       if (ocultar) { mostrarChipObj(null); pararEscoba(); return; }
-      try { revisarMov(p); } catch (e) { console.warn('[Sala 3D] movimiento', e); }
+      try { PE.movimiento(p); } catch (e) { console.warn('[Sala 3D] movimiento', e); }
       var ahora = performance.now(), lejos = 30 * K, fiesta = fase();
       cot.figuras.forEach(function (f) {
         if (f.fuera || f === cot.vendedor) return;
@@ -28353,7 +28354,14 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       if (f.estado === 'espera' && ahora > f.espera && on('genteEpoca') && Gama.alMenos('media') && animan()) {
         /* sale por la puerta de un lado solo si no estás parado ahí mismo */
         /* si se topó con algo, antes de volver a salir recalcula su camino (ya con todo lo colisionable) */
-        if (f.rehacer && !f.m.visible) { f.rehacer = false; var nr = rutaPanadero(true); if (nr) { f.ruta = nr; f.dir = 1; } }
+        /* dic. 2026: el camino nuevo se busca DE A POCO entre sus dos puertas (antes era el cálculo grande de una vez:
+           ~1 s de tirón cada vez que el panadero se topaba con algo). Mientras tanto espera adentro de su puerta */
+        if (f.rehacer && !f.m.visible) {
+          var pa = f.ruta.pts[0], pb = f.ruta.pts[f.ruta.pts.length - 1], nr = rutaEntre(pa[0], pa[1], pb[0], pb[1]);
+          if (nr && nr.pendiente) { f.espera = ahora + 150; return; }
+          f.rehacer = false;
+          if (nr) { var vieja = f.ruta; f.ruta = { pts: nr.pts, largo: nr.largo, ida: vieja.ida, puertaA: vieja.puertaA, puertaB: vieja.puertaB }; f.dir = 1; }
+        }
         var de = f.dir > 0 ? f.ruta.pts[0] : f.ruta.pts[f.ruta.pts.length - 1];
         /* ya está a la vista (pausa al fondo): sigue aunque estés cerca. Si va a aparecer en su puerta, no enfrente de ti */
         if (f.visibleEspera || Math.hypot(p.x - de[0], p.z - de[1]) > 4 * K) { f.visibleEspera = false; f.estado = 'camina'; if (!f.m.visible) f.s = f.dir > 0 ? 0 : f.ruta.largo; f.m.visible = true; if (f.sombra) f.sombra.visible = true; actividad(300); }
@@ -29018,26 +29026,21 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       }
       return mueve;
     }
+    /* dic. 2026: cada paso de la revisión por separado, para que «🚀 Fluidez» diga cuál tarda (Entorno revisar.xxx) */
+    var PE = {
+      clima: function () { revisarClimaMenu(); }, lluvia: function () { revisarLluvia(); revisarSonLluvia(); revisarTormenta(); },
+      cielo: function () { revisarFugaz(); revisarNubes(); revisarManchas(); revisarBruma(); },
+      sombras: function () { pintarContacto(); tonoContacto(); revisarSombraSol(); },
+      gato: function (p) { revisarGato(p); }, edificio: function (p) { revisarEdificio(p); }, acustica: function (p) { revisarAcustica(p); },
+      bancas: function (p) { revisarBancas(p); }, viento: function () { revisarViento(); },
+      cotidiano: function (p) { revisarCotidiano(p); }, movimiento: function (p) { revisarMov(p); }, lugares: function () { vigilarLugares(); }
+    };
     function revisar() {
       if (!listo) return;
       var p = pos(); if (!p) return;
-      try { revisarClimaMenu(); } catch (e) {}
-      try { revisarLluvia(); } catch (e) { if (DEPURAR) console.warn('[Entorno] lluvia', e); }
-      try { revisarSonLluvia(); } catch (e) {}
-      try { revisarTormenta(); } catch (e) {}
-      try { revisarFugaz(); } catch (e) {}
-      try { revisarNubes(); } catch (e) {}
-      try { revisarManchas(); } catch (e) { if (DEPURAR) console.warn('[Entorno] sol', e); }
-      try { revisarBruma(); } catch (e) {}
-      try { pintarContacto(); tonoContacto(); } catch (e) {}
-      try { revisarSombraSol(); } catch (e) { if (DEPURAR) console.warn('[Entorno] sombras del sol', e); }
-      try { revisarGato(p); } catch (e) {}
-      try { revisarEdificio(p); } catch (e) {}
-      try { revisarAcustica(p); } catch (e) {}
-      try { revisarBancas(p); } catch (e) {}
-      try { revisarViento(); } catch (e) {}
-      try { revisarCotidiano(p); } catch (e) { if (DEPURAR) console.warn('[Vida cotidiana]', e); }
-      try { vigilarLugares(); } catch (e) {}
+      ['clima', 'lluvia', 'cielo', 'sombras', 'gato', 'edificio', 'acustica', 'bancas', 'viento', 'cotidiano', 'lugares'].forEach(function (k) {
+        try { PE[k](p); } catch (e) { if (DEPURAR) console.warn('[Entorno] ' + k, e); }
+      });
     }
     function esperarPlano() {
       /* se revisa seguido mientras está la pantalla de carga (así lo de la sala sale junto con el
@@ -29231,6 +29234,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     }
 
     return {
+      _perf: PE,
       iniciar: iniciar,
       cuadro: cuadro,
       destellando: function () { return destello; },

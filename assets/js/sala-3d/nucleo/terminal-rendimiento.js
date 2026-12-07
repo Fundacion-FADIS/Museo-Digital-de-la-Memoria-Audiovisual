@@ -160,6 +160,7 @@ SalaPartes.parte('nucleo/terminal-rendimiento', function* (S3D) {
        ['Huellas paso', S3D.Huellas && S3D.Huellas._perf, ['zonas', 'piso', 'vigilar', 'campo', 'trazar', 'pisadas', 'aro', 'animar', 'marcas', 'mapa', 'extra']],
        ['Sala habitada', S3D.Habitada, ['cuadro', 'revisar']], ['Vida de la sala', S3D.Vida, ['cuadro', 'tick']],
        ['Nitidez', S3D.Nitidez, ['revisar']], ['Zonas', S3D.Zonas, ['revisar']], ['Entorno vivo', S3D.Entorno, ['cuadro']],
+       ['Entorno revisar', S3D.Entorno && S3D.Entorno._perf, ['clima', 'lluvia', 'cielo', 'sombras', 'gato', 'edificio', 'acustica', 'bancas', 'viento', 'cotidiano', 'movimiento', 'lugares']],
        /* la sala de bienvenida: cada pieza por separado (animación, vigía, mira, televisor, saludo, sonido, letrero, polvo) */
        ['Bienvenida', S3D.Bienvenida && S3D.Bienvenida._perf, ['cuadro', 'vigia', 'mira', 'tele', 'saludo', 'globo', 'sonido', 'polvo', 'letrero', 'fotos']],
        ['Visitante recuerda', S3D.SalaViva && S3D.SalaViva._recuerdos, ['revisar']]].forEach(function (q) {
