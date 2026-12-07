@@ -3802,265 +3802,414 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       return f;
     }
     function verFig(f, si) { if (f.m.visible !== si) { f.m.visible = si; if (f.sombra) f.sombra.visible = si; } }
-    /* ¿algo estorba justo enfrente? (tú u otra persona que se mueve) */
-    function estorba(x, z, yaw, quien, p) {
-      var fx = Math.sin(yaw), fz = Math.cos(yaw), ax = x + fx * 0.75 * K, az = z + fz * 0.75 * K;
-      if (p && Math.hypot(ax - p.x, az - p.z) < 0.85 * K) return true;
-      var otros = MOV.paseantes.map(function (o) { return o.f; }).concat(MOV.escuela ? MOV.escuela.figs : []);
-      if (MOV.ninos) MOV.ninos.forEach(function (G) { if (quien && G.figs.indexOf(quien) >= 0) return; otros = otros.concat(G.figs); });   /* (su propio grupito no se estorba) */
-      for (var i = 0; i < otros.length; i++) { var o = otros[i]; if (o && o !== quien && o.m.visible && Math.hypot(ax - o.x, az - o.z) < 0.7 * K) return true; }
-      try { var H = S3D.Habitada, V = H && H.posiciones ? H.posiciones() : []; for (var j = 0; j < V.length; j++) if (Math.hypot(ax - V[j].x, az - V[j].z) < 0.75 * K) return true; } catch (e) {}
-      return false;
+    /* ==================================================================
+       AGENTES (dic. 2026 · refactor del movimiento de la gente que camina: paseantes, el de paso, niños y escuela).
+       Por qué se atoraban y se "teletransportaban" (lo que había antes):
+         1. Velocidad de golpe: cada quien pasaba de 0 a su velocidad (o a 0) casi en un cuadro, y cualquier cosa
+            cerca de su frente (otra persona, un holograma, tú) lo frenaba en seco → camina-para-camina («trabado»).
+         2. Dos que se estorbaban se esperaban MUTUAMENTE hasta que uno se rendía → se quedaban congelados.
+         3. Los que van detrás se colocaban a una distancia fija sobre el rastro del primero; al empezar un camino nuevo
+            o al terminar el juego de las traes ese punto cambiaba de golpe → brincaban (teletransporte).
+         4. El camino empezaba en el centro de la casilla, no donde estaba la persona → un saltito al arrancar.
+         5. El paso de la animación usaba la misma zancada aunque caminaran despacito → parecía que patinaban.
+         6. Todos compartían velocidades y pausas → se veían clonados; y los niños elegían destinos en todo el plano.
+       Cómo es ahora:
+         · Cada persona es un AGENTE con su propia máquina de estados, personalidad (un poco más rápida o lenta),
+           pausas propias y el reloj de su paso desfasado: nadie va sincronizado.
+         · Movimiento por tiempo (dt ya viene limitado a 100 ms): acelera y frena con límites, frena antes de llegar
+           (sin parones), y gira con velocidad angular limitada y suavizada mirando un poco adelante del camino.
+         · Siempre SOBRE un camino validado (nunca atraviesa muros, vitrinas ni jardineras); el camino empieza
+           exactamente donde está la persona.
+         · Evasión: frena con suavidad según qué tan cerca esté lo que tiene enfrente en su carril. Si dos se
+           encuentran, CEDE el de número mayor (el otro pasa); si algo no se quita en ~3 s, busca otro destino.
+         · Los que van detrás (niños, alumnos) avanzan POR EL RASTRO del primero con su propia velocidad: aceleran si
+           se quedan atrás y frenan si se acercan. Nunca saltan, y como pisan por donde ya pasó, nunca cruzan nada.
+         · El paso de la animación va con lo que realmente avanzó y la zancada se acorta cuando van despacio.
+         · Los niños solo andan dentro de una ZONA alrededor del edificio (puntos de recorrido cerca de la estructura);
+           sus caminos no pueden salir de ella.
+       ================================================================== */
+    var AG = { lista: [], n: 0, holos: [], tHolos: 0 };
+    var PERFIL = {
+      paseo:   { vel: 0.62, acel: 0.8, frena: 1.6, giro: 2.4, radio: 0.38, ref: 0.62 },
+      dePaso:  { vel: 0.88, acel: 1.0, frena: 1.8, giro: 2.8, radio: 0.38, ref: 0.85 },
+      maestra: { vel: 0.58, acel: 0.8, frena: 1.6, giro: 2.4, radio: 0.38, ref: 0.6 },
+      alumno:  { vel: 0.75, acel: 1.4, frena: 2.6, giro: 4.0, radio: 0.28, ref: 0.6 },
+      nino:    { vel: 1.45, velAdentro: 0.5, acel: 2.4, frena: 3.6, giro: 5.0, radio: 0.28, ref: 1.45 }
+    };
+    function agente(f, perfil) {
+      var a = { id: ++AG.n, f: f, P: PERFIL[perfil], tipo: perfil, x: f.x, z: f.z, yaw: f.yaw || 0, v: 0, ruta: null, s: 0,
+        estado: 'quieto', hasta: 0, espera: 0, activo: false, carac: 0.86 + Math.random() * 0.28 };
+      f.anda0 = f.anda || 0.8 * K;
+      f.u.t.value = Math.random() * 20;                         /* el paso de cada quien empieza en otro momento */
+      AG.lista.push(a);
+      return a;
     }
-    /* avanza a una figura por su ruta; devuelve true al llegar */
-    function andarRuta(w, s, p) {
-      var f = w.f, r = w.ruta;
-      var q0 = puntoRuta(r, Math.min(r.largo, w.s));
-      var bloq = estorba(f.x, f.z, f.yaw, f, p);
-      w.bloqueo = bloq ? (w.bloqueo || 0) + s : 0;
-      var meta = bloq ? 0 : 1; w.paso = (w.paso || 0) + (meta - (w.paso || 0)) * Math.min(1, s * 4);
-      escalarPaso(f, w.paso);
-      w.s += w.vel * s * w.paso;
-      var q = puntoRuta(r, Math.min(r.largo, w.s)), dy = Math.atan2(Math.sin(q.yaw - f.yaw), Math.cos(q.yaw - f.yaw));
-      moverFig(f, q.x, q.z, f.yaw + dy * Math.min(1, s * 3.5));
-      return w.s >= r.largo - 0.05 * K;
+    function angDif(a, b) { return Math.atan2(Math.sin(b - a), Math.cos(b - a)); }
+    /* giro suave: se acerca al rumbo deseado amortiguado y con velocidad angular máxima (nunca gira de golpe) */
+    function girar(a, meta, s, mult) {
+      var d = angDif(a.yaw, meta), max = a.P.giro * (mult || 1) * s, paso = d * (1 - Math.exp(-6 * s));
+      a.yaw += paso > max ? max : paso < -max ? -max : paso;
+    }
+    /* velocidad con aceleración y frenado limitados */
+    function velHacia(a, meta, s) {
+      var dv = meta - a.v, lim = (dv > 0 ? a.P.acel : a.P.frena) * K * s;
+      a.v += dv > lim ? lim : dv < -lim ? -lim : dv;
+      if (a.v < 0) a.v = 0;
+    }
+    /* posición, giro y paso de la animación. La zancada se acorta al ir despacio (así los pies no patinan) */
+    function aplicar(a) {
+      var f = a.f, k = Math.min(1, a.v / (a.P.ref * K));
+      f.anda = f.anda0 * (0.45 + 0.55 * k);
+      escalarPaso(f, k < 0.04 ? 0 : 0.35 + 0.65 * k);
+      moverFig(f, a.x, a.z, a.yaw);
+    }
+    /* ¿qué tan libre está su carril? 1 = libre · 0 = hay que parar. Frena según la distancia (no en seco) */
+    function libreDelante(a, p, ignorar) {
+      var fx = Math.sin(a.yaw), fz = Math.cos(a.yaw), peor = 1, R0 = a.P.radio * K;
+      function ver(x, z, r) {
+        var dx = x - a.x, dz = z - a.z, ad = dx * fx + dz * fz; if (ad <= 0 || ad > 2.2 * K) return;
+        if (Math.abs(dx * fz - dz * fx) > R0 + r) return;          /* no está en su carril */
+        var hueco = ad - (R0 + r), f = hueco <= 0.05 * K ? 0 : Math.min(1, hueco / (1.0 * K));
+        if (f < peor) peor = f;
+      }
+      if (p) ver(p.x, p.z, 0.3 * K);
+      for (var i = 0; i < AG.lista.length; i++) {
+        var b = AG.lista[i];
+        if (b === a || !b.activo || (ignorar && ignorar(b))) continue;
+        if (b.id > a.id && b.v > 0.05 * K) continue;               /* al cruzarse, pasa primero el de número menor */
+        ver(b.x, b.z, b.P.radio * K);
+      }
+      for (var j = 0; j < AG.holos.length; j++) ver(AG.holos[j].x, AG.holos[j].z, 0.3 * K);
+      return peor;
+    }
+    /* camino desde DONDE ESTÁ (sin saltito al arrancar). null = no hay · {pendiente} = se sigue calculando */
+    function rutaDesde(a, x, z, op) {
+      var r = rutaEntre(a.x, a.z, x, z, op);
+      if (!r || r.pendiente) return r;
+      var p0 = r.pts[0];
+      if (Math.hypot(p0[0] - a.x, p0[1] - a.z) > 0.01 * K) { r.pts.unshift([a.x, a.z]); r.largo += Math.hypot(p0[0] - a.x, p0[1] - a.z); }
+      return r;
+    }
+    /* avanza sobre su camino; true cuando ya llegó (y frenó) */
+    function seguirRuta(a, s, p, velMeta, ignorar) {
+      var r = a.ruta, libre = libreDelante(a, p, ignorar), falta = r.largo - a.s;
+      var meta = Math.min(velMeta * a.carac * libre, Math.sqrt(2 * a.P.frena * K * Math.max(0, falta)) + 0.03 * K);
+      velHacia(a, meta, s);
+      a.espera = libre < 0.12 ? a.espera + s : Math.max(0, a.espera - 2 * s);
+      a.s = Math.min(r.largo, a.s + a.v * s);
+      var q = puntoRuta(r, a.s), m = puntoRuta(r, Math.min(r.largo, a.s + 0.7 * K));   /* mira un poco adelante: gira antes de la esquina */
+      a.x = q.x; a.z = q.z;
+      if (Math.hypot(m.x - q.x, m.z - q.z) > 0.04 * K) girar(a, Math.atan2(m.x - q.x, m.z - q.z), s);
+      return a.s >= r.largo - 0.01 * K;
+    }
+    function frenarQuieto(a, s, yawMeta, giroMult) {
+      velHacia(a, 0, s);
+      if (yawMeta != null) girar(a, yawMeta, s, giroMult || 0.6);
+    }
+    /* RASTRO: el camino que va dejando el primero de un grupo; los demás avanzan por él */
+    function rastroNuevo(pts) {
+      var R = { x: [], z: [], d: [], base: 0 };
+      pts.forEach(function (q) { rastroMeter(R, q[0], q[1], true); });
+      return R;
+    }
+    function rastroMeter(R, x, z, forzar) {
+      var n = R.x.length;
+      if (n) { var L = Math.hypot(x - R.x[n - 1], z - R.z[n - 1]); if (!forzar && L < 0.08 * K) return; R.d.push(R.d[n - 1] + L); }
+      else R.d.push(0);
+      R.x.push(x); R.z.push(z);
+    }
+    function rastroLargo(R) { return R.d.length ? R.d[R.d.length - 1] : 0; }
+    function rastroEn(R, d) {
+      var D = R.d, n = D.length; if (!n) return null;
+      if (d <= D[0]) return { x: R.x[0], z: R.z[0], i: 0 };
+      if (d >= D[n - 1]) return { x: R.x[n - 1], z: R.z[n - 1], i: n - 1 };
+      var lo = 0, hi = n - 1; while (hi - lo > 1) { var md = (lo + hi) >> 1; if (D[md] <= d) lo = md; else hi = md; }
+      var u = (d - D[lo]) / Math.max(1e-6, D[hi] - D[lo]);
+      return { x: R.x[lo] + (R.x[hi] - R.x[lo]) * u, z: R.z[lo] + (R.z[hi] - R.z[lo]) * u, i: lo };
+    }
+    function rastroRecortar(R, desde) {                             /* tira lo que ya nadie va a pisar */
+      var k = 0; while (k < R.d.length - 2 && R.d[k + 1] < desde) k++;
+      if (k > 32) { R.x.splice(0, k); R.z.splice(0, k); R.d.splice(0, k); }
+    }
+    /* los que van detrás: cada uno con su distancia y su propia velocidad sobre el rastro */
+    function seguirRastro(a, R, hueco, s, p, vMax, grupo) {
+      var largo = rastroLargo(R), meta = largo - hueco;
+      if (a.sr == null) a.sr = Math.max(0, meta);
+      var err = meta - a.sr;
+      var libre = libreDelante(a, p, function (b) { return grupo.indexOf(b) >= 0; });
+      velHacia(a, Math.max(0, Math.min(vMax * 1.2, err * 2.0)) * libre, s);
+      a.sr = Math.min(Math.max(a.sr, a.sr + a.v * s), Math.max(a.sr, meta));     /* nunca alcanza ni rebasa al de adelante */
+      var q = rastroEn(R, a.sr), m = rastroEn(R, a.sr + 0.5 * K);
+      if (!q) return;
+      a.x = q.x; a.z = q.z;
+      if (m && Math.hypot(m.x - q.x, m.z - q.z) > 0.04 * K) girar(a, Math.atan2(m.x - q.x, m.z - q.z), s);
+    }
+    function verAgente(a, p) {
+      var d = p ? Math.hypot(p.x - a.x, p.z - a.z) : 0, si = a.activo && (a.f.m.visible ? d < 32 * K : d < 28 * K) && !a.oculto;
+      verFig(a.f, si);
+      return si;
     }
 
-    /* ---------- 1. PASEANTES: van de una obra a otra, se detienen a verla y siguen ---------- */
+    /* ---------- 1. PASEANTES: cada uno a su ritmo, de obra en obra; el «de paso» cruza sin detenerse ---------- */
     var ROPA_PASEO = [{ t: 'paseaM', op: { falda: '#3d4a63', blusa: '#efe6d2' } }, { t: 'paseaH', op: { camisa: '#d9cdb0', pantalon: '#3b3a3f', ala: 0.2 } },
       { t: 'paseaM', op: { falda: '#7a2f28', blusa: '#f3efe4', sinRebozo: true } }, { t: 'paseaH', op: { camisa: '#8a6a48', pantalon: '#4a3b30', ala: 0.24 } },
       { t: 'paseaH', op: { camisa: '#efe8d8', pantalon: '#3d4a63', ala: 0.18 } }, { t: 'paseaM', op: { falda: '#2f3d5e', blusa: '#d9cdb0' } }];
-    var N_PASEO = 5;                                       /* 4 que se detienen en las obras + 1 «de paso» (cruza sin detenerse) */
+    var N_PASEO = 5;                                       /* 4 que se detienen en las obras + 1 «de paso» */
     function armarPaseantes(n) {
       var P = puntosDeObras(); if (P.length < 3) return;
       for (var i = MOV.paseantes.length; i < n; i++) {
-        var libres = P.filter(function (q) { return !ocupadoHabitada(q.x, q.z, 1.6 * K) && !MOV.paseantes.some(function (o) { return Math.hypot(o.f.x - q.x, o.f.z - q.z) < 2 * K; }); });
+        var libres = P.filter(function (q) { return !ocupadoHabitada(q.x, q.z, 1.6 * K) && !MOV.paseantes.some(function (o) { return Math.hypot(o.x - q.x, o.z - q.z) < 2 * K; }); });
         if (!libres.length) return;
-        var a = libres[Math.floor(Math.random() * libres.length)], tr = ROPA_PASEO[i % ROPA_PASEO.length];
-        var f = figuraMov(tr.t, tr.op, a.x, a.z, Math.atan2(a.ox - a.x, a.oz - a.z));
+        var q = libres[Math.floor(Math.random() * libres.length)], tr = ROPA_PASEO[i % ROPA_PASEO.length], dePaso = i === N_PASEO - 1;
+        var f = figuraMov(tr.t, tr.op, q.x, q.z, Math.atan2(q.ox - q.x, q.oz - q.z));
         verFig(f, false);
-        var dePaso = i === N_PASEO - 1;
-        MOV.paseantes.push({ f: f, estado: 'mirar', hasta: performance.now() + (dePaso ? 500 : 2000 + Math.random() * 6000), aqui: a, vel: (dePaso ? 0.85 : 0.62) * K, vistos: [a], dePaso: dePaso });
+        var a = agente(f, dePaso ? 'dePaso' : 'paseo');
+        a.estado = 'mirar'; a.aqui = q; a.vistos = [q]; a.dePaso = dePaso;
+        a.hasta = performance.now() + (dePaso ? 400 : 1500 + Math.random() * 9000);
+        a.mirada = 0;                                       /* mira la obra con pequeños cambios (no estatua) */
+        MOV.paseantes.push(a);
       }
     }
-    function siguienteObra(w) {
-      var P = puntosDeObras(), f = w.f;
+    function candidatosObra(a) {
+      var P = puntosDeObras();
       var cand = P.filter(function (q) {
-        var d = Math.hypot(q.x - f.x, q.z - f.z);
-        if (w.dePaso ? (d < 9 * K || d > 32 * K) : (d < 3 * K || d > 18 * K)) return false;
-        if (w.vistos.indexOf(q) >= 0) return false;
-        if (ocupadoHabitada(q.x, q.z, 1.6 * K)) return false;                 /* ahí se para un visitante (holograma): otra foto */
-        return !MOV.paseantes.some(function (o) { return o !== w && o.aqui && Math.hypot(o.aqui.x - q.x, o.aqui.z - q.z) < 1.5 * K; });
-      }).sort(function (a, b) { return Math.hypot(a.x - f.x, a.z - f.z) - Math.hypot(b.x - f.x, b.z - f.z); });
-      cand = w.dePaso ? cand.slice(-4).reverse() : cand.slice(0, 4);   /* el de paso prefiere ir lejos */
-      for (var i = 0; i < cand.length; i++) {
-        var r = rutaEntre(f.x, f.z, cand[i].x, cand[i].z);
-        if (r && r.pendiente) return { pendiente: true };
-        if (r) { w.vistos.push(cand[i]); if (w.vistos.length > 8) w.vistos.shift(); return { q: cand[i], r: r }; }
-      }
-      return null;
+        var d = Math.hypot(q.x - a.x, q.z - a.z);
+        if (a.dePaso ? (d < 9 * K || d > 32 * K) : (d < 3 * K || d > 18 * K)) return false;
+        if (a.vistos.indexOf(q) >= 0 || ocupadoHabitada(q.x, q.z, 1.6 * K)) return false;
+        return !MOV.paseantes.some(function (o) { return o !== a && ((o.aqui && Math.hypot(o.aqui.x - q.x, o.aqui.z - q.z) < 1.5 * K) || (o.destino && Math.hypot(o.destino.x - q.x, o.destino.z - q.z) < 1.5 * K)); });
+      }).sort(function (u, v) { return Math.hypot(u.x - a.x, u.z - a.z) - Math.hypot(v.x - a.x, v.z - a.z); });
+      cand = a.dePaso ? cand.slice(-5).reverse() : cand.slice(0, 5);
+      /* un poco de azar: no todos eligen la más cercana */
+      if (!a.dePaso && cand.length > 1 && Math.random() < 0.45) cand.push(cand.shift());
+      return cand;
     }
-    function cuadroPaseantes(s, p, ahora, cerca) {
-      var pedir = false;
-      MOV.paseantes.forEach(function (w) {
-        var f = w.f, ver = cerca(f);
-        if (w.estado === 'mirar') {
-          if (!f.m.visible && ver) verFig(f, true);
-          var oy = Math.atan2(w.aqui.ox - f.x, w.aqui.oz - f.z), dy = Math.atan2(Math.sin(oy - f.yaw), Math.cos(oy - f.yaw));
-          if (!w.dePaso && Math.abs(dy) > 0.01) { moverFig(f, f.x, f.z, f.yaw + dy * Math.min(1, s * 2.5)); pedir = true; }
-          if (ahora > w.hasta) {
-            var sig = siguienteObra(w);
-            if (sig && sig.pendiente) w.hasta = ahora + 80;
-            else if (sig) { w.estado = 'ir'; w.ruta = sig.r; w.s = 0; w.destino = sig.q; w.paso = 0; w.bloqueo = 0; }
-            else w.hasta = ahora + 5000;
-          }
-        } else if (w.estado === 'ir') {
-          verFig(f, ver);
-          if (andarRuta(w, s, p)) { w.estado = 'mirar'; w.aqui = w.destino; w.hasta = ahora + (w.dePaso ? 400 : 6000 + Math.random() * 9000); if (!w.dePaso) escalarPaso(f, 0); }
-          else if (w.bloqueo > 4) { w.bloqueo = 0; w.hasta = 0; w.estado = 'mirar'; w.aqui = { x: f.x, z: f.z, ox: f.x + Math.sin(f.yaw), oz: f.z + Math.cos(f.yaw) }; escalarPaso(f, 0); }   /* alguien no se quita: se va a otra obra */
-          if (ver) pedir = true;
+    function pasoPaseante(a, s, p, ahora) {
+      var f = a.f;
+      if (a.estado === 'mirar') {
+        frenarQuieto(a, s, a.dePaso ? null : Math.atan2(a.aqui.ox - a.x, a.aqui.oz - a.z) + Math.sin(ahora / 2300 + a.id) * 0.18, 0.5);
+        if (ahora > a.hasta) { a.estado = 'planear'; a.cand = candidatosObra(a); a.ci = 0; }
+      } else if (a.estado === 'planear') {
+        frenarQuieto(a, s, null);
+        var q = a.cand && a.cand[a.ci];
+        if (!q) { a.estado = 'mirar'; a.hasta = ahora + 4000 + Math.random() * 4000; return; }
+        var r = rutaDesde(a, q.x, q.z);
+        if (r && r.pendiente) return;                       /* sigue calculando en el próximo cuadro */
+        if (!r) { a.ci++; return; }
+        a.ruta = r; a.s = 0; a.destino = q; a.estado = 'ir'; a.espera = 0;
+        a.vistos.push(q); if (a.vistos.length > 8) a.vistos.shift();
+      } else if (a.estado === 'ir') {
+        if (seguirRuta(a, s, p, a.P.vel)) {
+          a.estado = 'mirar'; a.aqui = a.destino; a.destino = null; a.ruta = null;
+          a.hasta = ahora + (a.dePaso ? 200 + Math.random() * 600 : (6000 + Math.random() * 10000) * a.carac);
+        } else if (a.espera > 3) {                          /* algo no se quita: otra obra */
+          a.estado = 'planear'; a.cand = candidatosObra(a).filter(function (c) { return c !== a.destino; }); a.ci = 0;
+          a.aqui = { x: a.x, z: a.z, ox: a.x + Math.sin(a.yaw), oz: a.z + Math.cos(a.yaw) }; a.destino = null;
         }
-      });
-      return pedir;
+      }
     }
 
-    /* ---------- 2. NIÑOS JUGANDO (dic. 2026): varios grupitos de niños y niñas que andan por los caminos.
-       AFUERA corren, se persiguen y a ratos dan vueltas jugando a las traes. ADENTRO el museo es un lugar especial:
-       caminan tranquilos, se detienen un momento a ver una foto y siguen (al salir vuelven a correr).
-       Van por caminos buscados igual que todos (nunca atraviesan muros, vitrinas ni jardineras); los demás del grupo
-       siguen las huellas del primero, así tampoco cruzan nada. Alta: 3 grupitos · media: 1 · baja: ninguno. ---------- */
+    /* ---------- 2. NIÑOS Y NIÑAS JUGANDO: grupitos independientes dentro de la zona del edificio ---------- */
     var ROPA_NINOS = [
       [{ t: 'ninoCorre', op: { camisa: '#e8dfc8', pantalon: '#3d4a63' } }, { t: 'ninaCorre', op: { vestido: '#c0436e', mono: '#f2c14e' } }, { t: 'ninoCorre', op: { camisa: '#c46a5a', pantalon: '#4a3b30' } }],
       [{ t: 'ninaCorre', op: { vestido: '#2f6e8a', mono: '#f7f3e8' } }, { t: 'ninaCorre', op: { vestido: '#e07a3f', mono: '#7a2f28' } }],
       [{ t: 'ninoCorre', op: { camisa: '#f2f2ea', pantalon: '#2f3d5e' } }, { t: 'ninaCorre', op: { vestido: '#7a8a3f', mono: '#c0436e' } }, { t: 'ninoCorre', op: { camisa: '#d9cdb0', pantalon: '#3b3a3f' } }]
     ];
+    /* ZONA de los niños: un margen alrededor del edificio (≈1.7 m). Sus caminos y destinos no pueden salir de ahí */
+    var MARGEN_NINOS = 3.4;
+    function enZonaNinos(x, z) {
+      var b = cajaEdificio(); if (!b) return true;
+      var m = MARGEN_NINOS * K;
+      return x > b.min.x - m && x < b.max.x + m && z > b.min.z - m && z < b.max.z + m;
+    }
     function libreNino(x, z, R) {
-      var i = R.idx(x, z);
-      if (!pasoLibre(i, R, 0.45)) return false;
+      if (!enZonaNinos(x, z)) return false;
+      if (!pasoLibre(R.idx(x, z), R, 0.45)) return false;
       return !(mapa && abierto(x, z) && enJardin(x, z, 0.3 * K));
     }
-    function destinoNinos(G, R) {
-      /* a dónde van: casi siempre a un lugar del patio; de vez en cuando entran a ver una obra */
-      var obras = puntosDeObras(), adentro = obras.length && (Math.random() < 0.3 || !mapa);
-      var t0 = performance.now();
-      for (var t = 0; t < 30 && performance.now() - t0 < 2; t++) {
-        var x, z;
-        if (adentro) { var q = obras[Math.floor(Math.random() * obras.length)]; x = q.x; z = q.z; }
-        else { var i = Math.floor(Math.random() * R.rej.N); x = R.cx(i); z = R.cz(i); if (!(mapa && abierto(x, z))) continue; }
-        var d = Math.hypot(x - G.x, z - G.z);
-        if (d < 7 * K || d > 36 * K || !libreNino(x, z, R)) continue;
-        return { x: x, z: z, adentro: !(mapa && abierto(x, z)), ox: adentro ? q.ox : null, oz: adentro ? q.oz : null };
+    function filtroNinos(R) { return function (i) { return libreNino(R.cx(i), R.cz(i), R); }; }
+    /* PUNTOS DE RECORRIDO: lugares del patio cerca del edificio y algunas obras; se juntan de a poco */
+    function puntosNinos(R) {
+      MOV.ptsNinos = MOV.ptsNinos || [];
+      var L = MOV.ptsNinos, t0 = performance.now();
+      if (L.length < 30) {
+        for (var t = 0; t < 40 && performance.now() - t0 < 2; t++) {
+          var i = Math.floor(Math.random() * R.rej.N), x = R.cx(i), z = R.cz(i);
+          if (!(mapa && abierto(x, z)) || !libreNino(x, z, R)) continue;
+          if (L.some(function (q) { return Math.hypot(q.x - x, q.z - z) < 3 * K; })) continue;
+          L.push({ x: x, z: z, adentro: false });
+        }
       }
-      return null;
+      var obras = puntosDeObras().filter(function (q) { return enZonaNinos(q.x, q.z); });
+      return L.concat(obras.slice(0, 40).map(function (q) { return { x: q.x, z: q.z, adentro: true, ox: q.ox, oz: q.oz }; }));
+    }
+    function destinoNinos(G, R) {
+      var P = puntosNinos(R), L = G.lider;
+      var otros = MOV.ninos.filter(function (o) { return o !== G && o.destino; }).map(function (o) { return o.destino; });
+      var cand = P.filter(function (q) {
+        var d = Math.hypot(q.x - L.x, q.z - L.z);
+        if (d < 5 * K || d > 24 * K) return false;
+        if (G.recientes.some(function (r) { return Math.hypot(r.x - q.x, r.z - q.z) < 2 * K; })) return false;
+        if (otros.some(function (o) { return Math.hypot(o.x - q.x, o.z - q.z) < 4 * K; })) return false;   /* cada grupito por su lado */
+        return q.adentro ? Math.random() < G.ganasAdentro : true;
+      });
+      return cand.length ? cand[Math.floor(Math.random() * cand.length)] : null;
     }
     function armarNinos(nGrupos) {
       var R = rej(); if (!R) return;
       MOV.ninos = MOV.ninos || [];
-      var t0 = performance.now();
+      var p = pos(), t0 = performance.now();
       while (MOV.ninos.length < nGrupos && performance.now() - t0 < 3) {
-        /* punto de partida: un lugar libre del patio (o adentro si no hay patio) */
-        var ini = null;
-        for (var t = 0; t < 60 && !ini; t++) {
+        var ropa = ROPA_NINOS[MOV.ninos.length % ROPA_NINOS.length], hueco = 0.95 * K, ini = null;
+        /* arranque: en el patio, lejos de ti, con espacio en línea recta para todo el grupito (nadie encimado) */
+        for (var t = 0; t < 50 && !ini && performance.now() - t0 < 3; t++) {
           var i = Math.floor(Math.random() * R.rej.N), x = R.cx(i), z = R.cz(i);
-          if (mapa && !abierto(x, z) && Math.random() < 0.8) continue;
-          if (libreNino(x, z, R)) ini = { x: x, z: z };
+          if (mapa && !abierto(x, z) && Math.random() < 0.85) continue;
+          if (p && Math.hypot(p.x - x, p.z - z) < 16 * K) continue;
+          if (!libreNino(x, z, R)) continue;
+          var ang = Math.random() * 6.2832, dx = Math.sin(ang), dz = Math.cos(ang), ok = true;
+          for (var k = 1; k <= ropa.length * 2 && ok; k++) if (!libreNino(x - dx * hueco * k * 0.5, z - dz * hueco * k * 0.5, R)) ok = false;
+          if (ok) ini = { x: x, z: z, dx: dx, dz: dz };
         }
         if (!ini) return;
-        var ropa = ROPA_NINOS[MOV.ninos.length % ROPA_NINOS.length];
-        var figs = ropa.map(function (r, k) { var f = figuraMov(r.t, r.op, ini.x, ini.z, 0, 0.58 + (k % 2) * 0.04); verFig(f, false); return f; });
-        MOV.ninos.push({ figs: figs, x: ini.x, z: ini.z, rastro: [[ini.x, ini.z]], estado: 'pensar', intentos: 0, hasta: performance.now() + Math.random() * 3000, ruta: null, s: 0, k: 0, espera: 0 });
+        var pts = [];
+        for (var k2 = ropa.length - 1; k2 >= 0; k2--) pts.push([ini.x - ini.dx * hueco * k2, ini.z - ini.dz * hueco * k2]);
+        var ags = ropa.map(function (r, k3) {
+          var pt = pts[ropa.length - 1 - k3], f = figuraMov(r.t, r.op, pt[0], pt[1], ang, 0.56 + Math.random() * 0.08);
+          verFig(f, false);
+          var a = agente(f, 'nino'); a.yaw = ang; a.carac = 0.9 + Math.random() * 0.25;
+          a.hueco = k3 * (0.8 + Math.random() * 0.35) * K;            /* cada quien a su distancia */
+          return a;
+        });
+        var rs = rastroNuevo(pts);
+        ags.forEach(function (a, k4) { if (k4) a.sr = rastroLargo(rs) - a.hueco; });
+        MOV.ninos.push({ lider: ags[0], seg: ags.slice(1), ags: ags, figs: ags.map(function (a) { return a.f; }), rastro: rs,
+          estado: 'pausa', hasta: performance.now() + 1000 + Math.random() * 4000, destino: null, recientes: [],
+          ganasAdentro: 0.15 + Math.random() * 0.25, gusto: 0.45 + Math.random() * 0.4, activo: false });
       }
     }
-    function rastroAtras(G, dist) {                    /* un punto sobre el camino que ya recorrió el primero */
-      var r = G.rastro, acc = 0;
-      for (var i = r.length - 1; i > 0; i--) {
-        var L = Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]);
-        if (acc + L >= dist) { var u = (dist - acc) / L; return [r[i][0] + (r[i - 1][0] - r[i][0]) * u, r[i][1] + (r[i - 1][1] - r[i][1]) * u]; }
-        acc += L;
+    /* el juego de las traes: una vuelta (o dos) en un lugar amplio; es un camino más, así que los demás lo siguen */
+    function rondaRuta(G, R) {
+      var L = G.lider, rr = (0.85 + Math.random() * 0.4) * K, dir = Math.random() < 0.5 ? 1 : -1;
+      var a0 = L.yaw - dir * Math.PI / 2, cx = L.x - Math.sin(a0) * rr, cz = L.z - Math.cos(a0) * rr;
+      var ic = R.idx(cx, cz); if (ic < 0 || R.rej.dm[ic] < rr + 0.7 * K || !libreNino(cx, cz, R)) return null;
+      var pts = [], vueltas = 1 + Math.floor(Math.random() * 2), n = 20 * vueltas;
+      for (var k = 0; k <= n; k++) {
+        var an = a0 + dir * (k / 20) * 6.2832, x = cx + Math.sin(an) * rr, z = cz + Math.cos(an) * rr;
+        if (!libreNino(x, z, R) || !libreNino(cx + Math.sin(an) * rr * 0.5, cz + Math.cos(an) * rr * 0.5, R)) return null;
+        pts.push([x, z]);
       }
-      return r[0];
+      pts[0] = [L.x, L.z];
+      var largo = 0; for (var q = 1; q < pts.length; q++) largo += Math.hypot(pts[q][0] - pts[q - 1][0], pts[q][1] - pts[q - 1][1]);
+      return { pts: pts, largo: largo };
     }
-    function cuadroNinos(s, p, ahora, cerca, cuantos) {
-      var N = MOV.ninos; if (!N || !N.length) return false;
-      var R = rej(), pedir = false;
-      N.forEach(function (G, gi) {
-        var activo = gi < cuantos, ver = activo && cerca(G);
-        G.figs.forEach(function (f) { verFig(f, ver); });
-        if (!activo) return;
-        var afuera = !!(mapa && abierto(G.x, G.z));
-        if (G.estado === 'pensar') {
-          if (ahora < G.hasta || !R) return;
-          var d = G.busca || destinoNinos(G, R); if (!d) { G.hasta = ahora + 2000; return; }
-          G.busca = d;                                        /* mientras se calcula, sigue pidiendo el MISMO destino */
-          var r = rutaEntre(G.x, G.z, d.x, d.z, { patio: true, r: 0.45, filtro: function (i) { var x = R.cx(i), z = R.cz(i); return !(mapa && abierto(x, z) && enJardin(x, z, 0.3 * K)); } });
-          if (r && r.pendiente) { G.hasta = ahora + 60; if (++G.intentos > 400) { G.busca = null; G.intentos = 0; } return; }
-          G.intentos = 0; G.busca = null;
-          if (!r) { G.hasta = ahora + 1500; return; }
-          G.ruta = r; G.s = 0; G.destino = d; G.estado = 'ir'; G.espera = 0;
-        }
-        if (G.estado === 'ir') {
-          var lider = G.figs[0], bloq = estorba(G.x, G.z, lider.yaw, lider, p);
-          G.espera = bloq ? G.espera + s : 0;
-          G.k += ((bloq ? 0 : 1) - G.k) * Math.min(1, s * 4);
-          var vel = (afuera ? 1.55 : 0.6) * K;                       /* adentro, despacito */
-          G.s += vel * s * G.k;
-          var q = puntoRuta(G.ruta, Math.min(G.ruta.largo, G.s));
-          var ul = G.rastro[G.rastro.length - 1];
-          if (Math.hypot(q.x - ul[0], q.z - ul[1]) > 0.12 * K) { G.rastro.push([q.x, q.z]); if (G.rastro.length > 80) G.rastro.shift(); }
-          G.x = q.x; G.z = q.z;
-          G.figs.forEach(function (f, k) {
-            var px, pz, yw;
-            if (!k) { px = q.x; pz = q.z; yw = f.yaw + Math.atan2(Math.sin(q.yaw - f.yaw), Math.cos(q.yaw - f.yaw)) * Math.min(1, s * 5); }
-            else {
-              var atras = rastroAtras(G, k * (afuera ? 1.0 : 0.85) * K);
-              px = atras[0]; pz = atras[1];
-              var dx = px - f.x, dz = pz - f.z; yw = Math.hypot(dx, dz) > 0.01 * K ? f.yaw + Math.atan2(Math.sin(Math.atan2(dx, dz) - f.yaw), Math.cos(Math.atan2(dx, dz) - f.yaw)) * Math.min(1, s * 6) : f.yaw;
-            }
-            escalarPaso(f, G.k * (afuera ? 1 : 0.5));
-            moverFig(f, px, pz, yw);
-          });
-          if (G.s >= G.ruta.largo - 0.05 * K) {
-            G.figs.forEach(function (f) { escalarPaso(f, 0); });
-            if (G.destino.adentro) { G.estado = 'mirar'; G.hasta = ahora + 3000 + Math.random() * 3000; }
-            else if (Math.random() < 0.6 && rondaLibre(G, R)) { G.estado = 'ronda'; G.hasta = ahora + 4000 + Math.random() * 5000; G.ang = 0; }
-            else { G.estado = 'pensar'; G.hasta = ahora + 800 + Math.random() * 2000; }
-          } else if (G.espera > 6) { G.estado = 'pensar'; G.hasta = ahora + 1000; G.figs.forEach(function (f) { escalarPaso(f, 0); }); }
-          if (ver) pedir = true;
-        } else if (G.estado === 'mirar') {                          /* adentro: se paran a ver la foto (tranquilos) */
-          if (G.destino.ox != null) G.figs.forEach(function (f) { var oy = Math.atan2(G.destino.ox - f.x, G.destino.oz - f.z), dy = Math.atan2(Math.sin(oy - f.yaw), Math.cos(oy - f.yaw)); if (Math.abs(dy) > 0.01) { moverFig(f, f.x, f.z, f.yaw + dy * Math.min(1, s * 3)); pedir = pedir || ver; } });
-          if (ahora > G.hasta) G.estado = 'pensar';
-        } else if (G.estado === 'ronda') {                          /* afuera: a las traes, dando vueltas */
-          var tuCerca = p && Math.hypot(p.x - G.x, p.z - G.z) < 2.2 * K;
-          G.vr = (G.vr || 0) + ((tuCerca ? 0 : 1) - (G.vr || 0)) * Math.min(1, s * 3);
-          G.ang += s * G.vr * 1.4 * K / G.rr;
-          G.figs.forEach(function (f, k) {
-            var a = G.ang - k * (6.2832 / G.figs.length) * 0.7, x = G.cx + Math.cos(a) * G.rr, z = G.cz + Math.sin(a) * G.rr;
-            escalarPaso(f, G.vr);
-            var su = Math.min(1, s * 5);                              /* llegan a la vuelta sin brincar */
-            moverFig(f, f.x + (x - f.x) * su, f.z + (z - f.z) * su, Math.atan2(-Math.sin(a), Math.cos(a)));
-          });
-          if (ahora > G.hasta) {                                     /* vuelven al rastro y siguen su camino */
-            G.rastro = G.figs.slice().reverse().map(function (f) { return [f.x, f.z]; });   /* el rastro pasa por cada uno: nadie brinca */
-            G.x = G.figs[0].x; G.z = G.figs[0].z;
-            G.estado = 'pensar'; G.hasta = ahora + 300;
+    function pasoNinos(G, s, p, ahora) {
+      var L = G.lider, R = rej(), afuera = !!(mapa && abierto(L.x, L.z));
+      var vMax = (afuera ? L.P.vel : L.P.velAdentro) * L.carac * (G.jugando ? 1.12 : 1);
+      if (G.estado === 'pausa') {
+        frenarQuieto(L, s, G.mira != null ? Math.atan2(G.mira.x - L.x, G.mira.z - L.z) : null);
+        if (ahora > G.hasta) G.estado = 'pensar';
+      } else if (G.estado === 'pensar') {
+        frenarQuieto(L, s, null);
+        if (!R) return;
+        var d = G.busca || destinoNinos(G, R);
+        if (!d) { G.estado = 'pausa'; G.hasta = ahora + 1500; return; }
+        G.busca = d;
+        var r = rutaDesde(L, d.x, d.z, { patio: true, r: 0.45, filtro: filtroNinos(R) });
+        if (r && r.pendiente) { if (++G.intentos > 600) { G.busca = null; G.intentos = 0; } return; }
+        G.busca = null; G.intentos = 0;
+        if (!r) { G.recientes.push(d); if (G.recientes.length > 5) G.recientes.shift(); return; }
+        L.ruta = r; L.s = 0; L.espera = 0; G.destino = d; G.jugando = false; G.estado = 'ir';
+      } else if (G.estado === 'ir') {
+        var llego = seguirRuta(L, s, p, vMax, function (b) { return G.ags.indexOf(b) >= 0; });
+        if (llego) {
+          L.ruta = null;
+          if (G.jugando) { G.jugando = false; G.estado = 'pausa'; G.mira = null; G.hasta = ahora + 600 + Math.random() * 1800; }
+          else {
+            G.recientes.push(G.destino); if (G.recientes.length > 5) G.recientes.shift();
+            var rd = !G.destino.adentro && R && Math.random() < G.gusto ? rondaRuta(G, R) : null;
+            if (rd) { L.ruta = rd; L.s = 0; G.jugando = true; }                   /* ¡a las traes! */
+            else if (G.destino.adentro) { G.estado = 'pausa'; G.mira = { x: G.destino.ox, z: G.destino.oz }; G.hasta = ahora + 2500 + Math.random() * 3500; }   /* adentro: ven la foto, tranquilos */
+            else { G.estado = 'pausa'; G.mira = null; G.hasta = ahora + 400 + Math.random() * 2200; }
           }
-          if (ver) pedir = true;
-        }
+        } else if (L.espera > 3) { G.estado = 'pensar'; G.jugando = false; L.ruta = null; }
+      }
+      rastroMeter(G.rastro, L.x, L.z);
+      /* los de atrás: por el rastro, cada quien con su distancia (que cambia un poco al jugar: se acercan y se alejan) */
+      var minSr = Infinity;
+      G.seg.forEach(function (a, k) {
+        var hueco = a.hueco * (G.jugando ? 0.85 + 0.25 * Math.sin(ahora / 700 + a.id * 2.1) : afuera ? 1 : 1.1);
+        seguirRastro(a, G.rastro, hueco, s, p, vMax, G.ags);
+        if (a.sr < minSr) minSr = a.sr;
       });
-      return pedir;
-    }
-    function rondaLibre(G, R) {
-      var rr = 1.0 * K, cx0 = G.x - Math.cos(0) * rr, cz0 = G.z;   /* el primero queda sobre la vuelta */
-      var ic = R.idx(cx0, cz0); if (ic < 0 || R.rej.dm[ic] < rr + 0.8 * K || !libreNino(cx0, cz0, R)) return false;   /* lugar amplio, sin nada en medio */
-      for (var a = 0; a < 16; a++) { var an = a / 16 * 6.2832; if (!libreNino(cx0 + Math.cos(an) * rr, cz0 + Math.sin(an) * rr, R) || !libreNino(cx0 + Math.cos(an) * rr * 0.5, cz0 + Math.sin(an) * rr * 0.5, R)) return false; }
-      G.cx = cx0; G.cz = cz0; G.rr = rr; return true;
+      if (isFinite(minSr)) rastroRecortar(G.rastro, minSr - 1.5 * K);
     }
 
     /* ---------- 3. UN GRUPO DE ESCUELA: la maestra y cuatro alumnos en fila, de puerta a puerta (solo alta, de 8 a 14 h) ---------- */
     function lanzarEscuela(p) {
-      /* dic. 2026: de una puerta a otra con la búsqueda que se reanuda (antes usaba el cálculo grande del panadero
-         y daba un tirón de ~1 s cada vez que salía el grupo) */
       var ahora0 = performance.now();
       if (!MOV.escPar) {
-        var P = puertas(), R = rej(); if (!R || P.length < 2) { MOV.tEscuela = ahora0 + 300000; return; }
+        var Pz = puertas(), R = rej(); if (!R || Pz.length < 2) { MOV.tEscuela = ahora0 + 300000; return; }
         var adentro = function (q) { for (var d = 1.2 * K; d <= 3 * K; d += R.G) { var x = q.x - q.ox * d, z = q.z - q.oz * d; if (pasoLibre(R.idx(x, z), R) && !(mapa && abierto(x, z))) return { x: x, z: z }; } return null; };
-        var ins = P.map(adentro).filter(Boolean), mejor = null, md = 0;
+        var ins = Pz.map(adentro).filter(Boolean), mejor = null, md = 0;
         for (var a1 = 0; a1 < ins.length; a1++) for (var b1 = a1 + 1; b1 < ins.length; b1++) { var dd = Math.hypot(ins[a1].x - ins[b1].x, ins[a1].z - ins[b1].z); if (dd > md) { md = dd; mejor = Math.random() < 0.5 ? [ins[a1], ins[b1]] : [ins[b1], ins[a1]]; } }
         if (!mejor || md < 10 * K) { MOV.tEscuela = ahora0 + 300000; return; }
         MOV.escPar = mejor; MOV.escInt = 0;
       }
-      var r = rutaEntre(MOV.escPar[0].x, MOV.escPar[0].z, MOV.escPar[1].x, MOV.escPar[1].z);
-      if (r && r.pendiente) { MOV.tEscuela = ahora0 + 100; if (++MOV.escInt > 300) { MOV.escPar = null; MOV.tEscuela = ahora0 + 120000; } return; }
-      MOV.escPar = null;
-      if (!r || r.largo < 14 * K) { MOV.tEscuela = ahora0 + 180000; return; }
       if (!MOV.escuela) {
-        var figs = [figuraMov('paseaM', { falda: '#2a2f3e', blusa: '#f3efe4', sinRebozo: true }, 0, 0, 0)];
+        var maestra = agente(figuraMov('paseaM', { falda: '#2a2f3e', blusa: '#f3efe4', sinRebozo: true }, MOV.escPar[0].x, MOV.escPar[0].z, 0), 'maestra');
         var uni = [['#f2f2ea', '#2f3d5e'], ['#f2f2ea', '#3b3a3f'], ['#f2f2ea', '#2f3d5e'], ['#f2f2ea', '#3b3a3f']];
-        uni.forEach(function (u, k) { figs.push(figuraMov('ninoCorre', { camisa: u[0], pantalon: u[1] }, 0, 0, 0, 0.6 + (k % 2) * 0.03)); });
-        figs.forEach(function (f) { verFig(f, false); });
-        MOV.escuela = { figs: figs };
+        var alumnos = uni.map(function (u, k) { var a = agente(figuraMov(k % 2 ? 'ninaCorre' : 'ninoCorre', k % 2 ? { vestido: '#2f3d5e', mono: '#f2f2ea' } : { camisa: u[0], pantalon: u[1] }, MOV.escPar[0].x, MOV.escPar[0].z, 0, 0.58 + (k % 2) * 0.03), 'alumno'); a.hueco = (k + 1) * 0.95 * K; return a; });
+        MOV.escuela = { lider: maestra, seg: alumnos, ags: [maestra].concat(alumnos), figs: [maestra.f].concat(alumnos.map(function (a) { return a.f; })), va: false };
+        MOV.escuela.ags.forEach(function (a) { a.oculto = true; });
       }
-      var E = MOV.escuela; E.ruta = r; E.s = 0; E.paso = 0; E.va = true; E.bloqueo = 0;
-      E.figs.forEach(function (f) { verFig(f, true); });
+      var E = MOV.escuela, L = E.lider;
+      L.x = MOV.escPar[0].x; L.z = MOV.escPar[0].z;
+      var r = rutaDesde(L, MOV.escPar[1].x, MOV.escPar[1].z);
+      if (r && r.pendiente) { MOV.tEscuela = ahora0 + 100; if (++MOV.escInt > 300) { MOV.escPar = null; MOV.tEscuela = ahora0 + 120000; } return; }
+      var ini = MOV.escPar; MOV.escPar = null;
+      if (!r || r.largo < 14 * K) { MOV.tEscuela = ahora0 + 180000; return; }
+      L.ruta = r; L.s = 0; L.v = 0; L.yaw = Math.atan2(r.pts[1][0] - r.pts[0][0], r.pts[1][1] - r.pts[0][1]); L.oculto = false;
+      E.rastro = rastroNuevo([[ini[0].x, ini[0].z]]);
+      E.seg.forEach(function (a) { a.x = ini[0].x; a.z = ini[0].z; a.sr = null; a.v = 0; a.yaw = L.yaw; a.oculto = true; });
+      E.va = true;
     }
-    function cuadroEscuela(s, p, ahora) {
-      var E = MOV.escuela; if (!E || !E.va) return false;
-      var lider = E.figs[0], bloq = estorba(lider.x, lider.z, lider.yaw, lider, p);
-      E.bloqueo = bloq ? E.bloqueo + s : 0;
-      E.paso += ((bloq ? 0 : 1) - E.paso) * Math.min(1, s * 4);
-      E.s += 0.6 * K * s * E.paso;
-      E.figs.forEach(function (f, k) {
-        var sk = E.s - k * 0.95 * K; if (sk < 0) { verFig(f, false); return; }
-        verFig(f, true);
-        var q = puntoRuta(E.ruta, Math.min(E.ruta.largo, sk)), dy = Math.atan2(Math.sin(q.yaw - f.yaw), Math.cos(q.yaw - f.yaw));
-        escalarPaso(f, E.paso);
-        moverFig(f, q.x, q.z, f.yaw + dy * Math.min(1, s * 3.5));
+    function pasoEscuela(E, s, p, ahora) {
+      var L = E.lider;
+      var llego = seguirRuta(L, s, p, L.P.vel, function (b) { return E.ags.indexOf(b) >= 0; });
+      rastroMeter(E.rastro, L.x, L.z);
+      var largo = rastroLargo(E.rastro);
+      E.seg.forEach(function (a) {
+        if (a.oculto && largo >= a.hueco) a.oculto = false;           /* van saliendo de la puerta uno tras otro */
+        if (!a.oculto) seguirRastro(a, E.rastro, a.hueco, s, p, L.P.vel * 1.15, E.ags);
       });
-      if (E.s - 4 * 0.95 * K >= E.ruta.largo || E.bloqueo > 7) {          /* llegaron (o alguien no los deja pasar): se van */
-        E.va = false; E.figs.forEach(function (f) { verFig(f, false); });
+      var ultimo = E.seg[E.seg.length - 1];
+      if ((llego && ultimo.sr != null && ultimo.sr >= largo - ultimo.hueco - 0.1 * K) || L.espera > 8) {   /* llegaron (o no los dejan pasar): salen por la puerta */
+        E.va = false; E.ags.forEach(function (a) { a.oculto = true; verFig(a.f, false); });
         MOV.tEscuela = ahora + 180000 + Math.random() * 120000;
       }
-      return true;
+    }
+
+    /* ---------- el paso de todos los agentes (cada cuadro) ---------- */
+    function cuadroAgentes(s, p, ahora) {
+      if (ahora - AG.tHolos > 150) {                                   /* dónde están los hologramas (unas veces por segundo basta) */
+        AG.tHolos = ahora;
+        try { var H = S3D.Habitada; AG.holos = H && H.posiciones ? H.posiciones() : []; } catch (e) { AG.holos = []; }
+      }
+      var pedir = false;
+      MOV.paseantes.forEach(function (a) { if (!a.activo) return; pasoPaseante(a, s, p, ahora); if (verAgente(a, p)) { aplicar(a); pedir = true; } });
+      (MOV.ninos || []).forEach(function (G) {
+        G.ags.forEach(function (a) { a.activo = G.activo; });
+        if (!G.activo) { G.ags.forEach(function (a) { verAgente(a, p); }); return; }
+        pasoNinos(G, s, p, ahora);
+        G.ags.forEach(function (a) { if (verAgente(a, p)) { aplicar(a); pedir = true; } });
+      });
+      var E = MOV.escuela;
+      if (E) {
+        E.ags.forEach(function (a) { a.activo = E.va; });
+        if (E.va) { pasoEscuela(E, s, p, ahora); E.ags.forEach(function (a) { if (verAgente(a, p)) { aplicar(a); pedir = true; } }); }
+        else E.ags.forEach(function (a) { verFig(a.f, false); });
+      }
+      return pedir;
     }
 
     /* ---------- 4. GENTE SENTADA EN LAS BANCAS (lee el periódico); si te sientas junto, te saluda con la cabeza ---------- */
@@ -4377,9 +4526,9 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         telas: !on('telasMueven') ? 0 : n === 2 ? 1 : n === 1 ? 0.5 : 0
       };
       var C = MOV.cuantos;
-      MOV.paseantes.forEach(function (w, i) { if (i >= C.paseantes) { verFig(w.f, false); w.fuera = true; } else w.fuera = false; });
+      MOV.paseantes.forEach(function (a, i) { a.activo = i < C.paseantes; if (!a.activo) verFig(a.f, false); });
       MOV.sentados.forEach(function (st, i) { st.fuera = i >= C.sentados || (st.b.jardin && (lluvia || noche)); if (st.fuera) verFig(st.f, false); });
-      if (MOV.ninos) MOV.ninos.forEach(function (G, gi) { if (gi >= C.ninos) G.figs.forEach(function (f) { verFig(f, false); }); });
+      if (MOV.ninos) MOV.ninos.forEach(function (G, gi) { G.activo = gi < C.ninos; if (!G.activo) G.figs.forEach(function (f) { verFig(f, false); }); });
       if (MOV.telas) MOV.telas.uA.value = animan() ? C.telas : 0;
       if (!C.palomas && MOV.palomas) { MOV.palomas.cu.count = MOV.palomas.al.count = 0; }
       if (!C.mariposas && MOV.mariposas) MOV.mariposas.m.count = 0;
@@ -4400,10 +4549,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     function cuadroMovDentro(s, p, cam) {
       var C = MOV.cuantos, ahora = performance.now(), pedir = false, lejos = 30 * K;
       var cerca = function (f) { return !p || Math.hypot(p.x - f.x, p.z - f.z) < lejos; };
-      var vivos = MOV.paseantes.filter(function (w) { return !w.fuera; });
-      if (vivos.length) { var g = MOV.paseantes; MOV.paseantes = vivos; try { pedir = cuadroPaseantes(s, p, ahora, cerca) || pedir; } finally { MOV.paseantes = g; } }
-      if (MOV.ninos && cuadroNinos(s, p, ahora, cerca, C.ninos)) pedir = true;
-      if (MOV.escuela && MOV.escuela.va && cuadroEscuela(s, p, ahora)) pedir = true;
+      if (cuadroAgentes(s, p, ahora)) pedir = true;
       if (MOV.sentados.length) { var vs = MOV.sentados.filter(function (st) { return !st.fuera; }); var gs = MOV.sentados; MOV.sentados = vs; try { if (cuadroSentados(s, p, cerca)) pedir = true; } finally { MOV.sentados = gs; } }
       if (C.perro && cuadroPerro(s, p, ahora)) pedir = true;
       var afueraCerca = !!(p && cajaEdificio());
@@ -4420,9 +4566,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     S3D.Movimiento = {
       ocupado: function (x, z, r) {
         var lista = [];
-        MOV.paseantes.forEach(function (w) { if (w.f.m.visible || w.estado === 'mirar') { lista.push(w.f); if (w.destino) lista.push(w.destino); if (w.aqui) lista.push(w.aqui); } });
-        if (MOV.escuela && MOV.escuela.va) MOV.escuela.figs.forEach(function (f) { lista.push(f); });
-        if (MOV.ninos) MOV.ninos.forEach(function (G) { G.figs.forEach(function (f) { if (f.m.visible) lista.push(f); }); });
+        AG.lista.forEach(function (a) { if (!a.activo) return; lista.push(a); if (a.destino) lista.push(a.destino); if (a.aqui && a.estado !== 'ir') lista.push(a.aqui); });
         return lista.some(function (q) { return Math.hypot(q.x - x, q.z - z) < (r || 1.3 * K) + (q.rr || 0); });
       }
     };
