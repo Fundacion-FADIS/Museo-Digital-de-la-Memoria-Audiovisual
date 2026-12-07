@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[516,"terminal-rendimiento.js"],[863,"ajustes-accesibilidad.js"],[1047,"estado-y-utilidades.js"],[1353,"en-vista.js"],[1447,"avisos-accesibles.js"],[1600,"hud-y-portada.js"],[2005,"sonido-ambiental.js"],[2630,"recorrido-guiado.js"],[3035,"notificaciones.js"],[3302,"recursos-3d-y-placas.js"],[3594,"cambio-de-modo.js"],[3686,"cuadros.js"],[4160,"atmosfera.js"],[4298,"vida-de-la-sala.js"],[6982,"conexiones.js"],[7393,"visitas.js"],[7704,"fluidez-al-caminar.js"],[8126,"juegos-de-la-sala.js"],[8568,"entrada-teclado-y-mouse.js"],[8679,"controles-tactiles.js"],[8923,"colocacion-en-puntos.js"],[9038,"secciones-por-vitrina.js"],[9361,"miniaturas-y-texturas.js"],[9937,"carga-por-zonas.js"],[10742,"edificio-y-rayos.js"],[11044,"modal.js"],[11762,"placas-creditos-y-nombre.js"],[12093,"interfaz-limpia.js"],[12271,"minimapa.js"],[12773,"progreso-y-favoritas.js"],[12906,"guia-por-secciones.js"],[13178,"movimiento.js"],[13284,"brujula.js"],[13381,"huellas-guia.js"],[17041,"indice-de-obras.js"],[17289,"encabezado.js"],[17354,"barra.js"],[17697,"menu.js"],[17927,"extras-favorita-y-compartir.js"],[18152,"cargar-menu-accesibilidad.js"],[18203,"dinamica.js"],[18605,"voz-lector.js"],[18815,"avisos-en-voz.js"],[18961,"panel-accesibilidad.js"],[19060,"proteccion.js"],[19260,"abrir-y-cerrar-ficha.js"],[19362,"medidor-rendimiento.js"],[19589,"sala-habitada.js"],[21555,"sala-viva.js"],[23336,"gama-fluidez.js"],[23724,"entorno-vivo.js"],[29039,"escena-efectos.js"],[30781,"vitrina-de-las-cartas.js"],[32049,"sala-de-despedida.js"],[32717,"sala-de-bienvenida.js"],[34488,"vestibulo-galeria.js"],[35217,"muro-de-nombres.js"],[35967,"retablos-de-creditos.js"],[37289,"prologo-y-epilogo.js"],[37495,"telon.js"],[37531,"punto-de-aparicion.js"],[37603,"maqueta.js"],[42685,"inicio-de-la-sala.js"],[42862,"diseno-del-index.js"],[43605,"avisos-sin-tapar-el-mapa.js"],[43681,"adornos-de-secciones.js"],[44347,"puerta-recompensa.js"],[44570,"tutorial-videojuego.js"],[48163,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[516,"terminal-rendimiento.js"],[863,"ajustes-accesibilidad.js"],[1047,"estado-y-utilidades.js"],[1353,"en-vista.js"],[1447,"avisos-accesibles.js"],[1600,"hud-y-portada.js"],[2005,"sonido-ambiental.js"],[2630,"recorrido-guiado.js"],[3035,"notificaciones.js"],[3302,"recursos-3d-y-placas.js"],[3594,"cambio-de-modo.js"],[3686,"cuadros.js"],[4160,"atmosfera.js"],[4298,"vida-de-la-sala.js"],[6982,"conexiones.js"],[7393,"visitas.js"],[7704,"fluidez-al-caminar.js"],[8126,"juegos-de-la-sala.js"],[8568,"entrada-teclado-y-mouse.js"],[8679,"controles-tactiles.js"],[8923,"colocacion-en-puntos.js"],[9038,"secciones-por-vitrina.js"],[9361,"miniaturas-y-texturas.js"],[9937,"carga-por-zonas.js"],[10742,"edificio-y-rayos.js"],[11044,"modal.js"],[11762,"placas-creditos-y-nombre.js"],[12093,"interfaz-limpia.js"],[12271,"minimapa.js"],[12773,"progreso-y-favoritas.js"],[12906,"guia-por-secciones.js"],[13178,"movimiento.js"],[13284,"brujula.js"],[13381,"huellas-guia.js"],[17041,"indice-de-obras.js"],[17289,"encabezado.js"],[17354,"barra.js"],[17697,"menu.js"],[17927,"extras-favorita-y-compartir.js"],[18152,"cargar-menu-accesibilidad.js"],[18203,"dinamica.js"],[18605,"voz-lector.js"],[18815,"avisos-en-voz.js"],[18961,"panel-accesibilidad.js"],[19060,"proteccion.js"],[19260,"abrir-y-cerrar-ficha.js"],[19362,"medidor-rendimiento.js"],[19589,"sala-habitada.js"],[21555,"sala-viva.js"],[23336,"gama-fluidez.js"],[23724,"entorno-vivo.js"],[29071,"escena-efectos.js"],[30813,"vitrina-de-las-cartas.js"],[32081,"sala-de-despedida.js"],[32749,"sala-de-bienvenida.js"],[34520,"vestibulo-galeria.js"],[35249,"muro-de-nombres.js"],[35999,"retablos-de-creditos.js"],[37321,"prologo-y-epilogo.js"],[37527,"telon.js"],[37563,"punto-de-aparicion.js"],[37635,"maqueta.js"],[42717,"inicio-de-la-sala.js"],[42894,"diseno-del-index.js"],[43637,"avisos-sin-tapar-el-mapa.js"],[43713,"adornos-de-secciones.js"],[44379,"puerta-recompensa.js"],[44602,"tutorial-videojuego.js"],[48195,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -27080,7 +27080,17 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       return false;
     }
     /* ---------- el panadero: de puerta a puerta por el centro de los pasillos ---------- */
-    function rutaPanadero() {
+    /* dic. 2026: el camino de puerta a puerta se calcula UNA vez y se guarda (lo usan el panadero y el grupo de escuela).
+       Antes el grupo de escuela lo recalculaba cada vez que salía: ~1 s de tirón («intervalo @entorno-vivo.js») */
+    var rutaPanCache = null;
+    function rutaPanadero(rehacer) {
+      var R0 = rej(), firma = R0 ? R0.rej.N + ':' + (Museo.obras || []).length + ':' + (colisiones() ? 1 : 0) : '';
+      if (!rehacer && rutaPanCache && rutaPanCache.firma === firma) return rutaPanCache.r;
+      var r = rutaPanaderoCalc();
+      if (r) rutaPanCache = { firma: firma, r: r };
+      return r;
+    }
+    function rutaPanaderoCalc() {
       var VFr = vidaFija();
       if (VFr && Array.isArray(VFr.panadero) && VFr.panadero.length >= 2) {   /* el camino que dice la sala */
         var pts = VFr.panadero.filter(function (q) { return Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]); }).map(function (q) { return [+q[0], +q[1]]; });
@@ -27092,7 +27102,13 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var R = rej(); if (!R) return null;
       var rj = R.rej, W = rj.W, H = rj.H, N = rj.N, G = R.G, P = puertas();
       if (!P.length) return null;
-      var obras = []; (Museo.obras || []).forEach(function (el) { if (el && el.object3D) { el.object3D.getWorldPosition(V1); obras.push([V1.x, V1.z]); } });
+      /* cerca de una obra cuesta más (para no pasar pegado a quien la ve): se marca de una vez alrededor de cada obra */
+      var cercaObra = new Uint8Array(N), rad = Math.ceil(2.0 * K / G);
+      (Museo.obras || []).forEach(function (el) {
+        if (!el || !el.object3D) return; el.object3D.getWorldPosition(V1);
+        var c0 = R.idx(V1.x, V1.z); if (c0 < 0) return; var x0 = c0 % W, z0 = (c0 / W) | 0;
+        for (var dz = -rad; dz <= rad; dz++) for (var dx = -rad; dx <= rad; dx++) { var xx = x0 + dx, zz = z0 + dz; if (xx >= 0 && zz >= 0 && xx < W && zz < H && dx * dx + dz * dz <= rad * rad) cercaObra[zz * W + xx] = 1; }
+      });
       var costo = new Float32Array(N), hayCol = !!colisiones();
       for (var i = 0; i < N; i++) {
         if (rj.lleno[i] || rj.dm[i] < 0.75 * K) { costo[i] = -1; continue; }
@@ -27103,7 +27119,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           if (!memoChoque[i]) memoChoque[i] = chocaEn(x, z, PISO, 0.5 * K) ? 2 : 1;
           if (memoChoque[i] === 2) { costo[i] = -1; continue; }
         }                                         /* vitrinas, maquetas, muros */
-        for (var o = 0; o < obras.length; o++) if (Math.hypot(obras[o][0] - x, obras[o][1] - z) < 2.0 * K) { c += 5; break; }
+        if (cercaObra[i]) c += 5;
         costo[i] = c;
       }
       function adentro(p) {
@@ -27483,7 +27499,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     function figuraMov(tipo, op, x, z, yaw, escala) {
       var f = ponerFig(tipo, x, PISO, z, yaw || 0, op);
       f.fuera = true;                                      /* la maneja esta parte (no el reparto de siempre) */
-      if (escala) { f.m.scale.setScalar(K * escala); f.m.updateMatrix(); if (f.sombra) { f.sombra.scale.setScalar(escala); f.sombra.updateMatrix(); } }
+      if (escala) { f.m.scale.setScalar(K * escala); f.m.updateMatrix(); if (f.sombra) { f.sombra.scale.setScalar(escala); f.sombra.updateMatrix(); } if (f.anda) f.anda *= escala; }   /* piernas cortas: pasos cortos (si no, parece que patinan) */
       return f;
     }
     function verFig(f, si) { if (f.m.visible !== si) { f.m.visible = si; if (f.sombra) f.sombra.visible = si; } }
@@ -27587,7 +27603,8 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     function destinoNinos(G, R) {
       /* a dónde van: casi siempre a un lugar del patio; de vez en cuando entran a ver una obra */
       var obras = puntosDeObras(), adentro = obras.length && (Math.random() < 0.3 || !mapa);
-      for (var t = 0; t < 30; t++) {
+      var t0 = performance.now();
+      for (var t = 0; t < 30 && performance.now() - t0 < 2; t++) {
         var x, z;
         if (adentro) { var q = obras[Math.floor(Math.random() * obras.length)]; x = q.x; z = q.z; }
         else { var i = Math.floor(Math.random() * R.rej.N); x = R.cx(i); z = R.cz(i); if (!(mapa && abierto(x, z))) continue; }
@@ -27611,7 +27628,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         }
         if (!ini) return;
         var ropa = ROPA_NINOS[MOV.ninos.length % ROPA_NINOS.length];
-        var figs = ropa.map(function (r, k) { var f = figuraMov(r.t, r.op, ini.x, ini.z, 0, 0.58 + (k % 2) * 0.04); f.anda = 1.1 * K; verFig(f, false); return f; });
+        var figs = ropa.map(function (r, k) { var f = figuraMov(r.t, r.op, ini.x, ini.z, 0, 0.58 + (k % 2) * 0.04); verFig(f, false); return f; });
         MOV.ninos.push({ figs: figs, x: ini.x, z: ini.z, rastro: [[ini.x, ini.z]], estado: 'pensar', hasta: performance.now() + Math.random() * 3000, ruta: null, s: 0, k: 0, espera: 0 });
       }
     }
@@ -28002,14 +28019,29 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var rj = R.rej; if (memoChoque.length !== rj.N) { memoChoque = new Int8Array(rj.N); MOV.memoI = 0; }
       var i = MOV.memoI || 0, hechas = 0, t0 = performance.now();
       while (i < rj.N && hechas < 250 && performance.now() - t0 < 3) {
-        if (!memoChoque[i] && !rj.lleno[i] && rj.dm[i] >= 0.55 * K && !(mapa && abierto(R.cx(i), R.cz(i)))) { pasoLibre(i, R); hechas++; }
+        if (!memoChoque[i] && !rj.lleno[i] && rj.dm[i] >= 0.45 * K) { pasoLibre(i, R); hechas++; }   /* adentro y afuera (los niños andan por el patio) */
         i++;
       }
       MOV.memoI = i;
     }
+    /* dic. 2026: además se calienta en los ratos libres del navegador (sin quitarle tiempo a los cuadros) */
+    function calentarEnOcio() {
+      if (MOV.ocioCal || typeof requestIdleCallback !== 'function') return;
+      MOV.ocioCal = true;
+      var paso = function (dl) {
+        var R = rej();
+        if (!R || !colisiones() || !nivelMov()) { MOV.ocioCal = false; return; }
+        var rj = R.rej; if (memoChoque.length !== rj.N) { memoChoque = new Int8Array(rj.N); MOV.memoI = 0; }
+        var i = MOV.memoI || 0;
+        while (i < rj.N && dl.timeRemaining() > 2) { if (!memoChoque[i] && !rj.lleno[i] && rj.dm[i] >= 0.45 * K) pasoLibre(i, R); i++; }
+        MOV.memoI = i;
+        if (i < rj.N) requestIdleCallback(paso, { timeout: 2000 }); else MOV.ocioCal = false;
+      };
+      requestIdleCallback(paso, { timeout: 2000 });
+    }
     function revisarMov(p) {
       var n = nivelMov(); MOV.nivel = n;
-      if (n && (MOV.memoI || 0) < ((rej() || {}).rej || {}).N) try { calentarChoques(); } catch (e) {}
+      if (n && (MOV.memoI || 0) < ((rej() || {}).rej || {}).N) try { calentarChoques(); calentarEnOcio(); } catch (e) {}
       if (n && !MOV.hecho) armarMov();
       if (!MOV.hecho) return;
       var gruposNinos = !on('ninosJuegan') || n === 0 ? 0 : n === 2 ? 3 : 1;
@@ -28133,7 +28165,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       if (f.estado === 'espera' && ahora > f.espera && on('genteEpoca') && Gama.alMenos('media') && animan()) {
         /* sale por la puerta de un lado solo si no estás parado ahí mismo */
         /* si se topó con algo, antes de volver a salir recalcula su camino (ya con todo lo colisionable) */
-        if (f.rehacer && !f.m.visible) { f.rehacer = false; var nr = rutaPanadero(); if (nr) { f.ruta = nr; f.dir = 1; } }
+        if (f.rehacer && !f.m.visible) { f.rehacer = false; var nr = rutaPanadero(true); if (nr) { f.ruta = nr; f.dir = 1; } }
         var de = f.dir > 0 ? f.ruta.pts[0] : f.ruta.pts[f.ruta.pts.length - 1];
         /* ya está a la vista (pausa al fondo): sigue aunque estés cerca. Si va a aparecer en su puerta, no enfrente de ti */
         if (f.visibleEspera || Math.hypot(p.x - de[0], p.z - de[1]) > 4 * K) { f.visibleEspera = false; f.estado = 'camina'; if (!f.m.visible) f.s = f.dir > 0 ? 0 : f.ruta.largo; f.m.visible = true; if (f.sombra) f.sombra.visible = true; actividad(300); }

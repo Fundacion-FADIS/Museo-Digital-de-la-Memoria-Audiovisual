@@ -3357,7 +3357,17 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       return false;
     }
     /* ---------- el panadero: de puerta a puerta por el centro de los pasillos ---------- */
-    function rutaPanadero() {
+    /* dic. 2026: el camino de puerta a puerta se calcula UNA vez y se guarda (lo usan el panadero y el grupo de escuela).
+       Antes el grupo de escuela lo recalculaba cada vez que salía: ~1 s de tirón («intervalo @entorno-vivo.js») */
+    var rutaPanCache = null;
+    function rutaPanadero(rehacer) {
+      var R0 = rej(), firma = R0 ? R0.rej.N + ':' + (Museo.obras || []).length + ':' + (colisiones() ? 1 : 0) : '';
+      if (!rehacer && rutaPanCache && rutaPanCache.firma === firma) return rutaPanCache.r;
+      var r = rutaPanaderoCalc();
+      if (r) rutaPanCache = { firma: firma, r: r };
+      return r;
+    }
+    function rutaPanaderoCalc() {
       var VFr = vidaFija();
       if (VFr && Array.isArray(VFr.panadero) && VFr.panadero.length >= 2) {   /* el camino que dice la sala */
         var pts = VFr.panadero.filter(function (q) { return Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]); }).map(function (q) { return [+q[0], +q[1]]; });
@@ -3369,7 +3379,13 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var R = rej(); if (!R) return null;
       var rj = R.rej, W = rj.W, H = rj.H, N = rj.N, G = R.G, P = puertas();
       if (!P.length) return null;
-      var obras = []; (Museo.obras || []).forEach(function (el) { if (el && el.object3D) { el.object3D.getWorldPosition(V1); obras.push([V1.x, V1.z]); } });
+      /* cerca de una obra cuesta más (para no pasar pegado a quien la ve): se marca de una vez alrededor de cada obra */
+      var cercaObra = new Uint8Array(N), rad = Math.ceil(2.0 * K / G);
+      (Museo.obras || []).forEach(function (el) {
+        if (!el || !el.object3D) return; el.object3D.getWorldPosition(V1);
+        var c0 = R.idx(V1.x, V1.z); if (c0 < 0) return; var x0 = c0 % W, z0 = (c0 / W) | 0;
+        for (var dz = -rad; dz <= rad; dz++) for (var dx = -rad; dx <= rad; dx++) { var xx = x0 + dx, zz = z0 + dz; if (xx >= 0 && zz >= 0 && xx < W && zz < H && dx * dx + dz * dz <= rad * rad) cercaObra[zz * W + xx] = 1; }
+      });
       var costo = new Float32Array(N), hayCol = !!colisiones();
       for (var i = 0; i < N; i++) {
         if (rj.lleno[i] || rj.dm[i] < 0.75 * K) { costo[i] = -1; continue; }
@@ -3380,7 +3396,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           if (!memoChoque[i]) memoChoque[i] = chocaEn(x, z, PISO, 0.5 * K) ? 2 : 1;
           if (memoChoque[i] === 2) { costo[i] = -1; continue; }
         }                                         /* vitrinas, maquetas, muros */
-        for (var o = 0; o < obras.length; o++) if (Math.hypot(obras[o][0] - x, obras[o][1] - z) < 2.0 * K) { c += 5; break; }
+        if (cercaObra[i]) c += 5;
         costo[i] = c;
       }
       function adentro(p) {
@@ -3760,7 +3776,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     function figuraMov(tipo, op, x, z, yaw, escala) {
       var f = ponerFig(tipo, x, PISO, z, yaw || 0, op);
       f.fuera = true;                                      /* la maneja esta parte (no el reparto de siempre) */
-      if (escala) { f.m.scale.setScalar(K * escala); f.m.updateMatrix(); if (f.sombra) { f.sombra.scale.setScalar(escala); f.sombra.updateMatrix(); } }
+      if (escala) { f.m.scale.setScalar(K * escala); f.m.updateMatrix(); if (f.sombra) { f.sombra.scale.setScalar(escala); f.sombra.updateMatrix(); } if (f.anda) f.anda *= escala; }   /* piernas cortas: pasos cortos (si no, parece que patinan) */
       return f;
     }
     function verFig(f, si) { if (f.m.visible !== si) { f.m.visible = si; if (f.sombra) f.sombra.visible = si; } }
@@ -3864,7 +3880,8 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     function destinoNinos(G, R) {
       /* a dónde van: casi siempre a un lugar del patio; de vez en cuando entran a ver una obra */
       var obras = puntosDeObras(), adentro = obras.length && (Math.random() < 0.3 || !mapa);
-      for (var t = 0; t < 30; t++) {
+      var t0 = performance.now();
+      for (var t = 0; t < 30 && performance.now() - t0 < 2; t++) {
         var x, z;
         if (adentro) { var q = obras[Math.floor(Math.random() * obras.length)]; x = q.x; z = q.z; }
         else { var i = Math.floor(Math.random() * R.rej.N); x = R.cx(i); z = R.cz(i); if (!(mapa && abierto(x, z))) continue; }
@@ -3888,7 +3905,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         }
         if (!ini) return;
         var ropa = ROPA_NINOS[MOV.ninos.length % ROPA_NINOS.length];
-        var figs = ropa.map(function (r, k) { var f = figuraMov(r.t, r.op, ini.x, ini.z, 0, 0.58 + (k % 2) * 0.04); f.anda = 1.1 * K; verFig(f, false); return f; });
+        var figs = ropa.map(function (r, k) { var f = figuraMov(r.t, r.op, ini.x, ini.z, 0, 0.58 + (k % 2) * 0.04); verFig(f, false); return f; });
         MOV.ninos.push({ figs: figs, x: ini.x, z: ini.z, rastro: [[ini.x, ini.z]], estado: 'pensar', hasta: performance.now() + Math.random() * 3000, ruta: null, s: 0, k: 0, espera: 0 });
       }
     }
@@ -4279,14 +4296,29 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var rj = R.rej; if (memoChoque.length !== rj.N) { memoChoque = new Int8Array(rj.N); MOV.memoI = 0; }
       var i = MOV.memoI || 0, hechas = 0, t0 = performance.now();
       while (i < rj.N && hechas < 250 && performance.now() - t0 < 3) {
-        if (!memoChoque[i] && !rj.lleno[i] && rj.dm[i] >= 0.55 * K && !(mapa && abierto(R.cx(i), R.cz(i)))) { pasoLibre(i, R); hechas++; }
+        if (!memoChoque[i] && !rj.lleno[i] && rj.dm[i] >= 0.45 * K) { pasoLibre(i, R); hechas++; }   /* adentro y afuera (los niños andan por el patio) */
         i++;
       }
       MOV.memoI = i;
     }
+    /* dic. 2026: además se calienta en los ratos libres del navegador (sin quitarle tiempo a los cuadros) */
+    function calentarEnOcio() {
+      if (MOV.ocioCal || typeof requestIdleCallback !== 'function') return;
+      MOV.ocioCal = true;
+      var paso = function (dl) {
+        var R = rej();
+        if (!R || !colisiones() || !nivelMov()) { MOV.ocioCal = false; return; }
+        var rj = R.rej; if (memoChoque.length !== rj.N) { memoChoque = new Int8Array(rj.N); MOV.memoI = 0; }
+        var i = MOV.memoI || 0;
+        while (i < rj.N && dl.timeRemaining() > 2) { if (!memoChoque[i] && !rj.lleno[i] && rj.dm[i] >= 0.45 * K) pasoLibre(i, R); i++; }
+        MOV.memoI = i;
+        if (i < rj.N) requestIdleCallback(paso, { timeout: 2000 }); else MOV.ocioCal = false;
+      };
+      requestIdleCallback(paso, { timeout: 2000 });
+    }
     function revisarMov(p) {
       var n = nivelMov(); MOV.nivel = n;
-      if (n && (MOV.memoI || 0) < ((rej() || {}).rej || {}).N) try { calentarChoques(); } catch (e) {}
+      if (n && (MOV.memoI || 0) < ((rej() || {}).rej || {}).N) try { calentarChoques(); calentarEnOcio(); } catch (e) {}
       if (n && !MOV.hecho) armarMov();
       if (!MOV.hecho) return;
       var gruposNinos = !on('ninosJuegan') || n === 0 ? 0 : n === 2 ? 3 : 1;
@@ -4410,7 +4442,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       if (f.estado === 'espera' && ahora > f.espera && on('genteEpoca') && Gama.alMenos('media') && animan()) {
         /* sale por la puerta de un lado solo si no estás parado ahí mismo */
         /* si se topó con algo, antes de volver a salir recalcula su camino (ya con todo lo colisionable) */
-        if (f.rehacer && !f.m.visible) { f.rehacer = false; var nr = rutaPanadero(); if (nr) { f.ruta = nr; f.dir = 1; } }
+        if (f.rehacer && !f.m.visible) { f.rehacer = false; var nr = rutaPanadero(true); if (nr) { f.ruta = nr; f.dir = 1; } }
         var de = f.dir > 0 ? f.ruta.pts[0] : f.ruta.pts[f.ruta.pts.length - 1];
         /* ya está a la vista (pausa al fondo): sigue aunque estés cerca. Si va a aparecer en su puerta, no enfrente de ti */
         if (f.visibleEspera || Math.hypot(p.x - de[0], p.z - de[1]) > 4 * K) { f.visibleEspera = false; f.estado = 'camina'; if (!f.m.visible) f.s = f.dir > 0 ? 0 : f.ruta.largo; f.m.visible = true; if (f.sombra) f.sombra.visible = true; actividad(300); }
