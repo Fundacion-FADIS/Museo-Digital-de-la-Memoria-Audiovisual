@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[516,"terminal-rendimiento.js"],[863,"ajustes-accesibilidad.js"],[1047,"estado-y-utilidades.js"],[1353,"en-vista.js"],[1447,"avisos-accesibles.js"],[1600,"hud-y-portada.js"],[2005,"sonido-ambiental.js"],[2630,"recorrido-guiado.js"],[3035,"notificaciones.js"],[3302,"recursos-3d-y-placas.js"],[3594,"cambio-de-modo.js"],[3686,"cuadros.js"],[4160,"atmosfera.js"],[4298,"vida-de-la-sala.js"],[6982,"conexiones.js"],[7393,"visitas.js"],[7704,"fluidez-al-caminar.js"],[8126,"juegos-de-la-sala.js"],[8568,"entrada-teclado-y-mouse.js"],[8679,"controles-tactiles.js"],[8923,"colocacion-en-puntos.js"],[9038,"secciones-por-vitrina.js"],[9361,"miniaturas-y-texturas.js"],[9937,"carga-por-zonas.js"],[10742,"edificio-y-rayos.js"],[11044,"modal.js"],[11762,"placas-creditos-y-nombre.js"],[12093,"interfaz-limpia.js"],[12271,"minimapa.js"],[12773,"progreso-y-favoritas.js"],[12906,"guia-por-secciones.js"],[13178,"movimiento.js"],[13284,"brujula.js"],[13381,"huellas-guia.js"],[17041,"indice-de-obras.js"],[17289,"encabezado.js"],[17354,"barra.js"],[17697,"menu.js"],[17927,"extras-favorita-y-compartir.js"],[18152,"cargar-menu-accesibilidad.js"],[18203,"dinamica.js"],[18605,"voz-lector.js"],[18815,"avisos-en-voz.js"],[18961,"panel-accesibilidad.js"],[19060,"proteccion.js"],[19260,"abrir-y-cerrar-ficha.js"],[19362,"medidor-rendimiento.js"],[19589,"sala-habitada.js"],[21555,"sala-viva.js"],[23336,"gama-fluidez.js"],[23724,"entorno-vivo.js"],[28929,"escena-efectos.js"],[30671,"vitrina-de-las-cartas.js"],[31939,"sala-de-despedida.js"],[32607,"sala-de-bienvenida.js"],[34378,"vestibulo-galeria.js"],[35107,"muro-de-nombres.js"],[35857,"retablos-de-creditos.js"],[37179,"prologo-y-epilogo.js"],[37385,"telon.js"],[37421,"punto-de-aparicion.js"],[37493,"maqueta.js"],[42575,"inicio-de-la-sala.js"],[42752,"diseno-del-index.js"],[43495,"avisos-sin-tapar-el-mapa.js"],[43571,"adornos-de-secciones.js"],[44237,"puerta-recompensa.js"],[44460,"tutorial-videojuego.js"],[48053,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[516,"terminal-rendimiento.js"],[863,"ajustes-accesibilidad.js"],[1047,"estado-y-utilidades.js"],[1353,"en-vista.js"],[1447,"avisos-accesibles.js"],[1600,"hud-y-portada.js"],[2005,"sonido-ambiental.js"],[2630,"recorrido-guiado.js"],[3035,"notificaciones.js"],[3302,"recursos-3d-y-placas.js"],[3594,"cambio-de-modo.js"],[3686,"cuadros.js"],[4160,"atmosfera.js"],[4298,"vida-de-la-sala.js"],[6982,"conexiones.js"],[7393,"visitas.js"],[7704,"fluidez-al-caminar.js"],[8126,"juegos-de-la-sala.js"],[8568,"entrada-teclado-y-mouse.js"],[8679,"controles-tactiles.js"],[8923,"colocacion-en-puntos.js"],[9038,"secciones-por-vitrina.js"],[9361,"miniaturas-y-texturas.js"],[9937,"carga-por-zonas.js"],[10742,"edificio-y-rayos.js"],[11044,"modal.js"],[11762,"placas-creditos-y-nombre.js"],[12093,"interfaz-limpia.js"],[12271,"minimapa.js"],[12773,"progreso-y-favoritas.js"],[12906,"guia-por-secciones.js"],[13178,"movimiento.js"],[13284,"brujula.js"],[13381,"huellas-guia.js"],[17041,"indice-de-obras.js"],[17289,"encabezado.js"],[17354,"barra.js"],[17697,"menu.js"],[17927,"extras-favorita-y-compartir.js"],[18152,"cargar-menu-accesibilidad.js"],[18203,"dinamica.js"],[18605,"voz-lector.js"],[18815,"avisos-en-voz.js"],[18961,"panel-accesibilidad.js"],[19060,"proteccion.js"],[19260,"abrir-y-cerrar-ficha.js"],[19362,"medidor-rendimiento.js"],[19589,"sala-habitada.js"],[21555,"sala-viva.js"],[23336,"gama-fluidez.js"],[23724,"entorno-vivo.js"],[29039,"escena-efectos.js"],[30781,"vitrina-de-las-cartas.js"],[32049,"sala-de-despedida.js"],[32717,"sala-de-bienvenida.js"],[34488,"vestibulo-galeria.js"],[35217,"muro-de-nombres.js"],[35967,"retablos-de-creditos.js"],[37289,"prologo-y-epilogo.js"],[37495,"telon.js"],[37531,"punto-de-aparicion.js"],[37603,"maqueta.js"],[42685,"inicio-de-la-sala.js"],[42862,"diseno-del-index.js"],[43605,"avisos-sin-tapar-el-mapa.js"],[43681,"adornos-de-secciones.js"],[44347,"puerta-recompensa.js"],[44570,"tutorial-videojuego.js"],[48163,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -371,7 +371,7 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
        telas suaves, menos chispas); baja = nada de esto. Quien camina busca su camino y nunca atraviesa muros ni vitrinas. */
     museoEnMovimiento: true,         // interruptor general de todo lo de abajo
     paseantes: true,                 // visitantes que van de una obra a otra, se detienen a verla y siguen
-    ninosJuegan: true,               // (alta) dos niños se persiguen en un lugar amplio; se detienen si te acercas
+    ninosJuegan: true,               // grupitos de niños y niñas (alta 3 · media 1): afuera corren y juegan a las traes; adentro caminan tranquilos
     grupoEscuela: true,              // (alta, 8 a 14 h) la maestra y sus alumnos en fila, de puerta a puerta
     gentePorBancas: true,            // alguien sentado leyendo en las bancas; te saluda con la cabeza si te sientas junto
     perroSigue: true,                // (alta) el perro te sigue unos pasos y vuelve a su lugar
@@ -26111,7 +26111,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       t.guardar().mover(0, 0.93, 0).escalar(1, 1, 0.8).cilindro(0.17, 0.17, 0.05, 12, op.faja || Pc.faja).soltar();
       bola(t, [0, 1.4, 0], 0.2, op.camisa || Pc.manta, 1, 0.42, 0.68, 10);
       cabezaDe(h, [0, 1.42, 0], [0, 1.6, 0.015]);
-      sombreroPalma(h, 1.69, 0.0, op.ala || 0.25);
+      if (!op.sinSombrero) sombreroPalma(h, 1.69, 0.0, op.ala || 0.25);
       F.piv[1] = [0, 0.92, 0, -1]; F.piv[2] = [0, 1.47, 0, 1];
       F.piv[5] = [-0.09, 0.92, 0, -1]; F.piv[6] = [0.09, 0.92, 0, -1];
     }
@@ -26352,6 +26352,22 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         F.piv[0] = [0, 0.94, 0, -1]; F.piv[3] = [-0.185, 1.36, 0.02, 1]; F.piv[4] = [0.185, 1.36, 0.02, 1];
         F.amp[0] = [0.02, 0, 0.03, 0]; F.amp[3] = [0.26, 0, 0, Math.PI]; F.amp[4] = [0.26, 0, 0, 0]; F.amp[1] = [0, 0.05, 0, 0];
         F.w = 4.0; F.bob = 0.012;
+        return F;
+      },
+      /* dic. 2026: NIÑA que juega: vestido con falda corta (las piernas se ven al correr), trenzas con moño */
+      ninaCorre: function (op) {
+        op = op || {}; var F = nuevaFig(), Pc = pal(), vest = col(op.vestido || '#c0436e');
+        hombrePie(F, { camisa: vest, faja: vest, pantalon: Pc.piel, zapato: col(op.zapato || '#3a2a22'), sinSombrero: true });
+        F.P[1].guardar().mover(0, 0.8, 0).escalar(1, 1, 0.85).cilindro(0.165, 0.27, 0.32, 12, vest).soltar();     /* falda */
+        var h = F.P[2], pelo = Pc.pelo, mono = col(op.mono || '#f2c14e');
+        [-1, 1].forEach(function (sd) {
+          hueso(h, [sd * 0.075, 1.6, -0.08], [sd * 0.1, 1.38, -0.09], 0.028, 0.022, pelo, 5);                       /* trenza */
+          bola(h, [sd * 0.1, 1.37, -0.09], 0.026, mono, 1, 1, 1, 5);                                               /* moño */
+        });
+        brazo(F.P[3], null, [-0.2, 1.38, 0], [-0.22, 1.13, 0.05], [-0.2, 0.92, 0.12], vest, 0.05);
+        brazo(F.P[4], null, [0.2, 1.38, 0], [0.22, 1.13, 0.05], [0.2, 0.92, 0.12], vest, 0.05);
+        F.piv[3] = [-0.2, 1.38, 0, 1]; F.piv[4] = [0.2, 1.38, 0, 1];
+        caminata(F, 0.55); F.amp[3] = [0.6, 0, 0, Math.PI]; F.amp[4] = [0.6, 0, 0, 0];
         return F;
       },
       ninoCorre: function (op) {
@@ -26887,7 +26903,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       return true;
     }
     /* metros por segundo a los que su animación de paso se ve natural (a esa velocidad, un segundo de reloj de paso) */
-    var ANDAN = { panadero: 0.9, cantaro: 0.75, arriero: 0.8, burro: 0.8, paseaH: 0.75, paseaM: 0.72, ninoCorre: 1.1 };
+    var ANDAN = { panadero: 0.9, cantaro: 0.75, arriero: 0.8, burro: 0.8, paseaH: 0.75, paseaM: 0.72, ninoCorre: 1.1, ninaCorre: 1.1 };
     function moverFig(f, x, z, yaw) {
       if (f.anda && f.m.visible) {
         var dd = Math.hypot(x - f.x, z - f.z);
@@ -27400,7 +27416,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       op = op || {};
       var R = rej(); if (!R) return null;
       var rj = R.rej, W = rj.W, H = rj.H, ia = R.idx(ax, az), ib = R.idx(bx, bz);
-      var ok = function (i) { if (!pasoLibre(i, R, op.r)) return false; if (!op.patio && mapa && abierto(R.cx(i), R.cz(i))) return false; return true; };
+      var ok = function (i) { if (!pasoLibre(i, R, op.r)) return false; if (!op.patio && mapa && abierto(R.cx(i), R.cz(i))) return false; if (op.filtro && !op.filtro(i)) return false; return true; };
       if (!ok(ia) || !ok(ib)) return null;
       var g = new Map(), prev = new Map(), heap = [[0, ia]], bxI = ib % W, bzI = (ib / W) | 0, exp = 0, t0 = performance.now();
       g.set(ia, 0);
@@ -27476,6 +27492,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var fx = Math.sin(yaw), fz = Math.cos(yaw), ax = x + fx * 0.75 * K, az = z + fz * 0.75 * K;
       if (p && Math.hypot(ax - p.x, az - p.z) < 0.85 * K) return true;
       var otros = MOV.paseantes.map(function (o) { return o.f; }).concat(MOV.escuela ? MOV.escuela.figs : []);
+      if (MOV.ninos) MOV.ninos.forEach(function (G) { if (quien && G.figs.indexOf(quien) >= 0) return; otros = otros.concat(G.figs); });   /* (su propio grupito no se estorba) */
       for (var i = 0; i < otros.length; i++) { var o = otros[i]; if (o && o !== quien && o.m.visible && Math.hypot(ax - o.x, az - o.z) < 0.7 * K) return true; }
       try { var H = S3D.Habitada, V = H && H.posiciones ? H.posiciones() : []; for (var j = 0; j < V.length; j++) if (Math.hypot(ax - V[j].x, az - V[j].z) < 0.75 * K) return true; } catch (e) {}
       return false;
@@ -27552,40 +27569,132 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       return pedir;
     }
 
-    /* ---------- 2. NIÑOS JUGANDO: dos niños se persiguen dando vueltas en un lugar amplio (solo calidad alta) ---------- */
-    function armarNinos() {
-      var R = rej(); if (!R) return;
-      var rj = R.rej, obras = puntosDeObras(), mejor = null, radio = 1.15 * K;
-      var t0 = performance.now();
-      for (var t = 0; t < 400 && !mejor && performance.now() - t0 < 3; t++) {
-        var i = Math.floor(Math.random() * rj.N); if (rj.dm[i] < radio + 1.0 * K) continue;
-        var cx0 = R.cx(i), cz0 = R.cz(i);
-        if (obras.some(function (o) { return Math.hypot(o.ox - cx0, o.oz - cz0) < 3.2 * K; })) continue;
-        var bien = true;
-        for (var a = 0; a < 16 && bien; a++) { var ang = a / 16 * 6.2832; [1, 0.9, 0.55].forEach(function (rr) { if (bien && !pasoLibre(R.idx(cx0 + Math.cos(ang) * radio * rr, cz0 + Math.sin(ang) * radio * rr), R, 0.4)) bien = false; }); }
-        if (bien) mejor = { x: cx0, z: cz0 };
-      }
-      if (!mejor) return;
-      var f1 = figuraMov('ninoCorre', { corre: true, camisa: '#e8dfc8', pantalon: '#3d4a63' }, mejor.x + radio, mejor.z, 0, 0.62);
-      var f2 = figuraMov('ninoCorre', { corre: true, camisa: '#c46a5a', pantalon: '#4a3b30' }, mejor.x - radio, mejor.z, 0, 0.58);
-      MOV.ninos = { c: mejor, r: radio, ang: 0, figs: [f1, f2], pausa: 0, sig: performance.now() + 15000 };
-      [f1, f2].forEach(function (f) { f.anda = 1.1 * K; });
+    /* ---------- 2. NIÑOS JUGANDO (dic. 2026): varios grupitos de niños y niñas que andan por los caminos.
+       AFUERA corren, se persiguen y a ratos dan vueltas jugando a las traes. ADENTRO el museo es un lugar especial:
+       caminan tranquilos, se detienen un momento a ver una foto y siguen (al salir vuelven a correr).
+       Van por caminos buscados igual que todos (nunca atraviesan muros, vitrinas ni jardineras); los demás del grupo
+       siguen las huellas del primero, así tampoco cruzan nada. Alta: 3 grupitos · media: 1 · baja: ninguno. ---------- */
+    var ROPA_NINOS = [
+      [{ t: 'ninoCorre', op: { camisa: '#e8dfc8', pantalon: '#3d4a63' } }, { t: 'ninaCorre', op: { vestido: '#c0436e', mono: '#f2c14e' } }, { t: 'ninoCorre', op: { camisa: '#c46a5a', pantalon: '#4a3b30' } }],
+      [{ t: 'ninaCorre', op: { vestido: '#2f6e8a', mono: '#f7f3e8' } }, { t: 'ninaCorre', op: { vestido: '#e07a3f', mono: '#7a2f28' } }],
+      [{ t: 'ninoCorre', op: { camisa: '#f2f2ea', pantalon: '#2f3d5e' } }, { t: 'ninaCorre', op: { vestido: '#7a8a3f', mono: '#c0436e' } }, { t: 'ninoCorre', op: { camisa: '#d9cdb0', pantalon: '#3b3a3f' } }]
+    ];
+    function libreNino(x, z, R) {
+      var i = R.idx(x, z);
+      if (!pasoLibre(i, R, 0.45)) return false;
+      return !(mapa && abierto(x, z) && enJardin(x, z, 0.3 * K));
     }
-    function cuadroNinos(s, p, ahora, cerca) {
-      var N = MOV.ninos; if (!N) return false;
-      var ver = cerca(N.figs[0]); N.figs.forEach(function (f) { verFig(f, ver); });
-      if (!ver) return false;
-      var tuCerca = p && Math.hypot(p.x - N.c.x, p.z - N.c.z) < N.r + 1.3 * K;
-      if (ahora > N.sig) { N.pausa = ahora + 2500 + Math.random() * 2500; N.sig = ahora + 14000 + Math.random() * 12000; }
-      var corren = !tuCerca && ahora > N.pausa;
-      N.vel = (N.vel || 0) + ((corren ? 1 : 0) - (N.vel || 0)) * Math.min(1, s * 3);
-      N.ang += s * N.vel * 1.25 * K / N.r;
-      N.figs.forEach(function (f, k) {
-        var a = N.ang - k * 0.95, x = N.c.x + Math.cos(a) * N.r * (1 - k * 0.08), z = N.c.z + Math.sin(a) * N.r * (1 - k * 0.08);
-        escalarPaso(f, N.vel);
-        moverFig(f, x, z, Math.atan2(-Math.sin(a), Math.cos(a)));
+    function destinoNinos(G, R) {
+      /* a dónde van: casi siempre a un lugar del patio; de vez en cuando entran a ver una obra */
+      var obras = puntosDeObras(), adentro = obras.length && (Math.random() < 0.3 || !mapa);
+      for (var t = 0; t < 30; t++) {
+        var x, z;
+        if (adentro) { var q = obras[Math.floor(Math.random() * obras.length)]; x = q.x; z = q.z; }
+        else { var i = Math.floor(Math.random() * R.rej.N); x = R.cx(i); z = R.cz(i); if (!(mapa && abierto(x, z))) continue; }
+        var d = Math.hypot(x - G.x, z - G.z);
+        if (d < 7 * K || d > 36 * K || !libreNino(x, z, R)) continue;
+        return { x: x, z: z, adentro: !(mapa && abierto(x, z)), ox: adentro ? q.ox : null, oz: adentro ? q.oz : null };
+      }
+      return null;
+    }
+    function armarNinos(nGrupos) {
+      var R = rej(); if (!R) return;
+      MOV.ninos = MOV.ninos || [];
+      var t0 = performance.now();
+      while (MOV.ninos.length < nGrupos && performance.now() - t0 < 3) {
+        /* punto de partida: un lugar libre del patio (o adentro si no hay patio) */
+        var ini = null;
+        for (var t = 0; t < 60 && !ini; t++) {
+          var i = Math.floor(Math.random() * R.rej.N), x = R.cx(i), z = R.cz(i);
+          if (mapa && !abierto(x, z) && Math.random() < 0.8) continue;
+          if (libreNino(x, z, R)) ini = { x: x, z: z };
+        }
+        if (!ini) return;
+        var ropa = ROPA_NINOS[MOV.ninos.length % ROPA_NINOS.length];
+        var figs = ropa.map(function (r, k) { var f = figuraMov(r.t, r.op, ini.x, ini.z, 0, 0.58 + (k % 2) * 0.04); f.anda = 1.1 * K; verFig(f, false); return f; });
+        MOV.ninos.push({ figs: figs, x: ini.x, z: ini.z, rastro: [[ini.x, ini.z]], estado: 'pensar', hasta: performance.now() + Math.random() * 3000, ruta: null, s: 0, k: 0, espera: 0 });
+      }
+    }
+    function rastroAtras(G, dist) {                    /* un punto sobre el camino que ya recorrió el primero */
+      var r = G.rastro, acc = 0;
+      for (var i = r.length - 1; i > 0; i--) {
+        var L = Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]);
+        if (acc + L >= dist) { var u = (dist - acc) / L; return [r[i][0] + (r[i - 1][0] - r[i][0]) * u, r[i][1] + (r[i - 1][1] - r[i][1]) * u]; }
+        acc += L;
+      }
+      return r[0];
+    }
+    function cuadroNinos(s, p, ahora, cerca, cuantos) {
+      var N = MOV.ninos; if (!N || !N.length) return false;
+      var R = rej(), pedir = false;
+      N.forEach(function (G, gi) {
+        var activo = gi < cuantos, ver = activo && cerca(G);
+        G.figs.forEach(function (f) { verFig(f, ver); });
+        if (!activo) return;
+        var afuera = !!(mapa && abierto(G.x, G.z));
+        if (G.estado === 'pensar') {
+          if (ahora < G.hasta || !R) return;
+          var d = destinoNinos(G, R); if (!d) { G.hasta = ahora + 2000; return; }
+          var r = rutaEntre(G.x, G.z, d.x, d.z, { patio: true, r: 0.45, filtro: function (i) { var x = R.cx(i), z = R.cz(i); return !(mapa && abierto(x, z) && enJardin(x, z, 0.3 * K)); } });
+          if (!r || r.pendiente) { G.hasta = ahora + (r ? 1200 : 2500); return; }
+          G.ruta = r; G.s = 0; G.destino = d; G.estado = 'ir'; G.espera = 0;
+        }
+        if (G.estado === 'ir') {
+          var lider = G.figs[0], bloq = estorba(G.x, G.z, lider.yaw, lider, p);
+          G.espera = bloq ? G.espera + s : 0;
+          G.k += ((bloq ? 0 : 1) - G.k) * Math.min(1, s * 4);
+          var vel = (afuera ? 1.55 : 0.6) * K;                       /* adentro, despacito */
+          G.s += vel * s * G.k;
+          var q = puntoRuta(G.ruta, Math.min(G.ruta.largo, G.s));
+          var ul = G.rastro[G.rastro.length - 1];
+          if (Math.hypot(q.x - ul[0], q.z - ul[1]) > 0.12 * K) { G.rastro.push([q.x, q.z]); if (G.rastro.length > 80) G.rastro.shift(); }
+          G.x = q.x; G.z = q.z;
+          G.figs.forEach(function (f, k) {
+            var px, pz, yw;
+            if (!k) { px = q.x; pz = q.z; yw = f.yaw + Math.atan2(Math.sin(q.yaw - f.yaw), Math.cos(q.yaw - f.yaw)) * Math.min(1, s * 5); }
+            else {
+              var atras = rastroAtras(G, k * (afuera ? 1.0 : 0.85) * K);
+              px = atras[0]; pz = atras[1];
+              var dx = px - f.x, dz = pz - f.z; yw = Math.hypot(dx, dz) > 0.01 * K ? f.yaw + Math.atan2(Math.sin(Math.atan2(dx, dz) - f.yaw), Math.cos(Math.atan2(dx, dz) - f.yaw)) * Math.min(1, s * 6) : f.yaw;
+            }
+            escalarPaso(f, G.k * (afuera ? 1 : 0.5));
+            moverFig(f, px, pz, yw);
+          });
+          if (G.s >= G.ruta.largo - 0.05 * K) {
+            G.figs.forEach(function (f) { escalarPaso(f, 0); });
+            if (G.destino.adentro) { G.estado = 'mirar'; G.hasta = ahora + 3000 + Math.random() * 3000; }
+            else if (Math.random() < 0.6 && rondaLibre(G, R)) { G.estado = 'ronda'; G.hasta = ahora + 4000 + Math.random() * 5000; G.ang = 0; }
+            else { G.estado = 'pensar'; G.hasta = ahora + 800 + Math.random() * 2000; }
+          } else if (G.espera > 6) { G.estado = 'pensar'; G.hasta = ahora + 1000; G.figs.forEach(function (f) { escalarPaso(f, 0); }); }
+          if (ver) pedir = true;
+        } else if (G.estado === 'mirar') {                          /* adentro: se paran a ver la foto (tranquilos) */
+          if (G.destino.ox != null) G.figs.forEach(function (f) { var oy = Math.atan2(G.destino.ox - f.x, G.destino.oz - f.z), dy = Math.atan2(Math.sin(oy - f.yaw), Math.cos(oy - f.yaw)); if (Math.abs(dy) > 0.01) { moverFig(f, f.x, f.z, f.yaw + dy * Math.min(1, s * 3)); pedir = pedir || ver; } });
+          if (ahora > G.hasta) G.estado = 'pensar';
+        } else if (G.estado === 'ronda') {                          /* afuera: a las traes, dando vueltas */
+          var tuCerca = p && Math.hypot(p.x - G.x, p.z - G.z) < 2.2 * K;
+          G.vr = (G.vr || 0) + ((tuCerca ? 0 : 1) - (G.vr || 0)) * Math.min(1, s * 3);
+          G.ang += s * G.vr * 1.4 * K / G.rr;
+          G.figs.forEach(function (f, k) {
+            var a = G.ang - k * (6.2832 / G.figs.length) * 0.7, x = G.cx + Math.cos(a) * G.rr, z = G.cz + Math.sin(a) * G.rr;
+            escalarPaso(f, G.vr);
+            var su = Math.min(1, s * 5);                              /* llegan a la vuelta sin brincar */
+            moverFig(f, f.x + (x - f.x) * su, f.z + (z - f.z) * su, Math.atan2(-Math.sin(a), Math.cos(a)));
+          });
+          if (ahora > G.hasta) {                                     /* vuelven al rastro y siguen su camino */
+            G.rastro = G.figs.slice().reverse().map(function (f) { return [f.x, f.z]; });   /* el rastro pasa por cada uno: nadie brinca */
+            G.x = G.figs[0].x; G.z = G.figs[0].z;
+            G.estado = 'pensar'; G.hasta = ahora + 300;
+          }
+          if (ver) pedir = true;
+        }
       });
-      return true;
+      return pedir;
+    }
+    function rondaLibre(G, R) {
+      var rr = 1.0 * K, cx0 = G.x - Math.cos(0) * rr, cz0 = G.z;   /* el primero queda sobre la vuelta */
+      var ic = R.idx(cx0, cz0); if (ic < 0 || R.rej.dm[ic] < rr + 0.8 * K || !libreNino(cx0, cz0, R)) return false;   /* lugar amplio, sin nada en medio */
+      for (var a = 0; a < 16; a++) { var an = a / 16 * 6.2832; if (!libreNino(cx0 + Math.cos(an) * rr, cz0 + Math.sin(an) * rr, R) || !libreNino(cx0 + Math.cos(an) * rr * 0.5, cz0 + Math.sin(an) * rr * 0.5, R)) return false; }
+      G.cx = cx0; G.cz = cz0; G.rr = rr; return true;
     }
 
     /* ---------- 3. UN GRUPO DE ESCUELA: la maestra y cuatro alumnos en fila, de puerta a puerta (solo alta, de 8 a 14 h) ---------- */
@@ -27903,13 +28012,14 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       if (n && (MOV.memoI || 0) < ((rej() || {}).rej || {}).N) try { calentarChoques(); } catch (e) {}
       if (n && !MOV.hecho) armarMov();
       if (!MOV.hecho) return;
-      if (n === 2 && !MOV.ninos && on('ninosJuegan') && (MOV.intNinos = (MOV.intNinos || 0) + 1) < 60) { try { armarNinos(); } catch (e) {} }   /* lo busca de a poco (máx. ~3 ms cada vez) */
+      var gruposNinos = !on('ninosJuegan') || n === 0 ? 0 : n === 2 ? 3 : 1;
+      if (gruposNinos && (!MOV.ninos || MOV.ninos.length < gruposNinos) && (MOV.intNinos = (MOV.intNinos || 0) + 1) < 200) { try { armarNinos(gruposNinos); } catch (e) {} }   /* de a poco (máx. ~3 ms cada vez) */
       if (n && MOV.paseantes.length < N_PASEO) try { armarPaseantes(N_PASEO); } catch (e) {}          /* las obras llegan por zonas */
       if (n && MOV.sentados.length < 2 && bancas.length) try { armarSentados(2 - MOV.sentados.length); } catch (e) {}
       var fs = fase(), noche = fs === 'noche', lluvia = clima.tormenta || clima.lluvia > 0.3, h = horaVida();
       MOV.cuantos = {
         paseantes: !on('paseantes') ? 0 : n === 2 ? (noche ? 2 : N_PASEO) : n === 1 ? 2 : 0,   /* alta: 4 + 1 de paso · media: 2 */
-        ninos: n === 2 && on('ninosJuegan') && !noche,
+        ninos: !on('ninosJuegan') || noche ? 0 : n === 2 ? (lluvia ? 1 : 3) : n === 1 ? (lluvia ? 0 : 1) : 0,   /* grupitos: alta 3 · media 1 */
         sentados: !on('gentePorBancas') ? 0 : n === 2 ? 2 : n === 1 ? 1 : 0,
         perro: n === 2 && on('perroSigue'),
         palomas: !on('palomas') || noche || lluvia ? 0 : n === 2 ? 8 : n === 1 ? 4 : 0,
@@ -27920,7 +28030,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var C = MOV.cuantos;
       MOV.paseantes.forEach(function (w, i) { if (i >= C.paseantes) { verFig(w.f, false); w.fuera = true; } else w.fuera = false; });
       MOV.sentados.forEach(function (st, i) { st.fuera = i >= C.sentados || (st.b.jardin && (lluvia || noche)); if (st.fuera) verFig(st.f, false); });
-      if (MOV.ninos && !C.ninos) MOV.ninos.figs.forEach(function (f) { verFig(f, false); });
+      if (MOV.ninos) MOV.ninos.forEach(function (G, gi) { if (gi >= C.ninos) G.figs.forEach(function (f) { verFig(f, false); }); });
       if (MOV.telas) MOV.telas.uA.value = animan() ? C.telas : 0;
       if (!C.palomas && MOV.palomas) { MOV.palomas.cu.count = MOV.palomas.al.count = 0; }
       if (!C.mariposas && MOV.mariposas) MOV.mariposas.m.count = 0;
@@ -27939,7 +28049,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var cerca = function (f) { return !p || Math.hypot(p.x - f.x, p.z - f.z) < lejos; };
       var vivos = MOV.paseantes.filter(function (w) { return !w.fuera; });
       if (vivos.length) { var g = MOV.paseantes; MOV.paseantes = vivos; try { pedir = cuadroPaseantes(s, p, ahora, cerca) || pedir; } finally { MOV.paseantes = g; } }
-      if (C.ninos && cuadroNinos(s, p, ahora, cerca)) pedir = true;
+      if (MOV.ninos && cuadroNinos(s, p, ahora, cerca, C.ninos)) pedir = true;
       if (MOV.escuela && MOV.escuela.va && cuadroEscuela(s, p, ahora)) pedir = true;
       if (MOV.sentados.length) { var vs = MOV.sentados.filter(function (st) { return !st.fuera; }); var gs = MOV.sentados; MOV.sentados = vs; try { if (cuadroSentados(s, p, cerca)) pedir = true; } finally { MOV.sentados = gs; } }
       if (C.perro && cuadroPerro(s, p, ahora)) pedir = true;
@@ -27959,7 +28069,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         var lista = [];
         MOV.paseantes.forEach(function (w) { if (w.f.m.visible || w.estado === 'mirar') { lista.push(w.f); if (w.destino) lista.push(w.destino); if (w.aqui) lista.push(w.aqui); } });
         if (MOV.escuela && MOV.escuela.va) MOV.escuela.figs.forEach(function (f) { lista.push(f); });
-        if (MOV.ninos) lista.push({ x: MOV.ninos.c.x, z: MOV.ninos.c.z, rr: MOV.ninos.r + 0.6 * K });
+        if (MOV.ninos) MOV.ninos.forEach(function (G) { G.figs.forEach(function (f) { if (f.m.visible) lista.push(f); }); });
         return lista.some(function (q) { return Math.hypot(q.x - x, q.z - z) < (r || 1.3 * K) + (q.rr || 0); });
       }
     };
@@ -28170,7 +28280,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       [3, 4, 5, 6].forEach(function (i) { u.amp.value[i].x = base[i].x * k; });
       u.bob.value = TIPOS_BOB[f.tipo] * k;
     }
-    var TIPOS_BOB = { panadero: 0.57 * (1 - Math.cos(0.36)), paseaH: 0.57 * (1 - Math.cos(0.34)), paseaM: 0.012, ninoCorre: 0.57 * (1 - Math.cos(0.45)) };
+    var TIPOS_BOB = { panadero: 0.57 * (1 - Math.cos(0.36)), paseaH: 0.57 * (1 - Math.cos(0.34)), paseaM: 0.012, ninoCorre: 0.57 * (1 - Math.cos(0.45)), ninaCorre: 0.57 * (1 - Math.cos(0.45)) };
 
     /* ---------- objetos que suenan ---------- */
     var chipObj = null;

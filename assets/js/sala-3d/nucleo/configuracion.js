@@ -251,7 +251,7 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
        telas suaves, menos chispas); baja = nada de esto. Quien camina busca su camino y nunca atraviesa muros ni vitrinas. */
     museoEnMovimiento: true,         // interruptor general de todo lo de abajo
     paseantes: true,                 // visitantes que van de una obra a otra, se detienen a verla y siguen
-    ninosJuegan: true,               // (alta) dos niños se persiguen en un lugar amplio; se detienen si te acercas
+    ninosJuegan: true,               // grupitos de niños y niñas (alta 3 · media 1): afuera corren y juegan a las traes; adentro caminan tranquilos
     grupoEscuela: true,              // (alta, 8 a 14 h) la maestra y sus alumnos en fila, de puerta a puerta
     gentePorBancas: true,            // alguien sentado leyendo en las bancas; te saluda con la cabeza si te sientas junto
     perroSigue: true,                // (alta) el perro te sigue unos pasos y vuelve a su lugar
