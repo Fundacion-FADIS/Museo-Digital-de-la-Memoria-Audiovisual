@@ -3968,6 +3968,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         a.hasta = performance.now() + (dePaso ? 400 : 1500 + Math.random() * 9000);
         a.mirada = 0;                                       /* mira la obra con pequeños cambios (no estatua) */
         MOV.paseantes.push(a);
+        return;                                             /* uno por vez: armar una figura cuesta (así no da tirones) */
       }
     }
     function candidatosObra(a) {
@@ -4085,6 +4086,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         MOV.ninos.push({ lider: ags[0], seg: ags.slice(1), ags: ags, figs: ags.map(function (a) { return a.f; }), rastro: rs,
           estado: 'pausa', hasta: performance.now() + 1000 + Math.random() * 4000, destino: null, recientes: [],
           ganasAdentro: 0.15 + Math.random() * 0.25, gusto: 0.45 + Math.random() * 0.4, activo: false });
+        return;                                             /* un grupito por vez (armar sus figuras cuesta) */
       }
     }
     /* el juego de las traes: una vuelta (o dos) en un lugar amplio; es un camino más, así que los demás lo siguen */
@@ -4361,7 +4363,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       }
     }
     function volar(P, a, de, ahora) {
-      if (a.est === 'despega' || a.est === 'ronda' || a.est === 'seva') return;
+      if (a.est === 'despega' || a.est === 'ronda' || a.est === 'seva' || a.est === 'llega') return;
       a.est = 'despega'; a.tv = 0; a.y0 = a.y; a.yC = alturaVuelo() + (Math.random() - 0.5) * 1.5 * K;
       var huye = de ? Math.atan2(a.x - de.x, a.z - de.z) : Math.random() * 6.28;
       /* la parvada da vueltas sobre el lugar; cada una a su radio y su ritmo */
@@ -4391,11 +4393,36 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         if (i >= cuantas || !ver) return;
         if (a.est === 'fuera') {
           if (ahora < a.vuelve) return;
-          var L = P.lugares[Math.floor(Math.random() * P.lugares.length)];
+          /* dic. 2026: REGRESAN VOLANDO. De preferencia a donde estaban; llegan desde lejos por encima del techo,
+             bajan derecho por su hueco de cielo, aletean para frenar y se posan (nunca aparecen de la nada) */
+          var L = a.L && P.lugares.indexOf(a.L) >= 0 && Math.random() < 0.75 ? a.L : P.lugares[Math.floor(Math.random() * P.lugares.length)];
           if ((p && Math.hypot(L.x - p.x, L.z - p.z) < 7 * K) || quienEspanta(L.x, L.z, 3 * K)) { a.vuelve = ahora + 3000; return; }
-          a.est = 'suelo'; a.L = L; a.x = L.x + (Math.random() - 0.5) * 0.8 * K; a.z = L.z + (Math.random() - 0.5) * 0.8 * K;
-          var ys = sueloPaloma(a.x, a.z); if (ys == null || Math.abs(ys - L.y) > 0.3 * K) { a.x = L.x; a.z = L.z; ys = L.y; }
-          a.y = ys; a.yaw = Math.random() * 6.28; a.t = Math.random() * 3; a.meta = null; a.tarde = 0; a.esc = 1; a.pliegue = 1;
+          var tx = L.x + (Math.random() - 0.5) * 0.8 * K, tz = L.z + (Math.random() - 0.5) * 0.8 * K, ty = sueloPaloma(tx, tz);
+          if (ty == null || Math.abs(ty - L.y) > 0.3 * K) { tx = L.x; tz = L.z; ty = L.y; }
+          var b = cajaEdificio(), cx0 = b ? (b.min.x + b.max.x) / 2 : tx, cz0 = b ? (b.min.z + b.max.z) / 2 : tz;
+          var ang = Math.atan2(tx - cx0, tz - cz0) + (Math.random() - 0.5) * 1.2, lejos = 34 * K, alto = alturaVuelo() + Math.random() * 1.5 * K;
+          /* el tramo por lo alto no debe cruzar nada (árbol alto, torre): si estorba, más alto */
+          for (var t2 = 0; t2 < 3 && rayo(tx + Math.sin(ang) * lejos, alto, tz + Math.cos(ang) * lejos, -Math.sin(ang), 0, -Math.cos(ang), lejos); t2++) alto += 2.5 * K;
+          if (rayo(tx, ty + 0.3 * K, tz, 0, 1, 0, alto - ty)) { a.vuelve = ahora + 5000; return; }   /* su hueco de cielo ya no está libre */
+          a.L = L; a.est = 'llega'; a.dest = { x: tx, z: tz, y: ty };
+          a.x = tx + Math.sin(ang) * lejos; a.z = tz + Math.cos(ang) * lejos; a.y = alto;
+          a.yaw = ang + Math.PI; a.tv = 0; a.esc = 0; a.pliegue = 0; a.meta = null; a.tarde = 0; a.alabeo = 0;
+        }
+        if (a.est === 'llega') {                            /* por lo alto hacia su lugar (aparece pequeñita, a lo lejos) */
+          a.tv += s; a.esc = Math.min(1, a.tv / 1.5);
+          var dx0 = a.dest.x - a.x, dz0 = a.dest.z - a.z, dh = Math.hypot(dx0, dz0);
+          girarHacia(a, Math.atan2(dx0, dz0), s, 3);
+          var vh = Math.min(dh, (dh > 4 * K ? 3.4 : 1.2 + dh / (4 * K) * 2.2) * K * s);   /* frena al acercarse */
+          if (dh > 1e-4) { a.x += dx0 / dh * vh; a.z += dz0 / dh * vh; }
+          if (p && Math.hypot(a.dest.x - p.x, a.dest.z - p.z) < 5 * K) { a.est = 'seva'; a.tv = 2.2; a.cx = a.dest.x; a.cz = a.dest.z; a.cr = dh + 1; a.ca = Math.atan2(a.x - a.cx, a.z - a.cz); a.w = 1; a.dir = 1; }   /* llegaste tú: mejor se va */
+          else if (dh < 0.08 * K) { a.est = 'baja'; a.x = a.dest.x; a.z = a.dest.z; a.tv = 0; }
+        }
+        if (a.est === 'baja') {                             /* baja derecho por su hueco de cielo, frenando con las alas */
+          a.tv += s;
+          var falta = a.y - a.dest.y, vb = Math.max(0.5 * K, Math.min(2.6 * K, falta * 1.3));
+          a.y = Math.max(a.dest.y, a.y - vb * s);
+          if ((p && Math.hypot(a.x - p.x, a.z - p.z) < 3 * K) || quienEspanta(a.x, a.z, 2.2 * K)) { a.est = 'suelo'; volar(P, a, p, ahora); }   /* alguien se acercó: se vuelve a ir */
+          else if (falta <= 0.01 * K) { a.est = 'suelo'; a.y = a.dest.y; a.t = 0; a.alabeo = 0; }   /* se posa y pliega las alas */
         }
         if (a.est === 'suelo') {
           a.t += s;
@@ -4437,12 +4464,13 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         }
         /* ---- dibujar: cuerpo y las dos alas desde sus hombros ---- */
         var enSuelo = a.est === 'suelo';
-        var cabeceo = enSuelo ? (a.meta ? Math.sin(a.paso * 3.1) * 0.12 : Math.max(0, Math.sin(a.t * 5.5 + a.fase)) * 0.42) : (a.est === 'despega' ? -0.5 : -0.08);
+        var cabeceo = enSuelo ? (a.meta ? Math.sin(a.paso * 3.1) * 0.12 : Math.max(0, Math.sin(a.t * 5.5 + a.fase)) * 0.42) : (a.est === 'despega' ? -0.5 : a.est === 'baja' ? -0.45 : -0.08);
         E1.set(cabeceo, a.yaw, enSuelo ? 0 : (a.alabeo || 0), 'YXZ'); Q1.setFromEuler(E1);
         P1.set(a.x, a.y, a.z); S1.setScalar(K * 1.08 * (0.92 + (i % 3) * 0.06) * (a.esc == null ? 1 : a.esc));
         M4.compose(P1, Q1, S1); P.cu.setMatrixAt(k, M4);
         /* ala: plegada sobre el lomo (en el suelo) o aleteando (al volar, más rápido al despegar) */
-        var fr = a.est === 'despega' ? 16 : 10, aleteo = enSuelo ? 0 : Math.sin(ahora / 1000 * fr + a.fase) * (a.est === 'ronda' && Math.sin(ahora / 900 + a.fase) > 0.55 ? 0.15 : 0.95);
+        var planea = (a.est === 'ronda' || a.est === 'llega') && Math.sin(ahora / 900 + a.fase) > 0.55;
+        var fr = a.est === 'despega' || a.est === 'baja' ? 16 : 10, aleteo = enSuelo ? 0 : Math.sin(ahora / 1000 * fr + a.fase) * (planea ? 0.15 : 0.95);
         var pl = a.pliegue == null ? 1 : a.pliegue;
         [[P.aD, 1], [P.aI, -1]].forEach(function (w) {
           var ld = w[1];
@@ -4627,10 +4655,10 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         var R = rej();
         if (!R || !colisiones() || !nivelMov()) { MOV.ocioCal = false; return; }
         var rj = R.rej; if (memoChoque.length !== rj.N) { memoChoque = new Int8Array(rj.N); MOV.memoI = 0; }
-        var i = MOV.memoI || 0;
-        while (i < rj.N && dl.timeRemaining() > 2) { if (!memoChoque[i] && !rj.lleno[i] && rj.dm[i] >= 0.45 * K) pasoLibre(i, R); i++; }
+        var i = MOV.memoI || 0, t0 = performance.now();
+        while (i < rj.N && dl.timeRemaining() > 2 && performance.now() - t0 < 2.5) {   /* poquito cada vez (~2.5 ms) */ if (!memoChoque[i] && !rj.lleno[i] && rj.dm[i] >= 0.45 * K) pasoLibre(i, R); i++; }
         MOV.memoI = i;
-        if (i < rj.N) requestIdleCallback(paso, { timeout: 2000 }); else MOV.ocioCal = false;
+        if (i < rj.N) setTimeout(function () { requestIdleCallback(paso, { timeout: 3000 }); }, 120); else MOV.ocioCal = false;   /* con pausas entre ratos */
       };
       requestIdleCallback(paso, { timeout: 2000 });
     }
