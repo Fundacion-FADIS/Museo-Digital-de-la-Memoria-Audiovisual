@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[516,"terminal-rendimiento.js"],[864,"ajustes-accesibilidad.js"],[1048,"estado-y-utilidades.js"],[1354,"en-vista.js"],[1448,"avisos-accesibles.js"],[1601,"hud-y-portada.js"],[2006,"sonido-ambiental.js"],[2631,"recorrido-guiado.js"],[3036,"notificaciones.js"],[3303,"recursos-3d-y-placas.js"],[3595,"cambio-de-modo.js"],[3687,"cuadros.js"],[4161,"atmosfera.js"],[4299,"vida-de-la-sala.js"],[6983,"conexiones.js"],[7394,"visitas.js"],[7705,"fluidez-al-caminar.js"],[8127,"juegos-de-la-sala.js"],[8569,"entrada-teclado-y-mouse.js"],[8680,"controles-tactiles.js"],[8924,"colocacion-en-puntos.js"],[9039,"secciones-por-vitrina.js"],[9362,"miniaturas-y-texturas.js"],[9938,"carga-por-zonas.js"],[10743,"edificio-y-rayos.js"],[11045,"modal.js"],[11763,"placas-creditos-y-nombre.js"],[12094,"interfaz-limpia.js"],[12272,"minimapa.js"],[12774,"progreso-y-favoritas.js"],[12907,"guia-por-secciones.js"],[13179,"movimiento.js"],[13285,"brujula.js"],[13382,"huellas-guia.js"],[17042,"indice-de-obras.js"],[17290,"encabezado.js"],[17355,"barra.js"],[17698,"menu.js"],[17928,"extras-favorita-y-compartir.js"],[18153,"cargar-menu-accesibilidad.js"],[18204,"dinamica.js"],[18606,"voz-lector.js"],[18816,"avisos-en-voz.js"],[18962,"panel-accesibilidad.js"],[19061,"proteccion.js"],[19261,"abrir-y-cerrar-ficha.js"],[19363,"medidor-rendimiento.js"],[19590,"sala-habitada.js"],[21556,"sala-viva.js"],[23337,"gama-fluidez.js"],[23725,"entorno-vivo.js"],[29443,"escena-efectos.js"],[31185,"vitrina-de-las-cartas.js"],[32453,"sala-de-despedida.js"],[33121,"sala-de-bienvenida.js"],[34892,"vestibulo-galeria.js"],[35621,"muro-de-nombres.js"],[36371,"retablos-de-creditos.js"],[37693,"prologo-y-epilogo.js"],[37899,"telon.js"],[37935,"punto-de-aparicion.js"],[38007,"maqueta.js"],[43089,"inicio-de-la-sala.js"],[43266,"diseno-del-index.js"],[44009,"avisos-sin-tapar-el-mapa.js"],[44085,"adornos-de-secciones.js"],[44751,"puerta-recompensa.js"],[44974,"tutorial-videojuego.js"],[48567,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[516,"terminal-rendimiento.js"],[864,"ajustes-accesibilidad.js"],[1048,"estado-y-utilidades.js"],[1354,"en-vista.js"],[1448,"avisos-accesibles.js"],[1601,"hud-y-portada.js"],[2006,"sonido-ambiental.js"],[2631,"recorrido-guiado.js"],[3036,"notificaciones.js"],[3303,"recursos-3d-y-placas.js"],[3595,"cambio-de-modo.js"],[3687,"cuadros.js"],[4161,"atmosfera.js"],[4299,"vida-de-la-sala.js"],[6983,"conexiones.js"],[7394,"visitas.js"],[7705,"fluidez-al-caminar.js"],[8127,"juegos-de-la-sala.js"],[8569,"entrada-teclado-y-mouse.js"],[8680,"controles-tactiles.js"],[8924,"colocacion-en-puntos.js"],[9039,"secciones-por-vitrina.js"],[9362,"miniaturas-y-texturas.js"],[9938,"carga-por-zonas.js"],[10743,"edificio-y-rayos.js"],[11045,"modal.js"],[11763,"placas-creditos-y-nombre.js"],[12094,"interfaz-limpia.js"],[12272,"minimapa.js"],[12774,"progreso-y-favoritas.js"],[12907,"guia-por-secciones.js"],[13179,"movimiento.js"],[13285,"brujula.js"],[13382,"huellas-guia.js"],[17042,"indice-de-obras.js"],[17290,"encabezado.js"],[17355,"barra.js"],[17698,"menu.js"],[17928,"extras-favorita-y-compartir.js"],[18153,"cargar-menu-accesibilidad.js"],[18204,"dinamica.js"],[18606,"voz-lector.js"],[18816,"avisos-en-voz.js"],[18962,"panel-accesibilidad.js"],[19061,"proteccion.js"],[19261,"abrir-y-cerrar-ficha.js"],[19363,"medidor-rendimiento.js"],[19590,"sala-habitada.js"],[21556,"sala-viva.js"],[23337,"gama-fluidez.js"],[23725,"entorno-vivo.js"],[29520,"escena-efectos.js"],[31262,"vitrina-de-las-cartas.js"],[32530,"sala-de-despedida.js"],[33198,"sala-de-bienvenida.js"],[34969,"vestibulo-galeria.js"],[35698,"muro-de-nombres.js"],[36448,"retablos-de-creditos.js"],[37770,"prologo-y-epilogo.js"],[37976,"telon.js"],[38012,"punto-de-aparicion.js"],[38084,"maqueta.js"],[43166,"inicio-de-la-sala.js"],[43343,"diseno-del-index.js"],[44086,"avisos-sin-tapar-el-mapa.js"],[44162,"adornos-de-secciones.js"],[44828,"puerta-recompensa.js"],[45051,"tutorial-videojuego.js"],[48644,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -26481,6 +26481,39 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         F.w = 1.2;
         return F;
       },
+      /* dic. 2026: EL PERRO DE PIE (el mismo perro, para cuando camina): cuatro patas que van al trote en diagonal
+         (delantera izquierda con trasera derecha), cabeza que se mece y la cola que menea */
+      perroAnda: function () {
+        var F = nuevaFig(), Pc = pal(), a = F.P[0], h = F.P[2], cola = F.P[7];
+        bola(a, [0, 0.4, -0.01], 0.13, Pc.perro, 1.05, 0.95, 2.25, 10);                          /* lomo */
+        bola(a, [0, 0.36, 0.12], 0.11, Pc.perro2, 1.0, 0.95, 1.2, 8);                            /* pecho */
+        bola(a, [0, 0.35, -0.16], 0.1, Pc.perro, 1.0, 0.95, 1.1, 8);                             /* cadera */
+        hueso(a, [0, 0.43, 0.2], [0, 0.5, 0.33], 0.065, 0.055, Pc.perro, 7);                     /* cuello */
+        var patas = [[3, -0.065, 0.18], [4, 0.065, 0.18], [5, -0.07, -0.19], [6, 0.07, -0.19]];
+        patas.forEach(function (q) {
+          var L = F.P[q[0]], x = q[1], z = q[2], tras = z < 0;
+          hueso(L, [x, 0.36, z], [x, 0.19, z + (tras ? -0.04 : 0.01)], 0.04, 0.03, Pc.perro, 6);
+          hueso(L, [x, 0.19, z + (tras ? -0.04 : 0.01)], [x, 0.035, z + (tras ? -0.01 : 0.02)], 0.03, 0.026, Pc.perro, 6);
+          bola(L, [x, 0.028, z + 0.03], 0.03, Pc.perro2, 1, 0.75, 1.4, 5);                       /* pata */
+          F.piv[q[0]] = [x, 0.36, z, -1];
+        });
+        bola(h, [0, 0.56, 0.4], 0.072, Pc.perro, 0.9, 0.85, 1.2, 8);                             /* cabeza */
+        bola(h, [0, 0.535, 0.49], 0.042, Pc.perro2, 0.9, 0.78, 1.3, 6);                          /* hocico */
+        bola(h, [0, 0.54, 0.54], 0.015, Pc.negro, 1, 0.8, 0.8, 4);                               /* nariz */
+        [-1, 1].forEach(function (sd) {
+          bola(h, [sd * 0.058, 0.6, 0.37], 0.036, Pc.cafe, 0.45, 1, 1.2, 5);                     /* orejas */
+          bola(h, [sd * 0.033, 0.57, 0.46], 0.01, Pc.negro, 1, 1, 0.6, 4);                       /* ojos */
+        });
+        var cp = [[0, 0.42, -0.27], [0, 0.48, -0.36], [0, 0.55, -0.4], [0, 0.6, -0.38]];
+        for (var i = 0; i < 3; i++) hueso(cola, cp[i], cp[i + 1], 0.028 - i * 0.006, 0.024 - i * 0.006, Pc.perro, 5);
+        F.piv[2] = [0, 0.47, 0.3, -1]; F.piv[7] = [0, 0.42, -0.27, -1];
+        var A = 0.5;
+        F.amp[3] = [A, 0, 0, 0]; F.amp[6] = [A, 0, 0, 0]; F.amp[4] = [A, 0, 0, Math.PI]; F.amp[5] = [A, 0, 0, Math.PI];   /* trote en diagonal */
+        F.amp[2] = [0.05, 0, 0, 0.6]; F.fr[2] = [2];                                              /* la cabeza se mece con el paso */
+        F.amp[7] = [0, 0.55, 0, 0]; F.fr[7] = [1.6];                                              /* ¡la cola! */
+        F.w = 5.0; F.bob = 0.012;
+        return F;
+      },
       /* vitrola de manivela sobre su mesita: el disco gira mientras suena */
       vitrola: function () {
         var F = nuevaFig(), Pc = pal(), a = F.P[0], d = F.P[7];
@@ -26904,7 +26937,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       return true;
     }
     /* metros por segundo a los que su animación de paso se ve natural (a esa velocidad, un segundo de reloj de paso) */
-    var ANDAN = { panadero: 0.9, cantaro: 0.75, arriero: 0.8, burro: 0.8, paseaH: 0.75, paseaM: 0.72, ninoCorre: 1.1, ninaCorre: 1.1 };
+    var ANDAN = { panadero: 0.9, cantaro: 0.75, arriero: 0.8, burro: 0.8, paseaH: 0.75, paseaM: 0.72, ninoCorre: 1.1, ninaCorre: 1.1, perroAnda: 0.62 };
     function moverFig(f, x, z, yaw) {
       if (f.anda && f.m.visible) {
         var dd = Math.hypot(x - f.x, z - f.z);
@@ -27985,21 +28018,61 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     }
 
     /* ---------- 5. EL PERRO TE SIGUE UNOS PASOS (solo alta) y vuelve a su lugar ---------- */
+    /* dic. 2026: el perro SE LEVANTA, camina al trote y, de regreso en su lugar, SE VUELVE A ECHAR.
+       Echado es una figura y parado otra: al cambiar, la de pie aparece "estirándose" (sube de agachada a de pie)
+       y al echarse baja igual antes de volver a la figura echada. Avanza con aceleración y giro suaves y cada paso
+       se revisa en el plano (no cruza muros, vitrinas ni jardineras). */
     function cuadroPerro(s, p, ahora) {
-      var pr = cot.perro; if (!pr || !pr.m.visible || !p) return false;
-      if (!MOV.perro) MOV.perro = { casa: { x: pr.x, z: pr.z, yaw: pr.yaw }, sigue: 0 };
-      var M = MOV.perro, dC = Math.hypot(p.x - M.casa.x, p.z - M.casa.z), dP = Math.hypot(p.x - pr.x, p.z - pr.z);
-      if (!M.sigue && dC < 3.5 * K && dC > 1.6 * K && (!M.ultimo || ahora - M.ultimo > 40000)) { M.sigue = ahora; M.ultimo = ahora; }
-      var meta = null;
-      if (M.sigue && ahora - M.sigue < 7000 && dP > 1.3 * K && Math.hypot(pr.x - M.casa.x, pr.z - M.casa.z) < 3 * K) meta = { x: p.x, z: p.z };
-      else { if (M.sigue && ahora - M.sigue >= 7000) M.sigue = 0; if (Math.hypot(pr.x - M.casa.x, pr.z - M.casa.z) > 0.08 * K) meta = M.casa; }
-      if (!meta) { if (pr.brinco) { pr.brinco = 0; pr.m.position.y = pr.y; pr.m.updateMatrix(); } return false; }
-      var dx = meta.x - pr.x, dz = meta.z - pr.z, d = Math.hypot(dx, dz), paso = Math.min(d, 1.4 * K * s);
-      var nx = pr.x + dx / d * paso, nz = pr.z + dz / d * paso, R = rej();
-      if (R && !pasoLibre(R.idx(nx, nz), R, 0.3)) { M.sigue = 0; return false; }   /* algo enfrente: ya no sigue */
-      var yw = Math.atan2(dx, dz), dg = Math.atan2(Math.sin(yw - pr.yaw), Math.cos(yw - pr.yaw));
-      moverFig(pr, nx, nz, pr.yaw + dg * Math.min(1, s * 5));
-      pr.brinco = 0.02 * K * Math.abs(Math.sin(ahora / 95)); pr.m.position.y = pr.y + pr.brinco; pr.m.updateMatrix();   /* trotecito */
+      var pr = cot.perro; if (!pr || !p) return false;
+      if (!MOV.perro) MOV.perro = { casa: { x: pr.x, z: pr.z, yaw: pr.yaw, y: pr.y }, sigue: 0, est: 'echado', x: pr.x, z: pr.z, yaw: pr.yaw, v: 0, k: 0 };
+      var M = MOV.perro;
+      if (M.est === 'echado' && !pr.m.visible) return false;
+      var dC = Math.hypot(p.x - M.casa.x, p.z - M.casa.z), dP = Math.hypot(p.x - M.x, p.z - M.z);
+      if (M.est === 'echado') {
+        if (dC < 3.5 * K && dC > 1.6 * K && (!M.ultimo || ahora - M.ultimo > 40000)) {
+          M.ultimo = ahora; M.sigue = ahora; M.est = 'levanta'; M.k = 0;
+          if (!M.f) { M.f = ponerFig('perroAnda', M.casa.x, M.casa.y, M.casa.z, M.casa.yaw); M.f.fuera = true; }
+          M.x = M.casa.x; M.z = M.casa.z; M.yaw = M.casa.yaw; M.v = 0;
+          verFig(pr, false); verFig(M.f, true); moverFig(M.f, M.x, M.z, M.yaw);
+        } else return false;
+      }
+      var f = M.f, R = rej();
+      if (M.est === 'levanta' || M.est === 'echa') {          /* se estira para pararse / se agacha para echarse */
+        M.k = Math.min(1, M.k + s / 0.45);
+        var alto = M.est === 'levanta' ? 0.45 + 0.55 * M.k : 1 - 0.55 * M.k;
+        f.m.scale.set(K, K * alto, K); f.m.updateMatrix();
+        if (M.k >= 1) {
+          if (M.est === 'levanta') M.est = 'anda';
+          else { M.est = 'echado'; verFig(f, false); f.m.scale.setScalar(K); f.m.updateMatrix(); moverFig(pr, M.casa.x, M.casa.z, M.casa.yaw); verFig(pr, true); return true; }
+        }
+        return true;
+      }
+      /* anda: te sigue unos segundos, luego regresa a su lugar */
+      var deCasa = Math.hypot(M.x - M.casa.x, M.z - M.casa.z), meta;
+      if (M.sigue && ahora - M.sigue < 7000 && deCasa < 3 * K) meta = dP > 1.3 * K ? { x: p.x, z: p.z } : null;
+      else { M.sigue = 0; meta = M.casa; }
+      var vMeta = 0, yawMeta = M.yaw;
+      if (meta) {
+        var dx = meta.x - M.x, dz = meta.z - M.z, d = Math.hypot(dx, dz);
+        if (d > 0.04 * K) { yawMeta = Math.atan2(dx, dz); vMeta = Math.min(1.35 * K, Math.sqrt(2 * 3 * K * d)); }   /* frena al llegar */
+        else if (meta === M.casa) { yawMeta = M.casa.yaw; }
+      }
+      var dg = Math.atan2(Math.sin(yawMeta - M.yaw), Math.cos(yawMeta - M.yaw));
+      M.yaw += Math.max(-5 * s, Math.min(5 * s, dg * (1 - Math.exp(-8 * s))));
+      if (Math.abs(dg) > 1.2) vMeta *= 0.3;                     /* gira antes de arrancar */
+      var dv = vMeta - M.v; M.v += Math.max(-4 * K * s, Math.min(3 * K * s, dv));
+      if (M.v > 0.001) {
+        var nx = M.x + Math.sin(M.yaw) * M.v * s, nz = M.z + Math.cos(M.yaw) * M.v * s;
+        if (R && !pasoLibre(R.idx(nx, nz), R, 0.3)) { M.v = 0; M.sigue = 0; }   /* algo enfrente: ya no sigue, regresa */
+        else { M.x = nx; M.z = nz; }
+      }
+      f.anda = f.anda0 || (f.anda0 = f.anda);
+      escalarPaso(f, Math.min(1, M.v / (1.0 * K)));
+      moverFig(f, M.x, M.z, M.yaw);
+      /* llegó a su lugar, ya de frente como estaba: se echa */
+      if (!M.sigue && Math.hypot(M.x - M.casa.x, M.z - M.casa.z) < 0.05 * K && M.v < 0.05 * K && Math.abs(Math.atan2(Math.sin(M.casa.yaw - M.yaw), Math.cos(M.casa.yaw - M.yaw))) < 0.1) {
+        M.x = M.casa.x; M.z = M.casa.z; M.yaw = M.casa.yaw; moverFig(f, M.x, M.z, M.yaw); M.est = 'echa'; M.k = 0;
+      }
       return true;
     }
 
@@ -28437,7 +28510,10 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       if (!C.palomas && MOV.palomas) { MOV.palomas.cu.count = MOV.palomas.aD.count = MOV.palomas.aI.count = 0; }
       if (!C.mariposas && MOV.mariposas) MOV.mariposas.m.count = 0;
       if (!C.silueta && MOV.silueta) { MOV.silueta.activo = null; MOV.silueta.m.visible = false; }
-      if (!C.perro && MOV.perro && cot.perro) { var cs = MOV.perro.casa; MOV.perro.sigue = 0; if (Math.hypot(cot.perro.x - cs.x, cot.perro.z - cs.z) > 0.01) { moverFig(cot.perro, cs.x, cs.z, cs.yaw); } }
+      if (!C.perro && MOV.perro && cot.perro && MOV.perro.est !== 'echado') {   /* sin permiso para moverse: de vuelta echado en su lugar */
+        var Mp = MOV.perro; Mp.sigue = 0; Mp.est = 'echado'; if (Mp.f) { verFig(Mp.f, false); Mp.f.m.scale.setScalar(K); Mp.f.m.updateMatrix(); }
+        moverFig(cot.perro, Mp.casa.x, Mp.casa.z, Mp.casa.yaw); verFig(cot.perro, true);
+      }
       /* el grupo de escuela: entre semana o no, de 8 a 14 h, de vez en cuando */
       if (n === 2 && on('grupoEscuela') && h >= 8 && h < 14 && !noche && (!MOV.escuela || !MOV.escuela.va) && performance.now() > MOV.tEscuela && p && Math.hypot(p.x, p.z) >= 0) {
         if (!MOV.tEscuela) MOV.tEscuela = performance.now() + 60000;
@@ -28485,6 +28561,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var ahora = performance.now(), lejos = 30 * K, fiesta = fase();
       cot.figuras.forEach(function (f) {
         if (f.fuera || f === cot.vendedor) return;
+        if (f === cot.perro && MOV.perro && MOV.perro.est !== 'echado') return;    /* anda parado: la figura echada queda oculta */
         var ver = Math.hypot(p.x - f.x, p.z - f.z) < lejos && (f.tipo === 'gallina' || f.tipo === 'perro' || f.tipo === 'burro' ? on('animalesSala') : (f.tipo === 'vitrola' || f.tipo === 'coser' ? on('objetosSuenan') : on('genteEpoca')));
         if (f.m.visible !== ver) { f.m.visible = ver; if (f.sombra) f.sombra.visible = ver; actividad(200); }
       });
