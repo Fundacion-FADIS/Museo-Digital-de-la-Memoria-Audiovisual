@@ -2149,11 +2149,12 @@ SalaPartes.parte('recorrido/huellas-guia', function* (S3D) {
       return nodo;
     }
     function caminoEntre(ax, az, bx, bz) {
-      var niveles = [rej.ancho, rej.suelto];
+      var niveles = [rej.ancho, rej.suelto, rej.niveles[3] || rej.suelto];
       for (var nv = 0; nv < niveles.length; nv++) {
         var ok = niveles[nv], a = soltar(idx(bx, bz), ok), b = soltar(idx(ax, az), ok);
         if (a < 0 || b < 0) continue;
-        var d = dijkstra([a], ok, true, 600);
+        /* dic. 2026: se detiene al llegar (antes recorría toda la sala por cada tramo del plano: tirones de ~1 s) */
+        var d = dijkstra([a], ok, true, 600, { casilla: b, extra: 0 });
         if (!isFinite(d[b])) continue;
         var W = rej.W, H = rej.H, pts = [[ax, az]], i = b, n = 0;
         while (d[i] > 0 && n++ < 6000) {

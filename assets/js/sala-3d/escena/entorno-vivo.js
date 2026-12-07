@@ -3679,10 +3679,13 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var rj = R.rej, W = rj.W, H = rj.H, ia = R.idx(ax, az), ib = R.idx(bx, bz);
       var ok = function (i) { if (!pasoLibre(i, R, op.r)) return false; if (!op.patio && mapa && abierto(R.cx(i), R.cz(i))) return false; return true; };
       if (!ok(ia) || !ok(ib)) return null;
-      var g = new Map(), prev = new Map(), heap = [[0, ia]], bxI = ib % W, bzI = (ib / W) | 0, exp = 0;
+      var g = new Map(), prev = new Map(), heap = [[0, ia]], bxI = ib % W, bzI = (ib / W) | 0, exp = 0, t0 = performance.now();
       g.set(ia, 0);
       var DX = [1, -1, 0, 0, 1, 1, -1, -1], DZ = [0, 0, 1, -1, 1, -1, 1, -1];
       while (heap.length && exp++ < 9000) {
+        /* dic. 2026: NUNCA MÁS DE ~6 ms. Si el mapa de choques aún no está listo en esa zona (cada casilla nueva se revisa
+           contra los muros y vitrinas), se deja para después: se reintenta cuando el calentamiento ya pasó por ahí */
+        if ((exp & 63) === 0 && performance.now() - t0 > 6) return { pendiente: true };
         var top = heap[0], last = heap.pop();
         if (heap.length) { heap[0] = last; var k = 0; for (;;) { var l = 2 * k + 1, rr = l + 1, m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (rr < heap.length && heap[rr][0] < heap[m][0]) m = rr; if (m === k) break; var tt = heap[m]; heap[m] = heap[k]; heap[k] = tt; k = m; } }
         var u = top[1]; if (u === ib) break;
@@ -3704,6 +3707,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var celdas = []; for (var c2 = ib; c2 !== undefined; c2 = prev.get(c2)) { celdas.push(c2); if (c2 === ia) break; }
       celdas.reverse();
       /* jalar la cuerda: tramos rectos solo si todo el tramo está libre */
+      if (performance.now() - t0 > 12) return { pendiente: true };
       var claro = function (a, b) {
         var x0 = R.cx(a), z0 = R.cz(a), x1 = R.cx(b), z1 = R.cz(b), L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L / (R.G * 0.5)));
         for (var s2 = 1; s2 < n; s2++) if (!ok(R.idx(x0 + (x1 - x0) * s2 / n, z0 + (z1 - z0) * s2 / n))) return false;
@@ -3716,20 +3720,26 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       return largo > 0.2 * K ? { pts: ruta, largo: largo } : null;
     }
     /* dónde se para alguien a ver cada obra (frente a ella, en un lugar libre) */
+    /* dónde se para alguien a ver cada obra (frente a ella, en un lugar libre). dic. 2026: se calcula DE A POCO
+       (máx. ~3 ms por vez, cada obra una sola vez): antes se recalculaba todo cada que llegaba una zona y daba tirones */
     function puntosDeObras() {
-      if (MOV.poi && MOV.poiN === (Museo.obras || []).length) return MOV.poi;
-      var R = rej(); if (!R) return [];
-      var L = [];
-      (Museo.obras || []).forEach(function (el) {
-        if (!el || !el.object3D) return;
-        el.object3D.getWorldPosition(V1); el.object3D.getWorldDirection(V2); V2.y = 0; if (V2.lengthSq() < 1e-4) return; V2.normalize();
-        for (var sg = 1; sg >= -1; sg -= 2) for (var d = 1.5; d <= 2.4; d += 0.3) {     /* al frente (o atrás, si la obra quedó al revés) */
+      var R = rej(); if (!R) return MOV.poi || [];
+      if (!MOV.poiHecho) MOV.poiHecho = new WeakMap();
+      MOV.poi = MOV.poi || [];
+      var obras = Museo.obras || [], t0 = performance.now();
+      for (var k = 0; k < obras.length; k++) {
+        var el = obras[k];
+        if (!el || !el.object3D || MOV.poiHecho.has(el)) continue;
+        if (performance.now() - t0 > 3) break;
+        MOV.poiHecho.set(el, 1);
+        el.object3D.getWorldPosition(V1); el.object3D.getWorldDirection(V2); V2.y = 0; if (V2.lengthSq() < 1e-4) continue; V2.normalize();
+        var hecho = false;
+        for (var sg = 1; sg >= -1 && !hecho; sg -= 2) for (var d = 1.5; d <= 2.4 && !hecho; d += 0.3) {     /* al frente (o atrás, si la obra quedó al revés) */
           var x = V1.x + V2.x * d * K * sg, z = V1.z + V2.z * d * K * sg, i = R.idx(x, z);
-          if (pasoLibre(i, R) && !(mapa && abierto(x, z))) { L.push({ x: x, z: z, ox: V1.x, oz: V1.z, sec: (el.__obra && el.__obra.seccion) || 0 }); return; }
+          if (pasoLibre(i, R) && !(mapa && abierto(x, z))) { MOV.poi.push({ el: el, x: x, z: z, ox: V1.x, oz: V1.z, sec: (el.__obra && el.__obra.seccion) || 0 }); hecho = true; }
         }
-      });
-      MOV.poi = L; MOV.poiN = (Museo.obras || []).length;
-      return L;
+      }
+      return MOV.poi;
     }
     function figuraMov(tipo, op, x, z, yaw, escala) {
       var f = ponerFig(tipo, x, PISO, z, yaw || 0, op);
@@ -3790,6 +3800,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       cand = w.dePaso ? cand.slice(-4).reverse() : cand.slice(0, 4);   /* el de paso prefiere ir lejos */
       for (var i = 0; i < cand.length; i++) {
         var r = rutaEntre(f.x, f.z, cand[i].x, cand[i].z);
+        if (r && r.pendiente) return { pendiente: true };
         if (r) { w.vistos.push(cand[i]); if (w.vistos.length > 8) w.vistos.shift(); return { q: cand[i], r: r }; }
       }
       return null;
@@ -3804,7 +3815,8 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           if (!w.dePaso && Math.abs(dy) > 0.01) { moverFig(f, f.x, f.z, f.yaw + dy * Math.min(1, s * 2.5)); pedir = true; }
           if (ahora > w.hasta) {
             var sig = siguienteObra(w);
-            if (sig) { w.estado = 'ir'; w.ruta = sig.r; w.s = 0; w.destino = sig.q; w.paso = 0; w.bloqueo = 0; }
+            if (sig && sig.pendiente) w.hasta = ahora + 1200;
+            else if (sig) { w.estado = 'ir'; w.ruta = sig.r; w.s = 0; w.destino = sig.q; w.paso = 0; w.bloqueo = 0; }
             else w.hasta = ahora + 5000;
           }
         } else if (w.estado === 'ir') {
@@ -3821,7 +3833,8 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     function armarNinos() {
       var R = rej(); if (!R) return;
       var rj = R.rej, obras = puntosDeObras(), mejor = null, radio = 1.15 * K;
-      for (var t = 0; t < 400 && !mejor; t++) {
+      var t0 = performance.now();
+      for (var t = 0; t < 400 && !mejor && performance.now() - t0 < 3; t++) {
         var i = Math.floor(Math.random() * rj.N); if (rj.dm[i] < radio + 1.0 * K) continue;
         var cx0 = R.cx(i), cz0 = R.cz(i);
         if (obras.some(function (o) { return Math.hypot(o.ox - cx0, o.oz - cz0) < 3.2 * K; })) continue;
@@ -3955,7 +3968,8 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     }
     function lugaresPalomas(P) {
       var b = cajaEdificio(); if (!b) return;
-      for (var t = 0; t < 12 && P.lugares.length < 14; t++) {
+      var t0 = performance.now();
+      for (var t = 0; t < 12 && P.lugares.length < 14 && performance.now() - t0 < 3; t++) {
         var x = b.min.x - 5 * K + Math.random() * (b.max.x - b.min.x + 10 * K), z = b.min.z - 5 * K + Math.random() * (b.max.z - b.min.z + 10 * K);
         if (afueraValido(x, z, 0.35 * K)) P.lugares.push({ x: x, z: z });
       }
@@ -4166,7 +4180,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       if (n && (MOV.memoI || 0) < ((rej() || {}).rej || {}).N) try { calentarChoques(); } catch (e) {}
       if (n && !MOV.hecho) armarMov();
       if (!MOV.hecho) return;
-      if (n === 2 && !MOV.listoNinos && on('ninosJuegan')) { MOV.listoNinos = true; try { armarNinos(); } catch (e) {} }
+      if (n === 2 && !MOV.ninos && on('ninosJuegan') && (MOV.intNinos = (MOV.intNinos || 0) + 1) < 60) { try { armarNinos(); } catch (e) {} }   /* lo busca de a poco (máx. ~3 ms cada vez) */
       if (n && MOV.paseantes.length < N_PASEO) try { armarPaseantes(N_PASEO); } catch (e) {}          /* las obras llegan por zonas */
       if (n && MOV.sentados.length < 2 && bancas.length) try { armarSentados(2 - MOV.sentados.length); } catch (e) {}
       var fs = fase(), noche = fs === 'noche', lluvia = clima.tormenta || clima.lluvia > 0.3, h = horaVida();

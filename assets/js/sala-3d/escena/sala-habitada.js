@@ -818,6 +818,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       L.forEach(function (l) { if (l.slot >= 0 && usados[l.slot] !== l) { l.slot = -1; l.a = 0; } });
       L.forEach(function (l) { if (l.slot < 0 && (l.anda || l.salto)) { [l, l.pareja].forEach(function (q) { if (q && (q.anda || q.salto)) { if (q.destino) llegar(q); q.salto = null; q.anda = null; q.ampPaso = 0; } }); } });   /* se dejó de ver a medio camino: ya llegó */
       vis.activos = L.filter(function (l) { return l.slot >= 0; });
+      try { if (!apagado) acercarVisitantes(pj, orden.filter(function (l) { return l.meta > 0; }).length, LIM); } catch (e) {}
       vis.anima = true;
     }
     /* QUÉ HACE CADA PERSONA (dic. 2026), sin costo: solo se calculan unos números por persona a la vista.
@@ -921,7 +922,8 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       var ojos = pj.y, suelo = sombraY, intento = 0;
       var probar = function () {
         l.planeando = false;
-        while (intento < Math.min(4, lista.length)) {
+        var t0 = performance.now();
+        while (intento < Math.min(4, lista.length) && performance.now() - t0 < 8) {
           var o = lista[intento++], T = { n: l.n, el: o.el, fig: l.fig, lado: l.lado, ok: null };
           if (vis.lugares.some(function (x) { return x !== l && x !== l.pareja && x.el === o.el; })) continue;
           if (medirLugar(T, ojos, suelo) !== true) continue;
@@ -934,7 +936,11 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
           }
           var dist = Math.hypot(T.x - l.x, T.z - l.z), ruta = null, ruta2 = null;
           var camina = !digital() || azar(l.n * 3.7 + performance.now() * 0.001) < 0.55;
-          if (camina && dist < 26 * K && S3D.RutaSegura) { ruta = S3D.RutaSegura(l.x, l.z, T.x, T.z); if (ruta && P) ruta2 = S3D.RutaSegura(P.x, P.z, T2.x, T2.z); }
+          if (camina && dist < 26 * K && S3D.RutaSegura) {
+            ruta = S3D.RutaSegura(l.x, l.z, T.x, T.z);
+            if (ruta && !ruta.pendiente && P) ruta2 = S3D.RutaSegura(P.x, P.z, T2.x, T2.z);
+            if ((ruta && ruta.pendiente) || (ruta2 && ruta2.pendiente)) { l.hasta = performance.now() + 2500; return; }   /* el mapa de esa zona aún se prepara: al rato */
+          }
           var juntos = [[l, T, ruta]]; if (P) juntos.push([P, T2, ruta2]);
           var todosCaminan = juntos.every(function (j) { return j[2] && j[2].largo < 34 * K; });
           juntos.forEach(function (j, ix) {
@@ -996,6 +1002,49 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         else if (ahora > l.hasta && !(l.hablaHasta && ahora < l.hablaHasta)) planearSalto(l, pj);
       }
       return false;
+    }
+    /* ------------------------------------------------------------------
+       QUE SIEMPRE HAYA GENTE CERCA (dic. 2026): si en las secciones donde andas hay menos visitantes de los que tu
+       calidad permite (alta 16 · media 9 · baja 4), algunos de los que están en secciones lejanas (donde nadie los ve)
+       se pasan a fotos libres cerca de ti. Aparecen donde no estás mirando o a buena distancia (en Digital se arman),
+       y desde ahí siguen su recorrido de foto en foto en esa sección.
+       ------------------------------------------------------------------ */
+    var acercarT = 0;
+    function acercarVisitantes(pj, visibles, lim) {
+      if (CONFIG.visitantesSeAcercan === false || visibles >= lim || quieto()) return;
+      var ahora = performance.now(); if (ahora < acercarT) return;
+      acercarT = ahora + 2500;
+      var L = vis.lugares || [];
+      var lejanos = L.filter(function (l) { return l.ok && l.slot < 0 && l.a < 0.01 && !l.anda && !l.salto && !l.destino && Math.hypot(l.x - pj.x, l.z - pj.z) > 26 * K && (!l.pareja || (l.pareja.slot < 0 && l.pareja.a < 0.01 && !l.pareja.anda && l.rol !== 'hijo' && !(l.rol === 'platica' && l.habla0 === 1))); });
+      if (!lejanos.length) return;
+      var ocupadas = new Set(L.map(function (l) { return l.el; }));
+      var obras = (Museo.obras || []).filter(function (el) {
+        if (!el || !el.__obra || !el.object3D || !el.object3D.visible || el.__fuera || ocupadas.has(el)) return false;
+        if (el.__obra.tipoPunto === 'personaje' || esPersonaje(el.__obra.item)) return false;
+        el.object3D.getWorldPosition(V1);
+        var dx = V1.x - pj.x, dz = V1.z - pj.z, d = Math.hypot(dx, dz);
+        if (d < 4 * K || d > 17 * K) return false;
+        var mirando = (dx * efx.dir.x + dz * efx.dir.z) / d > 0.45;
+        return !(mirando && d < 9 * K);                    /* no aparece en tus narices: atrás de ti, a un lado o lejos */
+      });
+      if (!obras.length) return;
+      var l = lejanos[Math.floor(Math.random() * lejanos.length)], el = obras[Math.floor(Math.random() * obras.length)];
+      enOcio('acercar', function () {
+        if (l.slot >= 0 || l.a > 0.01) return;
+        var T = { n: l.n, el: el, fig: l.fig, lado: l.lado, ok: null };
+        if (medirLugar(T, pj.y, sombraY) !== true || lugarTomado(T.x, T.z, l)) return;
+        var P = l.pareja, T2 = null;
+        if (P) {
+          T2 = { n: P.n, el: el, fig: P.fig, lado: P.lado, ok: null };
+          if (medirLugar(T2, pj.y, sombraY) !== true || lugarTomado(T2.x, T2.z, l)) return;
+        }
+        [[l, T], [P, T2]].forEach(function (j) {
+          var q = j[0], t = j[1]; if (!q) return;
+          q.el = t.el; q.x = t.x; q.z = t.z; q.y = t.y; q.yaw0 = t.yaw0; q.ok = true; q.seccion = (t.el.__obra.seccion || q.seccion);
+          q.saludo = 0; q.hasta = performance.now() + 15000 + Math.random() * 15000; q.a = 0;
+        });
+        vis.anima = true;
+      });
     }
     function cuadroVisitantes(pj, dt, movido) {
       if (!vis.mallas.length || !vis.anima) return false;        /* nadie a la vista: no se recalcula nada aunque camines */
