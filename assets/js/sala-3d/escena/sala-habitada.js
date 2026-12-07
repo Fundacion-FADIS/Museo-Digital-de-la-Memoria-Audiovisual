@@ -407,6 +407,9 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       /* por persona (instancia): x = giro de la cabeza · y = su fase · z = brazo (+ saluda, − señala) · w = armado del holograma */
       var anim = new THREE.InstancedBufferAttribute(new Float32Array(MAXV * 4), 4); anim.setUsage(THREE.DynamicDrawUsage);
       g.setAttribute('aAnim', anim);
+      /* dic. 2026: x = fase del paso · y = cuánto camina (0 = parado): piernas y brazos se mueven al ir de una foto a otra */
+      var paso = new THREE.InstancedBufferAttribute(new Float32Array(MAXV * 2), 2); paso.setUsage(THREE.DynamicDrawUsage);
+      g.setAttribute('aPaso', paso);
       g.computeBoundingSphere();
       return g;
     }
@@ -428,7 +431,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
        (+) o señala la foto (−) y, en Digital, el holograma tiene un pequeño corte de señal de vez en cuando.
        uMov = 0 con «Animaciones: pocas/nada»: solo queda el giro de la cabeza, suave. */
     var VIS_VERT = [
-      'attribute float aParte;', 'attribute vec3 aPiv;', 'attribute vec4 aAnim;',
+      'attribute float aParte;', 'attribute vec3 aPiv;', 'attribute vec4 aAnim;', 'attribute vec2 aPaso;',
       'uniform float uT;', 'uniform float uMov;', 'uniform float uDig;',
       'varying float vArmado;', 'varying float vFase;', 'varying float vAlturaO;',
       'mat3 vRotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c); }',
@@ -436,7 +439,9 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       'mat3 vRotZ(float a) { float c = cos(a), s = sin(a); return mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0); }',
       'vec3 vAnimar(vec3 p, inout vec3 n) {',
       '  float ph = aAnim.y * 6.2831, resp = sin(uT * 1.55 + ph) * uMov;',
-      '  if (aParte < 0.5) { float pecho = smoothstep(0.95, 1.28, p.y) * (1.0 - smoothstep(1.42, 1.56, p.y)); p.xz *= 1.0 + 0.014 * resp * pecho; }',
+      '  float sw = sin(aPaso.x), pas = aPaso.y, lado = sign(p.x + 0.0001);',
+      '  if (aParte < 0.5) { float pecho = smoothstep(0.95, 1.28, p.y) * (1.0 - smoothstep(1.42, 1.56, p.y)); p.xz *= 1.0 + 0.014 * resp * pecho;',
+      '    if (pas > 0.001) { float w = 1.0 - smoothstep(0.78, 0.94, p.y); vec3 cad = vec3(lado * 0.09, 0.9, 0.0); mat3 R = vRotX(pas * 0.42 * sw * lado * w); p = R * (p - cad) + cad; n = R * n; } }',
       '  else if (aParte < 1.5) {',
       '    float yaw = aAnim.x + 0.08 * sin(uT * 0.37 + ph) * uMov;',
       '    float soloCab = step(1.5, aAnim.z), saludoCab = soloCab > 0.5 ? aAnim.z - 2.0 : max(aAnim.z, 0.0);',
@@ -444,8 +449,11 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       '    mat3 R = vRotY(yaw) * vRotX(nod); p = R * (p - aPiv) + aPiv; n = R * n;',
       '  } else if (aParte < 2.5) {',
       '    float k = abs(aAnim.z) * (1.0 - step(1.5, aAnim.z)), ola = aAnim.z > 0.0 ? 0.32 * k * sin(uT * 8.5) * uMov : 0.0;',
-      '    mat3 R = vRotZ((0.22 * k + ola) * sign(aPiv.x + 0.0001)) * vRotX(-2.25 * k); p = R * (p - aPiv) + aPiv; n = R * n;',
+      '    mat3 R = vRotZ((0.22 * k + ola) * sign(aPiv.x + 0.0001)) * vRotX(-2.25 * k - pas * 0.34 * sw * sign(aPiv.x + 0.0001)); p = R * (p - aPiv) + aPiv; n = R * n;',
+      '  } else if (aParte < 3.5 && pas > 0.001) {',
+      '    mat3 R = vRotX(-pas * 0.34 * sw * sign(aPiv.x + 0.0001)); p = R * (p - aPiv) + aPiv; n = R * n;',
       '  }',
+      '  p.y += pas * 0.018 * abs(cos(aPaso.x));',
       '  p.x += 0.011 * sin(uT * 0.43 + ph) * uMov * p.y;',                         /* cambio de peso, desde los pies */
       '  p.y += 0.005 * resp * smoothstep(0.8, 1.5, p.y);',
       '  float corte = uDig * uMov * step(0.93, fract(sin(floor(uT * 1.7) + ph * 7.0) * 999.0)) * step(0.82, fract(sin(floor(p.y * 9.0) + floor(uT * 14.0)) * 43758.5));',
@@ -737,6 +745,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         if (!el.object3D.visible || el.__fuera) { l.meta = 0; continue; }
         if (sombraY == null || !asentar(l, pj.y, sombraY)) continue;
         var d = Math.hypot(l.x - pj.x, l.z - pj.z);
+        if (l.a < 0.05 && !l.anda && !l.salto && ocupadoEntorno(l.x, l.z, 1.3 * K)) { l.meta = 0; l.d = d; if (l.a > 0.01) cand.push(l); continue; }   /* ahí ya hay alguien viendo la foto */
         l.metaMax = (digital() ? 0.75 : 1) * (html.classList.contains('a11y-contraste-alto') ? 0.6 : 1);
         l.meta = alfaPorDistancia(d) * l.metaMax;    /* Antiguo: escultura sólida; Digital: holograma */
         l.d = d;
@@ -756,6 +765,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         for (var s = 0; s < MAXV; s++) if (!usados[s]) { l.slot = s; usados[s] = l; l.a = 0; break; }
       });
       L.forEach(function (l) { if (l.slot >= 0 && usados[l.slot] !== l) { l.slot = -1; l.a = 0; } });
+      L.forEach(function (l) { if (l.slot < 0 && (l.anda || l.salto)) { if (l.destino) llegar(l); l.salto = null; l.anda = null; l.ampPaso = 0; } });   /* se dejó de ver a medio camino: ya llegó */
       vis.activos = L.filter(function (l) { return l.slot >= 0; });
       vis.anima = true;
     }
@@ -768,6 +778,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
     var SALUDA = [0, 1, 0, 0.55, 1, 1], SENALA = [0, 0.75, 0, 0.5, 0.8, 0.8];
     function angulo(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
     function animarPersona(l, pj, ahora, dt, dig) {
+      if (l.anda) { l.cab = (l.cab || 0) * 0.9; l.brazo = (l.brazo || 0) * 0.9; l.cuerpo = 0; return true; }
       var yawBase = l.yaw0 + Math.PI, dx = pj.x - l.x, dz = pj.z - l.z, d = Math.hypot(dx, dz);
       var ang = angulo(Math.atan2(dx, dz) - yawBase), habla = l.hablaHasta && ahora < l.hablaHasta;
       /* dic. 2026: TE MIRAN A RATOS, como la gente de verdad: al saludarte unos 3 s, luego de vez en cuando una
@@ -824,6 +835,101 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       l.brazo = (l.brazo || 0) + (brazo - (l.brazo || 0)) * k3;
       return Math.abs(metaCuerpo - l.cuerpo) > 0.004 || Math.abs(metaCab - l.cab) > 0.004 || Math.abs(brazo - l.brazo) > 0.004 || brazo !== 0;
     }
+    /* ------------------------------------------------------------------
+       DE FOTO EN FOTO (dic. 2026): cada visitante que va solo se queda un rato viendo su foto y luego pasa a la
+       SIGUIENTE de su sección, en el orden del recorrido. Unas veces camina (por un camino que nunca atraviesa
+       vitrinas ni muros: esperan si les estorbas) y otras, en Digital, el holograma se desarma y se vuelve a armar
+       frente a la siguiente foto. Nunca se para donde ya hay alguien (otro visitante o la gente que pasea).
+       Calidad alta y media; en baja se quedan en su foto (como antes).
+       ------------------------------------------------------------------ */
+    function ocupadoEntorno(x, z, r) { try { var M = S3D.Movimiento; return !!(M && M.ocupado(x, z, r)); } catch (e) { return false; } }
+    function puedeRecorrer() {
+      if (CONFIG.hologramasRecorren === false || quieto()) return false;
+      var G = S3D.Gama; return !G || G.alMenos('media');
+    }
+    function lugarTomado(x, z, yo) {
+      return (vis.lugares || []).some(function (o) {
+        if (o === yo || !o.ok) return false;
+        if (Math.hypot(o.x - x, o.z - z) < 1.5 * K) return true;
+        return !!(o.destino && Math.hypot(o.destino.x - x, o.destino.z - z) < 1.5 * K);
+      }) || ocupadoEntorno(x, z, 1.4 * K);
+    }
+    function siguienteFoto(l) {
+      var mias = (Museo.obras || []).map(function (el, i) { return { el: el, i: i }; }).filter(function (o) {
+        return o.el && o.el.__obra && o.el.object3D && o.el.object3D.visible && !o.el.__fuera && (o.el.__obra.seccion || 1) === l.seccion;
+      });
+      if (mias.length < 2) return null;
+      var k = mias.findIndex(function (o) { return o.el === l.el; }), lista = [];
+      for (var q = 1; q < mias.length; q++) lista.push(mias[(k + q + mias.length) % mias.length]);
+      return lista;
+    }
+    function planearSalto(l, pj) {
+      var lista = siguienteFoto(l); if (!lista) { l.hasta = performance.now() + 30000; return; }
+      l.planeando = true;
+      var ojos = pj.y, suelo = sombraY, intento = 0;
+      var probar = function () {
+        l.planeando = false;
+        while (intento < Math.min(4, lista.length)) {
+          var o = lista[intento++], T = { n: l.n, el: o.el, fig: l.fig, lado: l.lado, ok: null };
+          if (vis.lugares.some(function (x) { return x !== l && x.el === o.el; })) continue;
+          if (medirLugar(T, ojos, suelo) !== true) continue;
+          if (lugarTomado(T.x, T.z, l)) continue;
+          var dist = Math.hypot(T.x - l.x, T.z - l.z), ruta = null;
+          var camina = !digital() || azar(l.n * 3.7 + performance.now() * 0.001) < 0.55;
+          if (camina && dist < 26 * K && S3D.RutaSegura) ruta = S3D.RutaSegura(l.x, l.z, T.x, T.z);
+          l.destino = T;
+          if (ruta && ruta.largo < 34 * K) { l.anda = { ruta: ruta, s: 0, espera: 0 }; l.yawAnda = l.yaw0 + Math.PI; }
+          else l.salto = { fase: 'sale', t: performance.now() };
+          return;
+        }
+        l.hasta = performance.now() + 25000;                     /* nada libre: lo intenta más tarde */
+      };
+      enOcio('salto' + l.n, probar);
+    }
+    function llegar(l) {
+      var T = l.destino; if (!T) return;
+      l.el = T.el; l.x = T.x; l.z = T.z; l.y = T.y; l.yaw0 = T.yaw0; l.ok = true;
+      l.destino = null; l.anda = null; l.cuerpo = 0; l.ampPaso = 0; l.senalaT = 0;
+      l.hasta = performance.now() + 14000 + azar(l.n + performance.now() * 0.01) * 14000;
+    }
+    function estorbaVisitante(l, x, z, pj) {
+      if (Math.hypot(pj.x - x, pj.z - z) < 0.95 * K) return true;
+      if ((vis.activos || []).some(function (o) { return o !== l && o.a > 0.2 && Math.hypot(o.x - x, o.z - z) < 0.75 * K; })) return true;
+      return ocupadoEntorno(x, z, 0.7 * K) && !l.anda.ignorar;
+    }
+    function recorrer(l, pj, ahora, dt) {
+      if (!puedeRecorrer() || l.pareja || l.rol) { if (l.anda || l.salto) { if (l.destino) llegar(l); l.salto = null; } return false; }
+      if (l.salto) {                                               /* Digital: se desarma… y se vuelve a armar en la siguiente foto */
+        if (l.salto.fase === 'sale' && l.a < 0.02) { llegar(l); l.salto = { fase: 'entra', t: ahora }; }
+        else if (l.salto.fase === 'entra' && ahora - l.salto.t > 1600) l.salto = null;
+        return true;
+      }
+      if (l.anda) {
+        var A = l.anda, r = A.ruta, sP = dt / 1000;
+        var q0 = S3D.PuntoRuta(r, Math.min(r.largo, A.s)), qa = S3D.PuntoRuta(r, Math.min(r.largo, A.s + 0.75 * K));
+        var bloq = estorbaVisitante(l, qa.x, qa.z, pj);
+        A.espera = bloq ? A.espera + sP : 0;
+        A.k = (A.k || 0) + ((bloq ? 0 : 1) - (A.k || 0)) * Math.min(1, sP * 4);
+        var v = 0.6 * K * A.k * sP; A.s += v;
+        l.fasePaso = (l.fasePaso || 0) + v / (0.36 * K) * Math.PI * 0.5; l.ampPaso = A.k;
+        var q = S3D.PuntoRuta(r, Math.min(r.largo, A.s));
+        l.x = q.x; l.z = q.z;
+        var dy = angulo(q.yaw - l.yawAnda); l.yawAnda += dy * Math.min(1, sP * 4);
+        if (A.s >= r.largo - 0.05 * K) {                           /* llegó: voltea hacia la foto */
+          llegar(l);
+        } else if (A.espera > 5) {                                 /* alguien no se quita: en Digital se "salta"; en Antiguo vuelve a buscar */
+          A.espera = 0;
+          if (digital()) { l.anda = null; l.ampPaso = 0; l.salto = { fase: 'sale', t: ahora }; }
+          else A.ignorar = true;
+        }
+        return true;
+      }
+      if (l.a > 0.6 && !l.planeando) {
+        if (!l.hasta) l.hasta = ahora + 12000 + azar(l.n * 1.9) * 16000;
+        else if (ahora > l.hasta && !(l.hablaHasta && ahora < l.hablaHasta)) planearSalto(l, pj);
+      }
+      return false;
+    }
     function cuadroVisitantes(pj, dt, movido) {
       if (!vis.mallas.length || !vis.anima) return false;        /* nadie a la vista: no se recalcula nada aunque camines */
       var sigue = false, esc = 1.62 * K * 1.05 / 1.7, cuenta = [], tenue = [], ns = 0, np = 0, nf = 0, dig = digital(), ahora = performance.now();
@@ -834,9 +940,10 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       uniVis.uMov.value = mov;
       if (mov) uniVis.uT.value += dt / 1000;
       vis.activos.forEach(function (l) {
-        var paso = quieto() ? 1 : Math.min(1, dt / 600);
-        var a = l.a + (l.meta - l.a) * paso;
-        if (Math.abs(a - l.meta) < 0.004) a = l.meta; else sigue = true;
+        if (recorrer(l, pj, ahora, dt)) sigue = true;
+        var paso = quieto() ? 1 : Math.min(1, dt / (l.salto ? 450 : 600)), metaEf = l.meta * (l.salto && l.salto.fase === 'sale' ? 0 : 1);
+        var a = l.a + (metaEf - l.a) * paso;
+        if (Math.abs(a - metaEf) < 0.004) a = metaEf; else sigue = true;
         l.a = a;
         if (a <= 0.003) return;
         if (animarPersona(l, pj, ahora, dt, dig)) sigue = true;
@@ -848,7 +955,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         var armado = dig ? Math.max(0, Math.min(1, a / Math.max(0.05, l.metaMax || 0.75))) : 1;
         var alfa = dig ? (a > 0.003 ? (l.metaMax || 0.75) : 0) : a;
         if (alfa < 0.995) tenue[f] = true;
-        E1.set(0, l.yaw0 + Math.PI + (l.cuerpo || 0), 0); Q1.setFromEuler(E1); V1.set(l.x, l.y, l.z); S1.set(esc, esc, esc);
+        E1.set(0, l.anda ? l.yawAnda : l.yaw0 + Math.PI + (l.cuerpo || 0), 0); Q1.setFromEuler(E1); V1.set(l.x, l.y, l.z); S1.set(esc, esc, esc);
         if (mov && vis.sobreT && ahora - vis.sobreT < 450) V1.y += 0.045 * K * Math.sin((ahora - vis.sobreT) / 450 * Math.PI);   /* brinquito */
         M1.compose(V1, Q1, S1); m.setMatrixAt(i, M1); m.setColorAt(i, C1.setRGB(alfa, (l.epoca || 0) / 3, 0));
         /* de noche, la mitad de los adultos lleva farol (en la mano que no saluda) */
@@ -858,6 +965,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
           S1.multiplyScalar(1); vis.halos.setMatrixAt(nf, M1); vis.halos.setColorAt(nf, C1.setRGB(alfa * (0.8 + 0.2 * Math.sin(uniVis.uT.value * 9 + l.n)), 0, 0)); nf++;
         }
         var an = m.geometry.attributes.aAnim; an.setXYZW(i, l.cab || 0, azar(l.n + 0.37), l.brazo || 0, armado); an.needsUpdate = true;
+        var apz = m.geometry.attributes.aPaso; if (apz) { apz.setXY(i, l.fasePaso || 0, quieto() ? 0 : (l.ampPaso || 0) * ((l.fig % NFIG) === 1 ? 0.35 : 1)); apz.needsUpdate = true; }
         if (vis.sombras) {
           E1.set(0, l.yaw0, 0); Q1.setFromEuler(E1); V1.set(l.x, l.y + 0.004, l.z); S1.set(1.0 * K, 1, 0.62 * K);
           M1.compose(V1, Q1, S1); vis.sombras.setMatrixAt(ns, M1);
@@ -1708,7 +1816,10 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       /* qué música toca ahora (estilo por hora y clima) y la lista de estilos */
       musica: function () { var e = estiloMusica(); return { estilo: e, nombre: ESTILOS[e].nombre, sonando: radio.pieza ? radio.pieza.nombre : null }; },
       estilosMusica: function () { return Object.keys(ESTILOS).map(function (k) { return { id: k, nombre: ESTILOS[k].nombre }; }); },
-      visitantes: function () { return (vis.activos || []).filter(function (l) { return l.a > 0.55 && l.ok; }); },
+      visitantes: function () { return (vis.activos || []).filter(function (l) { return l.a > 0.55 && l.ok && !l.anda; }); },
+      /* dic. 2026: ¿se para (o va a pararse) un visitante cerca de ahí? · dónde están los que se ven ahora */
+      ocupado: function (x, z, r) { return (vis.lugares || []).some(function (l) { return (l.ok && Math.hypot(l.x - x, l.z - z) < (r || 1.5 * K)) || (l.destino && Math.hypot(l.destino.x - x, l.destino.z - z) < (r || 1.5 * K)); }); },
+      posiciones: function () { return (vis.activos || []).filter(function (l) { return l.a > 0.2; }).map(function (l) { return { x: l.x, z: l.z }; }); },
       /* dic. 2026: mientras recuerda en voz alta, te mira y señala la foto (ms: cuánto dura el globo) */
       hablar: function (l, ms) { if (l) { l.hablaHasta = performance.now() + (ms || 6000); vis.anima = true; } },
       /* ¿hay muro entre dos puntos? (para que los globos de diálogo no se vean a través de las paredes) */

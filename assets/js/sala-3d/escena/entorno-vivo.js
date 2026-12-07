@@ -2340,7 +2340,18 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       bola(Kc, [c[0] - r * 0.86, y - r * 0.05, z - r * 0.05], r * 0.2, op.piel || Pc.piel, 0.5, 1.1, 0.9, 5);
       bola(Kc, [c[0] + r * 0.86, y - r * 0.05, z - r * 0.05], r * 0.2, op.piel || Pc.piel, 0.5, 1.1, 0.9, 5);
       cupula(Kc, [c[0], y + r * 0.08, z - r * 0.06], r * 1.05, op.pelo || Pc.pelo, -0.55, 0.92, 1.0, 1.02);   /* cabello: arriba y atrás, la cara libre */
+      /* dic. 2026: CARA como la de los hologramas: ojos almendrados con su brillo, cejas, boca y mentón */
+      if (op.sinCara) return;
+      var ojo = RASGO.ojo, ceja = op.pelo || Pc.pelo;
+      for (var ld = -1; ld <= 1; ld += 2) {
+        bola(Kc, [c[0] + ld * r * 0.32, y + r * 0.12, z + r * 0.86], r * 0.128, ojo, 1.35, 0.78, 0.55, 6);
+        bola(Kc, [c[0] + ld * r * 0.28, y + r * 0.165, z + r * 0.935], r * 0.034, RASGO.blanco, 1, 1, 0.6, 4);      /* brillo */
+        hueso(Kc, [c[0] + ld * r * 0.16, y + r * 0.35, z + r * 0.89], [c[0] + ld * r * 0.48, y + r * 0.38, z + r * 0.76], r * 0.05, r * 0.045, ceja, 4);
+      }
+      bola(Kc, [c[0], y - r * 0.48, z + r * 0.86], r * 0.17, RASGO.labios, 1.45, 0.32, 0.45, 6);                 /* boca */
+      bola(Kc, [c[0], y - r * 0.76, z + r * 0.5], r * 0.27, op.piel || Pc.piel, 1.2, 0.7, 0.8, 6);              /* mentón */
     }
+    var RASGO = { ojo: col('#1b130f'), blanco: col('#e9e0d2'), labios: col('#7a3f33') };
     function sombreroPalma(Kc, y, z, ancho, c) {
       var Pc = pal();
       Kc.en(0, y, z, 0, function () { this.cilindro(ancho, ancho, 0.014, 16, c || Pc.palma); });
@@ -3733,6 +3744,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       if (p && Math.hypot(ax - p.x, az - p.z) < 0.85 * K) return true;
       var otros = MOV.paseantes.map(function (o) { return o.f; }).concat(MOV.escuela ? MOV.escuela.figs : []);
       for (var i = 0; i < otros.length; i++) { var o = otros[i]; if (o && o !== quien && o.m.visible && Math.hypot(ax - o.x, az - o.z) < 0.7 * K) return true; }
+      try { var H = S3D.Habitada, V = H && H.posiciones ? H.posiciones() : []; for (var j = 0; j < V.length; j++) if (Math.hypot(ax - V[j].x, az - V[j].z) < 0.75 * K) return true; } catch (e) {}
       return false;
     }
     /* avanza a una figura por su ruta; devuelve true al llegar */
@@ -3755,7 +3767,9 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     function armarPaseantes(n) {
       var P = puntosDeObras(); if (P.length < 3) return;
       for (var i = MOV.paseantes.length; i < n; i++) {
-        var a = P[Math.floor(Math.random() * P.length)], tr = ROPA_PASEO[i % ROPA_PASEO.length];
+        var libres = P.filter(function (q) { return !ocupadoHabitada(q.x, q.z, 1.6 * K) && !MOV.paseantes.some(function (o) { return Math.hypot(o.f.x - q.x, o.f.z - q.z) < 2 * K; }); });
+        if (!libres.length) return;
+        var a = libres[Math.floor(Math.random() * libres.length)], tr = ROPA_PASEO[i % ROPA_PASEO.length];
         var f = figuraMov(tr.t, tr.op, a.x, a.z, Math.atan2(a.ox - a.x, a.oz - a.z));
         verFig(f, false);
         MOV.paseantes.push({ f: f, estado: 'mirar', hasta: performance.now() + 2000 + Math.random() * 6000, aqui: a, vel: 0.62 * K, vistos: [a] });
@@ -3766,6 +3780,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var cand = P.filter(function (q) {
         var d = Math.hypot(q.x - f.x, q.z - f.z);
         if (d < 3 * K || d > 18 * K || w.vistos.indexOf(q) >= 0) return false;
+        if (ocupadoHabitada(q.x, q.z, 1.6 * K)) return false;                 /* ahí se para un visitante (holograma): otra foto */
         return !MOV.paseantes.some(function (o) { return o !== w && o.aqui && Math.hypot(o.aqui.x - q.x, o.aqui.z - q.z) < 1.5 * K; });
       }).sort(function (a, b) { return Math.hypot(a.x - f.x, a.z - f.z) - Math.hypot(b.x - f.x, b.z - f.z); }).slice(0, 4);
       for (var i = 0; i < cand.length; i++) {
@@ -4193,6 +4208,20 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       return pedir;
     }
     try { document.addEventListener('mm-trueno', function () { MOV.susto = performance.now() + 600; }); } catch (e) {}
+    /* dic. 2026: para los visitantes-holograma de la sala: el mismo buscador de caminos (nunca atraviesa vitrinas) y
+       dónde hay alguien de aquí parado o caminando (para no encimarse en la misma foto) */
+    S3D.RutaSegura = function (ax, az, bx, bz) { try { return colisiones() ? rutaEntre(ax, az, bx, bz) : null; } catch (e) { return null; } };
+    S3D.PuntoRuta = function (r, s) { return puntoRuta(r, s); };
+    S3D.Movimiento = {
+      ocupado: function (x, z, r) {
+        var lista = [];
+        MOV.paseantes.forEach(function (w) { if (w.f.m.visible || w.estado === 'mirar') { lista.push(w.f); if (w.destino) lista.push(w.destino); if (w.aqui) lista.push(w.aqui); } });
+        if (MOV.escuela && MOV.escuela.va) MOV.escuela.figs.forEach(function (f) { lista.push(f); });
+        if (MOV.ninos) lista.push({ x: MOV.ninos.c.x, z: MOV.ninos.c.z, rr: MOV.ninos.r + 0.6 * K });
+        return lista.some(function (q) { return Math.hypot(q.x - x, q.z - z) < (r || 1.3 * K) + (q.rr || 0); });
+      }
+    };
+    function ocupadoHabitada(x, z, r) { try { var H = S3D.Habitada; return !!(H && H.ocupado && H.ocupado(x, z, r)); } catch (e) { return false; } }
 
     function revisarCotidiano(p) {
       if (!cot.raiz) return;

@@ -15,7 +15,7 @@
    Si algún día quieres borrar todo lo guardado en los visitantes,
    cambia el número de VERSION (por ejemplo a 'focine-2').
    ============================================================ */
-var VERSION = 'focine-231';  // focine-231: el camino rodea vitrinas y muebles con espacio para una persona (plano hasta el pecho, muebles aparte, esquinas sin rozar, recorrido guiado sin quedar tras una vitrina)
+var VERSION = 'focine-232';  // focine-232: visitantes-holograma de foto en foto (caminan o se rearman), nadie se encima en la misma foto, caras en la gente que pasea
 var ESPERA_RED = 4000;   // milisegundos que se espera a la red antes de usar lo guardado
 
 /* Servidores de afuera que sí se guardan (librerías y letras) */
