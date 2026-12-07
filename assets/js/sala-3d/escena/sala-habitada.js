@@ -186,12 +186,12 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
        Cada parte lleva su color (ver PALETAS: piel, ropa, sombrero, cabello, zapatos…),
        los mismos de la gente de la vida cotidiana; sin texturas, todo va en la geometría.
        ------------------------------------------------------------------ */
-    var NFIG = 6, MAXV = ESTA_TACTIL ? 6 : 12, SEG = ESTA_TACTIL ? 7 : 10;     /* MAXV = cupo de las mallas; cuántos se ven a la vez lo decide la calidad (limiteVis) */
-    /* dic. 2026: CUÁNTOS VISITANTES A LA VEZ según la fluidez: alta 10 · media 6 · baja 3 (en celular 5 · 4 · 2).
+    var NFIG = 6, MAXV = ESTA_TACTIL ? 8 : 16, SEG = ESTA_TACTIL ? 7 : 10;     /* MAXV = cupo de las mallas; cuántos se ven a la vez lo decide la calidad (limiteVis) */
+    /* dic. 2026: CUÁNTOS VISITANTES A LA VEZ según la fluidez: alta 16 · media 9 · baja 4 (en celular 8 · 5 · 3).
        Siempre los más cercanos; los demás siguen en el museo y aparecen al acercarte. */
     function limiteVis() {
       var G = S3D.Gama, n = !G ? 'media' : G.alMenos('alta') ? 'alta' : G.alMenos('media') ? 'media' : 'baja';
-      var t = ESTA_TACTIL ? { alta: 5, media: 4, baja: 2 } : { alta: 10, media: 6, baja: 3 };
+      var t = ESTA_TACTIL ? { alta: 8, media: 5, baja: 3 } : { alta: 16, media: 9, baja: 4 };
       var m = +CONFIG.visitantesMax; return Math.max(1, Math.min(MAXV, m > 0 ? Math.min(m, t[n]) : t[n]));
     }
     var TONO = { piel: 'piel', ropa: 'ropa', ropa2: 'ropa2', oscuro: 'oscuro', claro: 'claro' };
@@ -706,8 +706,10 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         if (!obras.length) obras = todas;
         var ep = CONFIG.ropaPorEpoca === false ? 0 : epocaDe(+s, todas), figs = FIG_EPOCA[ep];
         if (fr === 'noche' && azar(+s * 2.7) < 0.5) return;
-        var cuantos = fr === 'noche' ? 1 : obras.length >= 7 ? 3 : obras.length >= 4 ? 2 : 1;
-        var conGrupo = CONFIG.visitantesEnGrupo !== false && fr !== 'noche' && lista.length < 90;
+        /* cuántos por sección (dic. 2026): hasta 6 personas en las secciones grandes: G = grupo de dos, S = solo */
+        var plan = fr === 'noche' ? ['S'] : obras.length >= 9 ? ['G', 'S', 'G', 'S'] : obras.length >= 6 ? ['G', 'S', 'S', 'S'] : obras.length >= 4 ? ['G', 'S', 'S'] : obras.length >= 2 ? ['G', 'S'] : ['G'];
+        var cuantos = Math.min(plan.length, obras.length);
+        var conGrupo = CONFIG.visitantesEnGrupo !== false && fr !== 'noche' && lista.length < 140;
         var usadas = [];
         var tomarObra = function (q) {                    /* obras repartidas a lo largo de la sección, sin repetir */
           for (var t = 0; t < obras.length; t++) {
@@ -719,7 +721,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         for (var q = 0; q < cuantos; q++) {
           var o = tomarObra(q); if (!o) break;
           var lado = azar(o.i + 0.5) - 0.5;
-          if (q === 0 && conGrupo) {
+          if (plan[q] === 'G' && conGrupo) {
             var g = kGrupo++;
             if (g % 2 === 1 && ep !== 3) {
               /* LA MAMÁ CON SU HIJO de la mano frente a la foto */
@@ -768,7 +770,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       return L.ok;
     }
     function alfaPorDistancia(d) {
-      var cerca0 = 1.0 * K, cerca1 = 1.9 * K, lejos1 = 13 * K, lejos0 = 16 * K;   /* al acercarte mucho a la foto ya se fueron (dic. 2026: un poco más cerca, para verlos reaccionar) */
+      var cerca0 = 1.0 * K, cerca1 = 1.9 * K, lejos1 = 19 * K, lejos0 = 22 * K;   /* dic. 2026: se ven más lejos (salas largas con gente) */   /* al acercarte mucho a la foto ya se fueron (dic. 2026: un poco más cerca, para verlos reaccionar) */
       if (d <= cerca0 || d >= lejos0) return 0;
       if (d < cerca1) return (d - cerca0) / (cerca1 - cerca0);
       if (d > lejos1) return 1 - (d - lejos1) / (lejos0 - lejos1);
@@ -814,7 +816,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         for (var s = 0; s < MAXV; s++) if (!usados[s]) { l.slot = s; usados[s] = l; l.a = 0; break; }
       });
       L.forEach(function (l) { if (l.slot >= 0 && usados[l.slot] !== l) { l.slot = -1; l.a = 0; } });
-      L.forEach(function (l) { if (l.slot < 0 && (l.anda || l.salto)) { if (l.destino) llegar(l); l.salto = null; l.anda = null; l.ampPaso = 0; } });   /* se dejó de ver a medio camino: ya llegó */
+      L.forEach(function (l) { if (l.slot < 0 && (l.anda || l.salto)) { [l, l.pareja].forEach(function (q) { if (q && (q.anda || q.salto)) { if (q.destino) llegar(q); q.salto = null; q.anda = null; q.ampPaso = 0; } }); } });   /* se dejó de ver a medio camino: ya llegó */
       vis.activos = L.filter(function (l) { return l.slot >= 0; });
       vis.anima = true;
     }
@@ -899,7 +901,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
     }
     function lugarTomado(x, z, yo) {
       return (vis.lugares || []).some(function (o) {
-        if (o === yo || !o.ok) return false;
+        if (o === yo || o === yo.pareja || !o.ok) return false;
         if (Math.hypot(o.x - x, o.z - z) < 1.5 * K) return true;
         return !!(o.destino && Math.hypot(o.destino.x - x, o.destino.z - z) < 1.5 * K);
       }) || ocupadoEntorno(x, z, 1.4 * K);
@@ -921,15 +923,25 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         l.planeando = false;
         while (intento < Math.min(4, lista.length)) {
           var o = lista[intento++], T = { n: l.n, el: o.el, fig: l.fig, lado: l.lado, ok: null };
-          if (vis.lugares.some(function (x) { return x !== l && x.el === o.el; })) continue;
+          if (vis.lugares.some(function (x) { return x !== l && x !== l.pareja && x.el === o.el; })) continue;
           if (medirLugar(T, ojos, suelo) !== true) continue;
           if (lugarTomado(T.x, T.z, l)) continue;
-          var dist = Math.hypot(T.x - l.x, T.z - l.z), ruta = null;
+          /* EN GRUPO: su compañero(a) también necesita su lugar junto a la misma foto */
+          var P = l.pareja, T2 = null;
+          if (P) {
+            T2 = { n: P.n, el: o.el, fig: P.fig, lado: P.lado, ok: null };
+            if (medirLugar(T2, ojos, suelo) !== true || lugarTomado(T2.x, T2.z, l)) { T2.lado = 2 * l.lado - P.lado; T2.ok = null; if (medirLugar(T2, ojos, suelo) !== true || lugarTomado(T2.x, T2.z, l)) continue; }
+          }
+          var dist = Math.hypot(T.x - l.x, T.z - l.z), ruta = null, ruta2 = null;
           var camina = !digital() || azar(l.n * 3.7 + performance.now() * 0.001) < 0.55;
-          if (camina && dist < 26 * K && S3D.RutaSegura) ruta = S3D.RutaSegura(l.x, l.z, T.x, T.z);
-          l.destino = T;
-          if (ruta && ruta.largo < 34 * K) { l.anda = { ruta: ruta, s: 0, espera: 0 }; l.yawAnda = l.yaw0 + Math.PI; }
-          else l.salto = { fase: 'sale', t: performance.now() };
+          if (camina && dist < 26 * K && S3D.RutaSegura) { ruta = S3D.RutaSegura(l.x, l.z, T.x, T.z); if (ruta && P) ruta2 = S3D.RutaSegura(P.x, P.z, T2.x, T2.z); }
+          var juntos = [[l, T, ruta]]; if (P) juntos.push([P, T2, ruta2]);
+          var todosCaminan = juntos.every(function (j) { return j[2] && j[2].largo < 34 * K; });
+          juntos.forEach(function (j, ix) {
+            var q = j[0]; q.destino = j[1];
+            if (todosCaminan) { q.anda = { ruta: j[2], s: ix ? -0.5 * K : 0, espera: 0 }; q.yawAnda = q.yaw0 + Math.PI; }   /* el segundo arranca un pasito después */
+            else { q.anda = null; q.salto = { fase: 'sale', t: performance.now() }; }
+          });
           return;
         }
         l.hasta = performance.now() + 25000;                     /* nada libre: lo intenta más tarde */
@@ -944,19 +956,23 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
     }
     function estorbaVisitante(l, x, z, pj) {
       if (Math.hypot(pj.x - x, pj.z - z) < 0.95 * K) return true;
-      if ((vis.activos || []).some(function (o) { return o !== l && o.a > 0.2 && Math.hypot(o.x - x, o.z - z) < 0.75 * K; })) return true;
-      return ocupadoEntorno(x, z, 0.7 * K) && !l.anda.ignorar;
+      if ((vis.activos || []).some(function (o) { return o !== l && o !== l.pareja && o.a > 0.2 && Math.hypot(o.x - x, o.z - z) < 0.75 * K; })) return true;
+      if (l.pareja && l.anda && l.pareja.anda && l.anda.s < 0 === false && l.pareja.anda.s > l.anda.s && Math.hypot(l.pareja.x - x, l.pareja.z - z) < 0.6 * K) return true;   /* va detrás de su compañero: no lo pisa */
+      return ocupadoEntorno(x, z, 0.7 * K) && !l.anda.ignorar;   /* (a su propio compañero lo deja pasar: ver arriba) */
     }
     function recorrer(l, pj, ahora, dt) {
-      if (!puedeRecorrer() || l.pareja || l.rol) { if (l.anda || l.salto) { if (l.destino) llegar(l); l.salto = null; } return false; }
+      if (!puedeRecorrer()) { if (l.anda || l.salto) { if (l.destino) llegar(l); l.salto = null; } return false; }
+      var guia = !l.pareja || l.rol === 'mama' || (l.rol === 'platica' && l.habla0 === 0);   /* en grupo, uno decide cuándo pasar a la siguiente */
       if (l.salto) {                                               /* Digital: se desarma… y se vuelve a armar en la siguiente foto */
-        if (l.salto.fase === 'sale' && l.a < 0.02) { llegar(l); l.salto = { fase: 'entra', t: ahora }; }
+        var compa = l.pareja && l.pareja.salto && l.pareja.salto.fase === 'sale' && l.pareja.a >= 0.02;   /* el grupo se rearma junto */
+        if (l.salto.fase === 'sale' && l.a < 0.02 && !compa) { llegar(l); l.salto = { fase: 'entra', t: ahora }; }
         else if (l.salto.fase === 'entra' && ahora - l.salto.t > 1600) l.salto = null;
         return true;
       }
       if (l.anda) {
         var A = l.anda, r = A.ruta, sP = dt / 1000;
-        var q0 = S3D.PuntoRuta(r, Math.min(r.largo, A.s)), qa = S3D.PuntoRuta(r, Math.min(r.largo, A.s + 0.75 * K));
+        if (A.s < 0) { A.s += 0.8 * K * sP; return true; }                     /* espera un instante y arranca detrás */
+        var qa = S3D.PuntoRuta(r, Math.min(r.largo, A.s + 0.75 * K));
         var bloq = estorbaVisitante(l, qa.x, qa.z, pj);
         A.espera = bloq ? A.espera + sP : 0;
         A.k = (A.k || 0) + ((bloq ? 0 : 1) - (A.k || 0)) * Math.min(1, sP * 4);
@@ -970,12 +986,12 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
           llegar(l);
         } else if (A.espera > 5) {                                 /* alguien no se quita: en Digital se "salta"; en Antiguo vuelve a buscar */
           A.espera = 0;
-          if (digital()) { l.anda = null; l.ampPaso = 0; l.salto = { fase: 'sale', t: ahora }; }
+          if (digital()) { [l, l.pareja].forEach(function (q) { if (q && q.anda) { q.anda = null; q.ampPaso = 0; q.salto = { fase: 'sale', t: ahora }; } }); }
           else A.ignorar = true;
         }
         return true;
       }
-      if (l.a > 0.6 && !l.planeando) {
+      if (guia && l.a > 0.6 && !l.planeando && !(l.pareja && (l.pareja.anda || l.pareja.salto || l.pareja.a < 0.6))) {
         if (!l.hasta) l.hasta = ahora + 12000 + azar(l.n * 1.9) * 16000;
         else if (ahora > l.hasta && !(l.hablaHasta && ahora < l.hablaHasta)) planearSalto(l, pj);
       }

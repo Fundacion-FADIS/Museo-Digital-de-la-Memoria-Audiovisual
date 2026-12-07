@@ -15,7 +15,7 @@
    Si algún día quieres borrar todo lo guardado en los visitantes,
    cambia el número de VERSION (por ejemplo a 'focine-2').
    ============================================================ */
-var VERSION = 'focine-234';  // focine-234: cada sección con su grupo (platicando o mamá con su hijo) y las seis figuras por turno
+var VERSION = 'focine-235';  // focine-235: más gente: hologramas 16/9/4 y hasta 6 por sección, grupos que caminan juntos, 4 paseantes + 1 de paso
 var ESPERA_RED = 4000;   // milisegundos que se espera a la red antes de usar lo guardado
 
 /* Servidores de afuera que sí se guardan (librerías y letras) */

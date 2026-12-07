@@ -3763,7 +3763,9 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
 
     /* ---------- 1. PASEANTES: van de una obra a otra, se detienen a verla y siguen ---------- */
     var ROPA_PASEO = [{ t: 'paseaM', op: { falda: '#3d4a63', blusa: '#efe6d2' } }, { t: 'paseaH', op: { camisa: '#d9cdb0', pantalon: '#3b3a3f', ala: 0.2 } },
-      { t: 'paseaM', op: { falda: '#7a2f28', blusa: '#f3efe4', sinRebozo: true } }, { t: 'paseaH', op: { camisa: '#8a6a48', pantalon: '#4a3b30', ala: 0.24 } }];
+      { t: 'paseaM', op: { falda: '#7a2f28', blusa: '#f3efe4', sinRebozo: true } }, { t: 'paseaH', op: { camisa: '#8a6a48', pantalon: '#4a3b30', ala: 0.24 } },
+      { t: 'paseaH', op: { camisa: '#efe8d8', pantalon: '#3d4a63', ala: 0.18 } }, { t: 'paseaM', op: { falda: '#2f3d5e', blusa: '#d9cdb0' } }];
+    var N_PASEO = 5;                                       /* 4 que se detienen en las obras + 1 «de paso» (cruza sin detenerse) */
     function armarPaseantes(n) {
       var P = puntosDeObras(); if (P.length < 3) return;
       for (var i = MOV.paseantes.length; i < n; i++) {
@@ -3772,17 +3774,20 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         var a = libres[Math.floor(Math.random() * libres.length)], tr = ROPA_PASEO[i % ROPA_PASEO.length];
         var f = figuraMov(tr.t, tr.op, a.x, a.z, Math.atan2(a.ox - a.x, a.oz - a.z));
         verFig(f, false);
-        MOV.paseantes.push({ f: f, estado: 'mirar', hasta: performance.now() + 2000 + Math.random() * 6000, aqui: a, vel: 0.62 * K, vistos: [a] });
+        var dePaso = i === N_PASEO - 1;
+        MOV.paseantes.push({ f: f, estado: 'mirar', hasta: performance.now() + (dePaso ? 500 : 2000 + Math.random() * 6000), aqui: a, vel: (dePaso ? 0.85 : 0.62) * K, vistos: [a], dePaso: dePaso });
       }
     }
     function siguienteObra(w) {
       var P = puntosDeObras(), f = w.f;
       var cand = P.filter(function (q) {
         var d = Math.hypot(q.x - f.x, q.z - f.z);
-        if (d < 3 * K || d > 18 * K || w.vistos.indexOf(q) >= 0) return false;
+        if (w.dePaso ? (d < 9 * K || d > 32 * K) : (d < 3 * K || d > 18 * K)) return false;
+        if (w.vistos.indexOf(q) >= 0) return false;
         if (ocupadoHabitada(q.x, q.z, 1.6 * K)) return false;                 /* ahí se para un visitante (holograma): otra foto */
         return !MOV.paseantes.some(function (o) { return o !== w && o.aqui && Math.hypot(o.aqui.x - q.x, o.aqui.z - q.z) < 1.5 * K; });
-      }).sort(function (a, b) { return Math.hypot(a.x - f.x, a.z - f.z) - Math.hypot(b.x - f.x, b.z - f.z); }).slice(0, 4);
+      }).sort(function (a, b) { return Math.hypot(a.x - f.x, a.z - f.z) - Math.hypot(b.x - f.x, b.z - f.z); });
+      cand = w.dePaso ? cand.slice(-4).reverse() : cand.slice(0, 4);   /* el de paso prefiere ir lejos */
       for (var i = 0; i < cand.length; i++) {
         var r = rutaEntre(f.x, f.z, cand[i].x, cand[i].z);
         if (r) { w.vistos.push(cand[i]); if (w.vistos.length > 8) w.vistos.shift(); return { q: cand[i], r: r }; }
@@ -3796,7 +3801,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         if (w.estado === 'mirar') {
           if (!f.m.visible && ver) verFig(f, true);
           var oy = Math.atan2(w.aqui.ox - f.x, w.aqui.oz - f.z), dy = Math.atan2(Math.sin(oy - f.yaw), Math.cos(oy - f.yaw));
-          if (Math.abs(dy) > 0.01) { moverFig(f, f.x, f.z, f.yaw + dy * Math.min(1, s * 2.5)); pedir = true; }
+          if (!w.dePaso && Math.abs(dy) > 0.01) { moverFig(f, f.x, f.z, f.yaw + dy * Math.min(1, s * 2.5)); pedir = true; }
           if (ahora > w.hasta) {
             var sig = siguienteObra(w);
             if (sig) { w.estado = 'ir'; w.ruta = sig.r; w.s = 0; w.destino = sig.q; w.paso = 0; w.bloqueo = 0; }
@@ -3804,7 +3809,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           }
         } else if (w.estado === 'ir') {
           verFig(f, ver);
-          if (andarRuta(w, s, p)) { w.estado = 'mirar'; w.aqui = w.destino; w.hasta = ahora + 6000 + Math.random() * 9000; escalarPaso(f, 0); }
+          if (andarRuta(w, s, p)) { w.estado = 'mirar'; w.aqui = w.destino; w.hasta = ahora + (w.dePaso ? 400 : 6000 + Math.random() * 9000); if (!w.dePaso) escalarPaso(f, 0); }
           else if (w.bloqueo > 4) { w.bloqueo = 0; w.hasta = 0; w.estado = 'mirar'; w.aqui = { x: f.x, z: f.z, ox: f.x + Math.sin(f.yaw), oz: f.z + Math.cos(f.yaw) }; escalarPaso(f, 0); }   /* alguien no se quita: se va a otra obra */
           if (ver) pedir = true;
         }
@@ -4137,7 +4142,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     function armarMov() {
       if (MOV.hecho || !rej() || !(Museo.obras || []).length || !cot.raiz) return;
       MOV.hecho = true;
-      try { armarPaseantes(2); } catch (e) { console.warn('[Sala 3D] paseantes', e); }
+      try { armarPaseantes(N_PASEO); } catch (e) { console.warn('[Sala 3D] paseantes', e); }
       try { armarPalomas(8); } catch (e) { console.warn('[Sala 3D] palomas', e); }
       try { armarMariposas(6); } catch (e) { console.warn('[Sala 3D] mariposas', e); }
       try { armarSilueta(); } catch (e) { console.warn('[Sala 3D] silueta', e); }
@@ -4162,11 +4167,11 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       if (n && !MOV.hecho) armarMov();
       if (!MOV.hecho) return;
       if (n === 2 && !MOV.listoNinos && on('ninosJuegan')) { MOV.listoNinos = true; try { armarNinos(); } catch (e) {} }
-      if (n && MOV.paseantes.length < 2) try { armarPaseantes(2); } catch (e) {}          /* las obras llegan por zonas */
+      if (n && MOV.paseantes.length < N_PASEO) try { armarPaseantes(N_PASEO); } catch (e) {}          /* las obras llegan por zonas */
       if (n && MOV.sentados.length < 2 && bancas.length) try { armarSentados(2 - MOV.sentados.length); } catch (e) {}
       var fs = fase(), noche = fs === 'noche', lluvia = clima.tormenta || clima.lluvia > 0.3, h = horaVida();
       MOV.cuantos = {
-        paseantes: !on('paseantes') ? 0 : n === 2 ? (noche ? 1 : 2) : n === 1 ? 1 : 0,
+        paseantes: !on('paseantes') ? 0 : n === 2 ? (noche ? 2 : N_PASEO) : n === 1 ? 2 : 0,   /* alta: 4 + 1 de paso · media: 2 */
         ninos: n === 2 && on('ninosJuegan') && !noche,
         sentados: !on('gentePorBancas') ? 0 : n === 2 ? 2 : n === 1 ? 1 : 0,
         perro: n === 2 && on('perroSigue'),
