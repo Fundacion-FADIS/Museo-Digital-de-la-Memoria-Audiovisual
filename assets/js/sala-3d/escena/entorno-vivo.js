@@ -4280,38 +4280,61 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       [cu, al].forEach(function (m) { m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.count = 0; cot.raiz.add(m); });
       MOV.palomas = { cu: cu, al: al, n: n, aves: [], lugares: [], tLug: 0 };
     }
+    /* dic. 2026: la altura del suelo justo ahí (andador, banqueta, tierra): las palomas ya no se hunden en el piso.
+       Si el rayo pega en algo alto (una maceta, un agave) no cuenta como suelo */
+    function sueloPaloma(x, z) {
+      var y = pisoEn(x, z); if (y == null) return null;
+      var y0 = pisoReal(); return y > y0 + 0.6 * K ? null : y;
+    }
+    /* ¿alguien camina cerca? (la gente que pasea, los niños, la escuela, el panadero, el arriero, el burro, el perro) */
+    function quienEspanta(x, z, r) {
+      var mejor = null, md = r;
+      for (var i = 0; i < AG.lista.length; i++) { var a = AG.lista[i]; if (!a.activo || !a.f.m.visible) continue; var d = Math.hypot(a.x - x, a.z - z); if (d < md) { md = d; mejor = a; } }
+      for (var j = 0; j < cot.figuras.length; j++) { var f = cot.figuras[j]; if (!f.anda || !f.m.visible) continue; var d2 = Math.hypot(f.x - x, f.z - z); if (d2 < md) { md = d2; mejor = f; } }
+      return mejor;
+    }
     function lugaresPalomas(P) {
       var b = cajaEdificio(); if (!b) return;
       var t0 = performance.now();
       for (var t = 0; t < 12 && P.lugares.length < 14 && performance.now() - t0 < 3; t++) {
         var x = b.min.x - 5 * K + Math.random() * (b.max.x - b.min.x + 10 * K), z = b.min.z - 5 * K + Math.random() * (b.max.z - b.min.z + 10 * K);
-        if (afueraValido(x, z, 0.35 * K)) P.lugares.push({ x: x, z: z });
+        if (!afueraValido(x, z, 0.35 * K)) continue;
+        var y = sueloPaloma(x, z); if (y != null) P.lugares.push({ x: x, z: z, y: y });
       }
     }
     function cuadroPalomas(s, p, ahora, cuantas, ver) {
       var P = MOV.palomas; if (!P) return false;
       if (P.lugares.length < 3) { if (ahora > P.tLug) { lugaresPalomas(P); P.tLug = ahora + 1500; } return false; }
       while (P.aves.length < cuantas) P.aves.push({ est: 'fuera', vuelve: ahora + Math.random() * 4000 });
-      var k = 0, mov = false, sueloY = PISO;
+      var k = 0, mov = false;
       P.aves.forEach(function (a, i) {
         if (i >= cuantas || !ver) return;
         if (a.est === 'fuera') {
           if (ahora < a.vuelve) return;
           var L = P.lugares[Math.floor(Math.random() * P.lugares.length)];
           if (p && Math.hypot(L.x - p.x, L.z - p.z) < 7 * K) { a.vuelve = ahora + 3000; return; }
-          a.est = 'suelo'; a.x = L.x + (Math.random() - 0.5) * 1.2 * K; a.z = L.z + (Math.random() - 0.5) * 1.2 * K; a.y = sueloY; a.yaw = Math.random() * 6.28; a.t = Math.random() * 10; a.paso = 0;
-          if (!afueraValido(a.x, a.z, 0.2 * K)) { a.x = L.x; a.z = L.z; }
+          a.est = 'suelo'; a.x = L.x + (Math.random() - 0.5) * 1.2 * K; a.z = L.z + (Math.random() - 0.5) * 1.2 * K; a.yaw = Math.random() * 6.28; a.t = Math.random() * 10; a.paso = 0;
+          var ys = afueraValido(a.x, a.z, 0.2 * K) ? sueloPaloma(a.x, a.z) : null;
+          if (ys == null || Math.abs(ys - L.y) > 0.4 * K) { a.x = L.x; a.z = L.z; ys = L.y; }
+          a.y = ys;
+          if (quienEspanta(a.x, a.z, 3 * K)) { a.est = 'fuera'; a.vuelve = ahora + 4000; return; }   /* ahí anda alguien: luego */
         }
         if (a.est === 'suelo') {
           a.t += s;
           var dP = p ? Math.hypot(a.x - p.x, a.z - p.z) : 99 * K;
-          if (dP < 3 * K || MOV.susto > ahora) {              /* ¡a volar! (lejos de ti) */
+          var otro = dP < 3 * K ? null : quienEspanta(a.x, a.z, 2.2 * K);   /* también se espantan con la gente que pasa cerca */
+          if (dP < 3 * K || otro || MOV.susto > ahora) {      /* ¡a volar! (lejos de quien se acercó) */
             a.est = 'vuela'; a.tv = 0;
-            var ang = p ? Math.atan2(a.x - p.x, a.z - p.z) + (Math.random() - 0.5) * 0.9 : Math.random() * 6.28;
+            var de = dP < 3 * K ? p : otro;
+            var ang = de ? Math.atan2(a.x - de.x, a.z - de.z) + (Math.random() - 0.5) * 0.9 : Math.random() * 6.28;
             a.vx = Math.sin(ang) * 3.2 * K; a.vz = Math.cos(ang) * 3.2 * K; a.yaw = ang;
           } else if (a.t > 2 + (i % 3)) {                    /* un saltito a un lugar libre */
             a.t = 0; var yw = a.yaw + (Math.random() - 0.5) * 2, nx = a.x + Math.sin(yw) * 0.25 * K, nz = a.z + Math.cos(yw) * 0.25 * K;
-            if (abierto(nx, nz) && !enJardin(nx, nz, 0.1 * K)) { a.x = nx; a.z = nz; a.yaw = yw; }
+            if (abierto(nx, nz) && !enJardin(nx, nz, 0.1 * K)) {
+              var ny = sueloPaloma(nx, nz);
+              if (ny != null && Math.abs(ny - a.y) < 0.35 * K) { a.x = nx; a.z = nz; a.y = ny; a.yaw = yw; }   /* no brinca a la banqueta ni se mete al piso */
+              else a.yaw = yw;
+            }
           }
         }
         if (a.est === 'vuela') {
