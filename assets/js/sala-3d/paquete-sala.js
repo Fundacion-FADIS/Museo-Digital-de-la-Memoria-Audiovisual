@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[516,"terminal-rendimiento.js"],[864,"ajustes-accesibilidad.js"],[1048,"estado-y-utilidades.js"],[1354,"en-vista.js"],[1448,"avisos-accesibles.js"],[1601,"hud-y-portada.js"],[2006,"sonido-ambiental.js"],[2631,"recorrido-guiado.js"],[3036,"notificaciones.js"],[3303,"recursos-3d-y-placas.js"],[3595,"cambio-de-modo.js"],[3687,"cuadros.js"],[4161,"atmosfera.js"],[4299,"vida-de-la-sala.js"],[6983,"conexiones.js"],[7394,"visitas.js"],[7705,"fluidez-al-caminar.js"],[8127,"juegos-de-la-sala.js"],[8569,"entrada-teclado-y-mouse.js"],[8680,"controles-tactiles.js"],[8924,"colocacion-en-puntos.js"],[9039,"secciones-por-vitrina.js"],[9362,"miniaturas-y-texturas.js"],[9938,"carga-por-zonas.js"],[10743,"edificio-y-rayos.js"],[11045,"modal.js"],[11763,"placas-creditos-y-nombre.js"],[12094,"interfaz-limpia.js"],[12272,"minimapa.js"],[12774,"progreso-y-favoritas.js"],[12907,"guia-por-secciones.js"],[13179,"movimiento.js"],[13285,"brujula.js"],[13382,"huellas-guia.js"],[17042,"indice-de-obras.js"],[17290,"encabezado.js"],[17355,"barra.js"],[17698,"menu.js"],[17928,"extras-favorita-y-compartir.js"],[18153,"cargar-menu-accesibilidad.js"],[18204,"dinamica.js"],[18606,"voz-lector.js"],[18816,"avisos-en-voz.js"],[18962,"panel-accesibilidad.js"],[19061,"proteccion.js"],[19261,"abrir-y-cerrar-ficha.js"],[19363,"medidor-rendimiento.js"],[19590,"sala-habitada.js"],[21556,"sala-viva.js"],[23337,"gama-fluidez.js"],[23725,"entorno-vivo.js"],[29286,"escena-efectos.js"],[31028,"vitrina-de-las-cartas.js"],[32296,"sala-de-despedida.js"],[32964,"sala-de-bienvenida.js"],[34735,"vestibulo-galeria.js"],[35464,"muro-de-nombres.js"],[36214,"retablos-de-creditos.js"],[37536,"prologo-y-epilogo.js"],[37742,"telon.js"],[37778,"punto-de-aparicion.js"],[37850,"maqueta.js"],[42932,"inicio-de-la-sala.js"],[43109,"diseno-del-index.js"],[43852,"avisos-sin-tapar-el-mapa.js"],[43928,"adornos-de-secciones.js"],[44594,"puerta-recompensa.js"],[44817,"tutorial-videojuego.js"],[48410,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[516,"terminal-rendimiento.js"],[864,"ajustes-accesibilidad.js"],[1048,"estado-y-utilidades.js"],[1354,"en-vista.js"],[1448,"avisos-accesibles.js"],[1601,"hud-y-portada.js"],[2006,"sonido-ambiental.js"],[2631,"recorrido-guiado.js"],[3036,"notificaciones.js"],[3303,"recursos-3d-y-placas.js"],[3595,"cambio-de-modo.js"],[3687,"cuadros.js"],[4161,"atmosfera.js"],[4299,"vida-de-la-sala.js"],[6983,"conexiones.js"],[7394,"visitas.js"],[7705,"fluidez-al-caminar.js"],[8127,"juegos-de-la-sala.js"],[8569,"entrada-teclado-y-mouse.js"],[8680,"controles-tactiles.js"],[8924,"colocacion-en-puntos.js"],[9039,"secciones-por-vitrina.js"],[9362,"miniaturas-y-texturas.js"],[9938,"carga-por-zonas.js"],[10743,"edificio-y-rayos.js"],[11045,"modal.js"],[11763,"placas-creditos-y-nombre.js"],[12094,"interfaz-limpia.js"],[12272,"minimapa.js"],[12774,"progreso-y-favoritas.js"],[12907,"guia-por-secciones.js"],[13179,"movimiento.js"],[13285,"brujula.js"],[13382,"huellas-guia.js"],[17042,"indice-de-obras.js"],[17290,"encabezado.js"],[17355,"barra.js"],[17698,"menu.js"],[17928,"extras-favorita-y-compartir.js"],[18153,"cargar-menu-accesibilidad.js"],[18204,"dinamica.js"],[18606,"voz-lector.js"],[18816,"avisos-en-voz.js"],[18962,"panel-accesibilidad.js"],[19061,"proteccion.js"],[19261,"abrir-y-cerrar-ficha.js"],[19363,"medidor-rendimiento.js"],[19590,"sala-habitada.js"],[21556,"sala-viva.js"],[23337,"gama-fluidez.js"],[23725,"entorno-vivo.js"],[29393,"escena-efectos.js"],[31135,"vitrina-de-las-cartas.js"],[32403,"sala-de-despedida.js"],[33071,"sala-de-bienvenida.js"],[34842,"vestibulo-galeria.js"],[35571,"muro-de-nombres.js"],[36321,"retablos-de-creditos.js"],[37643,"prologo-y-epilogo.js"],[37849,"telon.js"],[37885,"punto-de-aparicion.js"],[37957,"maqueta.js"],[43039,"inicio-de-la-sala.js"],[43216,"diseno-del-index.js"],[43959,"avisos-sin-tapar-el-mapa.js"],[44035,"adornos-de-secciones.js"],[44701,"puerta-recompensa.js"],[44924,"tutorial-videojuego.js"],[48517,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -27991,91 +27991,198 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         0, 0, l * 0.35, a * 0.75, 0, -l * 0.5, a, 0, l * 0.1, 0, 0, l * 0.35, 0, 0, -l * 0.3, a * 0.75, 0, -l * 0.5];
       var G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.computeVertexNormals(); return G;
     }
-    var M4 = new THREE.Matrix4(), Q1 = new THREE.Quaternion(), E1 = new THREE.Euler(), S1 = new THREE.Vector3(), P1 = new THREE.Vector3();
-    function armarPalomas(n) {
-      var cuerpo = new THREE.SphereGeometry(0.11, 8, 6); cuerpo.scale(0.85, 0.8, 1.5); cuerpo.translate(0, 0.11, 0);
-      var cabeza = new THREE.SphereGeometry(0.055, 7, 5); cabeza.translate(0, 0.22, 0.14);
-      var cola = new THREE.BoxGeometry(0.09, 0.02, 0.12); cola.translate(0, 0.12, -0.2);
-      var mc = new THREE.MeshLambertMaterial({ color: 0xffffff }), ma = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
-      var cu = sinRaycast(new THREE.InstancedMesh(geoUnir([cuerpo, cabeza, cola]), mc, n)), al = sinRaycast(new THREE.InstancedMesh(geoAlas(0.3, 0.22), ma, n));
-      cu.name = 'museo-palomas'; al.name = 'museo-palomas-alas';
-      var tonos = ['#8d8f96', '#a3a4a8', '#6f7178', '#b9b4aa', '#7d7a80'];
-      for (var i = 0; i < n; i++) { var c = new THREE.Color(tonos[i % tonos.length]); cu.setColorAt(i, c); al.setColorAt(i, c.clone().multiplyScalar(0.85)); }
-      [cu, al].forEach(function (m) { m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.count = 0; cot.raiz.add(m); });
-      MOV.palomas = { cu: cu, al: al, n: n, aves: [], lugares: [], tLug: 0 };
+    /* dic. 2026: PALOMAS DE VERDAD.
+       · Cuerpo de paloma: pecho abultado, cabeza chica con pico, cuello tornasol (verde y morado), ojo, cola en abanico
+         con su franja oscura, patas rosadas y alas grises con las dos barras oscuras y las puntas negras. Cada ala gira
+         desde el hombro: plegadas sobre el lomo en el suelo y aleteando de verdad al volar.
+       · En el suelo caminan a pasitos (no brincos) moviendo la cabeza adelante y atrás, y picotean.
+       · Solo bajan donde hay CIELO ABIERTO arriba y espacio alrededor (lejos de muros, aleros, árboles y macetas).
+       · Al espantarse despegan hacia arriba por ese hueco de cielo (así nunca atraviesan nada), suben más alto que el
+         techo, dan vueltas juntas un rato como parvada y luego se alejan hasta perderse de vista. */
+    function geoColor(partes) {
+      var pos = [], nor = [], col = [];
+      partes.forEach(function (pt) {
+        var g = pt.g.index ? pt.g.toNonIndexed() : pt.g, n = g.attributes.position.count, c = new THREE.Color(pt.c);
+        pos.push.apply(pos, g.attributes.position.array); nor.push.apply(nor, g.attributes.normal.array);
+        for (var i = 0; i < n; i++) col.push(c.r, c.g, c.b);
+      });
+      var G = new THREE.BufferGeometry();
+      G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      return G;
     }
-    /* dic. 2026: la altura del suelo justo ahí (andador, banqueta, tierra): las palomas ya no se hunden en el piso.
-       Si el rayo pega en algo alto (una maceta, un agave) no cuenta como suelo */
+    function esfera(r, x, y, z, sx, sy, sz, seg) { var g = new THREE.SphereGeometry(r, seg || 8, Math.max(4, (seg || 8) - 2)); g.scale(sx || 1, sy || 1, sz || 1); g.translate(x, y, z); return g; }
+    function cuerpoPaloma() {
+      var cola = new THREE.CylinderGeometry(0.075, 0.03, 0.17, 6, 1); cola.scale(1, 1, 0.22); cola.rotateX(Math.PI / 2 + 0.25); cola.translate(0, 0.115, -0.2);
+      var banda = new THREE.CylinderGeometry(0.078, 0.074, 0.035, 6, 1); banda.scale(1, 1, 0.26); banda.rotateX(Math.PI / 2 + 0.25); banda.translate(0, 0.095, -0.275);
+      var pico = new THREE.ConeGeometry(0.012, 0.045, 5); pico.rotateX(Math.PI / 2); pico.translate(0, 0.235, 0.215);
+      var partes = [
+        { g: esfera(0.1, 0, 0.12, 0, 0.82, 0.78, 1.35, 10), c: '#8f96a3' },                 /* cuerpo */
+        { g: esfera(0.085, 0, 0.14, 0.07, 0.9, 0.9, 0.9, 9), c: '#7f8794' },               /* pecho */
+        { g: esfera(0.058, 0, 0.19, 0.11, 0.9, 1.05, 0.95, 8), c: '#5e7f6e' },             /* cuello tornasol (verde) */
+        { g: esfera(0.05, 0, 0.17, 0.13, 1.0, 0.7, 0.8, 7), c: '#7a5f86' },                /* … y morado */
+        { g: esfera(0.048, 0, 0.235, 0.165, 0.9, 0.9, 1.05, 8), c: '#6c7381' },            /* cabeza */
+        { g: pico, c: '#d9cdb8' },
+        { g: esfera(0.011, 0.033, 0.248, 0.185, 1, 1, 1, 5), c: '#c2571f' },              /* ojos */
+        { g: esfera(0.011, -0.033, 0.248, 0.185, 1, 1, 1, 5), c: '#c2571f' },
+        { g: cola, c: '#7b828f' }, { g: banda, c: '#34373e' },
+        { g: esfera(0.014, 0.03, 0.03, 0.02, 1, 2.2, 1, 5), c: '#c86e6e' },               /* patas */
+        { g: esfera(0.014, -0.03, 0.03, 0.02, 1, 2.2, 1, 5), c: '#c86e6e' }
+      ];
+      return geoColor(partes);
+    }
+    /* un ala, con el hombro en el origen y extendida hacia +x (la izquierda se refleja) */
+    function alaPaloma(lado) {
+      var S = new THREE.Shape();
+      S.moveTo(0, 0.05); S.quadraticCurveTo(0.12, 0.08, 0.27, 0.0); S.lineTo(0.3, -0.05); S.quadraticCurveTo(0.17, -0.09, 0, -0.07); S.lineTo(0, 0.05);
+      var g = new THREE.ShapeGeometry(S, 5); g.rotateX(Math.PI / 2);                     /* plana en XZ: x hacia afuera, z hacia el pico */
+      var pos = g.attributes.position, col = [], gris = new THREE.Color('#9aa1ad'), barra = new THREE.Color('#4b4f58'), punta = new THREE.Color('#3a3d44');
+      for (var i = 0; i < pos.count; i++) {
+        var x = pos.getX(i), z = pos.getZ(i), c = gris;
+        if (x > 0.22) c = punta; else if (x > 0.06 && x < 0.16 && (Math.abs(z + 0.02) < 0.012 || Math.abs(z + 0.045) < 0.01)) c = barra;
+        col.push(c.r, c.g, c.b);
+        if (lado < 0) pos.setX(i, -x);
+      }
+      g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+      return g;
+    }
+    var M4 = new THREE.Matrix4(), M5 = new THREE.Matrix4(), Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), E1 = new THREE.Euler(), S1 = new THREE.Vector3(), P1 = new THREE.Vector3(), HOMBRO = new THREE.Vector3();
+    function armarPalomas(n) {
+      var mc = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }), ma = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, side: THREE.DoubleSide });
+      var cu = sinRaycast(new THREE.InstancedMesh(cuerpoPaloma(), mc, n));
+      var aD = sinRaycast(new THREE.InstancedMesh(alaPaloma(1), ma, n)), aI = sinRaycast(new THREE.InstancedMesh(alaPaloma(-1), ma, n));
+      cu.name = 'museo-palomas'; aD.name = 'museo-palomas-ala-d'; aI.name = 'museo-palomas-ala-i';
+      var tonos = ['#ffffff', '#e6e6ea', '#f4f0ea', '#d8dbe2', '#c9b9a8', '#ffffff', '#eeeeee', '#d0d4dc'];   /* cada una un poco distinta (una café) */
+      for (var i = 0; i < n; i++) { var c = new THREE.Color(tonos[i % tonos.length]); cu.setColorAt(i, c); aD.setColorAt(i, c); aI.setColorAt(i, c); }
+      [cu, aD, aI].forEach(function (m) { m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.count = 0; cot.raiz.add(m); });
+      MOV.palomas = { cu: cu, aD: aD, aI: aI, n: n, aves: [], lugares: [], tLug: 0 };
+    }
     function sueloPaloma(x, z) {
       var y = pisoEn(x, z); if (y == null) return null;
       var y0 = pisoReal(); return y > y0 + 0.6 * K ? null : y;
     }
-    /* ¿alguien camina cerca? (la gente que pasea, los niños, la escuela, el panadero, el arriero, el burro, el perro) */
     function quienEspanta(x, z, r) {
       var mejor = null, md = r;
       for (var i = 0; i < AG.lista.length; i++) { var a = AG.lista[i]; if (!a.activo || !a.f.m.visible) continue; var d = Math.hypot(a.x - x, a.z - z); if (d < md) { md = d; mejor = a; } }
       for (var j = 0; j < cot.figuras.length; j++) { var f = cot.figuras[j]; if (!f.anda || !f.m.visible) continue; var d2 = Math.hypot(f.x - x, f.z - z); if (d2 < md) { md = d2; mejor = f; } }
       return mejor;
     }
+    function alturaVuelo() { var b = cajaEdificio(); return (b ? b.max.y : pisoReal() + 6 * K) + 3 * K; }
+    /* lugar para bajar: patio con cielo abierto arriba (hasta más alto que el techo) y nada pegado alrededor */
     function lugaresPalomas(P) {
       var b = cajaEdificio(); if (!b) return;
-      var t0 = performance.now();
-      for (var t = 0; t < 12 && P.lugares.length < 14 && performance.now() - t0 < 3; t++) {
+      var R = rej(), techo = alturaVuelo(), t0 = performance.now();
+      for (var t = 0; t < 10 && P.lugares.length < 12 && performance.now() - t0 < 3; t++) {
         var x = b.min.x - 5 * K + Math.random() * (b.max.x - b.min.x + 10 * K), z = b.min.z - 5 * K + Math.random() * (b.max.z - b.min.z + 10 * K);
-        if (!afueraValido(x, z, 0.35 * K)) continue;
-        var y = sueloPaloma(x, z); if (y != null) P.lugares.push({ x: x, z: z, y: y });
+        if (!afueraValido(x, z, 0.7 * K) || enJardin(x, z, 0.8 * K)) continue;
+        if (R) { var ic = R.idx(x, z); if (ic >= 0 && (R.rej.lleno[ic] || R.rej.dm[ic] < 1.3 * K)) continue; }    /* lejos de muros y bardas */
+        var y = sueloPaloma(x, z); if (y == null) continue;
+        if (rayo(x, y + 0.3 * K, z, 0, 1, 0, techo - y + 2 * K)) continue;                                         /* sin alero ni árbol encima */
+        var libre = true;
+        for (var q = 0; q < 6 && libre; q++) { var an = q / 6 * 6.2832; if (rayo(x, y + 0.25 * K, z, Math.sin(an), 0, Math.cos(an), 0.9 * K)) libre = false; }
+        if (!libre) continue;
+        if (P.lugares.some(function (L) { return Math.hypot(L.x - x, L.z - z) < 2.5 * K; })) continue;
+        P.lugares.push({ x: x, z: z, y: y });
       }
+    }
+    function volar(P, a, de, ahora) {
+      if (a.est === 'despega' || a.est === 'ronda' || a.est === 'seva') return;
+      a.est = 'despega'; a.tv = 0; a.y0 = a.y; a.yC = alturaVuelo() + (Math.random() - 0.5) * 1.5 * K;
+      var huye = de ? Math.atan2(a.x - de.x, a.z - de.z) : Math.random() * 6.28;
+      /* la parvada da vueltas sobre el lugar; cada una a su radio y su ritmo */
+      a.cr = (2.6 + Math.random() * 2.4) * K; a.dir = P.dirParvada || (P.dirParvada = Math.random() < 0.5 ? 1 : -1);
+      a.cx = a.x + Math.sin(huye) * a.cr; a.cz = a.z + Math.cos(huye) * a.cr; a.ca = Math.atan2(a.x - a.cx, a.z - a.cz);
+      a.w = 0; a.tRonda = 5 + Math.random() * 5; a.yaw = huye;
+      /* que la vuelta allá arriba no pase por un árbol alto o una torre: se revisa y, si estorba, más alto o más cerrada */
+      for (var t = 0; t < 3; t++) {
+        var choca = false;
+        for (var q = 0; q < 12 && !choca; q++) {
+          var a1 = q / 12 * 6.2832, a2 = (q + 1) / 12 * 6.2832, x1 = a.cx + Math.sin(a1) * a.cr, z1 = a.cz + Math.cos(a1) * a.cr, x2 = a.cx + Math.sin(a2) * a.cr, z2 = a.cz + Math.cos(a2) * a.cr;
+          var L = Math.hypot(x2 - x1, z2 - z1); if (rayo(x1, a.yC, z1, x2 - x1, 0, z2 - z1, L)) choca = true;
+        }
+        if (!choca) break;
+        a.yC += 2.5 * K; a.cr *= 0.8; a.cx = a.x + Math.sin(huye) * a.cr; a.cz = a.z + Math.cos(huye) * a.cr; a.ca = Math.atan2(a.x - a.cx, a.z - a.cz);
+      }
+      if (rayo(a.x, a.y + 0.3 * K, a.z, 0, 1, 0, a.yC - a.y)) a.yC = a.y + 2 * K;   /* (por si cambió algo arriba: no sube a través) */
+      /* las que están cerca también se van (un instante después) */
+      P.aves.forEach(function (b) { if (b !== a && b.est === 'suelo' && Math.hypot(b.x - a.x, b.z - a.z) < 3 * K && !b.tarde) b.tarde = ahora + 120 + Math.random() * 450; });
     }
     function cuadroPalomas(s, p, ahora, cuantas, ver) {
       var P = MOV.palomas; if (!P) return false;
       if (P.lugares.length < 3) { if (ahora > P.tLug) { lugaresPalomas(P); P.tLug = ahora + 1500; } return false; }
-      while (P.aves.length < cuantas) P.aves.push({ est: 'fuera', vuelve: ahora + Math.random() * 4000 });
-      var k = 0, mov = false;
+      while (P.aves.length < cuantas) P.aves.push({ est: 'fuera', vuelve: ahora + Math.random() * 4000, fase: Math.random() * 10 });
+      var k = 0, mov = false, techoAlto = alturaVuelo();
       P.aves.forEach(function (a, i) {
         if (i >= cuantas || !ver) return;
         if (a.est === 'fuera') {
           if (ahora < a.vuelve) return;
           var L = P.lugares[Math.floor(Math.random() * P.lugares.length)];
-          if (p && Math.hypot(L.x - p.x, L.z - p.z) < 7 * K) { a.vuelve = ahora + 3000; return; }
-          a.est = 'suelo'; a.x = L.x + (Math.random() - 0.5) * 1.2 * K; a.z = L.z + (Math.random() - 0.5) * 1.2 * K; a.yaw = Math.random() * 6.28; a.t = Math.random() * 10; a.paso = 0;
-          var ys = afueraValido(a.x, a.z, 0.2 * K) ? sueloPaloma(a.x, a.z) : null;
-          if (ys == null || Math.abs(ys - L.y) > 0.4 * K) { a.x = L.x; a.z = L.z; ys = L.y; }
-          a.y = ys;
-          if (quienEspanta(a.x, a.z, 3 * K)) { a.est = 'fuera'; a.vuelve = ahora + 4000; return; }   /* ahí anda alguien: luego */
+          if ((p && Math.hypot(L.x - p.x, L.z - p.z) < 7 * K) || quienEspanta(L.x, L.z, 3 * K)) { a.vuelve = ahora + 3000; return; }
+          a.est = 'suelo'; a.L = L; a.x = L.x + (Math.random() - 0.5) * 0.8 * K; a.z = L.z + (Math.random() - 0.5) * 0.8 * K;
+          var ys = sueloPaloma(a.x, a.z); if (ys == null || Math.abs(ys - L.y) > 0.3 * K) { a.x = L.x; a.z = L.z; ys = L.y; }
+          a.y = ys; a.yaw = Math.random() * 6.28; a.t = Math.random() * 3; a.meta = null; a.tarde = 0; a.esc = 1; a.pliegue = 1;
         }
         if (a.est === 'suelo') {
           a.t += s;
-          var dP = p ? Math.hypot(a.x - p.x, a.z - p.z) : 99 * K;
-          var otro = dP < 3 * K ? null : quienEspanta(a.x, a.z, 2.2 * K);   /* también se espantan con la gente que pasa cerca */
-          if (dP < 3 * K || otro || MOV.susto > ahora) {      /* ¡a volar! (lejos de quien se acercó) */
-            a.est = 'vuela'; a.tv = 0;
-            var de = dP < 3 * K ? p : otro;
-            var ang = de ? Math.atan2(a.x - de.x, a.z - de.z) + (Math.random() - 0.5) * 0.9 : Math.random() * 6.28;
-            a.vx = Math.sin(ang) * 3.2 * K; a.vz = Math.cos(ang) * 3.2 * K; a.yaw = ang;
-          } else if (a.t > 2 + (i % 3)) {                    /* un saltito a un lugar libre */
-            a.t = 0; var yw = a.yaw + (Math.random() - 0.5) * 2, nx = a.x + Math.sin(yw) * 0.25 * K, nz = a.z + Math.cos(yw) * 0.25 * K;
-            if (abierto(nx, nz) && !enJardin(nx, nz, 0.1 * K)) {
-              var ny = sueloPaloma(nx, nz);
-              if (ny != null && Math.abs(ny - a.y) < 0.35 * K) { a.x = nx; a.z = nz; a.y = ny; a.yaw = yw; }   /* no brinca a la banqueta ni se mete al piso */
-              else a.yaw = yw;
+          var dP = p ? Math.hypot(a.x - p.x, a.z - p.z) : 99 * K, otro = dP < 3 * K ? null : quienEspanta(a.x, a.z, 2.2 * K);
+          if (dP < 3 * K || otro || MOV.susto > ahora || (a.tarde && ahora > a.tarde)) volar(P, a, dP < 3 * K ? p : otro, ahora);
+          else {
+            /* camina a pasitos alrededor de su lugar (sin alejarse de su hueco de cielo) */
+            if (!a.meta && a.t > 1.5 + (i % 3) * 0.7) {
+              a.t = 0;
+              var an = Math.random() * 6.28, r = Math.random() * 0.7 * K, nx = a.L.x + Math.sin(an) * r, nz = a.L.z + Math.cos(an) * r, ny = sueloPaloma(nx, nz);
+              if (ny != null && Math.abs(ny - a.y) < 0.2 * K) a.meta = { x: nx, z: nz, y: ny };
+            }
+            if (a.meta) {
+              var dx = a.meta.x - a.x, dz = a.meta.z - a.z, d = Math.hypot(dx, dz);
+              girarHacia(a, Math.atan2(dx, dz), s, 6);
+              if (d < 0.02 * K) a.meta = null;
+              else { var v = Math.min(d, 0.32 * K * s); a.x += dx / d * v; a.z += dz / d * v; a.y += (a.meta.y - a.y) * Math.min(1, s * 6); a.paso = (a.paso || 0) + v / (0.05 * K); }
             }
           }
         }
-        if (a.est === 'vuela') {
-          a.tv += s; a.x += a.vx * s; a.z += a.vz * s; a.y += (1.4 + a.tv * 1.2) * K * s;
-          if (a.tv > 3.5) { a.est = 'fuera'; a.vuelve = ahora + 20000 + Math.random() * 25000; return; }
+        if (a.est === 'despega') {                          /* sube por su hueco de cielo, casi derecho */
+          a.tv += s; a.pliegue = Math.max(0, a.pliegue - s * 5);
+          var subir = (2.2 + a.tv * 2.4) * K * s; a.y = Math.min(a.yC, a.y + subir);
+          if (a.y > techoAlto - 2.5 * K) a.w = Math.min(1, a.w + s * 0.8);   /* ya por encima del techo: empieza a girar */
+          if (a.y >= a.yC - 0.05 * K) { a.est = 'ronda'; a.tv = 0; }
         }
-        var pica = a.est === 'suelo' ? Math.max(0, Math.sin(a.t * 5.5)) * 0.45 : -0.15;
-        E1.set(pica, a.yaw, 0); Q1.setFromEuler(E1); P1.set(a.x, a.y, a.z); S1.setScalar(K * (0.9 + (i % 3) * 0.06));
+        if (a.est === 'despega' || a.est === 'ronda' || a.est === 'seva') {
+          if (a.est === 'ronda') { a.tv += s; a.w = Math.min(1, a.w + s * 0.8); if (a.tv > a.tRonda) { a.est = 'seva'; a.tv = 0; } }
+          var vAng = a.w * (3.2 * K / a.cr) * a.dir;            /* ~1.6 m/s alrededor */
+          a.ca += vAng * s;
+          if (a.est === 'seva') {                           /* se aleja del edificio, subiendo, hasta perderse */
+            a.tv += s; a.cr += (2.5 + a.tv * 2.5) * K * s; a.y += 0.9 * K * s;
+            a.esc = Math.max(0, 1 - Math.max(0, a.tv - 2.2) / 1.6);
+            if (a.esc <= 0) { a.est = 'fuera'; a.vuelve = ahora + 25000 + Math.random() * 30000; return; }
+          }
+          var nx2 = a.cx + Math.sin(a.ca) * a.cr, nz2 = a.cz + Math.cos(a.ca) * a.cr;
+          if (a.w > 0.02) { var tx = nx2 - a.x, tz = nz2 - a.z; if (Math.hypot(tx, tz) > 1e-4) girarHacia(a, Math.atan2(tx, tz), s, 4); a.x += (nx2 - a.x) * Math.min(1, s * 3 * a.w); a.z += (nz2 - a.z) * Math.min(1, s * 3 * a.w); }
+          a.alabeo = -vAng * 0.35;
+        }
+        /* ---- dibujar: cuerpo y las dos alas desde sus hombros ---- */
+        var enSuelo = a.est === 'suelo';
+        var cabeceo = enSuelo ? (a.meta ? Math.sin(a.paso * 3.1) * 0.12 : Math.max(0, Math.sin(a.t * 5.5 + a.fase)) * 0.42) : (a.est === 'despega' ? -0.5 : -0.08);
+        E1.set(cabeceo, a.yaw, enSuelo ? 0 : (a.alabeo || 0), 'YXZ'); Q1.setFromEuler(E1);
+        P1.set(a.x, a.y, a.z); S1.setScalar(K * 1.08 * (0.92 + (i % 3) * 0.06) * (a.esc == null ? 1 : a.esc));
         M4.compose(P1, Q1, S1); P.cu.setMatrixAt(k, M4);
-        var aleteo = a.est === 'vuela' ? 0.15 + 0.85 * Math.abs(Math.cos(a.tv * 26)) : 0.12;
-        S1.set(K * aleteo, K, K); P1.y += 0.16 * K; M4.compose(P1, Q1, S1); P.al.setMatrixAt(k, M4);
+        /* ala: plegada sobre el lomo (en el suelo) o aleteando (al volar, más rápido al despegar) */
+        var fr = a.est === 'despega' ? 16 : 10, aleteo = enSuelo ? 0 : Math.sin(ahora / 1000 * fr + a.fase) * (a.est === 'ronda' && Math.sin(ahora / 900 + a.fase) > 0.55 ? 0.15 : 0.95);
+        var pl = a.pliegue == null ? 1 : a.pliegue;
+        [[P.aD, 1], [P.aI, -1]].forEach(function (w) {
+          var ld = w[1];
+          E1.set(0, ld * 1.32 * pl, ld * (aleteo * (1 - pl) + 0.12 * pl), 'YZX'); Q2.setFromEuler(E1);
+          HOMBRO.set(ld * 0.045, 0.175, 0.04);
+          M5.compose(HOMBRO, Q2, S1.set(1, 1, 1)); M5.premultiply(M4);
+          w[0].setMatrixAt(k, M5);
+        });
+        if (!enSuelo) a.pliegue = Math.max(0, (a.pliegue || 0) - s * 5); else a.pliegue = Math.min(1, (a.pliegue == null ? 1 : a.pliegue) + s * 3);
         k++; mov = true;
       });
-      P.cu.count = P.al.count = k;
-      if (mov) { P.cu.instanceMatrix.needsUpdate = true; P.al.instanceMatrix.needsUpdate = true; }
+      P.cu.count = P.aD.count = P.aI.count = k;
+      if (mov) { P.cu.instanceMatrix.needsUpdate = true; P.aD.instanceMatrix.needsUpdate = true; P.aI.instanceMatrix.needsUpdate = true; }
       return mov;
     }
+    function girarHacia(a, meta, s, vel) { var d = Math.atan2(Math.sin(meta - a.yaw), Math.cos(meta - a.yaw)), mx = vel * s; a.yaw += d > mx ? mx : d < -mx ? -mx : d * (1 - Math.exp(-8 * s)); }
 
     /* ---------- 7. MARIPOSAS sobre los jardines (de día, sin lluvia) ---------- */
     function armarMariposas(n) {
@@ -28277,7 +28384,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       MOV.sentados.forEach(function (st, i) { st.fuera = i >= C.sentados || (st.b.jardin && (lluvia || noche)); if (st.fuera) verFig(st.f, false); });
       if (MOV.ninos) MOV.ninos.forEach(function (G, gi) { G.activo = gi < C.ninos; if (!G.activo) G.figs.forEach(function (f) { verFig(f, false); }); });
       if (MOV.telas) MOV.telas.uA.value = animan() ? C.telas : 0;
-      if (!C.palomas && MOV.palomas) { MOV.palomas.cu.count = MOV.palomas.al.count = 0; }
+      if (!C.palomas && MOV.palomas) { MOV.palomas.cu.count = MOV.palomas.aD.count = MOV.palomas.aI.count = 0; }
       if (!C.mariposas && MOV.mariposas) MOV.mariposas.m.count = 0;
       if (!C.silueta && MOV.silueta) { MOV.silueta.activo = null; MOV.silueta.m.visible = false; }
       if (!C.perro && MOV.perro && cot.perro) { var cs = MOV.perro.casa; MOV.perro.sigue = 0; if (Math.hypot(cot.perro.x - cs.x, cot.perro.z - cs.z) > 0.01) { moverFig(cot.perro, cs.x, cs.z, cs.yaw); } }

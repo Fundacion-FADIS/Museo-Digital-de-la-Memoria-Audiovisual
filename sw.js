@@ -15,7 +15,7 @@
    Si algún día quieres borrar todo lo guardado en los visitantes,
    cambia el número de VERSION (por ejemplo a 'focine-2').
    ============================================================ */
-var VERSION = 'focine-241';  // focine-241: el panadero rehace su camino de a poco (adiós tirón de 1 s) y Fluidez mide cada paso del entorno
+var VERSION = 'focine-243';  // focine-243: palomas con cuerpo de paloma y alas que aletean, bajan solo con cielo abierto, suben sin atravesar, dan vueltas en parvada y se van
 var ESPERA_RED = 4000;   // milisegundos que se espera a la red antes de usar lo guardado
 
 /* Servidores de afuera que sí se guardan (librerías y letras) */
