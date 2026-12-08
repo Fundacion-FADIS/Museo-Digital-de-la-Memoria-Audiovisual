@@ -1412,6 +1412,11 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       posadas: ['polka', 'villancico', 'son'], navidad: ['campanas', 'villancico', 'arrullo'], reyes: ['procesion', 'villancico'], guadalupe: ['ranchera', 'bolero', 'penta'],
       anionuevo: ['campanas', 'danzon', 'bolero'], mujer: ['bolero', 'ranchera'], agricultura: ['son', 'penta', 'polka'], cine: ['cine', 'bolero', 'cine'],
       revolucion: ['ranchera', 'polka', 'marcha'], gestor: ['son', 'bolero'], patrimonio: ['procesion', 'penta'], celebracion: ['son', 'polka'] };
+    /* VOLUMEN PAREJO (dic. 2026): las fiestas tocan más notas a la vez (terceras, acompañamiento más denso, dos bajos
+       por compás) y sonaban 2–6 dB más fuerte que la música de siempre. Cada receta se baja lo que medía de más, para
+       que un día de fiesta suene al mismo volumen que un día normal. */
+    var AJUSTE_VOL = { marcha: 0.50, polka: 0.53, villancico: 0.60, son: 0.61, llorona: 0.67, ranchera: 0.68, arrullo: 0.71,
+      penta: 0.73, sandunga: 0.73, danzon: 0.77, cine: 0.77, campanas: 0.78, bolero: 0.81, procesion: 0.94 };
     Object.keys(FIESTA_M).forEach(function (f) { FIESTA_M[f].forEach(function (k, i) { var r = (RECETA_DE[f] || [])[i]; if (r && RECETAS[r]) ESTILOS[k].receta = r; }); });
     function componerFiesta(num, idx, dig, clave) {
       var E = ESTILOS[clave], Rc = RECETAS[E.receta];
@@ -1528,7 +1533,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         fin = tf + P * 2;
       }
       ev.sort(function (a, b) { return a.t - b.t; });
-      return { ev: ev, beat: beat, largo: fin * beat + 2.5, instr: instr, dig: dig, modo: modo, estilo: clave, nombre: E.nombre };
+      return { ev: ev, beat: beat, largo: fin * beat + 2.5, instr: instr, dig: dig, modo: modo, estilo: clave, nombre: E.nombre, gan: AJUSTE_VOL[E.receta] || 1 };
     }
     function componer(num, idx, dig, hora) {
       if (ESTILOS[hora] && ESTILOS[hora].receta && RECETAS[ESTILOS[hora].receta]) return componerFiesta(num, idx, dig, hora);   /* días de fiesta: suena a la fiesta */
@@ -1644,7 +1649,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       var sr = 22050, off;
       try { off = new OFFLINE(1, Math.ceil((p.largo + 0.2) * sr), sr); } catch (e) { return null; }
       var g = off.createGain(); g.gain.value = 1; g.connect(off.destination);
-      var fr = { ctx: off, entrada: g }, base = p.dig ? 0.05 : 0.065;
+      var fr = { ctx: off, entrada: g }, base = (p.dig ? 0.05 : 0.065) * (p.gan || 1);
       p.ev.forEach(function (e) { tocar(fr, 0.05 + e.t * p.beat, e.s, e.d * p.beat, base * e.v, p.instr, e.k); });
       return new Promise(function (ok, no) {
         try {
@@ -1731,7 +1736,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         if (!radio.pieza) return;
         mencionar(radio.pieza);
       }
-      var p = radio.pieza, base = p.dig ? 0.05 : 0.065;
+      var p = radio.pieza, base = (p.dig ? 0.05 : 0.065) * (p.gan || 1);
       while (radio.ev < p.ev.length) {
         var e = p.ev[radio.ev], te = radio.t0 + e.t * p.beat;
         if (te > hasta) break;
