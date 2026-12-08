@@ -1205,6 +1205,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
     /* dic. 2026: todos con los MISMOS instrumentos de las piezas de siempre (piano viejo, cajita y guitarra en Antiguo;
        colchón, campanitas y sintetizador en Digital) y la misma manera de componer; cambia el carácter: tempo,
        escalas, cuánto respira la melodía, el registro y un detalle propio (gotas de cajita, campanas, destellos). */
+    var FIESTA_M = {};
     var ESTILOS = {
       manana:    { nombre: 'Mañana en el valle',     modos: ['mayor', 'lidio', 'mixo'], bpm: [76, 88], antiguo: ['cajita', 'guitarra', 'piano'], digital: ['campana', 'sinte', 'campana'], compases: [8, 12, 16], vals: 0.4, respiro: 0.12, quebrado: 0.7 },
       tarde:     { nombre: 'Tarde de sol' },             /* las de siempre (componer original) */
@@ -1216,13 +1217,93 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       tormenta:  { nombre: 'Tormenta en el valle',   modos: ['eolio', 'dorico'], bpm: [52, 60], antiguo: ['piano'], digital: ['colchon', 'sinte'], compases: [8, 12], vals: 0.15, respiro: 0.22, quebrado: 0.45, grave: true },
       niebla:    { nombre: 'Niebla en el cerro',     modos: ['lidio', 'dorico', 'mayor'], bpm: [48, 56], antiguo: ['piano', 'cajita'], digital: ['colchon'], compases: [8, 12], vals: 0.2, respiro: 0.3, quebrado: 0.3 }
     };
+    /* DÍAS DE FIESTA (dic. 2026). En las fechas del calendario el radio toca la música de la fiesta con la MISMA
+       manera de siempre (piano viejo, cajita o guitarra en Antiguo; colchón, campanitas o sintetizador en Digital;
+       misma forma A A' B A y mismos silencios). Cambia el carácter: cada fecha tiene dos o tres estilos propios que
+       se turnan pieza a pieza. Detalles nuevos, igual de suaves: terceras (la melodía se dobla una tercera abajo,
+       dulce y muy mexicano), paso (acompañamiento de vals «um-pa-pa») y progresiones propias (I–V de ranchera).
+       CONFIG.musicaFiestas = false lo apaga. Probar: ?fiesta=guadalupe, ?temporada=posadas o ?musica=f_muertos1 */
+    var RANCH = [[0, 0, 4, 4], [0, 3, 4, 0], [0, 4, 4, 0], [0, 0, 3, 4]], NAVI = [[0, 3, 4, 0], [0, 5, 3, 4], [0, 3, 0, 4], [3, 4, 0, 0]];
+    [
+      ['muertos', 'por Día de Muertos', [
+        { nombre: 'Velas en la ofrenda', modos: ['eolio', 'dorico'], bpm: [54, 62], antiguo: ['cajita', 'piano', 'guitarra'], digital: ['campana', 'colchon'], compases: [12, 16], vals: 0.6, respiro: 0.2, quebrado: 0.6, campanas: true },
+        { nombre: 'Camino de cempasúchil', modos: ['dorico', 'eolio'], bpm: [60, 68], antiguo: ['guitarra', 'piano'], digital: ['campana', 'sinte'], compases: [8, 12], vals: 0.5, respiro: 0.16, quebrado: 0.7, terceras: 0.4, gotas: true },
+        { nombre: 'Noche de ánimas', modos: ['eolio'], bpm: [48, 54], antiguo: ['piano', 'cajita'], digital: ['colchon', 'campana'], compases: [8, 12], vals: 0.3, respiro: 0.26, quebrado: 0.4, destellos: 0.4, grave: true }]],
+      ['patrias', 'por las fiestas patrias', [
+        { nombre: 'Tarde de feria', modos: ['mayor', 'mixo'], bpm: [76, 88], antiguo: ['guitarra', 'piano'], digital: ['sinte', 'campana'], compases: [12, 16], vals: 0.7, respiro: 0.12, quebrado: 0.5, paso: 0.7, terceras: 0.5, progs: RANCH },
+        { nombre: 'Banderitas en el valle', modos: ['mayor'], bpm: [70, 80], antiguo: ['cajita', 'piano'], digital: ['campana', 'sinte'], compases: [8, 12], vals: 0.4, respiro: 0.14, quebrado: 0.6, campanas: true, destellos: 0.3 },
+        { nombre: 'Serenata del quince', modos: ['mayor', 'mixo'], bpm: [64, 72], antiguo: ['guitarra'], digital: ['colchon', 'campana'], compases: [12, 16], vals: 0.85, respiro: 0.16, quebrado: 0.7, terceras: 0.6, progs: RANCH }]],
+      ['independencia', 'por la Independencia', [
+        { nombre: 'Campanas de Dolores', modos: ['mayor', 'mixo'], bpm: [66, 74], antiguo: ['piano', 'cajita'], digital: ['campana'], compases: [12, 16], vals: 0.3, respiro: 0.15, quebrado: 0.55, campanas: true },
+        { nombre: 'Tarde de feria', modos: ['mayor', 'mixo'], bpm: [76, 88], antiguo: ['guitarra', 'piano'], digital: ['sinte', 'campana'], compases: [12, 16], vals: 0.7, respiro: 0.12, quebrado: 0.5, paso: 0.7, terceras: 0.5, progs: RANCH },
+        { nombre: 'Serenata del quince', modos: ['mayor', 'mixo'], bpm: [64, 72], antiguo: ['guitarra'], digital: ['colchon', 'campana'], compases: [12, 16], vals: 0.85, respiro: 0.16, quebrado: 0.7, terceras: 0.6, progs: RANCH }]],
+      ['posadas', 'por las posadas', [
+        { nombre: 'Luz de piñatas', modos: ['mayor'], bpm: [72, 84], antiguo: ['cajita', 'piano'], digital: ['campana', 'sinte'], compases: [8, 12], vals: 0.4, respiro: 0.12, quebrado: 0.6, gotas: true, progs: NAVI },
+        { nombre: 'Velitas de posada', modos: ['mayor', 'lidio'], bpm: [60, 68], antiguo: ['piano', 'cajita'], digital: ['colchon', 'campana'], compases: [12, 16], vals: 0.5, respiro: 0.18, quebrado: 0.55, terceras: 0.5, campanas: true, progs: NAVI },
+        { nombre: 'Ponche caliente', modos: ['mixo', 'mayor'], bpm: [66, 74], antiguo: ['guitarra', 'piano'], digital: ['sinte', 'campana'], compases: [12, 16], vals: 0.6, respiro: 0.14, quebrado: 0.6, paso: 0.6, terceras: 0.3 }]],
+      ['navidad', 'por Navidad', [
+        { nombre: 'Noche de nacimiento', modos: ['mayor', 'lidio'], bpm: [52, 60], antiguo: ['cajita', 'piano'], digital: ['campana', 'colchon'], compases: [12, 16], vals: 0.5, respiro: 0.2, quebrado: 0.6, campanas: true, destellos: 0.5, progs: NAVI },
+        { nombre: 'Estrella de Belén', modos: ['lidio', 'mayor'], bpm: [58, 66], antiguo: ['cajita', 'piano'], digital: ['campana', 'colchon'], compases: [8, 12], vals: 0.3, respiro: 0.18, quebrado: 0.65, gotas: true, destellos: 0.35 },
+        { nombre: 'Arrullo', modos: ['mayor'], bpm: [54, 62], antiguo: ['guitarra', 'cajita'], digital: ['colchon'], compases: [12, 16], vals: 0.9, respiro: 0.18, quebrado: 0.8, terceras: 0.4, progs: NAVI }]],
+      ['reyes', 'por el Día de Reyes', [
+        { nombre: 'Camino de los Reyes', modos: ['dorico', 'mixo'], bpm: [62, 70], antiguo: ['piano', 'guitarra'], digital: ['sinte', 'campana'], compases: [12, 16], vals: 0.3, respiro: 0.16, quebrado: 0.55, campanas: true },
+        { nombre: 'Rosca de Reyes', modos: ['mayor'], bpm: [70, 80], antiguo: ['cajita', 'piano'], digital: ['campana'], compases: [8, 12], vals: 0.5, respiro: 0.12, quebrado: 0.6, gotas: true, terceras: 0.4 }]],
+      ['guadalupe', 'por la Virgen de Guadalupe', [
+        { nombre: 'Mañanitas del cerro', modos: ['mayor'], bpm: [62, 70], antiguo: ['guitarra', 'piano'], digital: ['colchon', 'campana'], compases: [12, 16], vals: 0.8, respiro: 0.15, quebrado: 0.65, terceras: 0.6, campanas: true, progs: RANCH },
+        { nombre: 'Rosas del Tepeyac', modos: ['lidio', 'mayor'], bpm: [54, 62], antiguo: ['cajita', 'piano'], digital: ['campana', 'colchon'], compases: [8, 12], vals: 0.4, respiro: 0.2, quebrado: 0.6, destellos: 0.5 },
+        { nombre: 'Velas de peregrinos', modos: ['dorico', 'mayor'], bpm: [56, 64], antiguo: ['piano'], digital: ['colchon'], compases: [12, 16], vals: 0.3, respiro: 0.24, quebrado: 0.45, campanas: true }]],
+      ['anionuevo', 'por Año Nuevo', [
+        { nombre: 'Últimas campanadas', modos: ['mayor', 'lidio'], bpm: [60, 68], antiguo: ['piano', 'cajita'], digital: ['campana'], compases: [12, 16], vals: 0.3, respiro: 0.16, quebrado: 0.55, campanas: true },
+        { nombre: 'Brindis de medianoche', modos: ['mayor'], bpm: [72, 84], antiguo: ['guitarra', 'piano', 'cajita'], digital: ['sinte', 'campana'], compases: [12, 16], vals: 0.5, respiro: 0.12, quebrado: 0.5, paso: 0.5, terceras: 0.5, destellos: 0.35 },
+        { nombre: 'Año que comienza', modos: ['lidio'], bpm: [56, 64], antiguo: ['piano'], digital: ['colchon', 'campana'], compases: [8, 12], vals: 0.25, respiro: 0.2, quebrado: 0.4, gotas: true }]],
+      ['mujer', 'por el Día de la Mujer', [
+        { nombre: 'Flores para ellas', modos: ['lidio', 'mayor'], bpm: [60, 70], antiguo: ['cajita', 'piano'], digital: ['campana', 'colchon'], compases: [8, 12], vals: 0.4, respiro: 0.16, quebrado: 0.6, gotas: true },
+        { nombre: 'Vals de las abuelas', modos: ['mayor'], bpm: [66, 76], antiguo: ['guitarra', 'piano'], digital: ['colchon', 'sinte'], compases: [12, 16], vals: 0.9, respiro: 0.14, quebrado: 0.6, paso: 0.6, terceras: 0.5 }]],
+      ['agricultura', 'por el Día de la Agricultura', [
+        { nombre: 'Milpa al sol', modos: ['mixo', 'mayor'], bpm: [70, 80], antiguo: ['guitarra', 'cajita'], digital: ['sinte', 'campana'], compases: [8, 12], vals: 0.4, respiro: 0.14, quebrado: 0.6, terceras: 0.4, gotas: true },
+        { nombre: 'Lluvia para la siembra', modos: ['dorico', 'mayor'], bpm: [58, 66], antiguo: ['piano', 'guitarra'], digital: ['campana', 'colchon'], compases: [8, 12], vals: 0.25, respiro: 0.2, quebrado: 0.65, gotas: true },
+        { nombre: 'Cosecha', modos: ['mayor'], bpm: [72, 82], antiguo: ['guitarra', 'cajita'], digital: ['sinte'], compases: [12, 16], vals: 0.6, respiro: 0.12, quebrado: 0.5, paso: 0.6, progs: RANCH }]],
+      ['cine', 'por el Día del Cine', [
+        { nombre: 'Función de matiné', modos: ['mayor', 'mixo'], bpm: [78, 92], antiguo: ['piano'], digital: ['sinte'], compases: [12, 16], vals: 0.3, respiro: 0.1, quebrado: 0.4, paso: 0.7 },
+        { nombre: 'Luces de la sala', modos: ['lidio'], bpm: [56, 64], antiguo: ['piano', 'cajita'], digital: ['colchon', 'campana'], compases: [8, 12], vals: 0.3, respiro: 0.2, quebrado: 0.6, destellos: 0.5 },
+        { nombre: 'Película muda', modos: ['dorico', 'mayor'], bpm: [66, 76], antiguo: ['piano'], digital: ['sinte', 'campana'], compases: [8, 12], vals: 0.2, respiro: 0.14, quebrado: 0.8 }]],
+      ['revolucion', 'por la Revolución', [
+        { nombre: 'Corrido del valle', modos: ['mayor', 'mixo'], bpm: [72, 82], antiguo: ['guitarra'], digital: ['sinte', 'campana'], compases: [12, 16], vals: 0.8, respiro: 0.12, quebrado: 0.55, paso: 0.7, terceras: 0.6, progs: RANCH },
+        { nombre: 'Caminos de tren', modos: ['dorico', 'eolio'], bpm: [64, 72], antiguo: ['guitarra', 'piano'], digital: ['sinte', 'colchon'], compases: [8, 12], vals: 0.3, respiro: 0.15, quebrado: 0.7 },
+        { nombre: 'Adelitas', modos: ['mayor'], bpm: [68, 78], antiguo: ['cajita', 'guitarra'], digital: ['campana'], compases: [12, 16], vals: 0.6, respiro: 0.14, quebrado: 0.6, terceras: 0.5 }]],
+      ['gestor', 'por el Día del Gestor Cultural', [
+        { nombre: 'Taller de cultura', modos: ['mayor', 'lidio'], bpm: [66, 76], antiguo: ['cajita', 'piano'], digital: ['campana', 'sinte'], compases: [8, 12], vals: 0.4, respiro: 0.14, quebrado: 0.6, gotas: true },
+        { nombre: 'Manos que crean', modos: ['mixo', 'mayor'], bpm: [62, 70], antiguo: ['guitarra', 'piano'], digital: ['colchon'], compases: [12, 16], vals: 0.5, respiro: 0.16, quebrado: 0.6, terceras: 0.4 }]],
+      ['patrimonio', 'por el Día del Patrimonio', [
+        { nombre: 'Piedras del valle', modos: ['dorico', 'eolio'], bpm: [52, 60], antiguo: ['piano', 'guitarra'], digital: ['colchon', 'campana'], compases: [8, 12], vals: 0.2, respiro: 0.22, quebrado: 0.5, campanas: true, grave: true },
+        { nombre: 'Sol de Teotihuacán', modos: ['lidio', 'mixo'], bpm: [60, 68], antiguo: ['cajita', 'piano'], digital: ['campana'], compases: [8, 12], vals: 0.3, respiro: 0.18, quebrado: 0.6, destellos: 0.5 }]],
+      ['celebracion', 'por la celebración de hoy', [
+        { nombre: 'Fiesta en el valle', modos: ['mayor'], bpm: [72, 82], antiguo: ['cajita', 'guitarra'], digital: ['sinte', 'campana'], compases: [12, 16], vals: 0.6, respiro: 0.12, quebrado: 0.55, paso: 0.6, terceras: 0.5 },
+        { nombre: 'Confeti', modos: ['lidio', 'mayor'], bpm: [70, 78], antiguo: ['cajita'], digital: ['campana'], compases: [8, 12], vals: 0.4, respiro: 0.14, quebrado: 0.6, gotas: true, destellos: 0.35 }]]
+    ].forEach(function (F) {
+      FIESTA_M[F[0]] = F[2].map(function (E, i) { var k = 'f_' + F[0] + (i + 1); E.fiesta = F[0]; E.por = F[1]; ESTILOS[k] = E; return k; });
+    });
+    /* qué fiesta es hoy (la del día manda sobre la temporada) y qué estilo toca: se turnan sin repetir seguido */
+    function fiestaHoy() {
+      if (CONFIG.musicaFiestas === false) return null;
+      try { var C = S3D.Entorno && S3D.Entorno.fiesta && S3D.Entorno.fiesta(); if (!C) return null; return FIESTA_M[C.dia] ? C.dia : FIESTA_M[C.tempo] ? C.tempo : null; } catch (e) { return null; }
+    }
+    var turnoFiesta = { k: null, i: 0 };
+    function estiloFiesta(avanza) {
+      var k = fiestaHoy(); if (!k) return null;
+      var L = FIESTA_M[k];
+      if (turnoFiesta.k !== k) { turnoFiesta.k = k; turnoFiesta.i = Math.floor(Math.random() * L.length); }
+      else if (avanza) turnoFiesta.i = (turnoFiesta.i + 1 + (L.length > 2 && Math.random() < 0.4 ? 1 : 0)) % L.length;
+      return L[turnoFiesta.i];
+    }
     function horaNumero() {
       try { var hp = S3D.Vida && S3D.Vida.horaPrueba && S3D.Vida.horaPrueba(); if (hp != null) return +hp; } catch (e) {}
       var d = new Date(); return d.getHours() + d.getMinutes() / 60;
     }
-    function estiloMusica() {
-      var f = (location.search.match(/[?&]musica=([a-zñ]+)/i) || [])[1];
+    function estiloMusica(avanza) {
+      var f = (location.search.match(/[?&]musica=([a-z_ñ0-9]+)/i) || [])[1];
       if (f) { f = f.toLowerCase().replace('ñ', 'n'); if (ESTILOS[f]) return f; }
+      var fi = estiloFiesta(avanza); if (fi) return fi;                         /* día de fiesta: su música, con el estilo de siempre */
       if (CONFIG.musicaPorClima !== false) {
         try {
           var c = S3D.Entorno && S3D.Entorno.clima && S3D.Entorno.clima();
@@ -1245,7 +1326,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       var modo = uno(E.modos), esc = MODOS_M[modo], tonica = uno([-5, -3, -2, 0, 2, 3, 5]);
       var tres = !dig && R() < E.vals, tiempos = tres ? 3 : 4;
       var bpm = E.bpm[0] + Math.floor(R() * (E.bpm[1] - E.bpm[0] + 1)) - (dig ? 3 : 0);
-      var prog = uno(PROGS_M), compases = uno(E.compases);
+      var prog = uno(E.progs || PROGS_M), compases = uno(E.compases);
       var instr = uno(dig ? E.digital : E.antiguo);
       function grado(g, oct) { var n = esc.length, o = Math.floor(g / n); g = ((g % n) + n) % n; return tonica + esc[g] + 12 * (o + (oct || 0)); }
       var ev = [], ritmoM = uno(tres ? RITMOS_3 : RITMOS_4), motivo = [], g = uno([0, 2, 4]), gm = 4;
@@ -1254,7 +1335,9 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       for (var c = 0; c < compases; c++) {
         var t0 = c * tiempos, ac = prog[c % prog.length], acorde = [ac, ac + 2, ac + 4], parte = Math.floor(c / 4) % 4;
         ev.push({ t: t0, s: grado(ac, E.grave ? -2 : -1), d: tiempos * 0.95, v: E.grave ? 0.6 : 0.55, k: 'bajo' });
-        if (R() < E.quebrado) {
+        if (E.paso && R2() < E.paso) {                                               /* «um-pa-pa»: el acorde corto en los tiempos débiles */
+          for (var pb = 1; pb < tiempos; pb++) acorde.forEach(function (x, j) { ev.push({ t: t0 + pb + j * 0.03, s: grado(x, 0), d: 0.6, v: 0.17, k: 'acorde' }); });
+        } else if (R() < E.quebrado) {
           [0, tres ? 1 : 1.5, tres ? 2 : 3].forEach(function (b, j) { if (R() < 0.8) ev.push({ t: t0 + b, s: grado(acorde[j % 3], 0), d: tiempos - b, v: 0.32, k: 'acorde' }); });
         } else acorde.forEach(function (x, j) { ev.push({ t: t0 + j * 0.07, s: grado(x, 0), d: tiempos, v: 0.25, k: 'acorde' }); });
         /* detalles de cada estilo, muy suaves y con el mismo timbre de cajita o campanita de siempre */
@@ -1274,6 +1357,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
           }
           gm = Math.max(3, Math.min(13, meta));
           ev.push({ t: tt, s: grado(gm, 0), d: dur, v: 0.75, k: 'mel' });
+          if (E.terceras && R2() < E.terceras) ev.push({ t: tt + 0.02, s: grado(gm - 2, 0), d: dur, v: 0.4, k: 'mel' });   /* segunda voz en terceras */
           if (instr === 'cajita' && dur >= 1 && R() < 0.25) ev.push({ t: tt + dur / 2, s: grado(gm + 2, 0), d: dur / 2, v: 0.4, k: 'mel' });
           tt += dur;
         }
@@ -1366,7 +1450,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
     }
     function siguientePieza(sec) {
       var k = cuentaPiezas[sec.num] || 0; cuentaPiezas[sec.num] = k + 1;
-      return componer(sec.num, k, radio.modo, estiloMusica());
+      return componer(sec.num, k, radio.modo, estiloMusica(true));
     }
     /* se menciona qué música suena cuando cambia (por la hora o por el clima); una vez por cambio, aviso corto */
     var estiloDicho = null;
@@ -1375,7 +1459,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       var antes = estiloDicho; estiloDicho = p.estilo;
       if (CONFIG.avisoMusica === false || Museo.enPortada || Museo.abierto) return;
       var porQue = { lluvia: 'porque llueve en el valle', tormenta: 'porque hay tormenta en el valle', niebla: 'porque hay niebla en el valle',
-        manana: 'para la mañana', tarde: 'para la tarde', amanecer: 'para el amanecer', atardecer: 'para el atardecer', noche: 'para la noche', madrugada: 'para la madrugada' }[p.estilo] || '';
+        manana: 'para la mañana', tarde: 'para la tarde', amanecer: 'para el amanecer', atardecer: 'para el atardecer', noche: 'para la noche', madrugada: 'para la madrugada' }[p.estilo] || (ESTILOS[p.estilo] && ESTILOS[p.estilo].por) || '';
       try {
         var av = S3D.mostrarAviso;
         if (typeof av === 'function') av('♪ Ahora suena «' + p.nombre + '»' + (porQue ? ', ' + porQue : '') + '.', 4200, { titulo: antes ? 'Cambió la música' : 'Música de la sala', icono: 'info', etiqueta: 'Música', prio: 1 });
@@ -1520,7 +1604,9 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         });
         Object.keys(ESTILOS).forEach(function (e) {
           [false, true].forEach(function (d) {
-            S.push({ id: 'mus-est-' + e + (d ? '-d' : '-a'), grupo: 'Música por hora y clima (sala-habitada.js)', nombre: ESTILOS[e].nombre + ' · ' + (d ? 'Digital' : 'Antiguo'),
+            var Ef = ESTILOS[e];
+            S.push({ id: 'mus-est-' + e + (d ? '-d' : '-a'), grupo: Ef.fiesta ? 'Música de días festivos (sala-habitada.js)' : 'Música por hora y clima (sala-habitada.js)',
+              nombre: (Ef.fiesta ? Ef.por.replace(/^por (el |la |las |los )?/, '').replace(/^./, function (x) { return x.toUpperCase(); }) + ' · ' : '') + Ef.nombre + ' · ' + (d ? 'Digital' : 'Antiguo'),
               tocar: function () { return oirPieza(componer(1 + Math.floor(Math.random() * 4), Math.floor(Math.random() * 50), d, e)); } });
           });
         });
@@ -1540,8 +1626,6 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
     var reloj = null;
     function revisarRadio(pj) {
       var n = Sonido.nucleo ? Sonido.nucleo() : null;
-      /* dic. 2026: los días de fiesta la música es la de la fiesta (entorno-vivo.js → MusicaFiesta); el radio se calla */
-      try { if (n && S3D.MusicaFiesta && S3D.MusicaFiesta.manda()) { n = null; Museo.__radioOye = 0; } } catch (e) {}
       var L = secciones(), cerca = null, dc = Infinity;
       /* (antes se callaba al abrir una ficha; ahora solo baja: el administrador de audio lo agacha si la ficha tiene voz o video) */
       if (n && activo('radioSecciones') && !Museo.enPortada) L.forEach(function (s) {

@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[520,"terminal-rendimiento.js"],[868,"ajustes-accesibilidad.js"],[1052,"estado-y-utilidades.js"],[1358,"en-vista.js"],[1452,"avisos-accesibles.js"],[1605,"hud-y-portada.js"],[2010,"sonido-ambiental.js"],[2635,"recorrido-guiado.js"],[3040,"notificaciones.js"],[3307,"recursos-3d-y-placas.js"],[3599,"cambio-de-modo.js"],[3691,"cuadros.js"],[4165,"atmosfera.js"],[4303,"vida-de-la-sala.js"],[6987,"conexiones.js"],[7398,"visitas.js"],[7709,"fluidez-al-caminar.js"],[8131,"juegos-de-la-sala.js"],[8573,"entrada-teclado-y-mouse.js"],[8684,"controles-tactiles.js"],[8928,"colocacion-en-puntos.js"],[9043,"secciones-por-vitrina.js"],[9366,"miniaturas-y-texturas.js"],[9942,"carga-por-zonas.js"],[10747,"edificio-y-rayos.js"],[11049,"modal.js"],[11767,"placas-creditos-y-nombre.js"],[12098,"interfaz-limpia.js"],[12276,"minimapa.js"],[12778,"progreso-y-favoritas.js"],[12911,"guia-por-secciones.js"],[13183,"movimiento.js"],[13289,"brujula.js"],[13386,"huellas-guia.js"],[17046,"indice-de-obras.js"],[17294,"encabezado.js"],[17359,"barra.js"],[17702,"menu.js"],[17932,"extras-favorita-y-compartir.js"],[18157,"cargar-menu-accesibilidad.js"],[18208,"dinamica.js"],[18610,"voz-lector.js"],[18820,"avisos-en-voz.js"],[18966,"panel-accesibilidad.js"],[19065,"proteccion.js"],[19265,"abrir-y-cerrar-ficha.js"],[19367,"medidor-rendimiento.js"],[19594,"sala-habitada.js"],[21562,"sala-viva.js"],[23344,"gama-fluidez.js"],[23732,"entorno-vivo.js"],[31170,"escena-efectos.js"],[32912,"vitrina-de-las-cartas.js"],[34180,"sala-de-despedida.js"],[34848,"sala-de-bienvenida.js"],[36619,"vestibulo-galeria.js"],[37348,"muro-de-nombres.js"],[38098,"retablos-de-creditos.js"],[39420,"prologo-y-epilogo.js"],[39626,"telon.js"],[39662,"punto-de-aparicion.js"],[39734,"maqueta.js"],[44816,"inicio-de-la-sala.js"],[44993,"diseno-del-index.js"],[45736,"avisos-sin-tapar-el-mapa.js"],[45812,"adornos-de-secciones.js"],[46480,"puerta-recompensa.js"],[46703,"tutorial-videojuego.js"],[50296,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[518,"terminal-rendimiento.js"],[866,"ajustes-accesibilidad.js"],[1050,"estado-y-utilidades.js"],[1356,"en-vista.js"],[1450,"avisos-accesibles.js"],[1603,"hud-y-portada.js"],[2008,"sonido-ambiental.js"],[2633,"recorrido-guiado.js"],[3038,"notificaciones.js"],[3305,"recursos-3d-y-placas.js"],[3597,"cambio-de-modo.js"],[3689,"cuadros.js"],[4163,"atmosfera.js"],[4301,"vida-de-la-sala.js"],[6985,"conexiones.js"],[7396,"visitas.js"],[7707,"fluidez-al-caminar.js"],[8129,"juegos-de-la-sala.js"],[8571,"entrada-teclado-y-mouse.js"],[8682,"controles-tactiles.js"],[8926,"colocacion-en-puntos.js"],[9041,"secciones-por-vitrina.js"],[9364,"miniaturas-y-texturas.js"],[9940,"carga-por-zonas.js"],[10745,"edificio-y-rayos.js"],[11047,"modal.js"],[11765,"placas-creditos-y-nombre.js"],[12096,"interfaz-limpia.js"],[12274,"minimapa.js"],[12776,"progreso-y-favoritas.js"],[12909,"guia-por-secciones.js"],[13181,"movimiento.js"],[13287,"brujula.js"],[13384,"huellas-guia.js"],[17044,"indice-de-obras.js"],[17292,"encabezado.js"],[17357,"barra.js"],[17700,"menu.js"],[17930,"extras-favorita-y-compartir.js"],[18155,"cargar-menu-accesibilidad.js"],[18206,"dinamica.js"],[18608,"voz-lector.js"],[18818,"avisos-en-voz.js"],[18964,"panel-accesibilidad.js"],[19063,"proteccion.js"],[19263,"abrir-y-cerrar-ficha.js"],[19365,"medidor-rendimiento.js"],[19592,"sala-habitada.js"],[21644,"sala-viva.js"],[23425,"gama-fluidez.js"],[23813,"entorno-vivo.js"],[30405,"escena-efectos.js"],[32147,"vitrina-de-las-cartas.js"],[33415,"sala-de-despedida.js"],[34083,"sala-de-bienvenida.js"],[35854,"vestibulo-galeria.js"],[36583,"muro-de-nombres.js"],[37333,"retablos-de-creditos.js"],[38655,"prologo-y-epilogo.js"],[38861,"telon.js"],[38897,"punto-de-aparicion.js"],[38969,"maqueta.js"],[44051,"inicio-de-la-sala.js"],[44228,"diseno-del-index.js"],[44971,"avisos-sin-tapar-el-mapa.js"],[45047,"adornos-de-secciones.js"],[45715,"puerta-recompensa.js"],[45938,"tutorial-videojuego.js"],[49531,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -370,9 +370,7 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     /* dic. 2026: EL MUSEO EN MOVIMIENTO. Calidad alta = todo; media = menos (1 paseante, 1 en banca, 4 palomas, 3 mariposas,
        telas suaves, menos chispas); baja = nada de esto. Quien camina busca su camino y nunca atraviesa muros ni vitrinas. */
     fiestasEnSala: false,            // adornos extra de fiesta (altar, banderas, faroles, cohetes…). Apagado: en las fiestas queda solo el papel picado
-    musicaFiestas: true,             // en las fechas del calendario la música de la sala es la de la fiesta (el radio de época se calla); tres estilos por fecha, distinta cada vez (canal «Música»)
-    volumenFiesta: 1,                // volumen de la música de fiesta (1 = normal)
-    silencioFiesta: [10, 24],        // segundos de silencio entre pieza y pieza de la música de fiesta [mín, máx]
+    musicaFiestas: true,             // en las fechas del calendario el radio de la sala toca la música de la fiesta, con el mismo estilo de siempre (2–3 estilos por fecha)
     museoEnMovimiento: true,         // interruptor general de todo lo de abajo
     paseantes: true,                 // visitantes que van de una obra a otra, se detienen a verla y siguen
     ninosJuegan: true,               // grupitos de niños y niñas (alta 3 · media 1): afuera corren y juegan a las traes; adentro caminan tranquilos
@@ -20798,6 +20796,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
     /* dic. 2026: todos con los MISMOS instrumentos de las piezas de siempre (piano viejo, cajita y guitarra en Antiguo;
        colchón, campanitas y sintetizador en Digital) y la misma manera de componer; cambia el carácter: tempo,
        escalas, cuánto respira la melodía, el registro y un detalle propio (gotas de cajita, campanas, destellos). */
+    var FIESTA_M = {};
     var ESTILOS = {
       manana:    { nombre: 'Mañana en el valle',     modos: ['mayor', 'lidio', 'mixo'], bpm: [76, 88], antiguo: ['cajita', 'guitarra', 'piano'], digital: ['campana', 'sinte', 'campana'], compases: [8, 12, 16], vals: 0.4, respiro: 0.12, quebrado: 0.7 },
       tarde:     { nombre: 'Tarde de sol' },             /* las de siempre (componer original) */
@@ -20809,13 +20808,93 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       tormenta:  { nombre: 'Tormenta en el valle',   modos: ['eolio', 'dorico'], bpm: [52, 60], antiguo: ['piano'], digital: ['colchon', 'sinte'], compases: [8, 12], vals: 0.15, respiro: 0.22, quebrado: 0.45, grave: true },
       niebla:    { nombre: 'Niebla en el cerro',     modos: ['lidio', 'dorico', 'mayor'], bpm: [48, 56], antiguo: ['piano', 'cajita'], digital: ['colchon'], compases: [8, 12], vals: 0.2, respiro: 0.3, quebrado: 0.3 }
     };
+    /* DÍAS DE FIESTA (dic. 2026). En las fechas del calendario el radio toca la música de la fiesta con la MISMA
+       manera de siempre (piano viejo, cajita o guitarra en Antiguo; colchón, campanitas o sintetizador en Digital;
+       misma forma A A' B A y mismos silencios). Cambia el carácter: cada fecha tiene dos o tres estilos propios que
+       se turnan pieza a pieza. Detalles nuevos, igual de suaves: terceras (la melodía se dobla una tercera abajo,
+       dulce y muy mexicano), paso (acompañamiento de vals «um-pa-pa») y progresiones propias (I–V de ranchera).
+       CONFIG.musicaFiestas = false lo apaga. Probar: ?fiesta=guadalupe, ?temporada=posadas o ?musica=f_muertos1 */
+    var RANCH = [[0, 0, 4, 4], [0, 3, 4, 0], [0, 4, 4, 0], [0, 0, 3, 4]], NAVI = [[0, 3, 4, 0], [0, 5, 3, 4], [0, 3, 0, 4], [3, 4, 0, 0]];
+    [
+      ['muertos', 'por Día de Muertos', [
+        { nombre: 'Velas en la ofrenda', modos: ['eolio', 'dorico'], bpm: [54, 62], antiguo: ['cajita', 'piano', 'guitarra'], digital: ['campana', 'colchon'], compases: [12, 16], vals: 0.6, respiro: 0.2, quebrado: 0.6, campanas: true },
+        { nombre: 'Camino de cempasúchil', modos: ['dorico', 'eolio'], bpm: [60, 68], antiguo: ['guitarra', 'piano'], digital: ['campana', 'sinte'], compases: [8, 12], vals: 0.5, respiro: 0.16, quebrado: 0.7, terceras: 0.4, gotas: true },
+        { nombre: 'Noche de ánimas', modos: ['eolio'], bpm: [48, 54], antiguo: ['piano', 'cajita'], digital: ['colchon', 'campana'], compases: [8, 12], vals: 0.3, respiro: 0.26, quebrado: 0.4, destellos: 0.4, grave: true }]],
+      ['patrias', 'por las fiestas patrias', [
+        { nombre: 'Tarde de feria', modos: ['mayor', 'mixo'], bpm: [76, 88], antiguo: ['guitarra', 'piano'], digital: ['sinte', 'campana'], compases: [12, 16], vals: 0.7, respiro: 0.12, quebrado: 0.5, paso: 0.7, terceras: 0.5, progs: RANCH },
+        { nombre: 'Banderitas en el valle', modos: ['mayor'], bpm: [70, 80], antiguo: ['cajita', 'piano'], digital: ['campana', 'sinte'], compases: [8, 12], vals: 0.4, respiro: 0.14, quebrado: 0.6, campanas: true, destellos: 0.3 },
+        { nombre: 'Serenata del quince', modos: ['mayor', 'mixo'], bpm: [64, 72], antiguo: ['guitarra'], digital: ['colchon', 'campana'], compases: [12, 16], vals: 0.85, respiro: 0.16, quebrado: 0.7, terceras: 0.6, progs: RANCH }]],
+      ['independencia', 'por la Independencia', [
+        { nombre: 'Campanas de Dolores', modos: ['mayor', 'mixo'], bpm: [66, 74], antiguo: ['piano', 'cajita'], digital: ['campana'], compases: [12, 16], vals: 0.3, respiro: 0.15, quebrado: 0.55, campanas: true },
+        { nombre: 'Tarde de feria', modos: ['mayor', 'mixo'], bpm: [76, 88], antiguo: ['guitarra', 'piano'], digital: ['sinte', 'campana'], compases: [12, 16], vals: 0.7, respiro: 0.12, quebrado: 0.5, paso: 0.7, terceras: 0.5, progs: RANCH },
+        { nombre: 'Serenata del quince', modos: ['mayor', 'mixo'], bpm: [64, 72], antiguo: ['guitarra'], digital: ['colchon', 'campana'], compases: [12, 16], vals: 0.85, respiro: 0.16, quebrado: 0.7, terceras: 0.6, progs: RANCH }]],
+      ['posadas', 'por las posadas', [
+        { nombre: 'Luz de piñatas', modos: ['mayor'], bpm: [72, 84], antiguo: ['cajita', 'piano'], digital: ['campana', 'sinte'], compases: [8, 12], vals: 0.4, respiro: 0.12, quebrado: 0.6, gotas: true, progs: NAVI },
+        { nombre: 'Velitas de posada', modos: ['mayor', 'lidio'], bpm: [60, 68], antiguo: ['piano', 'cajita'], digital: ['colchon', 'campana'], compases: [12, 16], vals: 0.5, respiro: 0.18, quebrado: 0.55, terceras: 0.5, campanas: true, progs: NAVI },
+        { nombre: 'Ponche caliente', modos: ['mixo', 'mayor'], bpm: [66, 74], antiguo: ['guitarra', 'piano'], digital: ['sinte', 'campana'], compases: [12, 16], vals: 0.6, respiro: 0.14, quebrado: 0.6, paso: 0.6, terceras: 0.3 }]],
+      ['navidad', 'por Navidad', [
+        { nombre: 'Noche de nacimiento', modos: ['mayor', 'lidio'], bpm: [52, 60], antiguo: ['cajita', 'piano'], digital: ['campana', 'colchon'], compases: [12, 16], vals: 0.5, respiro: 0.2, quebrado: 0.6, campanas: true, destellos: 0.5, progs: NAVI },
+        { nombre: 'Estrella de Belén', modos: ['lidio', 'mayor'], bpm: [58, 66], antiguo: ['cajita', 'piano'], digital: ['campana', 'colchon'], compases: [8, 12], vals: 0.3, respiro: 0.18, quebrado: 0.65, gotas: true, destellos: 0.35 },
+        { nombre: 'Arrullo', modos: ['mayor'], bpm: [54, 62], antiguo: ['guitarra', 'cajita'], digital: ['colchon'], compases: [12, 16], vals: 0.9, respiro: 0.18, quebrado: 0.8, terceras: 0.4, progs: NAVI }]],
+      ['reyes', 'por el Día de Reyes', [
+        { nombre: 'Camino de los Reyes', modos: ['dorico', 'mixo'], bpm: [62, 70], antiguo: ['piano', 'guitarra'], digital: ['sinte', 'campana'], compases: [12, 16], vals: 0.3, respiro: 0.16, quebrado: 0.55, campanas: true },
+        { nombre: 'Rosca de Reyes', modos: ['mayor'], bpm: [70, 80], antiguo: ['cajita', 'piano'], digital: ['campana'], compases: [8, 12], vals: 0.5, respiro: 0.12, quebrado: 0.6, gotas: true, terceras: 0.4 }]],
+      ['guadalupe', 'por la Virgen de Guadalupe', [
+        { nombre: 'Mañanitas del cerro', modos: ['mayor'], bpm: [62, 70], antiguo: ['guitarra', 'piano'], digital: ['colchon', 'campana'], compases: [12, 16], vals: 0.8, respiro: 0.15, quebrado: 0.65, terceras: 0.6, campanas: true, progs: RANCH },
+        { nombre: 'Rosas del Tepeyac', modos: ['lidio', 'mayor'], bpm: [54, 62], antiguo: ['cajita', 'piano'], digital: ['campana', 'colchon'], compases: [8, 12], vals: 0.4, respiro: 0.2, quebrado: 0.6, destellos: 0.5 },
+        { nombre: 'Velas de peregrinos', modos: ['dorico', 'mayor'], bpm: [56, 64], antiguo: ['piano'], digital: ['colchon'], compases: [12, 16], vals: 0.3, respiro: 0.24, quebrado: 0.45, campanas: true }]],
+      ['anionuevo', 'por Año Nuevo', [
+        { nombre: 'Últimas campanadas', modos: ['mayor', 'lidio'], bpm: [60, 68], antiguo: ['piano', 'cajita'], digital: ['campana'], compases: [12, 16], vals: 0.3, respiro: 0.16, quebrado: 0.55, campanas: true },
+        { nombre: 'Brindis de medianoche', modos: ['mayor'], bpm: [72, 84], antiguo: ['guitarra', 'piano', 'cajita'], digital: ['sinte', 'campana'], compases: [12, 16], vals: 0.5, respiro: 0.12, quebrado: 0.5, paso: 0.5, terceras: 0.5, destellos: 0.35 },
+        { nombre: 'Año que comienza', modos: ['lidio'], bpm: [56, 64], antiguo: ['piano'], digital: ['colchon', 'campana'], compases: [8, 12], vals: 0.25, respiro: 0.2, quebrado: 0.4, gotas: true }]],
+      ['mujer', 'por el Día de la Mujer', [
+        { nombre: 'Flores para ellas', modos: ['lidio', 'mayor'], bpm: [60, 70], antiguo: ['cajita', 'piano'], digital: ['campana', 'colchon'], compases: [8, 12], vals: 0.4, respiro: 0.16, quebrado: 0.6, gotas: true },
+        { nombre: 'Vals de las abuelas', modos: ['mayor'], bpm: [66, 76], antiguo: ['guitarra', 'piano'], digital: ['colchon', 'sinte'], compases: [12, 16], vals: 0.9, respiro: 0.14, quebrado: 0.6, paso: 0.6, terceras: 0.5 }]],
+      ['agricultura', 'por el Día de la Agricultura', [
+        { nombre: 'Milpa al sol', modos: ['mixo', 'mayor'], bpm: [70, 80], antiguo: ['guitarra', 'cajita'], digital: ['sinte', 'campana'], compases: [8, 12], vals: 0.4, respiro: 0.14, quebrado: 0.6, terceras: 0.4, gotas: true },
+        { nombre: 'Lluvia para la siembra', modos: ['dorico', 'mayor'], bpm: [58, 66], antiguo: ['piano', 'guitarra'], digital: ['campana', 'colchon'], compases: [8, 12], vals: 0.25, respiro: 0.2, quebrado: 0.65, gotas: true },
+        { nombre: 'Cosecha', modos: ['mayor'], bpm: [72, 82], antiguo: ['guitarra', 'cajita'], digital: ['sinte'], compases: [12, 16], vals: 0.6, respiro: 0.12, quebrado: 0.5, paso: 0.6, progs: RANCH }]],
+      ['cine', 'por el Día del Cine', [
+        { nombre: 'Función de matiné', modos: ['mayor', 'mixo'], bpm: [78, 92], antiguo: ['piano'], digital: ['sinte'], compases: [12, 16], vals: 0.3, respiro: 0.1, quebrado: 0.4, paso: 0.7 },
+        { nombre: 'Luces de la sala', modos: ['lidio'], bpm: [56, 64], antiguo: ['piano', 'cajita'], digital: ['colchon', 'campana'], compases: [8, 12], vals: 0.3, respiro: 0.2, quebrado: 0.6, destellos: 0.5 },
+        { nombre: 'Película muda', modos: ['dorico', 'mayor'], bpm: [66, 76], antiguo: ['piano'], digital: ['sinte', 'campana'], compases: [8, 12], vals: 0.2, respiro: 0.14, quebrado: 0.8 }]],
+      ['revolucion', 'por la Revolución', [
+        { nombre: 'Corrido del valle', modos: ['mayor', 'mixo'], bpm: [72, 82], antiguo: ['guitarra'], digital: ['sinte', 'campana'], compases: [12, 16], vals: 0.8, respiro: 0.12, quebrado: 0.55, paso: 0.7, terceras: 0.6, progs: RANCH },
+        { nombre: 'Caminos de tren', modos: ['dorico', 'eolio'], bpm: [64, 72], antiguo: ['guitarra', 'piano'], digital: ['sinte', 'colchon'], compases: [8, 12], vals: 0.3, respiro: 0.15, quebrado: 0.7 },
+        { nombre: 'Adelitas', modos: ['mayor'], bpm: [68, 78], antiguo: ['cajita', 'guitarra'], digital: ['campana'], compases: [12, 16], vals: 0.6, respiro: 0.14, quebrado: 0.6, terceras: 0.5 }]],
+      ['gestor', 'por el Día del Gestor Cultural', [
+        { nombre: 'Taller de cultura', modos: ['mayor', 'lidio'], bpm: [66, 76], antiguo: ['cajita', 'piano'], digital: ['campana', 'sinte'], compases: [8, 12], vals: 0.4, respiro: 0.14, quebrado: 0.6, gotas: true },
+        { nombre: 'Manos que crean', modos: ['mixo', 'mayor'], bpm: [62, 70], antiguo: ['guitarra', 'piano'], digital: ['colchon'], compases: [12, 16], vals: 0.5, respiro: 0.16, quebrado: 0.6, terceras: 0.4 }]],
+      ['patrimonio', 'por el Día del Patrimonio', [
+        { nombre: 'Piedras del valle', modos: ['dorico', 'eolio'], bpm: [52, 60], antiguo: ['piano', 'guitarra'], digital: ['colchon', 'campana'], compases: [8, 12], vals: 0.2, respiro: 0.22, quebrado: 0.5, campanas: true, grave: true },
+        { nombre: 'Sol de Teotihuacán', modos: ['lidio', 'mixo'], bpm: [60, 68], antiguo: ['cajita', 'piano'], digital: ['campana'], compases: [8, 12], vals: 0.3, respiro: 0.18, quebrado: 0.6, destellos: 0.5 }]],
+      ['celebracion', 'por la celebración de hoy', [
+        { nombre: 'Fiesta en el valle', modos: ['mayor'], bpm: [72, 82], antiguo: ['cajita', 'guitarra'], digital: ['sinte', 'campana'], compases: [12, 16], vals: 0.6, respiro: 0.12, quebrado: 0.55, paso: 0.6, terceras: 0.5 },
+        { nombre: 'Confeti', modos: ['lidio', 'mayor'], bpm: [70, 78], antiguo: ['cajita'], digital: ['campana'], compases: [8, 12], vals: 0.4, respiro: 0.14, quebrado: 0.6, gotas: true, destellos: 0.35 }]]
+    ].forEach(function (F) {
+      FIESTA_M[F[0]] = F[2].map(function (E, i) { var k = 'f_' + F[0] + (i + 1); E.fiesta = F[0]; E.por = F[1]; ESTILOS[k] = E; return k; });
+    });
+    /* qué fiesta es hoy (la del día manda sobre la temporada) y qué estilo toca: se turnan sin repetir seguido */
+    function fiestaHoy() {
+      if (CONFIG.musicaFiestas === false) return null;
+      try { var C = S3D.Entorno && S3D.Entorno.fiesta && S3D.Entorno.fiesta(); if (!C) return null; return FIESTA_M[C.dia] ? C.dia : FIESTA_M[C.tempo] ? C.tempo : null; } catch (e) { return null; }
+    }
+    var turnoFiesta = { k: null, i: 0 };
+    function estiloFiesta(avanza) {
+      var k = fiestaHoy(); if (!k) return null;
+      var L = FIESTA_M[k];
+      if (turnoFiesta.k !== k) { turnoFiesta.k = k; turnoFiesta.i = Math.floor(Math.random() * L.length); }
+      else if (avanza) turnoFiesta.i = (turnoFiesta.i + 1 + (L.length > 2 && Math.random() < 0.4 ? 1 : 0)) % L.length;
+      return L[turnoFiesta.i];
+    }
     function horaNumero() {
       try { var hp = S3D.Vida && S3D.Vida.horaPrueba && S3D.Vida.horaPrueba(); if (hp != null) return +hp; } catch (e) {}
       var d = new Date(); return d.getHours() + d.getMinutes() / 60;
     }
-    function estiloMusica() {
-      var f = (location.search.match(/[?&]musica=([a-zñ]+)/i) || [])[1];
+    function estiloMusica(avanza) {
+      var f = (location.search.match(/[?&]musica=([a-z_ñ0-9]+)/i) || [])[1];
       if (f) { f = f.toLowerCase().replace('ñ', 'n'); if (ESTILOS[f]) return f; }
+      var fi = estiloFiesta(avanza); if (fi) return fi;                         /* día de fiesta: su música, con el estilo de siempre */
       if (CONFIG.musicaPorClima !== false) {
         try {
           var c = S3D.Entorno && S3D.Entorno.clima && S3D.Entorno.clima();
@@ -20838,7 +20917,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       var modo = uno(E.modos), esc = MODOS_M[modo], tonica = uno([-5, -3, -2, 0, 2, 3, 5]);
       var tres = !dig && R() < E.vals, tiempos = tres ? 3 : 4;
       var bpm = E.bpm[0] + Math.floor(R() * (E.bpm[1] - E.bpm[0] + 1)) - (dig ? 3 : 0);
-      var prog = uno(PROGS_M), compases = uno(E.compases);
+      var prog = uno(E.progs || PROGS_M), compases = uno(E.compases);
       var instr = uno(dig ? E.digital : E.antiguo);
       function grado(g, oct) { var n = esc.length, o = Math.floor(g / n); g = ((g % n) + n) % n; return tonica + esc[g] + 12 * (o + (oct || 0)); }
       var ev = [], ritmoM = uno(tres ? RITMOS_3 : RITMOS_4), motivo = [], g = uno([0, 2, 4]), gm = 4;
@@ -20847,7 +20926,9 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       for (var c = 0; c < compases; c++) {
         var t0 = c * tiempos, ac = prog[c % prog.length], acorde = [ac, ac + 2, ac + 4], parte = Math.floor(c / 4) % 4;
         ev.push({ t: t0, s: grado(ac, E.grave ? -2 : -1), d: tiempos * 0.95, v: E.grave ? 0.6 : 0.55, k: 'bajo' });
-        if (R() < E.quebrado) {
+        if (E.paso && R2() < E.paso) {                                               /* «um-pa-pa»: el acorde corto en los tiempos débiles */
+          for (var pb = 1; pb < tiempos; pb++) acorde.forEach(function (x, j) { ev.push({ t: t0 + pb + j * 0.03, s: grado(x, 0), d: 0.6, v: 0.17, k: 'acorde' }); });
+        } else if (R() < E.quebrado) {
           [0, tres ? 1 : 1.5, tres ? 2 : 3].forEach(function (b, j) { if (R() < 0.8) ev.push({ t: t0 + b, s: grado(acorde[j % 3], 0), d: tiempos - b, v: 0.32, k: 'acorde' }); });
         } else acorde.forEach(function (x, j) { ev.push({ t: t0 + j * 0.07, s: grado(x, 0), d: tiempos, v: 0.25, k: 'acorde' }); });
         /* detalles de cada estilo, muy suaves y con el mismo timbre de cajita o campanita de siempre */
@@ -20867,6 +20948,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
           }
           gm = Math.max(3, Math.min(13, meta));
           ev.push({ t: tt, s: grado(gm, 0), d: dur, v: 0.75, k: 'mel' });
+          if (E.terceras && R2() < E.terceras) ev.push({ t: tt + 0.02, s: grado(gm - 2, 0), d: dur, v: 0.4, k: 'mel' });   /* segunda voz en terceras */
           if (instr === 'cajita' && dur >= 1 && R() < 0.25) ev.push({ t: tt + dur / 2, s: grado(gm + 2, 0), d: dur / 2, v: 0.4, k: 'mel' });
           tt += dur;
         }
@@ -20959,7 +21041,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
     }
     function siguientePieza(sec) {
       var k = cuentaPiezas[sec.num] || 0; cuentaPiezas[sec.num] = k + 1;
-      return componer(sec.num, k, radio.modo, estiloMusica());
+      return componer(sec.num, k, radio.modo, estiloMusica(true));
     }
     /* se menciona qué música suena cuando cambia (por la hora o por el clima); una vez por cambio, aviso corto */
     var estiloDicho = null;
@@ -20968,7 +21050,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       var antes = estiloDicho; estiloDicho = p.estilo;
       if (CONFIG.avisoMusica === false || Museo.enPortada || Museo.abierto) return;
       var porQue = { lluvia: 'porque llueve en el valle', tormenta: 'porque hay tormenta en el valle', niebla: 'porque hay niebla en el valle',
-        manana: 'para la mañana', tarde: 'para la tarde', amanecer: 'para el amanecer', atardecer: 'para el atardecer', noche: 'para la noche', madrugada: 'para la madrugada' }[p.estilo] || '';
+        manana: 'para la mañana', tarde: 'para la tarde', amanecer: 'para el amanecer', atardecer: 'para el atardecer', noche: 'para la noche', madrugada: 'para la madrugada' }[p.estilo] || (ESTILOS[p.estilo] && ESTILOS[p.estilo].por) || '';
       try {
         var av = S3D.mostrarAviso;
         if (typeof av === 'function') av('♪ Ahora suena «' + p.nombre + '»' + (porQue ? ', ' + porQue : '') + '.', 4200, { titulo: antes ? 'Cambió la música' : 'Música de la sala', icono: 'info', etiqueta: 'Música', prio: 1 });
@@ -21113,7 +21195,9 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         });
         Object.keys(ESTILOS).forEach(function (e) {
           [false, true].forEach(function (d) {
-            S.push({ id: 'mus-est-' + e + (d ? '-d' : '-a'), grupo: 'Música por hora y clima (sala-habitada.js)', nombre: ESTILOS[e].nombre + ' · ' + (d ? 'Digital' : 'Antiguo'),
+            var Ef = ESTILOS[e];
+            S.push({ id: 'mus-est-' + e + (d ? '-d' : '-a'), grupo: Ef.fiesta ? 'Música de días festivos (sala-habitada.js)' : 'Música por hora y clima (sala-habitada.js)',
+              nombre: (Ef.fiesta ? Ef.por.replace(/^por (el |la |las |los )?/, '').replace(/^./, function (x) { return x.toUpperCase(); }) + ' · ' : '') + Ef.nombre + ' · ' + (d ? 'Digital' : 'Antiguo'),
               tocar: function () { return oirPieza(componer(1 + Math.floor(Math.random() * 4), Math.floor(Math.random() * 50), d, e)); } });
           });
         });
@@ -21133,8 +21217,6 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
     var reloj = null;
     function revisarRadio(pj) {
       var n = Sonido.nucleo ? Sonido.nucleo() : null;
-      /* dic. 2026: los días de fiesta la música es la de la fiesta (entorno-vivo.js → MusicaFiesta); el radio se calla */
-      try { if (n && S3D.MusicaFiesta && S3D.MusicaFiesta.manda()) { n = null; Museo.__radioOye = 0; } } catch (e) {}
       var L = secciones(), cerca = null, dc = Infinity;
       /* (antes se callaba al abrir una ficha; ahora solo baja: el administrador de audio lo agacha si la ficha tiene voz o video) */
       if (n && activo('radioSecciones') && !Museo.enPortada) L.forEach(function (s) {
@@ -21953,7 +22035,6 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
             [[300, 1, 0.07, 280], [700, 1.3, 0.04, 220]].forEach(function (b) { var g = capa([['bandpass', b[0], b[1]], ['lowpass', 1500]], b[2]); vaiven(g, b[2], 0.4, 1.1, b[3]); });
             cada(14, 26, function (t) {                                      /* la banda del pueblo, muy lejos (casi solo se oyen la tuba y el bombo) */
               if ((Museo.__radioOye || 0) > 0.15) return;                   /* el radio está tocando: la banda espera */
-              if (S3D.MusicaFiesta && S3D.MusicaFiesta.manda()) return;       /* día de fiesta: suena solo la música de la fiesta */
               var raiz = elige([116.5, 130.8]), compas = 0.45, k = 8 + Math.floor(Math.random() * 8), out = salida(1, 650);
               for (var i = 0; i < k; i++) {
                 var tt = t + i * compas, f = i % 2 ? raiz * 1.5 : raiz, o = ctx.createOscillator(), g = ctx.createGain();
@@ -29427,7 +29508,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       else if (f === 'dia') op.push([sonTren, 1.2], [sonPerros, 0.6]);   /* (sin el afilador, dic. 2026) */
       else if (f === 'atardecer') op.push([sonCamotero, 2], [sonPerros, 1], [sonTren, 1]);
       else op.push([sonCamotero, 3], [sonPerros, 2], [sonTren, 0.8]);
-      if (fiesta && f !== 'noche' && !(S3D.MusicaFiesta && S3D.MusicaFiesta.manda())) op.push([sonBanda, 2.5]);   /* en fiesta ya suena la música de la fiesta */
+      if (fiesta && f !== 'noche') op.push([sonBanda, 2.5]);
       var tot = op.reduce(function (a, b) { return a + b[1]; }, 0), r = Math.random() * tot, fn = op[0][0];
       for (var i = 0; i < op.length; i++) { r -= op[i][1]; if (r <= 0) { fn = op[i][0]; break; } }
       var dur = fn === sonBanda ? 9 : fn === sonTren ? 7.5 : 4;
@@ -30083,854 +30164,6 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       } catch (e) {}
     }
 
-    /* ==================================================================
-       MÚSICA DE FIESTA (dic. 2026 · v2). En las fechas de tu calendario la música de la sala ES la de la fiesta:
-       el radio de época y la banda lejana se callan y suenan solo estas piezas (S3D.MusicaFiesta.manda()).
-       Cada fecha tiene SU música (tres estilos propios cada una) y cada pieza se compone al momento: tonalidad,
-       tempo, acordes, melodía y quién la lleva cambian cada vez, así que nunca suena igual.
-         · Cómo suena bonito: los instrumentos no son tonos sueltos. Las cuerdas pulsadas (guitarra, requinto,
-           vihuela, jarana, bajo sexto, guitarrón, arpa…) se modelan como cuerdas reales (Karplus-Strong); la marimba,
-           las campanas y el piano con sus parciales; violines, trompetas, flauta, clarinete y acordeón con su timbre,
-           vibrato, ataque y portamento. Se tocan con sus ritmos (sesquialtera del son, vals ranchero, bolero, danzón,
-           polka norteña…), con segundas voces en terceras (como el mariachi), rellenos, introducción y remate.
-         · Todo se GRABA de una vez con OfflineAudioContext (en su propio hilo, con reverberación de sala) y suena
-           como un solo audio: nada de cientos de nodos vivos ni tirones. La preparación se reparte en ratos libres.
-         · Va por el canal «Música» del mezclador. CONFIG.musicaFiestas = false la apaga; CONFIG.volumenFiesta (1)
-           la sube o baja; CONFIG.silencioFiesta = [mín, máx] s entre pieza y pieza (10–24).
-         · Modo debug (?debug=1): panel → 🔊 Sonidos → «Música de fiesta» (cada estilo de cada fecha, una al azar
-           y «siguiente») e «Instrumentos de la música de fiesta» (cada instrumento por separado).
-       ================================================================== */
-    var MusicaFiesta = (function () {
-      var R = Math.random;
-      function az(a, b) { return a + R() * (b - a); }
-      function el(L) { return L[Math.floor(R() * L.length)]; }
-      function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
-      function lim(x, a, b) { return x < a ? a : x > b ? b : x; }
-      var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-
-      /* ---------- 1. INSTRUMENTOS ----------
-         k: cuerda (pulsada) · modal (golpeada con parciales) · piano · perc (sin altura) · arco · metal · flauta ·
-         clar · lengueta · tuba · pad (sostenidas). centro: dónde le gusta tocar la melodía; lo: piso del bajo. */
-      var INST = {
-        violin: { k: 'arco', centro: 74, vol: 0.5, pan: 0.22, eq: [['peaking', 320, 1.2, 3], ['peaking', 2900, 1.4, 4], ['highshelf', 6500, 0, -9]], rev: 0.42, vib: [5.6, 0.0065, 0.14], seccion: 1 },
-        cello: { k: 'arco', centro: 50, lo: 36, vol: 0.45, pan: -0.12, eq: [['lowpass', 2600, 0.7]], rev: 0.4, vib: [4.9, 0.005, 0.2] },
-        trompeta: { k: 'metal', centro: 69, vol: 0.46, pan: -0.22, eq: [['peaking', 1400, 1, 3], ['highshelf', 5500, 0, -7]], rev: 0.36, vib: [5.8, 0.0045, 0.22] },
-        flauta: { k: 'flauta', centro: 79, vol: 0.5, pan: 0.16, eq: [['highshelf', 7000, 0, -4]], rev: 0.48, vib: [5.1, 0.0035, 0.1] },
-        clarinete: { k: 'clar', centro: 66, vol: 0.45, pan: 0.26, eq: [['lowpass', 4200, 0.7]], rev: 0.36, vib: [5, 0.0015, 0.3] },
-        acordeon: { k: 'lengueta', centro: 68, vol: 0.4, pan: 0.1, eq: [['peaking', 1200, 0.8, 3], ['lowpass', 5200, 0.7]], rev: 0.3 },
-        tuba: { k: 'tuba', centro: 40, lo: 34, vol: 0.62, pan: 0, eq: [['lowpass', 1000, 0.7]], rev: 0.25 },
-        cuerdas: { k: 'pad', centro: 60, vol: 0.3, pan: 0, eq: [['lowpass', 2200, 0.7]], rev: 0.65 },
-        guitarra: { k: 'cuerda', centro: 64, lo: 40, vol: 0.52, pan: -0.3, eq: [['peaking', 110, 1, 4], ['peaking', 2400, 1, 2]], rev: 0.36, P: { dur: 2.4, t60: 3, brillo: 0.5, pos: 0.18 } },
-        requinto: { k: 'cuerda', centro: 72, lo: 52, vol: 0.62, pan: 0.14, eq: [['peaking', 2800, 1, 3]], rev: 0.42, P: { dur: 2, t60: 2.4, brillo: 0.8, pos: 0.12, s: 0.45 } },
-        vihuela: { k: 'cuerda', centro: 66, lo: 52, vol: 0.46, pan: 0.36, eq: [['highpass', 190, 0.7], ['peaking', 3000, 1, 3]], rev: 0.26, P: { dur: 0.9, t60: 0.7, brillo: 0.9, pos: 0.1 } },
-        jarana: { k: 'cuerda', centro: 66, lo: 52, vol: 0.46, pan: 0.32, eq: [['highpass', 170, 0.7]], rev: 0.3, P: { dur: 1.2, t60: 1.1, brillo: 0.85, pos: 0.14, coro: 1 } },
-        concha: { k: 'cuerda', centro: 66, lo: 52, vol: 0.42, pan: 0.3, eq: [['highpass', 220, 0.7]], rev: 0.4, P: { dur: 1, t60: 0.9, brillo: 0.95, pos: 0.1, coro: 1 } },
-        bajosexto: { k: 'cuerda', centro: 57, lo: 40, vol: 0.5, pan: -0.26, eq: [['peaking', 150, 1, 3]], rev: 0.3, P: { dur: 2.2, t60: 2.4, brillo: 0.65, pos: 0.16, coro: 1, octava: 1 } },
-        guitarron: { k: 'cuerda', centro: 40, lo: 36, vol: 0.9, pan: -0.1, eq: [['lowpass', 1700, 0.7], ['peaking', 90, 1, 4]], rev: 0.2, P: { dur: 2, t60: 1.7, brillo: 0.38, pos: 0.2 } },
-        bajo: { k: 'cuerda', centro: 40, lo: 36, vol: 0.85, pan: 0, eq: [['lowpass', 1300, 0.7]], rev: 0.22, P: { dur: 1.6, t60: 1.1, brillo: 0.25, pos: 0.25 } },
-        quinta: { k: 'cuerda', centro: 45, lo: 40, vol: 0.75, pan: -0.15, eq: [['lowpass', 2300, 0.7]], rev: 0.26, P: { dur: 1.8, t60: 1.5, brillo: 0.45, pos: 0.18 } },
-        arpa: { k: 'cuerda', centro: 71, lo: 41, vol: 0.55, pan: -0.12, eq: [['peaking', 180, 1, 2]], rev: 0.52, P: { dur: 3, t60: 3.4, brillo: 0.6, pos: 0.3 } },
-        marimba: { k: 'modal', centro: 74, lo: 55, vol: 0.6, pan: 0.1, eq: [], rev: 0.42, M: 'marimba' },
-        marimbaB: { k: 'modal', centro: 50, lo: 43, vol: 0.72, pan: -0.15, eq: [['lowpass', 2500, 0.7]], rev: 0.36, M: 'marimbaB' },
-        celesta: { k: 'modal', centro: 79, lo: 72, vol: 0.4, pan: 0.2, eq: [], rev: 0.56, M: 'celesta' },
-        campanita: { k: 'modal', centro: 86, lo: 79, vol: 0.3, pan: 0.25, eq: [], rev: 0.56, M: 'glock' },
-        campana: { k: 'modal', centro: 55, lo: 50, vol: 0.34, pan: -0.2, eq: [], rev: 0.62, M: 'campana' },
-        timbal: { k: 'modal', centro: 45, lo: 41, vol: 0.5, pan: 0, eq: [], rev: 0.4, M: 'timbal' },
-        piano: { k: 'piano', centro: 72, lo: 36, vol: 0.55, pan: 0, eq: [], rev: 0.4, D: 1.2 },
-        pianoViejo: { k: 'piano', centro: 72, lo: 36, vol: 0.55, pan: 0, eq: [['peaking', 900, 0.8, 3], ['highshelf', 4500, 0, -6]], rev: 0.26, D: 7 },
-        bombo: { k: 'perc', vol: 0.7, pan: 0, eq: [], rev: 0.25 }, platillo: { k: 'perc', vol: 0.35, pan: 0.2, eq: [], rev: 0.35 },
-        tarola: { k: 'perc', vol: 0.45, pan: -0.1, eq: [], rev: 0.3 }, sonaja: { k: 'perc', vol: 0.32, pan: 0.3, eq: [], rev: 0.35 },
-        maraca: { k: 'perc', vol: 0.3, pan: 0.35, eq: [], rev: 0.3 }, guiro: { k: 'perc', vol: 0.35, pan: -0.3, eq: [], rev: 0.3 },
-        bongoA: { k: 'perc', vol: 0.4, pan: 0.25, eq: [], rev: 0.3 }, bongoB: { k: 'perc', vol: 0.42, pan: 0.2, eq: [], rev: 0.3 },
-        huehuetl: { k: 'perc', vol: 0.75, pan: 0, eq: [], rev: 0.4 }, ayoyote: { k: 'perc', vol: 0.3, pan: -0.25, eq: [], rev: 0.35 },
-        zapateado: { k: 'perc', vol: 0.45, pan: 0, eq: [['lowpass', 2500, 0.7]], rev: 0.3 }
-      };
-      /* la segunda voz (terceras) es el mismo instrumento del otro lado */
-      ['trompeta', 'violin', 'requinto', 'acordeon', 'clarinete', 'flauta', 'marimba'].forEach(function (k) {
-        var o = {}; for (var c in INST[k]) o[c] = INST[k][c];
-        o.pan = -INST[k].pan * 0.9; o.vol = INST[k].vol * 0.85; o.base = k; INST[k + '2'] = o;
-      });
-      var NOMBRE_I = { violin: 'Violines', cello: 'Violonchelo', trompeta: 'Trompetas', flauta: 'Flauta', clarinete: 'Clarinete', acordeon: 'Acordeón', tuba: 'Tuba',
-        cuerdas: 'Cuerdas de fondo', guitarra: 'Guitarra', requinto: 'Requinto', vihuela: 'Vihuela', jarana: 'Jarana', concha: 'Concha de concheros', bajosexto: 'Bajo sexto',
-        guitarron: 'Guitarrón', bajo: 'Contrabajo', quinta: 'Quinta huapanguera', arpa: 'Arpa', marimba: 'Marimba', marimbaB: 'Marimba grave', celesta: 'Celesta',
-        campanita: 'Campanitas', campana: 'Campana de iglesia', timbal: 'Timbal', piano: 'Piano', pianoViejo: 'Piano viejo (cine mudo)', bombo: 'Bombo', platillo: 'Platillo',
-        tarola: 'Tarola', sonaja: 'Sonajas', maraca: 'Maracas', guiro: 'Güiro', bongoA: 'Bongó agudo', bongoB: 'Bongó grave', huehuetl: 'Huéhuetl', ayoyote: 'Ayoyotes', zapateado: 'Zapateado' };
-
-      /* ---------- 2. MUESTRAS hechas aquí mismo (cuerdas, marimba, campanas, piano, percusión) ---------- */
-      var BANCO = {}, nBanco = 0;
-      function muestra(nombre, m, sr) {
-        var k = nombre + ':' + m + ':' + sr; if (BANCO[k]) return BANCO[k];
-        if (nBanco > 150) { BANCO = {}; nBanco = 0; }                       /* tope de memoria (~40 MB) */
-        var I = INST[nombre], x = I.k === 'cuerda' ? cuerda(m, sr, I.P) : I.k === 'modal' ? modal(m, sr, I.M) : I.k === 'piano' ? piano(m, sr, I.D) : perc(nombre, sr);
-        var pk = 0, i; for (i = 0; i < x.length; i++) { var a = x[i] < 0 ? -x[i] : x[i]; if (a > pk) pk = a; }
-        if (pk > 0) { pk = 1 / pk; for (i = 0; i < x.length; i++) x[i] *= pk; }
-        nBanco++; return (BANCO[k] = x);
-      }
-      /* cuerda pulsada: Karplus-Strong con afinación fina (pasa-todo), posición del dedo y brillo */
-      function unaCuerda(out, f, sr, t60, P, amp) {
-        var S = P.s == null ? 0.5 : P.s, per = sr / f, L = Math.floor(per - S - 0.1), fr = per - S - L;
-        if (L < 2) { L = 2; fr = 0.5; }
-        var c = (1 - fr) / (1 + fr), buf = new Float32Array(L), i, y = 0, a = 0.12 + 0.85 * P.brillo;
-        for (i = 0; i < L; i++) { y += a * ((R() * 2 - 1) - y); buf[i] = y; }
-        var pp = Math.max(1, Math.round(L * (P.pos || 0.15))), tmp = buf.slice(), mu = 0;
-        for (i = 0; i < L; i++) { buf[i] = tmp[i] - 0.85 * tmp[(i + pp) % L]; mu += buf[i]; }
-        mu /= L; for (i = 0; i < L; i++) buf[i] -= mu;
-        var g = Math.pow(10, -3 / (t60 * f)), prev = 0, apx = 0, apy = 0, idx = 0, N = out.length;
-        for (i = 0; i < N; i++) {
-          var x = buf[idx], lp = (1 - S) * x + S * prev; prev = x;
-          var ap = c * lp + apx - c * apy; apx = lp; apy = ap;
-          buf[idx] = ap * g; out[i] += x * amp;
-          if (++idx >= L) idx = 0;
-        }
-      }
-      function cuerda(m, sr, P) {
-        var f = hz(m), t60 = lim(P.t60 * Math.pow(220 / f, 0.3), 0.25, 7), dur = Math.min(P.dur, t60 * 1.15 + 0.08);
-        var N = Math.max(64, Math.floor(sr * dur)), out = new Float32Array(N), i;
-        unaCuerda(out, f, sr, t60, P, 1);
-        if (P.coro) unaCuerda(out, f * 1.0018, sr, t60 * 0.92, P, 0.75);    /* cuerdas dobles: un poco desafinadas, como en la jarana */
-        if (P.octava && m < 55) unaCuerda(out, f * 2.003, sr, t60 * 0.7, P, 0.45);   /* órdenes en octava del bajo sexto */
-        var A = Math.floor(sr * 0.0015); for (i = 0; i < A && i < N; i++) out[i] *= i / A;
-        return out;
-      }
-      /* golpeadas: suma de parciales que se apagan cada uno a su ritmo (marimba 1:4:10, campanas inarmónicas) */
-      var MODOS = {
-        marimba: function (f) { var t = lim(1.25 * Math.pow(330 / f, 0.6), 0.3, 2.4); return { dur: Math.min(2.4, t + 0.2), p: [[1, 1, t], [3.93, 0.34, t * 0.22], [9.21, 0.1, t * 0.09]], ruido: 0.08 }; },
-        marimbaB: function (f) { var t = lim(1.5 * Math.pow(330 / f, 0.5), 0.5, 2.6); return { dur: Math.min(2.6, t + 0.2), p: [[1, 1, t], [3.93, 0.16, t * 0.2], [9.21, 0.03, t * 0.08]], ruido: 0.04 }; },
-        celesta: function (f) { var t = lim(2.2 * Math.pow(523 / f, 0.35), 0.6, 3); return { dur: t + 0.2, p: [[1, 1, t], [2, 0.1, t * 0.4], [3, 0.05, t * 0.2], [4.1, 0.03, t * 0.15]], ruido: 0.02 }; },
-        glock: function (f) { var t = lim(2.6 * Math.pow(1046 / f, 0.3), 0.8, 3.2); return { dur: t + 0.2, p: [[1, 1, t], [2.76, 0.35, t * 0.35], [5.4, 0.15, t * 0.18], [8.93, 0.07, t * 0.1]], ruido: 0.03 }; },
-        campana: function () { return { dur: 5.5, p: [[0.5, 0.4, 6], [1, 0.55, 4.6], [1.19, 0.42, 3.6], [1.5, 0.28, 3], [2, 0.7, 3.2], [2.52, 0.22, 2], [3.01, 0.2, 1.6], [4.08, 0.12, 1.1], [5.3, 0.06, 0.7]], ruido: 0.05 }; },
-        timbal: function () { return { dur: 2.2, p: [[1, 1, 1.4], [1.5, 0.45, 0.9], [1.98, 0.3, 0.7], [2.44, 0.18, 0.45], [2.9, 0.1, 0.3]], ruido: 0.25 }; }
-      };
-      /* un parcial senoidal que se apaga (con un segundo apagado opcional: golpe rápido + resonancia larga) */
-      function parcial(out, fr, sr, amp, t60, amp2, t602) {
-        var w = 2 * Math.PI * fr / sr, k2 = 2 * Math.cos(w), a = 0, b = Math.sin(w), e = amp, d = Math.pow(10, -3 / (t60 * sr)), N = out.length;
-        var e2 = amp2 || 0, d2 = t602 ? Math.pow(10, -3 / (t602 * sr)) : 0;
-        for (var i = 0; i < N; i++) { out[i] += (e + e2) * a; e *= d; e2 *= d2; var nx = k2 * b - a; a = b; b = nx; if (e + e2 < 1e-5) break; }
-      }
-      function modal(m, sr, tipo) {
-        var f = hz(m), D = MODOS[tipo](f), N = Math.floor(sr * D.dur), out = new Float32Array(N), i;
-        D.p.forEach(function (q) { var fr = f * q[0]; if (fr < sr * 0.42) parcial(out, fr, sr, q[1], q[2]); });
-        var nR = Math.floor(sr * 0.006), y = 0;
-        for (i = 0; i < nR && i < N; i++) { y += 0.3 * ((R() * 2 - 1) - y); out[i] += D.ruido * y * Math.pow(1 - i / nR, 2); }
-        var A = Math.floor(sr * 0.001); for (i = 0; i < A && i < N; i++) out[i] *= i / A;
-        return out;
-      }
-      /* piano: parciales con inarmonía y dos cuerdas por nota que baten (el viejo, más desafinado) */
-      function piano(m, sr, cents) {
-        var f = hz(m), dur = lim(2.3 * Math.pow(262 / f, 0.25), 1, 2.8), N = Math.floor(sr * dur), out = new Float32Array(N), i;
-        var B = 0.00012 * Math.pow(2, (m - 48) / 18), nP = Math.min(8, Math.floor(sr * 0.4 / f)), tL = lim(5.5 * Math.pow(262 / f, 0.7), 0.8, 9);
-        for (var n = 1; n <= nP; n++) {
-          var fn = f * n * Math.sqrt(1 + B * n * n), amp = Math.pow(n, -1.25) * (0.55 + 0.45 * Math.abs(Math.sin(Math.PI * n / 7.3))) * (n > 1 ? 0.85 : 1);
-          var tl = tL / Math.pow(n, 0.6), tr = 0.35 / Math.pow(n, 0.3);
-          for (var sg = -1; sg <= 1; sg += 2) {
-            var fc = fn * (1 + sg * cents * 0.000578);
-            if (fc < sr * 0.42) parcial(out, fc, sr, 0.18 * amp, tl, 0.32 * amp, tr);
-          }
-        }
-        var nR = Math.floor(sr * 0.004), y = 0;
-        for (i = 0; i < nR && i < N; i++) { y += 0.2 * ((R() * 2 - 1) - y); out[i] += 0.05 * y; }
-        var A = Math.floor(sr * 0.002); for (i = 0; i < A && i < N; i++) out[i] *= i / A;
-        return out;
-      }
-      function perc(nombre, sr) {
-        var dur = { bombo: 0.8, platillo: 1.6, tarola: 0.45, sonaja: 0.4, maraca: 0.14, guiro: 0.24, bongoA: 0.3, bongoB: 0.35, huehuetl: 1.3, ayoyote: 0.16, zapateado: 0.16 }[nombre] || 0.3;
-        var N = Math.floor(sr * dur), x = new Float32Array(N), i, j, q;
-        function ruido() { return R() * 2 - 1; }
-        function caida(c) { return Math.exp(-c / sr); }                     /* apagados multiplicativos: nada de exp() por muestra */
-        /* tono que cae de f0 a f1 (parche de tambor) */
-        function tono(f0, f1, cae, a) { var ph = 0, e = a, de = caida(cae), gl = 1, dg = caida(30); for (j = 0; j < N && e > 1e-4; j++) { ph += 2 * Math.PI * (f1 + (f0 - f1) * gl) / sr; if (ph > 6.2831853) ph -= 6.2831853; gl *= dg; x[j] += e * Math.sin(ph); e *= de; } }
-        /* ruido filtrado: lp (0–1, 1 = brillante) o pasa-altos */
-        function soplo(a, cae, lp, alto, desde, ataque) { var e = a, de = caida(cae), y = 0, p1 = 0, o = desde || 0, at = ataque ? Math.floor(ataque * sr) : 0; for (j = o; j < N && e > 1e-4; j++) { var r = ruido(), v; if (alto) { v = r - p1; p1 = r; } else { y += lp * (r - y); v = y; } x[j] += e * v * (at && j - o < at ? (j - o) / at : 1); e *= de; } }
-        /* parcial metálico (seno por recurrencia) */
-        function metal(fq, a, cae, desde) { if (fq >= sr * 0.42) return; var w = 2 * Math.PI * fq / sr, k2 = 2 * Math.cos(w), ph = R() * 6, s0 = Math.sin(ph), s1 = Math.sin(ph + w), e = a, de = caida(cae); for (j = desde || 0; j < N && e > 1e-4; j++) { x[j] += e * s0; var nx = k2 * s1 - s0; s0 = s1; s1 = nx; e *= de; } }
-        switch (nombre) {
-          case 'bombo': tono(95, 52, 5.5, 1); soplo(0.5, 30, 0.08); break;
-          case 'platillo': soplo(0.6, 3.2, 0, true, 0, 0.0025); [3150, 4380, 5890, 7220].forEach(function (fq) { metal(fq, 0.05, 4); }); break;
-          case 'tarola': tono(200, 185, 28, 0.6); soplo(0.7, 16, 0, true); break;
-          case 'sonaja': [0, 0.012, 0.026].forEach(function (d0, k) { var o = Math.floor(d0 * sr); [5600, 6650, 7720, 8810, 10100].forEach(function (fq) { metal(fq, 0.16 / (k + 1), 18, o); }); }); soplo(0.25, 30, 0, true); break;
-          case 'maraca': soplo(1, 45, 0, true, 0, 0.004); break;
-          case 'guiro': for (q = 0; q < 12; q++) { var o2 = Math.floor(q * 0.017 * sr), l2 = Math.floor(0.003 * sr), amp = Math.sin(Math.PI * (q + 0.5) / 12), p1 = 0; for (i = 0; i < l2 && o2 + i < N; i++) { var r = ruido(); x[o2 + i] += amp * (r - p1) * (1 - i / l2); p1 = r; } } break;
-          case 'bongoA': tono(440, 390, 14, 1); soplo(0.3, 60, 0, true); break;
-          case 'bongoB': tono(320, 272, 11, 1); soplo(0.25, 60, 0, true); break;
-          case 'huehuetl': tono(82, 63, 3.8, 1); tono(150, 128, 7, 0.25); soplo(0.5, 18, 0.06); break;
-          case 'ayoyote': for (q = 0; q < 40; q++) { var o3 = Math.floor(R() * 0.09 * sr), l3 = Math.floor(0.001 * sr) + 2, a3 = az(0.3, 1), p3 = 0; for (i = 0; i < l3 && o3 + i < N; i++) { var r3 = ruido(); x[o3 + i] += a3 * (r3 - p3); p3 = r3; } } break;
-          default: soplo(0.8, 40, 0.25); tono(125, 125, 45, 0.6);            /* zapateado: tacón sobre la tarima */
-        }
-        return x;
-      }
-      /* ---------- 3. TEORÍA: escalas, acordes, ritmos ---------- */
-      var ESC7 = { mayor: [0, 2, 4, 5, 7, 9, 11], menor: [0, 2, 3, 5, 7, 8, 10], dorico: [0, 2, 3, 5, 7, 9, 10] };
-      function escala(raiz, modo, penta) {
-        var E = ESC7[modo] || ESC7.mayor, PE = penta ? (modo === 'mayor' ? [0, 2, 4, 7, 9] : [0, 3, 5, 7, 10]) : null, Z = { raiz: raiz, modo: modo, L: PE ? 5 : 7 };
-        Z.g7 = function (g, a) {
-          var k = ((g % 7) + 7) % 7, m = raiz + E[k] + 12 * Math.floor(g / 7);
-          if (a) { if (modo !== 'mayor' && a.g % 7 === 4 && k === 6) m++; if (a.dd && k === 3) m++; }   /* sensible en la dominante; II7 (dominante de la dominante) */
-          return m;
-        };
-        Z.mel = function (g, a) { if (!PE) return Z.g7(g, a); var k = ((g % 5) + 5) % 5; return raiz + PE[k] + 12 * Math.floor(g / 5); };
-        Z.pcs = function (a) { var s = {}; [0, 2, 4].concat(a.s ? [6] : []).forEach(function (o) { s[((Z.g7(a.g + o, a) % 12) + 12) % 12] = 1; }); return s; };
-        Z.del = function (g, a) { return !!Z.pcs(a)[((Z.mel(g, a) % 12) + 12) % 12]; };
-        Z.cerca = function (g, a, dir) { for (var d = 0; d < 5; d++) { var o = dir > 0 ? [d, -d] : [-d, d]; for (var j = 0; j < 2; j++) if (Z.del(g + o[j], a)) return g + o[j]; } return g; };
-        return Z;
-      }
-      var ARM = {
-        mayor: { ante: [[0, 3, 0, 4], [0, 0, 3, 4], [0, 5, 1, 4], [0, 3, 1, 4], [0, 4, 0, 4], [0, 5, 3, 4]], cons: [[0, 3, 4, 0], [0, 5, 4, 0], [3, 4, 0, 0], [0, 1, 4, 0], [5, 3, 4, 0]],
-          bAnte: [[3, 3, 0, 0], [3, 0, 3, 4], [5, 5, 3, 4], [3, 4, 0, 5], [5, 2, 3, 4]], bCons: [[3, 4, 0, 0], [0, 3, 4, 0], [3, 0, 4, 0]] },
-        menor: { ante: [[0, 3, 0, 4], [0, 5, 3, 4], [0, 6, 5, 4], [0, 3, 6, 4]], cons: [[0, 3, 4, 0], [5, 3, 4, 0], [3, 4, 0, 0], [0, 6, 4, 0]],
-          bAnte: [[2, 2, 6, 6], [2, 6, 2, 4], [5, 2, 3, 4], [5, 5, 2, 4]], bCons: [[3, 4, 0, 0], [5, 3, 4, 0]] },
-        ranchera: { ante: [[0, 0, 4, 4], [0, 0, 0, 4]], cons: [[4, 4, 0, 0], [4, 4, 4, 0]], bAnte: [[3, 3, 0, 0], [0, 0, 3, 3]], bCons: [[4, 4, 0, 0], [0, 4, 0, 0]] },
-        son: { ante: [[0, 3, 4, 4], [0, 4, 0, 4], [0, 0, 4, 4], [0, 3, 0, 4]], cons: [[0, 3, 4, 0], [3, 4, 0, 0], [4, 4, 0, 0]], bAnte: [[3, 3, 0, 0], [3, 0, 4, 0]], bCons: [[4, 4, 0, 0], [3, 4, 0, 0]] },
-        danzon: { ante: [[0, 1, 4, 0], [0, 5, 1, 4], [0, 3, 1, 4]], cons: [[1, 4, 0, 0], [3, 4, 0, 0], [0, 1, 4, 0]], bAnte: [[5, 1, 4, 0], [3, 3, 0, 5], [5, 5, 1, 4]], bCons: [[1, 4, 0, 0]] },
-        drone: { ante: [[0, 0, 0, 0], [0, 0, 6, 0], [0, 6, 0, 0]], cons: [[0, 6, 0, 0], [0, 0, 0, 0]], bAnte: [[5, 5, 6, 6], [3, 3, 0, 0]], bCons: [[6, 6, 0, 0]] }
-      };
-      /* ritmos de un compás: [inicio, duración] en pulsos (6 = seis por ocho, contado en corcheas) */
-      var RIT = {
-        2: [[[0, 0.5], [0.5, 0.5], [1, 1]], [[0, 1], [1, 1]], [[0, 0.75], [0.75, 0.25], [1, 1]], [[0, 0.5], [0.5, 0.5], [1, 0.5], [1.5, 0.5]], [[0, 1.5], [1.5, 0.5]], [[0, 1], [1, 0.5], [1.5, 0.5]]],
-        3: [[[0, 1], [1, 1], [2, 1]], [[0, 2], [2, 1]], [[0, 1.5], [1.5, 0.5], [2, 1]], [[0, 1], [1, 2]], [[0, 0.5], [0.5, 0.5], [1, 1], [2, 1]], [[0, 2], [2, 0.5], [2.5, 0.5]], [[0, 1], [1, 0.5], [1.5, 0.5], [2, 1]]],
-        4: [[[0, 1], [1, 1], [2, 2]], [[0, 1.5], [1.5, 0.5], [2, 2]], [[0, 2], [2, 1], [3, 1]], [[0, 1], [1, 1], [2, 1], [3, 1]], [[0, 0.5], [0.5, 0.5], [1, 1], [2, 2]], [[0, 1], [1, 0.5], [1.5, 0.5], [2, 1], [3, 1]], [[0, 1.5], [1.5, 0.5], [2, 1], [3, 1]]],
-        6: [[[0, 2], [2, 1], [3, 2], [5, 1]], [[0, 1], [1, 1], [2, 1], [3, 3]], [[0, 2], [2, 1], [3, 3]], [[0, 3], [3, 1], [4, 1], [5, 1]], [[0, 1], [1, 1], [2, 1], [3, 2], [5, 1]], [[0, 2], [2, 2], [4, 2]], [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1]]]
-      };
-      var SINC = { 4: [[[0, 0.5], [0.5, 1], [1.5, 0.5], [2, 1], [3, 1]], [[0, 1], [1, 0.5], [1.5, 1], [2.5, 0.5], [3, 1]]], 2: [[[0, 0.25], [0.25, 0.5], [0.75, 0.25], [1, 1]]] };
-      var CAD = { 2: [[[0, 2]], [[0, 1.5], [1.5, 0.5]]], 3: [[[0, 3]], [[0, 2], [2, 1]]], 4: [[[0, 4]], [[0, 3], [3, 1]], [[0, 2], [2, 2]]], 6: [[[0, 6]], [[0, 3], [3, 3]], [[0, 5], [5, 1]]] };
-      var FUERTE = { 2: [0, 1], 3: [0], 4: [0, 2], 6: [0, 3] };
-
-      /* ---------- 4. LOS ESTILOS: tres por fecha ---------- */
-      var VAR = {
-        marimbaAnimas: { nombre: 'Son de marimba para las ánimas', P: 3, pulso: [0.34, 0.4], modo: 'menor', tonos: [57, 59, 62], turnos: [['marimba']], terceras: { marimba: 1 }, tremolo: true, patron: 'marimba', acomp: { bajo: 'marimbaB', chord: 'marimba' }, remate: 'sostenido' },
-        valsOfrenda: { nombre: 'Vals de la ofrenda', P: 3, pulso: [0.4, 0.46], modo: 'menor', tonos: [57, 62, 64], turnos: [['violin'], ['requinto'], ['violin'], ['violin']], terceras: { requinto: 1 }, relleno: 'requinto', portamento: 0.5, patron: 'vals', acomp: { rasgueo: 'guitarra', bajo: 'bajo' }, remate: 'sostenido' },
-        procesion: { nombre: 'Procesión de veladoras', P: 4, pulso: [0.6, 0.7], modo: 'menor', tonos: [57, 62], turnos: [['flauta'], ['violin'], ['flauta']], patron: 'procesion', acomp: { arpegio: 'guitarra' }, intro: 1, remate: 'campana', cuerdasFondo: true },
-        sonJalisciense: { nombre: 'Son jalisciense', P: 6, pulso: [0.17, 0.2], tonos: [60, 62, 65, 67], armonia: 'son', turnos: [['trompeta'], ['violin'], ['trompeta'], ['violin', 'trompeta']], terceras: { trompeta: 1, violin: 1 }, relleno: 'violin', llamado: true, patron: 'sesquialtera', acomp: { rasgueo: 'vihuela', guitarra: 'guitarra', bajo: 'guitarron' }, remate: 'mariachi' },
-        rancheraValseada: { nombre: 'Ranchera valseada', P: 3, pulso: [0.32, 0.38], tonos: [60, 62, 65, 67], armonia: 'ranchera', turnos: [['violin'], ['trompeta'], ['violin'], ['violin', 'trompeta']], terceras: { trompeta: 1, violin: 1 }, relleno: 'trompeta', portamento: 0.5, patron: 'valsRanchera', acomp: { rasgueo: 'vihuela', guitarra: 'guitarra', bajo: 'guitarron' }, remate: 'mariachi' },
-        marchaBanda: { nombre: 'Marcha de la banda del pueblo', P: 2, pulso: [0.26, 0.3], tonos: [58, 63, 65], turnos: [['trompeta'], ['clarinete'], ['trompeta'], ['trompeta', 'clarinete']], terceras: { trompeta: 1, clarinete: 1 }, patron: 'marcha', acomp: { bajo: 'tuba', armonia: 'clarinete' }, remate: 'mariachi' },
-        fanfarriaGrito: { nombre: 'Fanfarria del Grito', P: 4, pulso: [0.42, 0.48], tonos: [60, 62, 65], turnos: [['trompeta'], ['trompeta', 'violin'], ['trompeta']], terceras: { trompeta: 1 }, llamado: true, patron: 'fanfarria', acomp: { bajo: 'tuba' }, remate: 'campana', cuerdasFondo: true },
-        cantoPosada: { nombre: 'Canto de posada', P: 2, pulso: [0.36, 0.42], tonos: [62, 64, 67], turnos: [['flauta'], ['violin'], ['flauta'], ['violin', 'flauta']], terceras: { violin: 1 }, patron: 'posada', acomp: { rasgueo: 'guitarra', bajo: 'bajo' }, remate: 'sostenido' },
-        villancicoCampanitas: { nombre: 'Villancico de campanitas', P: 3, pulso: [0.34, 0.4], tonos: [60, 65, 67], turnos: [['campanita'], ['flauta'], ['campanita', 'flauta']], relleno: 'celesta', patron: 'villancico', acomp: { rasgueo: 'guitarra', bajo: 'bajo' }, remate: 'campana' },
-        pinata: { nombre: 'Rompiendo la piñata', P: 2, pulso: [0.23, 0.27], tonos: [60, 62, 65, 67], armonia: 'ranchera', turnos: [['acordeon'], ['trompeta'], ['acordeon'], ['acordeon', 'trompeta']], terceras: { acordeon: 1, trompeta: 1 }, patron: 'polka', acomp: { rasgueo: 'guitarra', bajo: 'bajo', perc: 'sonaja' }, remate: 'mariachi' },
-        nochePaz: { nombre: 'Noche de paz (tradicional, 1818)', trad: 'nochePaz', pulso: [0.34, 0.39], tonos: [60, 62, 65], turnos: [['flauta'], ['violin', 'celesta']], patron: 'arpegio', paso: 1, acomp: { arpegio: 'arpa' }, cuerdasFondo: true, remate: 'campana', veces: 2 },
-        arrullo: { nombre: 'Arrullo del niño', P: 6, pulso: [0.26, 0.3], tonos: [60, 62, 65], turnos: [['flauta'], ['celesta'], ['flauta', 'celesta']], patron: 'arpegio', acomp: { arpegio: 'arpa' }, cuerdasFondo: true, remate: 'sostenido' },
-        llegadaReyes: { nombre: 'Llegada de los tres reyes', P: 4, pulso: [0.48, 0.54], modo: 'menor', tonos: [57, 62], turnos: [['clarinete'], ['trompeta'], ['flauta', 'clarinete']], terceras: { trompeta: 1 }, patron: 'fanfarria', acomp: { bajo: 'tuba' }, remate: 'campana' },
-        serenataRequinto: { nombre: 'Serenata de requinto', P: 4, pulso: [0.6, 0.68], tonos: [60, 62, 64, 65], turnos: [['requinto']], terceras: { requinto: 1 }, patron: 'bolero', acomp: { rasgueo: 'guitarra', bajo: 'bajo' }, remate: 'sostenido' },
-        alabanza: { nombre: 'Alabanza a la Morenita', P: 3, pulso: [0.4, 0.46], tonos: [60, 62, 65], turnos: [['violin'], ['violin'], ['trompeta'], ['violin', 'trompeta']], terceras: { violin: 1, trompeta: 1 }, portamento: 0.45, patron: 'valsRanchera', acomp: { rasgueo: 'vihuela', guitarra: 'guitarra', bajo: 'guitarron' }, remate: 'mariachi' },
-        concheros: { nombre: 'Danza de concheros', P: 4, pulso: [0.33, 0.37], modo: 'menor', penta: true, armonia: 'drone', tonos: [57, 62], turnos: [['flauta']], patron: 'concheros', acomp: { rasgueo: 'concha' }, remate: 'tambor', saltos: [-1, 1, -1, 1, 2, -2] },
-        auld: { nombre: 'Auld Lang Syne (tradicional)', trad: 'auld', pulso: [0.55, 0.62], tonos: [60, 62, 65], turnos: [['trompeta'], ['violin', 'campanita']], terceras: { trompeta: 1 }, patron: 'arpegio', acomp: { arpegio: 'piano' }, cuerdasFondo: true, remate: 'campana', veces: 2 },
-        fanfarriaMedianoche: { nombre: 'Fanfarria de medianoche', P: 4, pulso: [0.42, 0.47], tonos: [60, 62, 65], turnos: [['trompeta'], ['campanita', 'trompeta'], ['trompeta']], terceras: { trompeta: 1 }, llamado: true, patron: 'fanfarria', acomp: { bajo: 'tuba' }, remate: 'campana' },
-        danzonAnio: { nombre: 'Danzón de fin de año', P: 4, pulso: [0.29, 0.33], tonos: [60, 65, 67], armonia: 'danzon', turnos: [['clarinete'], ['violin'], ['flauta'], ['clarinete', 'violin']], ritSinc: true, patron: 'danzon', acomp: { piano: 'piano', bajo: 'bajo' }, remate: 'sostenido' },
-        valsMujer: { nombre: 'Vals para ellas', P: 3, pulso: [0.32, 0.37], tonos: [60, 62, 64, 67], turnos: [['violin'], ['piano'], ['violin'], ['violin']], relleno: 'piano', portamento: 0.4, patron: 'vals', acomp: { rasgueo: 'piano', bajo: 'piano', centro: 62 }, remate: 'sostenido' },
-        floresMarzo: { nombre: 'Flores de marzo', P: 6, pulso: [0.24, 0.28], tonos: [62, 65, 67], turnos: [['flauta'], ['violin'], ['flauta', 'violin']], terceras: { violin: 1 }, patron: 'arpegio', acomp: { arpegio: 'arpa' }, remate: 'sostenido' },
-        boleroAbuelas: { nombre: 'Bolero de las abuelas', P: 4, pulso: [0.6, 0.68], tonos: [60, 62, 65], turnos: [['requinto'], ['violin'], ['requinto']], terceras: { requinto: 1 }, relleno: 'requinto', patron: 'bolero', acomp: { rasgueo: 'guitarra', bajo: 'bajo' }, remate: 'sostenido' },
-        sonHuasteco: { nombre: 'Son huasteco', P: 6, pulso: [0.17, 0.2], tonos: [62, 64, 67], armonia: 'son', turnos: [['violin']], adornos: 0.35, portamento: 0.3, patron: 'sesquialtera', acomp: { rasgueo: 'jarana', bajo: 'quinta', perc: 'zapateado' }, remate: 'mariachi' },
-        sonJarocho: { nombre: 'Son jarocho', P: 6, pulso: [0.15, 0.17], tonos: [62, 64, 67, 69], armonia: 'son', turnos: [['arpa'], ['requinto'], ['arpa']], acentos: [[0, 2, 3, 5], [0, 2, 4]], patron: 'sesquialtera', acomp: { rasgueo: 'jarana', bajo: 'arpa', perc: 'zapateado' }, remate: 'mariachi' },
-        pirekua: { nombre: 'Pirekua de la milpa', P: 3, pulso: [0.38, 0.44], modo: 'menor', tonos: [57, 62, 64], turnos: [['violin'], ['requinto'], ['violin']], terceras: { violin: 1, requinto: 1 }, patron: 'vals', acomp: { rasgueo: 'guitarra', bajo: 'bajo' }, remate: 'sostenido' },
-        pianoMudo: { nombre: 'Piano de cine mudo', P: 4, pulso: [0.27, 0.31], tonos: [60, 63, 65, 67], ritSinc: true, turnos: [['pianoViejo']], patron: 'stride', acomp: { piano: 'pianoViejo' }, remate: 'mariachi' },
-        valsFuncion: { nombre: 'Vals de la función', P: 3, pulso: [0.3, 0.35], tonos: [60, 62, 65], turnos: [['violin'], ['pianoViejo'], ['violin']], patron: 'vals', acomp: { rasgueo: 'pianoViejo', bajo: 'pianoViejo', centro: 62 }, remate: 'sostenido' },
-        persecucion: { nombre: 'Persecución en la pantalla', P: 2, pulso: [0.2, 0.22], modo: 'menor', tonos: [57, 62, 64], turnos: [['pianoViejo']], patron: 'stride', acomp: { piano: 'pianoViejo' }, remate: 'mariachi' },
-        cucaracha: { nombre: 'La cucaracha (tradicional)', trad: 'cucaracha', pulso: [0.2, 0.23], tonos: [60, 62, 65], turnos: [['acordeon'], ['trompeta'], ['acordeon', 'trompeta']], terceras: { acordeon: 1, trompeta: 1 }, patron: 'valsRanchera', acomp: { rasgueo: 'bajosexto', bajo: 'bajo' }, remate: 'mariachi', veces: 3 },
-        corridoNorteno: { nombre: 'Corrido norteño', P: 2, pulso: [0.25, 0.29], tonos: [60, 62, 65, 67], armonia: 'ranchera', turnos: [['acordeon']], terceras: { acordeon: 1 }, patron: 'polka', acomp: { rasgueo: 'bajosexto', bajo: 'bajo' }, remate: 'mariachi' },
-        marchaBola: { nombre: 'Marcha de la bola', P: 2, pulso: [0.27, 0.3], modo: 'menor', tonos: [57, 62], turnos: [['trompeta'], ['clarinete'], ['trompeta', 'clarinete']], terceras: { trompeta: 1, clarinete: 1 }, patron: 'marcha', acomp: { bajo: 'tuba', armonia: 'clarinete' }, remate: 'mariachi' },
-        marimbaTranquila: { nombre: 'Marimba tranquila', P: 3, pulso: [0.36, 0.42], tonos: [60, 65, 67], turnos: [['marimba']], terceras: { marimba: 1 }, tremolo: true, patron: 'marimba', acomp: { bajo: 'marimbaB', chord: 'marimba' }, remate: 'sostenido' },
-        trioCuerdas: { nombre: 'Trío de cuerdas', P: 4, pulso: [0.58, 0.66], tonos: [60, 62, 64], turnos: [['requinto']], terceras: { requinto: 1 }, patron: 'bolero', acomp: { rasgueo: 'guitarra', bajo: 'bajo' }, remate: 'sostenido' },
-        sonMarimba: { nombre: 'Son de marimba alegre', P: 6, pulso: [0.17, 0.2], tonos: [60, 62, 65], armonia: 'son', turnos: [['marimba']], terceras: { marimba: 1 }, tremolo: true, patron: 'marimba', acomp: { bajo: 'marimbaB', chord: 'marimba' }, remate: 'mariachi' },
-        flautaHuehuetl: { nombre: 'Flauta y huéhuetl', P: 4, pulso: [0.42, 0.48], modo: 'menor', penta: true, armonia: 'drone', tonos: [57, 62], turnos: [['flauta']], patron: 'concheros', acomp: {}, remate: 'tambor', saltos: [-1, 1, -1, 1, 2, -2] },
-        marimbaValle: { nombre: 'Marimba del valle', P: 3, pulso: [0.38, 0.44], modo: 'menor', tonos: [57, 59, 62], turnos: [['marimba']], terceras: { marimba: 1 }, tremolo: true, patron: 'marimba', acomp: { bajo: 'marimbaB', chord: 'marimba' }, remate: 'sostenido' },
-        arpaValle: { nombre: 'Arpa del valle', P: 6, pulso: [0.24, 0.28], tonos: [60, 62, 65], turnos: [['arpa'], ['flauta'], ['arpa']], patron: 'arpegio', acomp: { arpegio: 'arpa' }, remate: 'sostenido' }
-      };
-      var FIESTA = {
-        muertos: ['marimbaAnimas', 'valsOfrenda', 'procesion'], patrias: ['sonJalisciense', 'rancheraValseada', 'marchaBanda'],
-        independencia: ['sonJalisciense', 'fanfarriaGrito', 'marchaBanda'], posadas: ['cantoPosada', 'villancicoCampanitas', 'pinata'],
-        navidad: ['nochePaz', 'villancicoCampanitas', 'arrullo'], reyes: ['llegadaReyes', 'arrullo', 'villancicoCampanitas'],
-        guadalupe: ['serenataRequinto', 'alabanza', 'concheros'], anionuevo: ['auld', 'fanfarriaMedianoche', 'danzonAnio'],
-        mujer: ['valsMujer', 'floresMarzo', 'boleroAbuelas'], agricultura: ['sonHuasteco', 'sonJarocho', 'pirekua'],
-        cine: ['pianoMudo', 'valsFuncion', 'persecucion'], revolucion: ['cucaracha', 'corridoNorteno', 'marchaBola'],
-        gestor: ['marimbaTranquila', 'trioCuerdas', 'sonMarimba'], patrimonio: ['flautaHuehuetl', 'marimbaValle', 'arpaValle'],
-        celebracion: ['rancheraValseada', 'sonMarimba', 'pinata']
-      };
-      var NOMBRE_F = { muertos: 'Día de Muertos', patrias: 'Fiestas patrias', independencia: 'Independencia', posadas: 'Posadas', navidad: 'Navidad', reyes: 'Día de Reyes',
-        guadalupe: 'Virgen de Guadalupe', anionuevo: 'Año Nuevo', mujer: 'Día de la Mujer', agricultura: 'Día de la Agricultura', cine: 'Día del Cine', revolucion: 'Revolución',
-        gestor: 'Día del Gestor Cultural', patrimonio: 'Día del Patrimonio', celebracion: 'Celebración' };
-      /* melodías tradicionales de dominio público: [nota MIDI (−1 = silencio), duración en pulsos] */
-      var TRAD = {
-        nochePaz: { raiz: 60, ton: 'C', P: 3, ana: 0, ac: 'CCCCGGCCFFCCFFCCGGCCCGCC', mel: [[67, 1.5], [69, 0.5], [67, 1], [64, 3], [67, 1.5], [69, 0.5], [67, 1], [64, 3], [74, 2], [74, 1], [71, 3], [72, 2], [72, 1], [67, 3],
-          [69, 2], [69, 1], [72, 1.5], [71, 0.5], [69, 1], [67, 1.5], [69, 0.5], [67, 1], [64, 3], [69, 2], [69, 1], [72, 1.5], [71, 0.5], [69, 1], [67, 1.5], [69, 0.5], [67, 1], [64, 3],
-          [74, 2], [74, 1], [77, 1.5], [74, 0.5], [71, 1], [72, 3], [76, 3], [72, 1.5], [67, 0.5], [64, 1], [67, 1.5], [65, 0.5], [62, 1], [60, 6]] },
-        cucaracha: { raiz: 65, ton: 'F', P: 3, ana: 0, ac: 'FFFFCCCCCCCCCCFF', mel: [[60, 1], [60, 1], [60, 1], [65, 1.5], [69, 1.5], [60, 1], [60, 1], [60, 1], [65, 1.5], [69, 1.5],
-          [65, 1], [65, 1], [64, 1], [64, 1], [62, 1], [62, 1], [60, 3], [-1, 3], [60, 1], [60, 1], [60, 1], [64, 1.5], [67, 1.5], [60, 1], [60, 1], [60, 1], [64, 1.5], [67, 1.5],
-          [72, 1], [74, 1], [72, 1], [70, 1], [69, 1], [67, 1], [65, 3], [-1, 3]] },
-        auld: { raiz: 60, ton: 'C', P: 4, ana: 1, ac: 'CGCFCGFC', mel: [[55, 1], [60, 1.5], [60, 0.5], [60, 1], [64, 1], [62, 1.5], [60, 0.5], [62, 1], [64, 1], [60, 1.5], [60, 0.5], [64, 1], [67, 1], [69, 3], [69, 1],
-          [67, 1.5], [64, 0.5], [64, 1], [60, 1], [62, 1.5], [60, 0.5], [62, 1], [64, 1], [60, 1.5], [57, 0.5], [57, 1], [55, 1], [60, 4]] }
-      };
-
-      /* ---------- 5. EL COMPOSITOR ---------- */
-      function acordes(V, modo, cpa, ante, cons) {
-        var L = [];
-        ante.concat(cons).forEach(function (g) { for (var k = 0; k < cpa; k++) L.push({ g: g }); });
-        for (var i = 0; i < L.length; i++) {
-          var sg = L[i + 1] || { g: 0 };
-          if (L[i].g === 4 && sg.g !== 4 && V.septima !== false) L[i].s = true;
-          if (L[i].g === 1 && sg.g === 4 && modo === 'mayor' && R() < 0.45) L[i].dd = true;
-        }
-        return L;
-      }
-      /* una frase = antecedente (acaba en suspenso) + consecuente que repite su comienzo y cierra (período) */
-      function hacerFrase(Z, V, P, ac, H, memo, alto) {
-        var RP = RIT[P].concat(V.ritSinc && SINC[P] ? SINC[P] : []), notas = [], L = Z.L, k;
-        if (!memo.r1) { memo.r1 = el(RP); memo.r2 = el(RP); memo.r3 = el(RP); memo.cadA = el(CAD[P]); memo.cadB = el(CAD[P]); memo.base = (alto ? 4 : 2) + (R() < 0.4 ? 1 : 0); memo.semi = el([1, 4, 4]); }
-        var plan = H === 4 ? ['r1', 'r2', 'r1', 'c'] : ['r1', 'r2', 'r1', 'r3', 'r1', 'r2', 'r3', 'c'];
-        var curA = H === 4 ? [0, 1, 2] : [0, 1, 1, 2, 3, 2, 1], curB = H === 4 ? [0, 1, -1] : [0, 1, 1, 2, 1, 0, -1];
-        var lo = -2, hi = 8 + (alto ? 2 : 0), base = memo.base, prev = base;
-        for (var mitad = 0; mitad < 2; mitad++) {
-          for (var j = 0; j < H; j++) {
-            var bi = mitad * H + j, a = ac[bi], ult = j === H - 1;
-            if (mitad === 1 && j < H / 2) {
-              notas.filter(function (n) { return n.b === j; }).forEach(function (n) {
-                var g = n.g; if (n.fuerte && !Z.del(g, a)) g = Z.cerca(g, a, 1);
-                notas.push({ b: bi, s: n.s, d: n.d, g: g, fuerte: n.fuerte }); prev = g;
-              });
-              continue;
-            }
-            var rit, obj, clave = ult ? (mitad ? 'pc' : 'pa') : plan[j];
-            if (ult) { rit = mitad === 0 ? memo.cadA : memo.cadB; obj = mitad === 0 ? memo.semi : (Math.abs(prev - L) < Math.abs(prev) ? L : 0); }
-            else { rit = memo[plan[j]]; obj = base + (mitad ? curB : curA)[j]; }
-            var pasos = memo['p_' + clave];
-            if (!pasos || pasos.length !== rit.length - 1) { pasos = []; for (k = 1; k < rit.length; k++) pasos.push(el(V.saltos || [-1, -1, 1, 1, 1, -2, 2, 2, -3])); memo['p_' + clave] = pasos; }
-            var g = ult ? Z.cerca(obj, a, obj - prev) : Z.cerca(prev + lim(obj - prev, -3, 3), a, obj - prev), g0 = g;
-            for (k = 0; k < rit.length; k++) {
-              if (k > 0) g = ult ? g0 + (base >= g0 ? 1 : -1) * k : g + pasos[k - 1];
-              var s0 = rit[k][0], d0 = rit[k][1], fu = k === 0 || (FUERTE[P].indexOf(s0) >= 0 && d0 >= 1);
-              while (g > hi) g -= 2; while (g < lo) g += 2;
-              if (fu && !Z.del(g, a)) g = Z.cerca(g, a, k ? pasos[k - 1] : 1);
-              notas.push({ b: bi, s: s0, d: d0, g: g, fuerte: fu, cad: ult && k === 0 });
-              prev = g;
-            }
-          }
-        }
-        return notas;
-      }
-      function finalizar(Sx, Z, P, sost) {
-        var u = Sx.ac.length - 1, L = Sx.notas.filter(function (n) { return n.b !== u; }), prev = L.length ? L[L.length - 1].g : 0;
-        L.push({ b: u, s: 0, d: sost ? P * 2 : P, g: Math.abs(prev - Z.L) < Math.abs(prev) ? Z.L : 0, fuerte: true, cad: true });
-        return L;
-      }
-      function componer(V) {
-        if (V.trad) return componerTrad(V);
-        var P = V.P, p = az(V.pulso[0], V.pulso[1]), raiz = el(V.tonos), modo = V.modo || 'mayor', Z = escala(raiz, modo, V.penta);
-        var cpa = V.cpa || (P === 2 ? 2 : 1), H = 4 * cpa, barra = P * p, k;
-        var nF = lim(Math.round(44 / (2 * H * barra)), 2, 4);
-        var forma = nF === 2 ? ['A', 'A2'] : nF === 3 ? ['A', 'B', 'A2'] : ['A', 'A2', 'B', 'A2'];
-        var pool = ARM[V.armonia || (modo === 'mayor' ? 'mayor' : 'menor')];
-        var SA = { ac: acordes(V, modo, cpa, el(pool.ante), el(pool.cons)), memo: {} }, SB = { ac: acordes(V, modo, cpa, el(pool.bAnte), el(pool.bCons)), memo: {} };
-        if (forma.indexOf('B') >= 0) { var u = SB.ac.length - 1; for (k = 0; k < cpa; k++) SB.ac[u - k] = { g: 4, s: true }; }   /* el puente regresa por la dominante */
-        SA.notas = hacerFrase(Z, V, P, SA.ac, H, SA.memo, false);
-        SB.notas = hacerFrase(Z, V, P, SB.ac, H, SB.memo, true);
-        var t = 0.35, comp = [], mel = [], intro = V.intro == null ? 2 : V.intro, sost = V.remate !== 'mariachi';
-        for (k = 0; k < intro; k++) { comp.push({ t: t, a: intro > 1 && k === intro - 1 ? { g: 4, s: true } : { g: 0 } }); t += barra; }
-        if (V.llamado && intro >= 2 && !V.penta) {                          /* el llamado de las trompetas sobre la introducción */
-          [[0, 0], [0.25, 2], [0.5, 4], [0.75, 7]].forEach(function (q) { mel.push({ t: comp[0].t + q[0] * P * p, d: 0.24 * P * p, g: q[1], a: comp[0].a, fuerte: !q[0], leads: V.turnos[0] }); });
-          [[0, 8], [1 / 3, 6], [2 / 3, 4]].forEach(function (q) { mel.push({ t: comp[1].t + q[0] * P * p, d: 0.3 * P * p, g: q[1], a: comp[1].a, fuerte: !q[0], leads: V.turnos[0] }); });
-        }
-        forma.forEach(function (nom, fi) {
-          var Sx = nom === 'B' ? SB : SA, leads = V.turnos[fi % V.turnos.length], t0 = t;
-          var nts = fi === forma.length - 1 ? finalizar(Sx, Z, P, sost) : Sx.notas;
-          Sx.ac.forEach(function (a, bi) { comp.push({ t: t0 + bi * barra, a: a }); });
-          nts.forEach(function (n) { mel.push({ t: t0 + n.b * barra + n.s * p, d: n.d * p, g: n.g, a: Sx.ac[n.b], fuerte: n.fuerte, cad: n.cad, leads: leads }); });
-          t += Sx.ac.length * barra;
-        });
-        return { V: V, Z: Z, P: P, p: p, barra: barra, raiz: raiz, modo: modo, compases: comp, mel: mel, fin: t };
-      }
-      function gradoDe(Z, m) { for (var g = -14; g <= 21; g++) if (Z.mel(g) === m) return g; return null; }
-      function componerTrad(V) {
-        var T = TRAD[V.trad], P = T.P, p = az(V.pulso[0], V.pulso[1]), raiz = el(V.tonos), sh = raiz - T.raiz, Z = escala(raiz, 'mayor');
-        var barra = P * p, t = 0.35, comp = [], mel = [], LET = 'CDEFGAB', ti = LET.indexOf(T.ton), veces = V.veces || 2, sost = V.remate !== 'mariachi';
-        var acs = T.ac.split('').map(function (l) { return { g: (LET.indexOf(l) - ti + 7) % 7 }; });
-        acs.forEach(function (a, i) { var sg = acs[i + 1] || acs[0]; if (a.g === 4 && sg.g !== 4) a.s = true; });
-        comp.push({ t: t, a: { g: 0 } }); t += barra; comp.push({ t: t, a: { g: 4, s: true } }); t += barra;
-        for (var vez = 0; vez < veces; vez++) {
-          var leads = V.turnos[vez % V.turnos.length], t0 = t, x = -(T.ana || 0);
-          T.mel.forEach(function (q, k) {
-            var st = x; x += q[1];
-            if (q[0] < 0) return;
-            var d = q[1];
-            if (k === T.mel.length - 1) d = vez < veces - 1 ? Math.max(0.5, d - (T.ana || 0) - 0.25) : d + (sost ? P : 0);
-            var bi = Math.max(0, Math.floor(st / P + 1e-6)), a = acs[Math.min(bi, acs.length - 1)], m = q[0] + sh;
-            mel.push({ t: t0 + st * p, d: d * p, m: m, g: gradoDe(Z, m), a: a, fuerte: Math.abs(st - Math.round(st / P) * P) < 0.01, cad: q[1] >= P * 0.99, leads: leads });
-          });
-          acs.forEach(function (a, i) { comp.push({ t: t0 + i * barra, a: a }); });
-          t += acs.length * barra;
-        }
-        return { V: V, Z: Z, P: P, p: p, barra: barra, raiz: raiz, modo: 'mayor', compases: comp, mel: mel, fin: t };
-      }
-
-      /* ---------- 6. EL ARREGLO: quién toca qué ---------- */
-      function pon(S, i, m, t, d, v, ap) { S.push({ i: i, m: m, t: t + az(-0.004, 0.004), d: d, v: v * az(0.9, 1.05), ap: !!ap && d != null }); }
-      function golpe(S, i, t, v) { S.push({ i: i, m: 0, t: t + az(-0.003, 0.003), v: v * az(0.85, 1.1) }); }
-      function rasgueo(S, i, L, t, v, abajo, d, esp) {
-        var I = INST[i] || {}; if (!L || !L.length) return;
-        var N = abajo ? L : L.slice(Math.max(0, L.length - 3)).reverse();
-        esp = esp || (I.k === 'piano' ? 0.004 : I.k === 'modal' ? 0.008 : abajo ? 0.012 : 0.008);
-        var vv = v * 1.7 / Math.sqrt(N.length) * (abajo ? 1 : 0.7);
-        N.forEach(function (m, k) { pon(S, i, m, t + k * esp, d, vv * (1 - k * 0.05), d != null); });
-      }
-      function voicing(Z, a, centro, n) { var pc = Z.pcs(a), L = []; for (var m = centro - 6; m < centro + 7 && L.length < (n || 4); m++) if (pc[((m % 12) + 12) % 12]) L.push(m); return L; }
-      function barX(Pz, c, i) {
-        var Z = Pz.Z;
-        return { t: c.t, p: Pz.p, P: Pz.P, a: c.a, i: i, barra: Pz.barra,
-          voz: function (centro, n) { return voicing(Z, c.a, centro, n); },
-          bajo: function (ins, o) { var I = INST[ins] || {}, lo = I.lo != null ? I.lo : 36, m = Z.g7(c.a.g + (o || 0), c.a); return lo + (((m - lo) % 12) + 12) % 12; } };
-      }
-      function arpegiar(S, X, ins, V, vf) {
-        var r = X.bajo(ins, 0), t3 = X.bajo(ins, 2), t5 = X.bajo(ins, 4);
-        while (t3 <= r) t3 += 12; while (t5 <= r) t5 += 12;
-        var seq = X.P === 4 ? [r, t5, r + 12, t3 + 12, t5 + 12, t3 + 12, r + 12, t5] : [r, t5, r + 12, t3 + 12, r + 12, t5];
-        var paso = V.paso ? V.paso * X.p : X.P === 6 ? X.p : X.p / 2, nb = Math.round(X.barra / paso);
-        for (var k = 0; k < nb; k++) { var ix = (X.i * nb + k) % seq.length; pon(S, ins, seq[ix], X.t + k * paso, null, (k === 0 ? 0.55 : 0.3) * (vf || 1)); }
-      }
-      var PATRON = {
-        vals: function (S, X, A) {
-          var b = A.bajo || 'bajo', ins = A.rasgueo || 'guitarra', vz = X.voz(A.centro || 60);
-          pon(S, b, X.bajo(b, X.i % 2 ? 4 : 0), X.t, X.p * 1.8, 0.8, true);
-          rasgueo(S, ins, vz, X.t + X.p, 0.42, true, X.p * 0.6); rasgueo(S, ins, vz, X.t + 2 * X.p, 0.36, true, X.p * 0.6);
-        },
-        valsRanchera: function (S, X, A) {
-          var b = A.bajo || 'guitarron', p = X.p, t = X.t, vh = A.rasgueo || 'vihuela', vz = X.voz(64);
-          pon(S, b, X.bajo(b, X.i % 2 ? 4 : 0), t, p * 1.4, 0.95, true);
-          rasgueo(S, vh, vz, t + p, 0.46, true, p * 0.4); rasgueo(S, vh, vz, t + 2 * p, 0.42, true, p * 0.4);
-          if (A.guitarra) { var vg = X.voz(57); rasgueo(S, A.guitarra, vg, t + p, 0.3, true, p * 0.5); rasgueo(S, A.guitarra, vg, t + 2 * p, 0.27, true, p * 0.5); }
-        },
-        sesquialtera: function (S, X, A, V) {
-          var p = X.p, t = X.t, par = X.i % 2 === 1, b = A.bajo || 'guitarron', k;
-          var acc = V.acentos ? V.acentos[par ? 1 : 0] : par ? [0, 2, 4] : [0, 3];
-          var r = X.bajo(b, 0), q = X.bajo(b, 4), te = X.bajo(b, 2);
-          if (par) { pon(S, b, r, t, p * 1.8, 0.9, true); pon(S, b, te, t + 2 * p, p * 1.8, 0.7, true); pon(S, b, q, t + 4 * p, p * 1.8, 0.75, true); }
-          else { pon(S, b, r, t, p * 2.7, 0.95, true); pon(S, b, q, t + 3 * p, p * 2.7, 0.8, true); }
-          var vz = X.voz(64), vh = A.rasgueo || 'vihuela';
-          for (k = 0; k < 6; k++) { var fu = acc.indexOf(k) >= 0; rasgueo(S, vh, vz, t + k * p, fu ? 0.5 : 0.2, fu || k % 2 === 0, p * 0.75); }
-          if (A.guitarra) { var vg = X.voz(57); acc.forEach(function (k2) { rasgueo(S, A.guitarra, vg, t + k2 * p, 0.3, true, p * 1.2); }); }
-          if (A.perc === 'zapateado') acc.forEach(function (k2, j) { golpe(S, 'zapateado', t + k2 * p, j ? 0.18 : 0.26); });
-        },
-        marimba: function (S, X, A) {
-          var b = A.bajo || 'marimbaB', ch = A.chord || 'marimba', p = X.p, t = X.t, vz = X.voz(62, 3);
-          pon(S, b, X.bajo(b, X.i % 2 ? 4 : 0), t, null, 0.8);
-          if (X.P === 6) pon(S, b, X.bajo(b, 4), t + 3 * p, null, 0.65);
-          (X.P === 3 ? [1, 2] : X.P === 6 ? [1, 2, 4, 5] : [1, 2, 3]).forEach(function (k) { rasgueo(S, ch, vz, t + k * p, 0.26, true, null, 0.007); });
-        },
-        stride: function (S, X, A) {
-          var pi = A.piano || 'piano', p = X.p, t = X.t, vz = X.voz(60, 3), r = X.bajo(pi, 0), q = X.bajo(pi, 4);
-          if (X.P === 4) { pon(S, pi, r, t, p * 0.9, 0.6, true); rasgueo(S, pi, vz, t + p, 0.34, true, p * 0.5); pon(S, pi, q, t + 2 * p, p * 0.9, 0.52, true); rasgueo(S, pi, vz, t + 3 * p, 0.32, true, p * 0.5); }
-          else { pon(S, pi, X.i % 2 ? q : r, t, p * 0.8, 0.6, true); rasgueo(S, pi, vz, t + p, 0.34, true, p * 0.45); }
-        },
-        marcha: function (S, X, A) {
-          var tu = A.bajo || 'tuba', p = X.p, t = X.t, ar = A.armonia || 'clarinete', vz = X.voz(65, 3);
-          pon(S, tu, X.bajo(tu, 0), t, p * 0.8, 0.9); pon(S, tu, X.bajo(tu, 4), t + p, p * 0.8, 0.75);
-          [0.5, 1.5].forEach(function (k) { vz.forEach(function (m) { pon(S, ar, m, t + k * p, p * 0.32, 0.17); }); });
-          golpe(S, 'bombo', t, 0.5); golpe(S, 'platillo', t + p, 0.12);
-          if ((X.i + 1) % 8 === 0) for (var k = 0; k < 12; k++) golpe(S, 'tarola', t + k * X.barra / 12, 0.06 + 0.2 * k / 12);
-        },
-        polka: function (S, X, A) {
-          var b = A.bajo || 'bajo', p = X.p, t = X.t, rs = A.rasgueo || 'bajosexto', vz = X.voz(57);
-          pon(S, b, X.bajo(b, 0), t, p * 0.7, 0.85, true); pon(S, b, X.bajo(b, 4), t + p, p * 0.7, 0.75, true);
-          rasgueo(S, rs, vz, t + 0.5 * p, 0.42, true, p * 0.35); rasgueo(S, rs, vz, t + 1.5 * p, 0.38, true, p * 0.35);
-          if (A.perc === 'sonaja') { golpe(S, 'sonaja', t + 0.5 * p, 0.14); golpe(S, 'sonaja', t + 1.5 * p, 0.14); }
-        },
-        posada: function (S, X, A) {
-          var b = A.bajo || 'bajo', p = X.p, t = X.t, g = A.rasgueo || 'guitarra', vz = X.voz(58);
-          pon(S, b, X.bajo(b, 0), t, p * 0.9, 0.8, true); pon(S, b, X.bajo(b, 4), t + p, p * 0.9, 0.7, true);
-          rasgueo(S, g, vz, t, 0.4, true, p * 0.8); rasgueo(S, g, vz, t + p, 0.34, true, p * 0.45); rasgueo(S, g, vz, t + 1.5 * p, 0.22, false, p * 0.4);
-          golpe(S, 'sonaja', t + 0.5 * p, 0.16); golpe(S, 'sonaja', t + 1.5 * p, 0.16);
-        },
-        villancico: function (S, X, A) {
-          var b = A.bajo || 'bajo', p = X.p, t = X.t, g = A.rasgueo || 'guitarra', vz = X.voz(58);
-          pon(S, b, X.bajo(b, X.i % 2 ? 4 : 0), t, p * 1.6, 0.75, true);
-          rasgueo(S, g, vz, t + p, 0.34, true, p * 0.6); rasgueo(S, g, vz, t + 2 * p, 0.3, true, p * 0.6);
-          golpe(S, 'sonaja', t, 0.14); golpe(S, 'sonaja', t + p, 0.1); golpe(S, 'sonaja', t + 2 * p, 0.1);
-        },
-        arpegio: function (S, X, A, V) { arpegiar(S, X, A.arpegio || 'arpa', V); },
-        procesion: function (S, X, A, V) {
-          if (X.i % 2 === 0) pon(S, 'campana', X.bajo('campana', 0), X.t, null, 0.4);
-          pon(S, 'cello', X.bajo('cello', 0), X.t, X.barra * 0.97, 0.35);
-          arpegiar(S, X, A.arpegio || 'guitarra', V, 0.6);
-        },
-        bolero: function (S, X, A) {
-          var b = A.bajo || 'bajo', p = X.p, t = X.t, g = A.rasgueo || 'guitarra', vz = X.voz(58), k;
-          pon(S, b, X.bajo(b, 0), t, p * 1.7, 0.75, true); pon(S, b, X.bajo(b, 4), t + 2 * p, p * 1.7, 0.65, true);
-          rasgueo(S, g, vz, t + p, 0.34, true, p * 0.45); rasgueo(S, g, vz, t + 1.5 * p, 0.24, false, p * 0.45); rasgueo(S, g, vz, t + 3 * p, 0.32, true, p * 0.6);
-          for (k = 0; k < 8; k++) { golpe(S, 'maraca', t + k * p / 2, k % 2 ? 0.07 : 0.11); golpe(S, k === 2 || k === 6 ? 'bongoB' : 'bongoA', t + k * p / 2, k % 2 ? 0.06 : 0.09); }
-        },
-        danzon: function (S, X, A) {
-          var b = A.bajo || 'bajo', p = X.p, t = X.t, pi = A.piano || 'piano', vz = X.voz(62, 3);
-          pon(S, b, X.bajo(b, 0), t, p * 1.4, 0.75, true); pon(S, b, X.bajo(b, 4), t + 2 * p, p * 0.9, 0.6, true);
-          rasgueo(S, pi, vz, t + p, 0.3, true, p * 0.4); rasgueo(S, pi, vz, t + 3 * p, 0.28, true, p * 0.4);
-          (X.i % 2 === 0 ? [0, 1, 1.5, 2.5, 3] : [0, 1, 2, 3]).forEach(function (k) { golpe(S, 'guiro', t + k * p, 0.14); });   /* el cinquillo */
-          if (X.i % 2 === 1) { golpe(S, 'bongoB', t + 3 * p, 0.18); golpe(S, 'bongoA', t + 3.5 * p, 0.15); }
-        },
-        concheros: function (S, X, A) {
-          var p = X.p, t = X.t, k;
-          [[0, 0.55], [1, 0.32], [1.5, 0.26], [2, 0.48], [3, 0.32]].forEach(function (q) { golpe(S, 'huehuetl', t + q[0] * p, q[1]); });
-          for (k = 0; k < 8; k++) golpe(S, 'ayoyote', t + k * p / 2, k % 2 ? 0.1 : 0.18);
-          if (A.rasgueo) { var r = X.bajo(A.rasgueo, 0), vz = [r, r + 7, r + 12]; rasgueo(S, A.rasgueo, vz, t, 0.22, true, null); rasgueo(S, A.rasgueo, vz, t + 2 * p, 0.17, true, null); }
-        },
-        fanfarria: function (S, X, A) {
-          var tu = A.bajo || 'tuba', p = X.p, t = X.t;
-          pon(S, tu, X.bajo(tu, 0), t, p * 1.5, 0.8); pon(S, tu, X.bajo(tu, 4), t + 2 * p, p * 1.5, 0.65);
-          pon(S, 'timbal', X.bajo('timbal', 0), t, null, 0.45); pon(S, 'timbal', X.bajo('timbal', 4), t + 2 * p, null, 0.3);
-          if (X.i % 4 === 0) X.voz(84, 3).forEach(function (m) { pon(S, 'campanita', m, t, null, 0.18); });
-          if (X.i % 8 === 7) for (var k = 0; k < 14; k++) golpe(S, 'tarola', t + 2 * p + k * 2 * p / 14, 0.05 + 0.15 * k / 14);
-        }
-      };
-      function arreglar(Pz) {
-        var V = Pz.V, S = [], A = V.acomp || {}, P = Pz.P, p = Pz.p, Z = Pz.Z, ultimo = {}, suma = 0, n0 = 0;
-        Pz.mel.forEach(function (n) { suma += n.m != null ? n.m : Z.mel(n.g, n.a); n0++; });
-        var medio = n0 ? suma / n0 : Pz.raiz + 4, OCT = {};
-        function oct(ins) { if (OCT[ins] == null) { var I = INST[ins]; OCT[ins] = 12 * Math.round((I.centro - medio) / 12); } return OCT[ins]; }
-        Pz.oct = oct;
-        /* melodía (y su segunda voz) */
-        Pz.mel.forEach(function (n) {
-          n.leads.forEach(function (ins, li) {
-            var I = INST[ins]; if (!I) return;
-            var m = (n.m != null ? n.m : Z.mel(n.g, n.a)) + oct(ins), v = (n.fuerte ? 0.95 : 0.8) * az(0.92, 1.05) * (li ? 0.8 : 1), t = n.t + az(-0.006, 0.006);
-            var sp = { i: ins, m: m, t: t, d: n.d * (I.k === 'metal' ? 0.86 : 0.97), v: v };
-            var pr = ultimo[ins];
-            if (pr && I.k === 'arco' && t - pr.fin < 0.06 && m !== pr.m && Math.abs(pr.m - m) <= 5 && R() < (V.portamento || 0.3)) sp.prev = pr.m;
-            if (n.g != null && (I.k === 'arco' || I.k === 'flauta') && V.adornos && n.d >= p && R() < V.adornos) sp.gr = Z.mel(n.g + 1, n.a) + oct(ins);
-            ultimo[ins] = { m: m, fin: t + n.d };
-            if (I.k === 'cuerda' || I.k === 'piano') { sp.ap = true; sp.d = n.d + 0.05; }
-            var lista = [sp];
-            if (V.terceras && V.terceras[ins] && n.g != null && INST[ins + '2']) {
-              var g2 = n.g - 2; if (n.fuerte && !Z.del(g2, n.a) && Z.del(n.g - 5, n.a)) g2 = n.g - 5;
-              lista.push({ i: ins + '2', m: Z.mel(g2, n.a) + oct(ins), t: t + 0.004, d: sp.d, v: v * 0.62, ap: sp.ap });
-            }
-            lista.forEach(function (s) {
-              if (I.k === 'modal' && V.tremolo && n.d >= 1.5 * p) {             /* trémolo de marimba en las notas largas */
-                for (var tt = s.t, k = 0; tt < s.t + n.d - 0.03; tt += az(0.062, 0.074), k++) S.push({ i: s.i, m: s.m, t: tt, v: s.v * (k ? az(0.5, 0.68) : 1) });
-              } else S.push(s);
-            });
-          });
-          /* relleno: otro instrumento contesta en la nota larga del final de cada media frase */
-          if (V.relleno && n.cad && n.g != null && n.d >= p * (P === 2 ? 1.5 : 2) && n.leads.indexOf(V.relleno) < 0) {
-            var st = P === 6 ? p : p / 2, t1 = n.t + (P === 6 ? 3 : P === 4 ? 2 : 1) * p, g0 = Z.cerca(n.g - 2, n.a, -1), gs = [g0], kk;
-            for (kk = 1; kk < 4; kk++) { var gx = gs[kk - 1] + 1, tope = 0; while (!Z.del(gx, n.a) && tope++ < 6) gx++; gs.push(gx); }
-            for (kk = 0; kk < 4; kk++) if (t1 + kk * st < n.t + n.d - 0.05) pon(S, V.relleno, Z.mel(gs[kk], n.a) + oct(V.relleno), t1 + kk * st, st * 0.95, 0.5, INST[V.relleno].k === 'cuerda');
-          }
-        });
-        /* acompañamiento compás por compás */
-        var pat = PATRON[V.patron] || PATRON.vals;
-        Pz.compases.forEach(function (c, i) { pat(S, barX(Pz, c, i), A, V); });
-        if (V.cuerdasFondo) {                                                 /* colchón de cuerdas, un acorde largo por cambio */
-          var ini = null;
-          Pz.compases.forEach(function (c, i) {
-            var sg = Pz.compases[i + 1]; if (!ini) ini = c;
-            if (!sg || sg.a.g !== c.a.g || !!sg.a.s !== !!c.a.s) { var X = barX(Pz, ini, 0), d = c.t + Pz.barra - ini.t; X.voz(60, 3).forEach(function (m) { pon(S, 'cuerdas', m, ini.t, d, 0.15); }); ini = null; }
-          });
-        }
-        remate(S, Pz);
-        return S;
-      }
-      function remate(S, Pz) {
-        var V = Pz.V, A = V.acomp || {}, p = Pz.p, t = Pz.fin, tipo = V.remate || 'sostenido', Z = Pz.Z;
-        var cuerdas = [A.rasgueo, A.guitarra, A.chord, A.piano].filter(Boolean), bj = A.bajo;
-        var last = Pz.mel.length ? Pz.mel[Pz.mel.length - 1] : null, leads = last ? last.leads : [];
-        if (tipo === 'mariachi') {                                            /* el «tan-tan» final: dominante y tónica */
-          var h2 = t + p * (Pz.P === 6 ? 1.5 : 1);
-          [[t, { g: 4, s: true }, 0.75, 4], [h2, { g: 0 }, 0.9, Z.L]].forEach(function (h) {
-            var X = barX(Pz, { t: h[0], a: h[1] }, 0);
-            cuerdas.forEach(function (c) { rasgueo(S, c, X.voz(INST[c].k === 'modal' ? 62 : 60), h[0], h[2] * 0.6, true, INST[c].k === 'modal' ? null : p * 0.45); });
-            if (A.arpegio) rasgueo(S, A.arpegio, X.voz(60), h[0], h[2] * 0.5, true, p * 0.6);
-            if (bj) pon(S, bj, X.bajo(bj, 0), h[0], p * 0.5, h[2], true);
-            if (A.armonia) X.voz(65, 3).forEach(function (m) { pon(S, A.armonia, m, h[0], p * 0.4, 0.2); });
-            leads.forEach(function (ins) {
-              var I = INST[ins]; if (!I) return;
-              pon(S, ins, Z.mel(h[3], h[1]) + Pz.oct(ins), h[0], p * 0.45, 0.85, I.k === 'cuerda' || I.k === 'piano');
-              if (V.terceras && V.terceras[ins] && INST[ins + '2']) pon(S, ins + '2', Z.mel(h[3] - 2, h[1]) + Pz.oct(ins), h[0], p * 0.45, 0.55, I.k === 'cuerda' || I.k === 'piano');
-            });
-            if (V.patron === 'marcha') { golpe(S, 'bombo', h[0], 0.55); golpe(S, 'platillo', h[0], 0.25); }
-            if (A.perc === 'zapateado') golpe(S, 'zapateado', h[0], 0.3);
-          });
-          Pz.dur = h2 + 3.2;
-        } else if (tipo === 'tambor') {
-          [[0, 0.55], [0.5, 0.42], [1, 0.62]].forEach(function (q) { golpe(S, 'huehuetl', t + q[0] * p, q[1]); });
-          for (var k = 0; k < 6; k++) golpe(S, 'ayoyote', t + k * p / 3, 0.16);
-          Pz.dur = t + p * 2 + 2.8;
-        } else {
-          var X = barX(Pz, { t: t, a: { g: 0 } }, 0);
-          cuerdas.forEach(function (c) { rasgueo(S, c, X.voz(INST[c].k === 'modal' ? 62 : 60), t, 0.45, true, null, 0.03); });
-          if (A.arpegio) rasgueo(S, A.arpegio, X.voz(60), t, 0.45, true, null, 0.05);
-          if (bj) pon(S, bj, X.bajo(bj, 0), t, Pz.barra * 1.5, 0.7, true);
-          if (V.patron === 'procesion') pon(S, 'cello', X.bajo('cello', 0), t, Pz.barra * 2, 0.35);
-          if (V.cuerdasFondo) X.voz(60, 3).forEach(function (m) { pon(S, 'cuerdas', m, t, Pz.barra * 2, 0.16); });
-          if (tipo === 'campana') pon(S, Pz.P >= 4 ? 'campana' : 'campanita', Pz.P >= 4 ? X.bajo('campana', 0) : X.bajo('campanita', 0), t, null, 0.35);
-          Pz.dur = t + Pz.barra * 2 + 3;
-        }
-        Pz.dur = Math.min(Pz.dur, 95);
-      }
-
-      /* ---------- 7. LA GRABACIÓN (OfflineAudioContext, en su propio hilo) ---------- */
-      function ondas(c) {
-        function W(amps) { var re = new Float32Array(amps.length + 1), im = new Float32Array(amps.length + 1); amps.forEach(function (a, i) { im[i + 1] = a; }); return c.createPeriodicWave(re, im); }
-        var arco = [], metal = [], clar = [], len = [], i;
-        for (i = 1; i <= 24; i++) { arco.push((1 / i) * (i % 2 ? 1 : 0.85)); len.push(Math.abs(Math.sin(Math.PI * i * 0.3)) / Math.pow(i, 0.85)); }
-        for (i = 1; i <= 20; i++) metal.push(Math.pow(i, -0.75) * (i < 4 ? 0.7 + 0.1 * i : 1));
-        for (i = 1; i <= 15; i++) clar.push(i % 2 ? 1 / i : 0.08 / i);
-        return { arco: W(arco), metal: W(metal), flauta: W([1, 0.32, 0.12, 0.05, 0.02]), clar: W(clar), lengueta: W(len), tuba: W([1, 0.6, 0.35, 0.2, 0.1, 0.05]) };
-      }
-      /* reverberación de sala: se hace UNA vez por calidad y se reusa; se normaliza aquí (normalize = false ahorra
-         el cálculo que el navegador haría en el hilo de la sala con cada grabación) */
-      var IMP = {};
-      function impulso(c, sr, seg) {
-        if (IMP[sr]) return IMP[sr];
-        var N = Math.floor(sr * seg), b = c.createBuffer(2, N, sr), pre = Math.floor(sr * 0.012), pot = 0;
-        for (var ch = 0; ch < 2; ch++) {
-          var d = b.getChannelData(ch), y = 0, i;
-          for (i = pre; i < N; i++) { var k = 0.85 - 0.7 * (i / N); y += k * ((R() * 2 - 1) - y); d[i] = y * Math.exp(-(i - pre) / sr * 3); }
-          [0.011, 0.019, 0.027, 0.037, 0.049].forEach(function (q, j) { var ix = pre + Math.floor((q + ch * 0.003) * sr); if (ix < N) d[ix] += 0.5 * Math.pow(0.8, j) * (j % 2 ? -1 : 1); });
-          for (i = 0; i < N; i++) pot += d[i] * d[i];
-        }
-        var k = 0.00125893 * (44100 / sr) / Math.max(0.000125, Math.sqrt(pot / (2 * N)));   /* la misma escala que pondría el navegador */
-        for (ch = 0; ch < 2; ch++) { var dd = b.getChannelData(ch); for (i = 0; i < N; i++) dd[i] *= k; }
-        return (IMP[sr] = b);
-      }
-      var RUIDO = {};
-      function armarCtx(Pz, sr) {
-        var N = Math.ceil(sr * Pz.dur), c = new OAC(2, N, sr), J = { ctx: c, sr: sr, buses: {}, bufs: {}, ligero: sr < 30000 };
-        J.W = ondas(c);
-        if (!RUIDO[sr]) { RUIDO[sr] = c.createBuffer(1, sr * 2, sr); var rd = RUIDO[sr].getChannelData(0); for (var i = 0; i < rd.length; i++) rd[i] = R() * 2 - 1; }
-        J.ruido = RUIDO[sr];
-        var comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.25; comp.connect(c.destination);
-        J.seco = c.createGain(); J.seco.gain.value = 0.8; J.seco.connect(comp);
-        var cv = c.createConvolver(); cv.normalize = false; var rg = c.createGain(); rg.gain.value = 0.55; cv.connect(rg); rg.connect(comp); J.rev = cv;
-        J.ponerSala = function () { impulso(c, sr, 1.8); };                  /* en su propio rato: hacer el eco cuesta unos ms */
-        J.ponerEco = function () { cv.buffer = impulso(c, sr, 1.8); };
-        J.buf = function (base, mk) { var k = base + ':' + mk; if (J.bufs[k]) return J.bufs[k]; var x = muestra(base, mk, sr), b = c.createBuffer(1, x.length, sr); b.getChannelData(0).set(x); return (J.bufs[k] = b); };
-        return J;
-      }
-      function bus(J, nombre, I) {
-        if (J.buses[nombre]) return J.buses[nombre];
-        var c = J.ctx, g = c.createGain(), u = g; g.gain.value = I.vol;
-        (I.eq || []).forEach(function (e) { var f = c.createBiquadFilter(); f.type = e[0]; f.frequency.value = Math.min(e[1], J.sr * 0.45); if (e[2]) f.Q.value = e[2]; if (e[3] != null) f.gain.value = e[3]; u.connect(f); u = f; });
-        if (c.createStereoPanner && I.pan) { var pn = c.createStereoPanner(); pn.pan.value = I.pan; u.connect(pn); u = pn; }
-        u.connect(J.seco);
-        if (I.rev) { var s = c.createGain(); s.gain.value = I.rev; u.connect(s); s.connect(J.rev); }
-        return (J.buses[nombre] = g);
-      }
-      function pegar(J, b, buf, t, v, d, rate) {
-        var c = J.ctx, src = c.createBufferSource(), g = c.createGain(), largo = buf.duration / rate;
-        src.buffer = buf; if (rate !== 1) src.playbackRate.value = rate;
-        g.gain.value = v; src.connect(g); g.connect(b); src.start(t);
-        if (d != null && d < largo) { g.gain.setValueAtTime(v, t + d); g.gain.setTargetAtTime(0, t + d, 0.04); src.stop(t + d + 0.3); }
-      }
-      function sostenida(J, b, I, s) {
-        var c = J.ctx, k = I.k, t = s.t, d = Math.max(0.06, s.d || 0.3), f = hz(s.m), fin = t + d, i;
-        var det = k === 'arco' && I.seccion ? (J.ligero ? [-5, 5] : [-6, 0, 6]) : k === 'lengueta' ? [-7, 7] : k === 'pad' ? [-8, 8] : [0];
-        var ola = { arco: 'arco', metal: 'metal', flauta: 'flauta', clar: 'clar', lengueta: 'lengueta', tuba: 'tuba', pad: 'arco' }[k];
-        var A0 = { arco: 0.07, metal: 0.025, flauta: 0.045, clar: 0.03, lengueta: 0.03, tuba: 0.04, pad: 0.45 }[k], Rr = { arco: 0.09, metal: 0.05, flauta: 0.06, clar: 0.05, lengueta: 0.05, tuba: 0.08, pad: 0.6 }[k];
-        var A = Math.min(A0, d * 0.5), nv = s.v / Math.sqrt(det.length), g = c.createGain(), dst = g;
-        g.gain.setValueAtTime(0, t); g.connect(b);
-        if (k === 'metal') { g.gain.linearRampToValueAtTime(nv * 1.15, t + A); g.gain.setTargetAtTime(nv * 0.85, t + A, 0.08); }
-        else { g.gain.linearRampToValueAtTime(nv, t + A); if (k === 'arco' && d > 0.8) { g.gain.setTargetAtTime(nv * 0.8, t + A, 0.15); g.gain.setTargetAtTime(nv, t + d * 0.55, d * 0.25); } }
-        g.gain.setTargetAtTime(0, fin, Rr / 3);
-        if (k === 'metal' || k === 'tuba') {                                  /* el metal se abre al soplar */
-          var lp = c.createBiquadFilter(), top = Math.min(J.sr * 0.45, f * (k === 'metal' ? 7 : 3.5)), sus = Math.min(J.sr * 0.45, f * (k === 'metal' ? 4.2 : 2.2));
-          lp.type = 'lowpass'; lp.Q.value = 0.8;
-          lp.frequency.setValueAtTime(f * 1.3, t); lp.frequency.setTargetAtTime(top, t, 0.018); lp.frequency.setTargetAtTime(sus, t + 0.07, 0.12); lp.frequency.setTargetAtTime(f * 1.5, fin, 0.05);
-          lp.connect(g); dst = lp;
-        }
-        var oscs = [];
-        for (i = 0; i < det.length; i++) {
-          var o = c.createOscillator(), F = o.frequency; o.setPeriodicWave(J.W[ola]); o.detune.value = det[i];
-          if (s.gr) { F.setValueAtTime(hz(s.gr), t); F.setValueAtTime(f, t + 0.06); }
-          else if (s.prev) { F.setValueAtTime(hz(s.prev), t); F.setTargetAtTime(f, t, 0.03); }
-          else if (k === 'metal') { F.setValueAtTime(f * 0.985, t); F.setTargetAtTime(f, t, 0.025); }
-          else F.setValueAtTime(f, t);
-          o.connect(dst); o.start(t); o.stop(fin + Rr + 0.3); oscs.push(o);
-        }
-        var vb = I.vib;
-        if (vb && d > 0.25) {
-          var lfo = c.createOscillator(), lg = c.createGain();
-          lfo.frequency.value = vb[0] * az(0.94, 1.06); lg.gain.setValueAtTime(0, t); lg.gain.setValueAtTime(0, t + vb[2]); lg.gain.linearRampToValueAtTime(f * vb[1], t + vb[2] + 0.25);
-          lfo.connect(lg); oscs.forEach(function (o2) { lg.connect(o2.frequency); }); lfo.start(t); lfo.stop(fin + 0.4);
-        }
-        if (k === 'flauta') {                                                 /* soplo: aire al empezar y un poco siempre */
-          var ns = c.createBufferSource(), bp = c.createBiquadFilter(), ng = c.createGain();
-          ns.buffer = J.ruido; ns.loop = true; bp.type = 'bandpass'; bp.frequency.value = Math.min(J.sr * 0.45, f * 2); bp.Q.value = 1.2;
-          ng.gain.setValueAtTime(0, t); ng.gain.linearRampToValueAtTime(s.v * 0.5, t + 0.015); ng.gain.setTargetAtTime(s.v * 0.07, t + 0.02, 0.04); ng.gain.setTargetAtTime(0, fin, 0.03);
-          ns.connect(bp); bp.connect(ng); ng.connect(b); ns.start(t, R() * 1.5); ns.stop(fin + 0.3);
-        }
-      }
-      function sonar(J, s) {
-        var I = INST[s.i]; if (!I || !(s.t >= 0)) return;
-        var b = bus(J, s.i, I);
-        if (I.k === 'perc') return pegar(J, b, J.buf(s.i, 0), s.t, s.v, null, 1);
-        if (I.k === 'cuerda' || I.k === 'modal' || I.k === 'piano') { var mk = s.m - (((s.m % 2) + 2) % 2); return pegar(J, b, J.buf(I.base || s.i, mk), s.t, s.v, s.ap ? s.d : null, Math.pow(2, (s.m - mk) / 12)); }
-        sostenida(J, b, I, s);
-      }
-      function enRato(fn) { if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 300 }); else setTimeout(fn, 30); }
-      function medir(buf) {
-        var s = 0, n = 0, pk = 0;
-        for (var ch = 0; ch < buf.numberOfChannels; ch++) { var d = buf.getChannelData(ch); for (var i = 0; i < d.length; i += 5) { var x = d[i]; s += x * x; n++; if (x > pk) pk = x; else if (-x > pk) pk = -x; } }
-        var rms = Math.sqrt(s / Math.max(1, n)) || 1e-4, g = 0.075 / rms;
-        if (pk * g > 0.7) g = 0.7 / pk;
-        return lim(g, 0.05, 12);
-      }
-      /* fabricar() → { Pz, S }. Se prepara en ratos libres (≤ 4 ms cada uno) y se graba fuera del hilo de la sala */
-      function preparar(fabricar, nombre, listo) {
-        if (!OAC) return null;
-        var W = { cancelado: false }, Pz, S, alta = !S3D.Gama || !S3D.Gama.alMenos || S3D.Gama.alMenos('alta'), sr = alta ? 32000 : 24000;
-        try { var F = fabricar(); Pz = F.Pz; S = F.S; } catch (e) { if (DEPURAR) console.warn('[Música de fiesta]', e); return null; }
-        var faltan = [], vistos = {};
-        S.forEach(function (s) {
-          var I = INST[s.i]; if (!I) return;
-          var base = I.base || s.i, mk = I.k === 'perc' ? 0 : s.m - (((s.m % 2) + 2) % 2), c = base + ':' + mk;
-          if (I.k !== 'perc' && I.k !== 'cuerda' && I.k !== 'modal' && I.k !== 'piano') return;
-          if (!vistos[c]) { vistos[c] = 1; faltan.push([base, mk]); }
-        });
-        var i = 0, j = 0, fase = 0, J = null;
-        function paso() {
-          if (W.cancelado) return;
-          var t0 = performance.now();
-          try {
-            if (fase === 0) { while (i < faltan.length && performance.now() - t0 < 4) { muestra(faltan[i][0], faltan[i][1], sr); i++; } if (i >= faltan.length) fase = 1; }
-            else if (fase === 1) { J = armarCtx(Pz, sr); fase = 1.5; }
-            else if (fase === 1.5) { J.ponerSala(); fase = 1.7; }
-            else if (fase === 1.7) { J.ponerEco(); fase = 2; }
-            else if (fase === 2) { while (j < S.length && performance.now() - t0 < 4) sonar(J, S[j++]); if (j >= S.length) fase = 3; }
-            if (fase === 3) {
-              fase = 4; W.t3 = performance.now();
-              var hecho = function (buf) { if (W.cancelado || !buf) return; listo({ buffer: buf, gain: medir(buf), nombre: nombre, pieza: Pz, tGrabar: performance.now() - W.t3 }); };
-              J.ctx.oncomplete = function (e) { hecho(e.renderedBuffer); };
-              var pr = J.ctx.startRendering();
-              if (pr && pr.then) { J.ctx.oncomplete = null; pr.then(hecho, function (e) { if (DEPURAR) console.warn('[Música de fiesta] grabar', e); W.fallo = true; }); }
-              return;
-            }
-          } catch (e) { if (DEPURAR) console.warn('[Música de fiesta]', e); W.fallo = true; return; }
-          enRato(paso);
-        }
-        enRato(paso);
-        return W;
-      }
-      function pieza(id) { var V = VAR[id]; return function () { var Pz = componer(V); return { Pz: Pz, S: arreglar(Pz) }; }; }
-      var NOTA = ['Do', 'Do♯', 'Re', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
-      function tonoDe(Pz) { return Pz && Pz.raiz != null ? NOTA[((Pz.raiz % 12) + 12) % 12] + (Pz.modo === 'mayor' ? ' mayor' : ' menor') : ''; }
-
-      /* ---------- 8. CUÁNDO SUENA ---------- */
-      var MF = { sig: 0, sonando: null, lista: null, trabajo: null, orden: {}, ultimo: {}, cache: null, tc: 0, forzado: null, avisoT: 0, arranco: false, falla: 0 };
-      function claveActual() {
-        var ahora = performance.now();
-        if (MF.tc && ahora - MF.tc < 5000) return MF.cache;
-        MF.tc = ahora; var C = null; try { C = clavesFiesta(); } catch (e) {}
-        return (MF.cache = C ? (FIESTA[C.dia] ? C.dia : FIESTA[C.tempo] ? C.tempo : null) : null);
-      }
-      function manda() {
-        if (MF.forzado) return true;
-        if (CONFIG.musicaFiestas === false || sinAdornos() || !OAC) return false;
-        return !!claveActual();
-      }
-      function siguienteId(k) {
-        var L = MF.orden[k];
-        if (!L || !L.length) {
-          L = FIESTA[k].slice(); for (var i = L.length - 1; i > 0; i--) { var j = Math.floor(R() * (i + 1)), x = L[i]; L[i] = L[j]; L[j] = x; }
-          if (L.length > 1 && L[L.length - 1] === MF.ultimo[k]) L.unshift(L.pop());   /* nunca la misma dos veces seguidas */
-          MF.orden[k] = L;
-        }
-        var id = L.pop(); MF.ultimo[k] = id; return id;
-      }
-      function silencio() { var c = CONFIG.silencioFiesta, a = c && c.length === 2 ? +c[0] : 10, b = c && c.length === 2 ? +c[1] : 24; return (a + R() * Math.max(0, b - a)) * 1000; }
-      function volumen() { return CONFIG.volumenFiesta == null ? 1 : Math.max(0, +CONFIG.volumenFiesta || 0); }
-      function sonarYa(n, L, salida) {
-        var c = n.ctx, src = c.createBufferSource(), g = salida || c.createGain(), t = c.currentTime + 0.05, v = L.gain * volumen();
-        if (!salida) g.connect(n.musica || n.destino);
-        src.buffer = L.buffer; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.25);
-        src.connect(g); src.start(t);
-        var S = { src: src, g: g, ctx: c, fin: performance.now() + L.buffer.duration * 1000 + 300, nombre: L.nombre, tono: tonoDe(L.pieza) };
-        src.onended = function () { S.fin = 0; try { if (!salida) g.disconnect(); } catch (e) {} };
-        return S;
-      }
-      function callar(rapido) {
-        var S = MF.sonando; if (!S) return; MF.sonando = null;
-        try {
-          var c = S.ctx, g = S.g.gain; g.cancelScheduledValues(c.currentTime); g.setValueAtTime(g.value, c.currentTime); g.setTargetAtTime(0, c.currentTime, rapido ? 0.12 : 0.6);
-          setTimeout(function () { try { S.src.stop(); } catch (e) {} try { S.g.disconnect(); } catch (e) {} }, rapido ? 900 : 3200);
-        } catch (e) {}
-      }
-      function avisar(L, k) {
-        if (CONFIG.avisoMusica === false || Museo.abierto || Museo.enPortada) return;
-        var ahora = performance.now(); if (MF.avisoK === k && ahora - MF.avisoT < 150000) return;
-        MF.avisoT = ahora; MF.avisoK = k;
-        try { var av = S3D.mostrarAviso; if (typeof av === 'function') av('♪ Suena «' + L.nombre + '» por ' + NOMBRE_F[k] + '.', 4200, { titulo: 'Música de fiesta', icono: 'info', etiqueta: 'Música', prio: 1 }); } catch (e) {}
-      }
-      function revisar() {
-        if (MF.forzado) return;
-        var ahora = performance.now();
-        if (!manda()) { if (MF.sonando) callar(); if (MF.trabajo) { MF.trabajo.cancelado = true; MF.trabajo = null; } MF.lista = null; return; }
-        var k = claveActual(), n = nucleoS();
-        if (!n || document.hidden || Museo.enPortada) { if (MF.sonando) callar(true); MF.sig = Math.max(MF.sig, ahora + 3000); return; }
-        if (!MF.arranco) { MF.arranco = true; MF.sig = ahora + 5000; }
-        if (MF.sonando) { if (ahora < MF.sonando.fin) return; MF.sonando = null; MF.sig = ahora + silencio(); }
-        if (MF.lista && MF.lista.clave !== k) MF.lista = null;
-        if (MF.trabajo && MF.trabajo.fallo) { MF.trabajo = null; MF.falla = ahora; }
-        if (!MF.lista && !MF.trabajo && ahora - MF.falla > 30000) {
-          var id = siguienteId(k), W = preparar(pieza(id), VAR[id].nombre, function (L) { if (MF.trabajo !== W) return; MF.trabajo = null; L.clave = k; MF.lista = L; });
-          MF.trabajo = W; if (!W) MF.falla = ahora;
-        }
-        if (MF.lista && ahora >= MF.sig && n.ctx.state === 'running') { MF.sonando = sonarYa(n, MF.lista); avisar(MF.lista, k); MF.lista = null; }
-      }
-      /* prueba (modo debug): suena ya, aunque hoy no sea fiesta; mientras, el radio de época se calla */
-      function probar(fabricar, nombre) {
-        var n = nucleoS(); if (!n) return null;
-        var c = n.ctx, salida = c.createGain(); salida.gain.value = 0; salida.connect(n.musica || n.destino);
-        callar(true);
-        var H = { vivo: true, S: null };
-        function soltar() { if (MF.forzado === H) { MF.forzado = null; MF.sig = performance.now() + 8000; } }
-        var W = preparar(fabricar, nombre, function (L) {
-          if (!H.vivo) return;
-          H.S = sonarYa(n, L, salida); H.nombre = L.nombre; H.tono = tonoDe(L.pieza);
-          H.S.src.onended = function () { H.vivo = false; soltar(); try { salida.disconnect(); } catch (e) {} };
-          if (DEPURAR) console.info('[Música de fiesta] ♪ ' + L.nombre + (H.tono ? ' · ' + H.tono : '') + ' · ' + L.buffer.duration.toFixed(1) + ' s');
-        });
-        if (!W) { try { salida.disconnect(); } catch (e) {} return null; }
-        if (MF.forzado && MF.forzado.parar) MF.forzado.parar();
-        MF.forzado = H;
-        H.parar = function () { H.vivo = false; W.cancelado = true; if (H.S) try { H.S.src.stop(); } catch (e) {} try { salida.disconnect(); } catch (e) {} soltar(); };
-        setTimeout(function () { if (H.vivo && !H.S) H.parar(); }, 45000);
-        return H;
-      }
-      function muestraInstrumento(ins) {
-        return function () {
-          var I = INST[ins], S = [], t = 0.3, k;
-          if (I.k === 'perc') { for (k = 0; k < 6; k++) S.push({ i: ins, m: 0, t: t + k * 0.42, v: 0.5 + 0.1 * (k % 2) }); }
-          else {
-            var c = 60 + 12 * Math.round(((I.lo != null && I.centro < 52 ? I.lo + 7 : I.centro) - 60) / 12), esc = [0, 4, 7, 12, 7, 4, 0];
-            esc.forEach(function (o, j) { S.push({ i: ins, m: c + o, t: t + j * 0.34, d: 0.32, v: 0.8, ap: I.k === 'cuerda' || I.k === 'piano' }); });
-            if (I.k === 'cuerda' || I.k === 'piano' || I.k === 'modal' || I.k === 'pad') [0, 4, 7, 12].forEach(function (o, j) { S.push({ i: ins, m: c + o, t: t + 2.6 + j * 0.02, d: I.k === 'pad' ? 1.6 : null, v: 0.45 }); });
-          }
-          return { Pz: { dur: 5.5 }, S: S };
-        };
-      }
-      function estado() {
-        if (MF.forzado) return 'Prueba: ' + (MF.forzado.nombre || 'preparando…');
-        if (MF.sonando) return 'Suena «' + MF.sonando.nombre + '» (' + MF.sonando.tono + ')';
-        var k = claveActual();
-        if (!k) return 'Hoy no hay fiesta: suena la música de siempre';
-        if (CONFIG.musicaFiestas === false) return 'Apagada (CONFIG.musicaFiestas = false)';
-        return NOMBRE_F[k] + ': ' + (MF.trabajo ? 'preparando la siguiente pieza…' : MF.lista ? 'lista la siguiente («' + MF.lista.nombre + '»)' : 'en silencio entre piezas');
-      }
-      /* biblioteca del modo debug */
-      var lista = [];
-      Object.keys(FIESTA).forEach(function (k) {
-        lista.push({ id: 'fiesta-' + k + '-azar', nombre: NOMBRE_F[k] + ' · una al azar', tocar: function () { var id = siguienteId(k); return probar(pieza(id), VAR[id].nombre); } });
-        FIESTA[k].forEach(function (id) { lista.push({ id: 'fiesta-' + k + '-' + id, nombre: NOMBRE_F[k] + ' · ' + VAR[id].nombre, tocar: function () { return probar(pieza(id), VAR[id].nombre); } }); });
-      });
-      lista.push({ id: 'fiesta-siguiente', nombre: '⏭ Pasar ya a la siguiente pieza de fiesta (si hoy es fiesta)', tocar: function () { callar(true); MF.sig = 0; } });
-      sonoteca('Música de fiesta (entorno-vivo.js)', lista);
-      sonoteca('Instrumentos de la música de fiesta (entorno-vivo.js)', Object.keys(INST).filter(function (k) { return !INST[k].base; }).map(function (ins) {
-        return { id: 'fiesta-inst-' + ins, nombre: NOMBRE_I[ins] || ins, tocar: function () { return probar(muestraInstrumento(ins), NOMBRE_I[ins] || ins); } };
-      }));
-      return {
-        revisar: revisar, manda: manda, estado: estado, fiestas: function () { return Object.keys(FIESTA); },
-        estilos: function (k) { return (FIESTA[k] || []).map(function (id) { return VAR[id].nombre; }); },
-        /* panel de depuración → «Pruebas»: probarMusicaFiesta('muertos') (o cualquier fecha); sin nada, la de hoy o una al azar */
-        probarMusicaFiesta: function (k) { k = FIESTA[k] ? k : (claveActual() || el(Object.keys(FIESTA))); var id = siguienteId(k); return probar(pieza(id), VAR[id].nombre); },
-        pararMusicaFiesta: function () { if (MF.forzado && MF.forzado.parar) MF.forzado.parar(); callar(true); },
-        _componer: componer, _arreglar: arreglar, _preparar: preparar, _pieza: pieza, _instr: muestraInstrumento, _VAR: VAR, _FIESTA: FIESTA, _INST: INST, _muestra: muestra
-      };
-    })();
-    S3D.MusicaFiesta = MusicaFiesta;
     /* dic. 2026: cada paso de la revisión por separado, para que «🚀 Fluidez» diga cuál tarda (Entorno revisar.xxx) */
     var PE = {
       clima: function () { revisarClimaMenu(); }, lluvia: function () { revisarLluvia(); revisarSonLluvia(); revisarTormenta(); },
@@ -30939,7 +30172,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       gato: function (p) { revisarGato(p); }, edificio: function (p) { revisarEdificio(p); }, acustica: function (p) { revisarAcustica(p); },
       bancas: function (p) { revisarBancas(p); }, viento: function () { revisarViento(); },
       cotidiano: function (p) { revisarCotidiano(p); }, movimiento: function (p) { revisarMov(p); }, lugares: function () { vigilarLugares(); },
-      fiestas: function () { if (CONFIG.fiestasEnSala === true && !FI.hecho && rinc.listos) armarFiestas(); try { MusicaFiesta.revisar(); } catch (e) { if (DEPURAR) console.warn('[Música de fiesta]', e); } }   /* adornos de fiesta: apagados (solo papel picado) · música: sí */
+      fiestas: function () { if (CONFIG.fiestasEnSala === true && !FI.hecho && rinc.listos) armarFiestas(); }   /* adornos de fiesta: apagados (solo papel picado); la música de fiesta la toca el radio (sala-habitada.js) */
     };
     function revisar() {
       if (!listo) return;
@@ -31146,6 +30379,8 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       cuadro: cuadro,
       destellando: function () { return destello; },
       clima: function () { return clima; },
+      /* qué fiesta es hoy según el calendario (o ?fiesta= / ?temporada=): { dia, tempo } o null — la usa la música del radio */
+      fiesta: function () { try { var C = clavesFiesta(); return C ? { dia: C.dia, tempo: C.tempo } : null; } catch (e) { return null; } },
       /* DEPURACIÓN: poner un clima (despejado, parcial, nublado, llovizna, lluvia, tormenta, niebla) o null para el real */
       probarClima: function (nombre) {
         if (!nombre) { climaPuesto = false; try { localStorage.removeItem('focine-clima'); } catch (e) {} pedirClima(); return 'real'; }
