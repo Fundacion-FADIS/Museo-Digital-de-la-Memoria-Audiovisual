@@ -1367,7 +1367,171 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       ev.sort(function (a, b) { return a.t - b.t; });
       return { ev: ev, beat: 60 / bpm, largo: (tf + tiempos * 2) * 60 / bpm + 2.5, instr: instr, dig: dig, modo: modo, estilo: clave, nombre: E.nombre };
     }
+    /* MÚSICA QUE SUENA A FIESTA (dic. 2026). Mismos instrumentos y mismo sonido de siempre (piano viejo, cajita,
+       guitarra · colchón, campanitas, sintetizador), pero con la MANERA de tocar de cada fiesta: el compás, el
+       acompañamiento, los ritmos de la melodía, la armonía y los detalles que hacen que suene a esa fecha:
+         son (sesquialtera 6/8–3/4 de feria y mariachi) · ranchera (vals «um-pa-pa» con la melodía en terceras) ·
+         polka norteña (2/4) · villancico (6/8 con campanitas) · arrullo (cuna en 6/8, arpegios) · llorona y sandunga
+         (vals lento en menor con suspiros, de Muertos) · procesión (coral lento con campana) · danzón (cinquillo) ·
+         campanas (repiques) · marcha (llamado de trompeta y paso de banda) · penta (pentatónica con tambor, de danza
+         de concheros) · cine (piano de cine mudo, sincopado) · bolero (trío romántico).
+       Las piezas tienen forma de canción: frase que pregunta y frase que contesta repitiendo el comienzo, un puente
+       más alto, introducción y, en las alegres, el remate «tan-tan» del final. */
+    var RECETAS = {
+      son: { compas: 6, beat: [0.17, 0.2], modos: ['mayor'], progs: [[0, 3, 4, 4], [0, 4, 0, 4], [0, 0, 4, 4], [0, 3, 0, 4]], cierre: [[0, 3, 4, 0], [3, 4, 0, 0]],
+        ritmos: [[[0, 2], [2, 1], [3, 2], [5, 1]], [[0, 1], [1, 1], [2, 1], [3, 3]], [[0, 2], [2, 2], [4, 2]], [[0, 3], [3, 1], [4, 1], [5, 1]]], acomp: 'son', terceras: 0.8, remate: true },
+      ranchera: { compas: 3, beat: [0.3, 0.36], modos: ['mayor'], progs: [[0, 0, 4, 4], [0, 0, 0, 4], [0, 3, 4, 4]], cierre: [[4, 4, 0, 0], [3, 4, 0, 0]],
+        ritmos: [[[0, 2], [2, 1]], [[0, 1], [1, 1], [2, 1]], [[0, 3]], [[0, 1.5], [1.5, 0.5], [2, 1]]], acomp: 'vals', terceras: 0.85, remate: true },
+      sandunga: { compas: 3, beat: [0.36, 0.42], modos: ['eolio'], menor: true, progs: [[0, 3, 4, 0], [0, 0, 4, 4], [0, 5, 3, 4]], cierre: [[3, 4, 0, 0], [4, 4, 0, 0]],
+        ritmos: [[[0, 2], [2, 1]], [[0, 1.5], [1.5, 0.5], [2, 1]], [[0, 3]], [[0, 1], [1, 1], [2, 1]]], acomp: 'vals', terceras: 0.7, suspiro: true },
+      llorona: { compas: 3, beat: [0.42, 0.5], modos: ['eolio'], menor: true, progs: [[0, 3, 4, 0], [0, 5, 3, 4], [0, 3, 0, 4], [0, 6, 5, 4]], cierre: [[3, 4, 0, 0], [5, 3, 4, 0]],
+        ritmos: [[[0, 2], [2, 1]], [[0, 1.5], [1.5, 0.5], [2, 1]], [[0, 3]], [[0, 1], [1, 1], [2, 1]]], acomp: 'arpegio', terceras: 0.4, suspiro: true },
+      polka: { compas: 2, beat: [0.26, 0.3], modos: ['mayor'], cpa: 2, progs: [[0, 0, 4, 4], [0, 4, 4, 0]], cierre: [[4, 4, 0, 0]],
+        ritmos: [[[0, 0.5], [0.5, 0.5], [1, 0.5], [1.5, 0.5]], [[0, 0.5], [0.5, 0.5], [1, 1]], [[0, 1], [1, 1]], [[0, 0.75], [0.75, 0.25], [1, 1]]], acomp: 'polka', terceras: 0.8, remate: true },
+      villancico: { compas: 6, beat: [0.22, 0.26], modos: ['mayor'], progs: [[0, 3, 4, 0], [0, 0, 3, 4], [0, 5, 3, 4]], cierre: [[0, 3, 4, 0], [3, 4, 0, 0]],
+        ritmos: [[[0, 2], [2, 1], [3, 2], [5, 1]], [[0, 3], [3, 2], [5, 1]], [[0, 1], [1, 1], [2, 1], [3, 3]]], acomp: 'villancico', terceras: 0.35, campanitas: true },
+      arrullo: { compas: 6, beat: [0.3, 0.34], modos: ['mayor'], progs: [[0, 3, 0, 4], [0, 5, 3, 4]], cierre: [[0, 3, 4, 0]],
+        ritmos: [[[0, 3], [3, 3]], [[0, 2], [2, 1], [3, 3]], [[0, 1], [1, 1], [2, 1], [3, 3]]], acomp: 'arpegio', terceras: 0.3 },
+      procesion: { compas: 4, beat: [0.6, 0.7], modos: ['dorico', 'eolio'], menor: true, intro: 1, progs: [[0, 0, 6, 0], [0, 3, 0, 4], [0, 6, 3, 0]], cierre: [[3, 4, 0, 0]],
+        ritmos: [[[0, 2], [2, 2]], [[0, 1], [1, 1], [2, 2]], [[0, 4]], [[0, 3], [3, 1]]], acomp: 'coral', terceras: 0.2, toque: true },
+      danzon: { compas: 4, beat: [0.28, 0.32], modos: ['mayor'], progs: [[0, 1, 4, 0], [0, 5, 1, 4], [0, 3, 1, 4]], cierre: [[1, 4, 0, 0]],
+        ritmos: [[[0, 1.5], [1.5, 0.5], [2, 2]], [[0, 1], [1, 1], [2, 1], [3, 1]], [[0, 3], [3, 1]], [[0, 0.5], [0.5, 0.5], [1, 1], [2, 2]]], acomp: 'danzon', terceras: 0.3 },
+      campanas: { compas: 4, beat: [0.42, 0.5], modos: ['mayor', 'mixo'], progs: [[0, 3, 4, 0], [0, 4, 3, 0], [0, 5, 3, 4]], cierre: [[3, 4, 0, 0]],
+        ritmos: [[[0, 2], [2, 2]], [[0, 1], [1, 1], [2, 2]], [[0, 3], [3, 1]]], acomp: 'coral', terceras: 0.3, repique: true },
+      marcha: { compas: 2, beat: [0.27, 0.31], modos: ['mayor'], cpa: 2, progs: [[0, 0, 4, 4], [0, 3, 4, 0], [0, 4, 0, 4]], cierre: [[0, 4, 0, 0], [3, 4, 0, 0]],
+        ritmos: [[[0, 0.75], [0.75, 0.25], [1, 1]], [[0, 0.5], [0.5, 0.5], [1, 1]], [[0, 1], [1, 1]], [[0, 0.75], [0.75, 0.25], [1, 0.5], [1.5, 0.5]]], acomp: 'marcha', terceras: 0.6, llamado: true, remate: true },
+      penta: { compas: 4, beat: [0.36, 0.42], modos: ['eolio'], menor: true, penta: true, progs: [[0, 0, 0, 0], [0, 0, 6, 0], [0, 6, 0, 0]], cierre: [[6, 6, 0, 0]],
+        ritmos: [[[0, 1], [1, 1], [2, 2]], [[0, 0.5], [0.5, 0.5], [1, 1], [2, 2]], [[0, 2], [2, 1], [3, 1]]], acomp: 'tambor', terceras: 0 },
+      cine: { compas: 4, beat: [0.27, 0.31], modos: ['mayor'], progs: [[0, 5, 1, 4], [0, 3, 0, 4], [0, 0, 1, 4]], cierre: [[1, 4, 0, 0]],
+        ritmos: [[[0, 0.5], [0.5, 1], [1.5, 0.5], [2, 1], [3, 1]], [[0, 1], [1, 0.5], [1.5, 1], [2.5, 0.5], [3, 1]], [[0, 1], [1, 1], [2, 2]]], acomp: 'stride', terceras: 0.2, remate: true },
+      bolero: { compas: 4, beat: [0.58, 0.66], modos: ['mayor'], progs: [[0, 5, 1, 4], [0, 3, 4, 0], [0, 1, 4, 0]], cierre: [[1, 4, 0, 0], [3, 4, 0, 0]],
+        ritmos: [[[0, 1.5], [1.5, 0.5], [2, 2]], [[0, 3], [3, 1]], [[0, 1], [1, 1], [2, 2]]], acomp: 'bolero', terceras: 0.7 }
+    };
+    /* cuál le toca a cada estilo de cada fecha (mismo orden que arriba) */
+    var RECETA_DE = { muertos: ['llorona', 'sandunga', 'procesion'], patrias: ['son', 'marcha', 'ranchera'], independencia: ['campanas', 'son', 'ranchera'],
+      posadas: ['polka', 'villancico', 'son'], navidad: ['campanas', 'villancico', 'arrullo'], reyes: ['procesion', 'villancico'], guadalupe: ['ranchera', 'bolero', 'penta'],
+      anionuevo: ['campanas', 'danzon', 'bolero'], mujer: ['bolero', 'ranchera'], agricultura: ['son', 'penta', 'polka'], cine: ['cine', 'bolero', 'cine'],
+      revolucion: ['ranchera', 'polka', 'marcha'], gestor: ['son', 'bolero'], patrimonio: ['procesion', 'penta'], celebracion: ['son', 'polka'] };
+    Object.keys(FIESTA_M).forEach(function (f) { FIESTA_M[f].forEach(function (k, i) { var r = (RECETA_DE[f] || [])[i]; if (r && RECETAS[r]) ESTILOS[k].receta = r; }); });
+    function componerFiesta(num, idx, dig, clave) {
+      var E = ESTILOS[clave], Rc = RECETAS[E.receta];
+      var R = semilla(num * 7919 + idx * 104729 + (dig ? 31337 : 0) + (11 + Object.keys(ESTILOS).indexOf(clave)) * 977);
+      function uno(a) { return a[Math.floor(R() * a.length)]; }
+      function lim(x, a, b) { return x < a ? a : x > b ? b : x; }
+      var modo = uno(Rc.modos), esc = MODOS_M[modo] || MODOS_M.mayor, tonica = uno([-5, -3, -2, 0, 2, 3, 5]), menor = !!Rc.menor;
+      var P = Rc.compas, beat = Rc.beat[0] + R() * (Rc.beat[1] - Rc.beat[0]) + (dig ? 0.015 : 0), instr = uno(dig ? E.digital : E.antiguo), PEN = [0, 3, 5, 7, 10];
+      var L = Rc.penta ? 5 : 7, FU = { 2: [0, 1], 3: [0], 4: [0, 2], 6: [0, 3] }[P], cpa = Rc.cpa || 1, H = 4 * cpa;
+      function grado(g, oct, ac) { var k = ((g % 7) + 7) % 7, s = tonica + esc[k] + 12 * (Math.floor(g / 7) + (oct || 0)); if (menor && ac != null && ((ac % 7) + 7) % 7 === 4 && k === 6) s++; return s; }
+      function mel(g, ac) { if (Rc.penta) { var k = ((g % 5) + 5) % 5; return tonica + PEN[k] + 12 * Math.floor(g / 5); } return grado(g, 0, ac); }
+      function pcs(a) { var o = {}; [0, 2, 4].concat(a.s ? [6] : []).forEach(function (d) { o[((grado(a.g + d, 0, a.g) % 12) + 12) % 12] = 1; }); return o; }
+      function del(g, a) { return !!pcs(a)[((mel(g, a.g) % 12) + 12) % 12]; }
+      function cerca(g, a, dir) { for (var d = 0; d < 5; d++) { var op = dir > 0 ? [d, -d] : [-d, d]; for (var j = 0; j < 2; j++) if (del(g + op[j], a)) return g + op[j]; } return g; }
+      function acordes(ante, cons) {
+        var A = []; ante.concat(cons).forEach(function (g) { for (var k = 0; k < cpa; k++) A.push({ g: g }); });
+        A.forEach(function (a, i) { var sg = A[i + 1] || { g: 0 }; if (a.g === 4 && sg.g !== 4) a.s = true; });
+        return A;
+      }
+      /* una frase: antecedente que queda en suspenso + consecuente que repite su comienzo y cierra */
+      function frase(ac, memo, alto) {
+        var notas = [], plan = H === 4 ? ['r1', 'r2', 'r1', 'c'] : ['r1', 'r2', 'r1', 'r3', 'r1', 'r2', 'r3', 'c'], k;
+        if (!memo.r1) { memo.r1 = uno(Rc.ritmos); memo.r2 = uno(Rc.ritmos); memo.r3 = uno(Rc.ritmos); memo.base = (Rc.penta ? 4 : 6) + (alto ? 2 : 0) + (R() < 0.4 ? 1 : 0); memo.semi = Rc.penta ? 3 : uno([5, 8, 8]); }
+        var curA = H === 4 ? [0, 1, 2] : [0, 1, 1, 2, 3, 2, 1], curB = H === 4 ? [0, 1, -1] : [0, 1, 1, 2, 1, 0, -1];
+        var lo = Rc.penta ? 2 : 3, hi = (Rc.penta ? 8 : 11) + (alto ? 1 : 0), base = memo.base, prev = base;
+        for (var mitad = 0; mitad < 2; mitad++) for (var j = 0; j < H; j++) {
+          var bi = mitad * H + j, a = ac[bi], ult = j === H - 1;
+          if (mitad === 1 && j < H / 2) {
+            notas.filter(function (n) { return n.b === j; }).forEach(function (n) { var g = n.g; if (n.fu && !del(g, a)) g = cerca(g, a, 1); notas.push({ b: bi, s: n.s, d: n.d, g: g, fu: n.fu }); prev = g; });
+            continue;
+          }
+          var rit = ult ? (mitad ? [[0, P]] : [[0, P - (P === 2 ? 0.5 : 1)], [P - (P === 2 ? 0.5 : 1), P === 2 ? 0.5 : 1]]) : memo[plan[j]];
+          var obj = ult ? (mitad ? (Math.abs(prev - L) < Math.abs(prev - 2 * L) ? L : 2 * L) : memo.semi) : base + (mitad ? curB : curA)[j];
+          var cl = 'p' + (ult ? mitad : plan[j]), pasos = memo[cl];
+          if (!pasos || pasos.length !== rit.length - 1) { pasos = []; for (k = 1; k < rit.length; k++) pasos.push(uno([-1, -1, 1, 1, 1, -2, 2, 2, -3])); memo[cl] = pasos; }
+          var g = ult ? cerca(obj, a, obj - prev) : cerca(prev + lim(obj - prev, -3, 3), a, obj - prev), g0 = g;
+          for (k = 0; k < rit.length; k++) {
+            if (k > 0) g = ult ? g0 + (base >= g0 ? 1 : -1) : g + pasos[k - 1];
+            var fu = k === 0 || (FU.indexOf(rit[k][0]) >= 0 && rit[k][1] >= 1);
+            while (g > hi) g -= 2; while (g < lo) g += 2;
+            if (fu && !del(g, a)) g = cerca(g, a, k ? pasos[k - 1] || 1 : 1);
+            notas.push({ b: bi, s: rit[k][0], d: rit[k][1], g: g, fu: fu, cad: ult && k === 0 });
+            prev = g;
+          }
+        }
+        return notas;
+      }
+      var barra = P, nF = lim(Math.round(48 / (2 * H * P * beat)), 2, 4);
+      var forma = nF === 2 ? ['A', 'A'] : nF === 3 ? ['A', 'B', 'A'] : ['A', 'A', 'B', 'A'];
+      var SA = { ac: acordes(uno(Rc.progs), uno(Rc.cierre)), m: {} }, SB = { ac: acordes(uno(Rc.progs), uno(Rc.cierre)), m: {} };
+      if (forma.indexOf('B') >= 0) { SB.ac[SB.ac.length - 1] = { g: 4, s: true }; if (cpa > 1) SB.ac[SB.ac.length - 2] = { g: 4, s: true }; }
+      SA.n = frase(SA.ac, SA.m, false); SB.n = frase(SB.ac, SB.m, true);
+      var ev = [], t = 0, comp = [], intro = Rc.intro == null ? 2 : Rc.intro, k, i;
+      for (k = 0; k < intro; k++) { comp.push({ t: t, a: intro > 1 && k === intro - 1 ? { g: 4, s: true } : { g: 0 } }); t += barra; }
+      if (Rc.llamado && intro >= 2) [0, 2, 4, 7].forEach(function (g, j) { ev.push({ t: j * P / 4, s: grado(g + 4, 0), d: P / 4, v: 0.7, k: 'mel' }, { t: j * P / 4 + 0.02, s: grado(g + 2, 0), d: P / 4, v: 0.38, k: 'mel' }); });
+      var terc = Math.max(Rc.terceras || 0, E.terceras || 0);
+      forma.forEach(function (nom, fi) {
+        var S = nom === 'B' ? SB : SA, t0 = t, ultima = fi === forma.length - 1;
+        S.ac.forEach(function (a, bi) { comp.push({ t: t0 + bi * barra, a: a }); });
+        S.n.forEach(function (n) {
+          var a = S.ac[n.b], tt = t0 + n.b * barra + n.s, d = n.d;
+          if (ultima && n.b === S.ac.length - 1 && n.s > 0) return;           /* el final: una nota larga */
+          if (ultima && n.b === S.ac.length - 1) d = Rc.remate ? P : P * 2;
+          var v = n.fu ? 0.8 : 0.68;
+          if (Rc.suspiro && d >= 2 && !ultima && R() < 0.7) {                  /* suspiro: la nota de arriba que se resuelve */
+            ev.push({ t: tt, s: mel(n.g + 1, a.g), d: 0.5, v: v, k: 'mel' }); ev.push({ t: tt + 0.5, s: mel(n.g, a.g), d: d - 0.5, v: v * 0.85, k: 'mel' });
+          } else ev.push({ t: tt, s: mel(n.g, a.g), d: d, v: v, k: 'mel' });
+          if (terc && R() < terc) { var g2 = n.g - 2; if (n.fu && !del(g2, a) && del(n.g - 5, a)) g2 = n.g - 5; ev.push({ t: tt + 0.02, s: mel(g2, a.g), d: d, v: 0.4, k: 'mel' }); }
+        });
+        t += S.ac.length * barra;
+      });
+      var tf = t;
+      /* acompañamiento, compás por compás */
+      function bajo(a, o, tt, d, v) { ev.push({ t: tt, s: grado(a.g + (o || 0), -1, a.g), d: d, v: v || 0.55, k: 'bajo' }); }
+      function acorde(a, tt, d, v, n) { var L3 = [a.g, a.g + 2, a.g + 4].concat(a.s ? [a.g + 6] : []).slice(0, n || 4); L3.forEach(function (x, j) { ev.push({ t: tt + j * 0.025, s: grado(x, 0, a.g), d: d, v: v, k: 'acorde' }); }); }
+      function arpegio(a, t0, paso, nb, v) { var sq = [0, 4, 7, 9, 7, 4, 7, 9]; for (var q = 0; q < nb; q++) ev.push({ t: t0 + q * paso, s: grado(a.g + sq[q % sq.length], -1, a.g), d: paso * 2, v: q ? v : v * 1.4, k: 'acorde' }); }
+      comp.forEach(function (c, ci) {
+        var a = c.a, t0 = c.t, par = ci % 2 === 1;
+        switch (Rc.acomp) {
+          case 'son':
+            if (!par) { bajo(a, 0, t0, 2.7); bajo(a, 4, t0 + 3, 2.7, 0.48); [0, 1, 2, 3, 4, 5].forEach(function (q) { var f = q === 0 || q === 3; acorde(a, t0 + q, f ? 0.9 : 0.45, f ? 0.26 : 0.12, f ? 3 : 2); }); }
+            else { bajo(a, 0, t0, 1.8); bajo(a, 2, t0 + 2, 1.8, 0.45); bajo(a, 4, t0 + 4, 1.8, 0.48); [0, 2, 4].forEach(function (q) { acorde(a, t0 + q, 0.9, 0.24, 3); }); [1, 3, 5].forEach(function (q) { acorde(a, t0 + q, 0.4, 0.1, 2); }); }
+            break;
+          case 'vals': bajo(a, par ? 4 : 0, t0, 1.5); acorde(a, t0 + 1, 0.7, 0.22, 3); acorde(a, t0 + 2, 0.7, 0.2, 3); break;
+          case 'polka': bajo(a, 0, t0, 0.8); bajo(a, 4, t0 + 1, 0.8, 0.48); acorde(a, t0 + 0.5, 0.4, 0.22, 3); acorde(a, t0 + 1.5, 0.4, 0.2, 3); break;
+          case 'villancico': bajo(a, 0, t0, 2.8); bajo(a, 4, t0 + 3, 2.8, 0.45); acorde(a, t0, 2.8, 0.18, 3); acorde(a, t0 + 3, 2.8, 0.15, 3); break;
+          case 'arpegio': bajo(a, 0, t0, P * 0.95, 0.5); arpegio(a, t0, P === 6 ? 1 : 0.5, 6, 0.2); break;
+          case 'coral': bajo(a, 0, t0, P * 0.95, 0.5); acorde(a, t0, P * 0.95, 0.2, 3); break;
+          case 'danzon': bajo(a, 0, t0, 1.4); bajo(a, 4, t0 + 2, 0.9, 0.45); (par ? [1, 3] : [0, 1, 1.5, 2.5, 3]).forEach(function (q) { acorde(a, t0 + q, 0.35, par ? 0.2 : 0.15, 3); }); break;
+          case 'marcha': bajo(a, 0, t0, 0.8); bajo(a, 4, t0 + 1, 0.8, 0.48); acorde(a, t0 + 0.5, 0.3, 0.2, 3); acorde(a, t0 + 1.5, 0.3, 0.2, 3); break;
+          case 'tambor':                                                     /* tambor de danza con el bajo, y la quinta tendida */
+            [[0, 0.6], [1, 0.35], [1.5, 0.3], [2, 0.55], [3, 0.35]].forEach(function (q) { ev.push({ t: t0 + q[0], s: grado(0, -2), d: 0.35, v: q[1], k: 'bajo' }); });
+            ev.push({ t: t0, s: grado(0, 0), d: P * 0.95, v: 0.14, k: 'acorde' }, { t: t0 + 0.03, s: grado(4, 0), d: P * 0.95, v: 0.12, k: 'acorde' });
+            break;
+          case 'stride': bajo(a, 0, t0, 0.9); acorde(a, t0 + 1, 0.45, 0.22, 3); bajo(a, 4, t0 + 2, 0.9, 0.48); acorde(a, t0 + 3, 0.45, 0.2, 3); break;
+          case 'bolero': bajo(a, 0, t0, 1.5); bajo(a, 4, t0 + 2, 1.5, 0.45); acorde(a, t0 + 1, 0.4, 0.2, 3); acorde(a, t0 + 1.5, 0.4, 0.14, 3); acorde(a, t0 + 3, 0.5, 0.2, 3); break;
+        }
+        /* los detalles de la fecha, con la cajita o la campanita de siempre */
+        if (Rc.campanitas && ci % 2 === 0) ev.push({ t: t0, s: grado(7, 0), d: P, v: 0.26, k: 'brillo' }, { t: t0 + P / 2, s: grado(11, 0), d: P, v: 0.18, k: 'brillo' });
+        if ((Rc.toque || E.campanas) && ci % 2 === 0 && Rc.acomp !== 'son') ev.push({ t: t0, s: grado(0, -1), d: P, v: 0.3, k: 'brillo' });
+        if (Rc.repique && ci % 4 === 3) for (i = 0; i < 8; i++) ev.push({ t: t0 + i * P / 8, s: grado(14 - i, 0), d: 0.6, v: 0.16, k: 'brillo' });
+        if (E.destellos && R() < E.destellos * 0.5) ev.push({ t: t0 + P - 1, s: grado(uno([9, 11, 14]), 0), d: 1, v: 0.18, k: 'brillo' });
+      });
+      /* el final: remate «tan-tan» (dominante y tónica) en las alegres, acorde largo en las tranquilas */
+      var fin;
+      if (Rc.remate) {
+        var h2 = tf + (P === 6 ? 1.5 : 1);
+        bajo({ g: 4 }, 0, tf, 0.5, 0.6); acorde({ g: 4, s: true }, tf, 0.45, 0.28, 4); ev.push({ t: tf, s: mel(Rc.penta ? 3 : 4, 4), d: 0.45, v: 0.75, k: 'mel' });
+        bajo({ g: 0 }, 0, h2, 0.8, 0.65); acorde({ g: 0 }, h2, 0.8, 0.3, 3); ev.push({ t: h2, s: mel(L, 0), d: 0.8, v: 0.85, k: 'mel' }, { t: h2 + 0.02, s: mel(L - 3, 0), d: 0.8, v: 0.4, k: 'mel' });
+        fin = h2 + 1;
+      } else {
+        bajo({ g: 0 }, 0, tf, P * 2, 0.5); acorde({ g: 0 }, tf, P * 2, 0.24, 3);
+        if (Rc.toque || Rc.campanitas || Rc.repique) ev.push({ t: tf, s: grado(7, 0), d: P * 2, v: 0.28, k: 'brillo' });
+        fin = tf + P * 2;
+      }
+      ev.sort(function (a, b) { return a.t - b.t; });
+      return { ev: ev, beat: beat, largo: fin * beat + 2.5, instr: instr, dig: dig, modo: modo, estilo: clave, nombre: E.nombre };
+    }
     function componer(num, idx, dig, hora) {
+      if (ESTILOS[hora] && ESTILOS[hora].receta && RECETAS[ESTILOS[hora].receta]) return componerFiesta(num, idx, dig, hora);   /* días de fiesta: suena a la fiesta */
       if (ESTILOS[hora] && hora !== 'tarde') return componerEstilo(num, idx, dig, hora);
       if (hora === 'tarde') hora = 'dia';
       var R = semilla(num * 7919 + idx * 104729 + (dig ? 31337 : 0) + ({ amanecer: 1, dia: 2, atardecer: 3, noche: 4 }[hora] || 0) * 977);
@@ -1606,7 +1770,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
           [false, true].forEach(function (d) {
             var Ef = ESTILOS[e];
             S.push({ id: 'mus-est-' + e + (d ? '-d' : '-a'), grupo: Ef.fiesta ? 'Música de días festivos (sala-habitada.js)' : 'Música por hora y clima (sala-habitada.js)',
-              nombre: (Ef.fiesta ? Ef.por.replace(/^por (el |la |las |los )?/, '').replace(/^./, function (x) { return x.toUpperCase(); }) + ' · ' : '') + Ef.nombre + ' · ' + (d ? 'Digital' : 'Antiguo'),
+              nombre: (Ef.fiesta ? Ef.por.replace(/^por (el |la |las |los )?/, '').replace(/^./, function (x) { return x.toUpperCase(); }) + ' · ' : '') + Ef.nombre + (Ef.receta ? ' (' + Ef.receta + ')' : '') + ' · ' + (d ? 'Digital' : 'Antiguo'),
               tocar: function () { return oirPieza(componer(1 + Math.floor(Math.random() * 4), Math.floor(Math.random() * 50), d, e)); } });
           });
         });
