@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[516,"terminal-rendimiento.js"],[864,"ajustes-accesibilidad.js"],[1048,"estado-y-utilidades.js"],[1354,"en-vista.js"],[1448,"avisos-accesibles.js"],[1601,"hud-y-portada.js"],[2006,"sonido-ambiental.js"],[2631,"recorrido-guiado.js"],[3036,"notificaciones.js"],[3303,"recursos-3d-y-placas.js"],[3595,"cambio-de-modo.js"],[3687,"cuadros.js"],[4161,"atmosfera.js"],[4299,"vida-de-la-sala.js"],[6983,"conexiones.js"],[7394,"visitas.js"],[7705,"fluidez-al-caminar.js"],[8127,"juegos-de-la-sala.js"],[8569,"entrada-teclado-y-mouse.js"],[8680,"controles-tactiles.js"],[8924,"colocacion-en-puntos.js"],[9039,"secciones-por-vitrina.js"],[9362,"miniaturas-y-texturas.js"],[9938,"carga-por-zonas.js"],[10743,"edificio-y-rayos.js"],[11045,"modal.js"],[11763,"placas-creditos-y-nombre.js"],[12094,"interfaz-limpia.js"],[12272,"minimapa.js"],[12774,"progreso-y-favoritas.js"],[12907,"guia-por-secciones.js"],[13179,"movimiento.js"],[13285,"brujula.js"],[13382,"huellas-guia.js"],[17042,"indice-de-obras.js"],[17290,"encabezado.js"],[17355,"barra.js"],[17698,"menu.js"],[17928,"extras-favorita-y-compartir.js"],[18153,"cargar-menu-accesibilidad.js"],[18204,"dinamica.js"],[18606,"voz-lector.js"],[18816,"avisos-en-voz.js"],[18962,"panel-accesibilidad.js"],[19061,"proteccion.js"],[19261,"abrir-y-cerrar-ficha.js"],[19363,"medidor-rendimiento.js"],[19590,"sala-habitada.js"],[21556,"sala-viva.js"],[23337,"gama-fluidez.js"],[23725,"entorno-vivo.js"],[29804,"escena-efectos.js"],[31546,"vitrina-de-las-cartas.js"],[32814,"sala-de-despedida.js"],[33482,"sala-de-bienvenida.js"],[35253,"vestibulo-galeria.js"],[35982,"muro-de-nombres.js"],[36732,"retablos-de-creditos.js"],[38054,"prologo-y-epilogo.js"],[38260,"telon.js"],[38296,"punto-de-aparicion.js"],[38368,"maqueta.js"],[43450,"inicio-de-la-sala.js"],[43627,"diseno-del-index.js"],[44370,"avisos-sin-tapar-el-mapa.js"],[44446,"adornos-de-secciones.js"],[45112,"puerta-recompensa.js"],[45335,"tutorial-videojuego.js"],[48928,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[517,"terminal-rendimiento.js"],[865,"ajustes-accesibilidad.js"],[1049,"estado-y-utilidades.js"],[1355,"en-vista.js"],[1449,"avisos-accesibles.js"],[1602,"hud-y-portada.js"],[2007,"sonido-ambiental.js"],[2632,"recorrido-guiado.js"],[3037,"notificaciones.js"],[3304,"recursos-3d-y-placas.js"],[3596,"cambio-de-modo.js"],[3688,"cuadros.js"],[4162,"atmosfera.js"],[4300,"vida-de-la-sala.js"],[6984,"conexiones.js"],[7395,"visitas.js"],[7706,"fluidez-al-caminar.js"],[8128,"juegos-de-la-sala.js"],[8570,"entrada-teclado-y-mouse.js"],[8681,"controles-tactiles.js"],[8925,"colocacion-en-puntos.js"],[9040,"secciones-por-vitrina.js"],[9363,"miniaturas-y-texturas.js"],[9939,"carga-por-zonas.js"],[10744,"edificio-y-rayos.js"],[11046,"modal.js"],[11764,"placas-creditos-y-nombre.js"],[12095,"interfaz-limpia.js"],[12273,"minimapa.js"],[12775,"progreso-y-favoritas.js"],[12908,"guia-por-secciones.js"],[13180,"movimiento.js"],[13286,"brujula.js"],[13383,"huellas-guia.js"],[17043,"indice-de-obras.js"],[17291,"encabezado.js"],[17356,"barra.js"],[17699,"menu.js"],[17929,"extras-favorita-y-compartir.js"],[18154,"cargar-menu-accesibilidad.js"],[18205,"dinamica.js"],[18607,"voz-lector.js"],[18817,"avisos-en-voz.js"],[18963,"panel-accesibilidad.js"],[19062,"proteccion.js"],[19262,"abrir-y-cerrar-ficha.js"],[19364,"medidor-rendimiento.js"],[19591,"sala-habitada.js"],[21557,"sala-viva.js"],[23338,"gama-fluidez.js"],[23726,"entorno-vivo.js"],[30182,"escena-efectos.js"],[31924,"vitrina-de-las-cartas.js"],[33192,"sala-de-despedida.js"],[33860,"sala-de-bienvenida.js"],[35631,"vestibulo-galeria.js"],[36360,"muro-de-nombres.js"],[37110,"retablos-de-creditos.js"],[38432,"prologo-y-epilogo.js"],[38638,"telon.js"],[38674,"punto-de-aparicion.js"],[38746,"maqueta.js"],[43828,"inicio-de-la-sala.js"],[44005,"diseno-del-index.js"],[44748,"avisos-sin-tapar-el-mapa.js"],[44824,"adornos-de-secciones.js"],[45490,"puerta-recompensa.js"],[45713,"tutorial-videojuego.js"],[49306,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -369,6 +369,7 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     panaderoHabla: true,             // el panadero pregona («¡Pan calientito!») cuando pasa cerca y lo ves
     /* dic. 2026: EL MUSEO EN MOVIMIENTO. Calidad alta = todo; media = menos (1 paseante, 1 en banca, 4 palomas, 3 mariposas,
        telas suaves, menos chispas); baja = nada de esto. Quien camina busca su camino y nunca atraviesa muros ni vitrinas. */
+    fiestasEnSala: true,             // (alta y media) cada fecha del calendario pone sus cosas en la entrada: pétalos, banderas, faroles, altar, marquesina…; cohetes en alta
     museoEnMovimiento: true,         // interruptor general de todo lo de abajo
     paseantes: true,                 // visitantes que van de una obra a otra, se detienen a verla y siguen
     ninosJuegan: true,               // grupitos de niños y niñas (alta 3 · media 1): afuera corren y juegan a las traes; adentro caminan tranquilos
@@ -28940,6 +28941,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
           }
         }
       }
+      if (FI.raiz) { try { if (cuadroFiestas(s, p)) pedir = true; } catch (e) {} }
       /* dic. 2026: el museo en movimiento (paseantes, niños, escuela, bancas, palomas, mariposas, siluetas) */
       if (A) { try { if (cuadroMov(s, p, cam)) pedir = true; } catch (e) { if (!MOV.err) { MOV.err = 1; console.warn('[Sala 3D] movimiento', e); } } }
       /* el perro */
@@ -29567,6 +29569,381 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       }
       return mueve;
     }
+    /* ==================================================================
+       FIESTAS EN LA SALA (dic. 2026). Además del papel picado y la mesita de temporada, cada fecha de TU calendario
+       (las 12 celebraciones y las 3 temporadas de la portada) pone sus cosas propias en la ENTRADA PRINCIPAL, por
+       afuera y a los lados de la puerta (nunca en el paso):
+         · Día de Muertos (28 oct – 2 nov): camino de pétalos de cempasúchil desde la puerta, macetas de cempasúchil
+           y una mesita con calaveritas y veladoras que se encienden de noche.
+         · Fiestas patrias (septiembre): dos banderas a los lados de la puerta y un puesto de elotes con su anafre;
+           la noche del 15 y del 16, cohetes en el cielo.
+         · Fiestas decembrinas (12 dic – 6 ene): una serie de faroles de papel y luces de colores que cruza por encima
+           de la entrada (se encienden de noche) y una olla de ponche en su brasero; el 24 y 25 en la noche, cohetes.
+         · Guadalupe (12 dic): un altarcito con su estampa pintada, rosas y veladoras.
+         · Año Nuevo (1 ene): cohetes en la noche y un estandarte. · Reyes (6 ene): mesita con la rosca y el chocolate.
+         · Día de la Mujer (8 mar): macetas de flores moradas y un cartel de homenaje.
+         · Agricultura (2 jul): costales de maíz, canasta de mazorcas de colores y una yunta con su arado.
+         · Cine mexicano (15 ago): alfombra roja, marquesina con focos que parpadean y un proyector antiguo.
+         · Gestor cultural, Patrimonio y Revolución: su estandarte; la Revolución además, una banca con sombreros
+           y cananas.
+       Calidad: alta = todo (con cohetes) · media = todo menos los cohetes · baja = nada nuevo (como antes).
+       Todo es fijo (una malla) salvo los focos y los cohetes; los demás (gente, niños, recorrido) no lo atraviesan.
+       Se apaga con «Quitar adornos» o CONFIG.fiestasEnSala = false. Para verlo sin esperar la fecha:
+       sala-3d.html?fiesta=muertos (o guadalupe, cine, …) o ?temporada=posadas.
+       ================================================================== */
+    var FI = { hecho: false, intentos: 0 };
+    function clavesFiesta() {
+      var q = (location.search.match(/[?&]temporada=([a-z]+)/) || [])[1] || '';
+      if (q === 'ninguna' || CONFIG.calendarioValle === false || CONFIG.fiestasEnSala === false) return null;
+      var d = new Date(), m = d.getMonth() + 1, dia = d.getDate(), tempo = '';
+      if (/^(muertos|posadas|patrias)$/.test(q)) tempo = q;
+      else if (!q || q === 'fiesta') {
+        if ((m === 10 && dia >= 28) || (m === 11 && dia <= 2)) tempo = 'muertos';
+        else if ((m === 12 && dia >= 12) || (m === 1 && dia <= 6)) tempo = 'posadas';
+        else if (m === 9) tempo = 'patrias';
+      }
+      var F = window.FOCINE_FIESTA, k = F && F.tema ? F.tema.k : '';
+      if (k === 'muertos') tempo = 'muertos'; else if (k === 'independencia') tempo = 'patrias'; else if (k === 'navidad') tempo = 'posadas';
+      /* cohetes: Año Nuevo, la noche del 15 y 16 de septiembre, y la de Nochebuena y Navidad */
+      var cohetes = k === 'anionuevo' || k === 'independencia' || k === 'navidad' || (m === 9 && (dia === 15 || dia === 16)) || (m === 12 && (dia === 24 || dia === 25)) || (m === 1 && dia === 1);
+      if (!tempo && !k) return null;
+      return { tempo: tempo, dia: k, cohetes: cohetes };
+    }
+    function puertaPrincipal() {
+      var P = puertas(); if (!P.length) return null;
+      var p = pos();
+      return P.slice().sort(function (a, b) { return (b.ancho - a.ancho) || (p ? Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z) : 0); })[0];
+    }
+    /* un lugar libre de afuera junto a la puerta: lado (−1 izquierda / +1 derecha), qué tan lejos del marco y hacia afuera */
+    function lugarFiesta(D, lado, lejos, afuera, r) {
+      var px = -D.oz, pz = D.ox, y0 = pisoEn(D.x + D.ox * 1.2 * K, D.z + D.oz * 1.2 * K);
+      for (var t = 0; t < 10; t++) {
+        var lat = (D.ancho / 2 + (lejos + t * 0.35) * K) * lado, out = (afuera + (t % 3) * 0.4) * K;
+        var x = D.x + D.ox * out + px * lat, z = D.z + D.oz * out + pz * lat;
+        if (!(mapa && abierto(x, z)) || enJardin(x, z, r * K)) continue;
+        var y = pisoEn(x, z); if (y == null || (y0 != null && Math.abs(y - y0) > 0.35 * K)) continue;
+        var libre = true;
+        for (var a = 0; a < 8 && libre; a++) { var an = a / 8 * 6.2832; if (rayo(x, y + 0.5 * K, z, Math.sin(an), 0, Math.cos(an), r * K)) libre = false; }
+        if (!libre || FI.puestos.some(function (q) { return Math.hypot(q.x - x, q.z - z) < (q.r + r) * K; })) continue;
+        var L = { x: x, y: y, z: z, yaw: Math.atan2(D.ox, D.oz), r: r };
+        FI.puestos.push(L);
+        return L;
+      }
+      return null;
+    }
+    /* ---------- piezas (en metros, mirando hacia +z = hacia quien llega) ---------- */
+    function focoEn(L, x, y, z, c, parpadea, noche) { var p = aMundo(L, x, y, z); FI.focos.push({ p: p, c: new THREE.Color(c), b: parpadea || 0, n: noche ? 1 : 0, f: Math.random() * 6 }); }
+    function cartel(texto, sub, fondo, tinta) {
+      var cv = document.createElement('canvas'); cv.width = 512; cv.height = 256;
+      var c = cv.getContext('2d'); c.fillStyle = fondo; c.fillRect(0, 0, 512, 256);
+      c.strokeStyle = tinta; c.lineWidth = 10; c.strokeRect(14, 14, 484, 228);
+      c.fillStyle = tinta; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = 'bold 44px Georgia, serif'; var t = String(texto); if (c.measureText(t).width > 460) c.font = 'bold 34px Georgia, serif';
+      c.fillText(t, 256, sub ? 104 : 128);
+      if (sub) { c.font = '26px Georgia, serif'; c.fillText(String(sub), 256, 172); }
+      var tx = new THREE.CanvasTexture(cv); if ('colorSpace' in tx) tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
+      return tx;
+    }
+    function placa(L, tex, w, h, x, y, z) {
+      var m = sinRaycast(new THREE.Mesh(new THREE.PlaneGeometry(w * K, h * K), new THREE.MeshLambertMaterial({ map: tex })));
+      var p = aMundo(L, x, y, z); m.position.set(p[0], p[1], p[2]); m.rotation.y = L.yaw; m.name = 'nocol-fiesta-cartel';
+      FI.raiz.add(m); FI.cosas.push(m);
+    }
+    function poste(Kc, x, z, h, c) { hueso(Kc, [x, 0, z], [x, h, z], 0.035, 0.03, c, 6); Kc.en(x, 0.02, z, 0, function () { this.caja(0.22, 0.04, 0.22, c); }); }
+    var PIEZA = {
+      bandera: function (Kc, L, Pc) {
+        poste(Kc, 0, 0, 2.6, Pc.fierro);
+        bola(Kc, [0, 2.62, 0], 0.04, Pc.oro, 1, 1, 1, 6);
+        [Pc.verdeB, Pc.blanco, Pc.rojo].forEach(function (c, i) {                       /* verde, blanco y rojo */
+          Kc.en(0.12 + i * 0.27 + 0.135, 2.15, 0, 0, function () { this.guardar().girarY(0.08 * Math.sin(i)).caja(0.27, 0.62, 0.012, c).soltar(); });
+        });
+        bola(Kc, [0.525, 2.16, 0.012], 0.055, Pc.cafe, 1, 1, 0.3, 7);                     /* el escudo, sencillo */
+      },
+      elotes: function (Kc, L, Pc) {
+        Kc.en(0, 0.45, 0, 0, function () { this.caja(1.0, 0.7, 0.55, Pc.madera); });
+        [-0.42, 0.42].forEach(function (x) { Kc.en(x, 0.13, 0.3, 0, function () { this.guardar().girarZ(Math.PI / 2).cilindro(0.13, 0.13, 0.05, 12, Pc.negro).soltar(); }); });
+        Kc.en(-0.2, 0.83, 0, 0, function () { this.cilindro(0.16, 0.13, 0.08, 12, Pc.fierro); });      /* el comal */
+        for (var i = 0; i < 4; i++) Kc.en(-0.28 + i * 0.05, 0.89, 0, 0, function () { this.guardar().girarZ(Math.PI / 2).cilindro(0.025, 0.028, 0.2, 7, Pc.maiz).soltar(); });
+        Kc.en(0.25, 0.9, 0, 0, function () { this.cilindro(0.12, 0.1, 0.22, 10, Pc.barro); });          /* olla de esquites */
+        hueso(Kc, [0.45, 0.8, -0.2], [0.45, 2.0, -0.2], 0.02, 0.02, Pc.madera2, 5);
+        Kc.en(0.45, 2.05, -0.2, 0, function () { this.cilindro(0, 0.75, 0.3, 8, Pc.rojo); });          /* sombrilla */
+        focoEn(L, -0.2, 0.8, 0.12, '#ff7a2a', 0.6, false);                                              /* las brasas */
+        Kc.en(0, 1.0, 0.29, 0, function () { this.caja(0.6, 0.18, 0.01, Pc.maiz); });
+      },
+      macetasCempa: function (Kc, L, Pc) {
+        [[-0.35, 0], [0.35, 0.05], [0, -0.3]].forEach(function (q, j) {
+          Kc.en(q[0], 0.18, q[1], 0, function () { this.cilindro(0.2, 0.15, 0.36, 12, Pc.barro); });
+          for (var i = 0; i < 9; i++) { var an = i / 9 * 6.2832, rr = 0.1 + (i % 2) * 0.05; bola(Kc, [q[0] + Math.cos(an) * rr, 0.48 + (i % 3) * 0.05, q[1] + Math.sin(an) * rr], 0.065, i % 3 ? Pc.flor : Pc.flor2, 1, 0.8, 1, 7); }
+          bola(Kc, [q[0], 0.55, q[1]], 0.07, Pc.flor2, 1, 0.8, 1, 7);
+        });
+      },
+      veladoras: function (Kc, L, Pc) {
+        mesita(Kc, 0.8, 0.45, 0.62, Pc.madera);
+        Kc.en(0, 0.63, 0, 0, function () { this.caja(0.84, 0.01, 0.49, Pc.morado); });
+        [[-0.25, 0.05], [0, 0.1], [0.24, 0.02]].forEach(function (q) { bola(Kc, [q[0], 0.68, q[1]], 0.05, Pc.azucar, 1, 0.95, 1, 7); bola(Kc, [q[0] - 0.017, 0.69, q[1] + 0.043], 0.011, Pc.negro, 1, 1, 0.6, 4); bola(Kc, [q[0] + 0.017, 0.69, q[1] + 0.043], 0.011, Pc.negro, 1, 1, 0.6, 4); });
+        [-0.33, -0.12, 0.12, 0.33].forEach(function (x, i) { Kc.en(x, 0.68, -0.14, 0, function () { this.cilindro(0.03, 0.03, 0.1, 8, Pc.cera); }); focoEn(L, x, 0.76, -0.14, '#ffc04a', 0.35, true); });
+      },
+      faroles: function (Kc, L, Pc) {                     /* dos postes y una serie que cruza por encima de la entrada */
+        var a = FI.D, w = (a.ancho / 2 + 1.0 * K) / K;   /* de un lado al otro de la puerta (en metros) */
+        poste(Kc, -w, 0, 2.6, Pc.madera2); poste(Kc, w, 0, 2.6, Pc.madera2);
+        var n = Math.max(6, Math.round(w * 3)), cols = ['#c0392b', '#2f8a4f', '#e9b949', '#7b2d8f', '#e8741a'];
+        for (var i = 0; i <= n * 2; i++) {
+          var u = i / (n * 2), x = -w + 2 * w * u, y = 2.5 - Math.sin(u * Math.PI) * 0.35;
+          if (i % 2 === 0) hueso(Kc, [x, y, 0], [x + w / n, 2.5 - Math.sin((i + 1) / (n * 2) * Math.PI) * 0.35, 0], 0.005, 0.005, Pc.negro, 3);
+          if (i % 2 === 1) {                                                         /* farol de papel con su luz */
+            var c = col(cols[i % cols.length]);
+            Kc.en(x, y - 0.14, 0, 0, function () { this.cilindro(0.075, 0.075, 0.16, 8, c); });
+            focoEn(L, x, y - 0.14, 0, cols[i % cols.length], 0.15, true);
+          } else focoEn(L, x, y - 0.03, 0, cols[(i / 2) % cols.length], 0.9, true);  /* foquitos de colores */
+        }
+      },
+      ponche: function (Kc, L, Pc) {
+        Kc.en(0, 0.22, 0, 0, function () { this.cilindro(0.28, 0.24, 0.44, 10, Pc.barro2); });           /* brasero */
+        Kc.en(0, 0.62, 0, 0, function () { this.cilindro(0.3, 0.22, 0.36, 12, Pc.barro); });             /* olla de ponche */
+        Kc.en(0, 0.8, 0, 0, function () { this.cilindro(0.27, 0.27, 0.01, 12, col('#a84a1e')); });
+        for (var i = 0; i < 5; i++) bola(Kc, [-0.12 + i * 0.06, 0.81, (i % 2) * 0.06 - 0.03], 0.03, i % 2 ? Pc.maiz : col('#c0392b'), 1, 0.6, 1, 5);   /* tejocotes y guayabas */
+        hueso(Kc, [0.18, 0.78, 0], [0.34, 1.05, 0.05], 0.012, 0.012, Pc.madera3, 4);                     /* cucharón */
+        focoEn(L, 0, 0.42, 0.25, '#ff6a1a', 0.5, false);
+      },
+      altarGuadalupe: function (Kc, L, Pc) {
+        mesita(Kc, 0.9, 0.5, 0.75, Pc.madera);
+        Kc.en(0, 0.76, 0, 0, function () { this.caja(0.94, 0.01, 0.54, Pc.mantel); });
+        Kc.en(0, 1.15, -0.2, 0, function () { this.caja(0.42, 0.66, 0.03, Pc.oro); });                 /* marco */
+        for (var i = 0; i < 12; i++) { var an = i / 12 * 6.2832; hueso(Kc, [0, 1.15, -0.18], [Math.sin(an) * 0.22, 1.15 + Math.cos(an) * 0.3, -0.18], 0.006, 0.003, Pc.oro, 3); }   /* resplandor */
+        [[-0.32, 0.05], [0.32, 0.05], [-0.18, 0.12], [0.18, 0.12]].forEach(function (q) {
+          Kc.en(q[0], 0.86, q[1], 0, function () { this.cilindro(0.05, 0.04, 0.18, 8, col('#cfe4f0')); });
+          for (var r = 0; r < 4; r++) bola(Kc, [q[0] + (r - 1.5) * 0.025, 1.0 + (r % 2) * 0.03, q[1]], 0.03, col(r % 2 ? '#b31b34' : '#d43a4f'), 1, 0.9, 1, 6);   /* rosas */
+        });
+        [-0.08, 0.08].forEach(function (x) { Kc.en(x, 0.81, 0.18, 0, function () { this.cilindro(0.035, 0.035, 0.1, 8, col('#c0392b')); }); focoEn(L, x, 0.9, 0.18, '#ffc04a', 0.35, false); });
+        FI.alPintar.push(function () {                                                    /* la estampa, pintada (estilizada) */
+          var cv = document.createElement('canvas'); cv.width = 256; cv.height = 384; var c = cv.getContext('2d');
+          var g = c.createRadialGradient(128, 190, 20, 128, 190, 190); g.addColorStop(0, '#ffe9a8'); g.addColorStop(1, '#d9902a'); c.fillStyle = g; c.fillRect(0, 0, 256, 384);
+          c.fillStyle = '#2f6f5e'; c.beginPath(); c.moveTo(128, 70); c.quadraticCurveTo(50, 120, 70, 330); c.lineTo(186, 330); c.quadraticCurveTo(206, 120, 128, 70); c.fill();   /* manto */
+          c.fillStyle = '#c0436e'; c.beginPath(); c.moveTo(128, 120); c.quadraticCurveTo(95, 200, 100, 320); c.lineTo(156, 320); c.quadraticCurveTo(161, 200, 128, 120); c.fill(); /* túnica */
+          c.fillStyle = '#f3e3c4'; for (var s = 0; s < 18; s++) { c.beginPath(); c.arc(80 + (s * 37) % 100, 140 + (s * 53) % 170, 3, 0, 7); c.fill(); }   /* estrellas */
+          c.fillStyle = '#b07a52'; c.beginPath(); c.arc(128, 100, 18, 0, 7); c.fill();
+          c.fillStyle = '#1f3d2a'; c.beginPath(); c.ellipse(128, 345, 60, 14, 0, 0, 7); c.fill();       /* la luna */
+          var tx = new THREE.CanvasTexture(cv); if ('colorSpace' in tx) tx.colorSpace = THREE.SRGBColorSpace;
+          placa(L, tx, 0.36, 0.58, 0, 1.15, -0.183);
+        });
+      },
+      estandarte: function (Kc, L, Pc, op) {
+        poste(Kc, -0.5, 0, 2.3, Pc.madera2); poste(Kc, 0.5, 0, 2.3, Pc.madera2);
+        hueso(Kc, [-0.5, 2.2, 0], [0.5, 2.2, 0], 0.02, 0.02, Pc.madera2, 5);
+        var colF = op.col || ['#c9932f', '#8a2b2b'];
+        FI.alPintar.push(function () { placa(L, cartel(op.t, op.s, colF[0], colF[1]), 0.95, 0.5, 0, 1.92, 0.01); });
+        Kc.en(0, 1.92, -0.005, 0, function () { this.caja(0.97, 0.52, 0.01, Pc.madera3); });
+      },
+      rosca: function (Kc, L, Pc) {
+        mesita(Kc, 0.9, 0.55, 0.72, Pc.madera);
+        Kc.en(0, 0.73, 0, 0, function () { this.caja(0.94, 0.01, 0.59, Pc.mantel); });
+        for (var i = 0; i < 18; i++) { var an = i / 18 * 6.2832; bola(Kc, [Math.cos(an) * 0.2, 0.77, Math.sin(an) * 0.14], 0.06, Pc.pan, 1, 0.6, 1, 6);
+          if (i % 3 === 0) bola(Kc, [Math.cos(an) * 0.2, 0.81, Math.sin(an) * 0.14], 0.025, col(['#2f8a4f', '#c0392b', '#e9b949'][i % 9 / 3 | 0]), 1.6, 0.5, 0.6, 5); }   /* ate */
+        Kc.en(0.36, 0.82, 0.12, 0, function () { this.cilindro(0.06, 0.05, 0.18, 10, Pc.barro); });   /* jarro de chocolate */
+        [-0.3, -0.2].forEach(function (x) { Kc.en(x, 0.77, 0.18, 0, function () { this.cilindro(0.035, 0.03, 0.08, 8, Pc.barro2); }); });
+      },
+      floresMoradas: function (Kc, L, Pc) {
+        [[-0.3, 0], [0.3, 0]].forEach(function (q) {
+          Kc.en(q[0], 0.2, q[1], 0, function () { this.cilindro(0.18, 0.14, 0.4, 12, Pc.barro); });
+          for (var i = 0; i < 10; i++) { var an = i / 10 * 6.2832, rr = 0.08 + (i % 2) * 0.06; hueso(Kc, [q[0], 0.4, q[1]], [q[0] + Math.cos(an) * rr, 0.62 + (i % 3) * 0.06, q[1] + Math.sin(an) * rr], 0.008, 0.006, Pc.verde, 3); bola(Kc, [q[0] + Math.cos(an) * rr, 0.64 + (i % 3) * 0.06, q[1] + Math.sin(an) * rr], 0.045, i % 3 ? Pc.morado : col('#b45bc9'), 1, 0.8, 1, 6); }
+        });
+      },
+      cartelMujer: function (Kc, L, Pc) {
+        PIEZA.estandarte(Kc, L, Pc, { t: '8 de marzo', s: 'Memoria y reconocimiento a las mujeres del valle', col: ['#f1e6f4', '#6a2d7f'] });
+      },
+      costales: function (Kc, L, Pc) {
+        [[-0.3, 0, 0], [0.12, 0.05, 0.3], [-0.1, -0.25, -0.2]].forEach(function (q) { bola(Kc, [q[0], 0.3, q[1]], 0.22, Pc.costal, 0.9, 1.4, 0.8, 8); bola(Kc, [q[0], 0.62, q[1]], 0.09, Pc.costal, 0.9, 0.6, 0.8, 6); });
+        Kc.en(0.42, 0.12, 0.1, 0, function () { this.cilindro(0.24, 0.18, 0.24, 12, Pc.varas2); });     /* canasta */
+        var cm = ['#e9c45a', '#7b2d8f', '#c0392b', '#2b2b6b', '#f3efe4'];
+        for (var i = 0; i < 8; i++) Kc.en(0.42 + (i % 4 - 1.5) * 0.08, 0.27, 0.1 + ((i / 4) | 0) * 0.08 - 0.04, 0, function () { this.guardar().girarZ(Math.PI / 2).cilindro(0.032, 0.035, 0.2, 7, col(cm[i % cm.length])).soltar(); });   /* mazorcas de colores */
+      },
+      yunta: function (Kc, L, Pc) {
+        Kc.en(0, 0.75, 0.3, 0, function () { this.guardar().girarZ(Math.PI / 2).cilindro(0.05, 0.05, 1.3, 8, Pc.madera2).soltar(); });   /* yugo */
+        [-0.4, 0.4].forEach(function (x) { hueso(Kc, [x, 0.75, 0.3], [x, 0.55, 0.3], 0.025, 0.025, Pc.madera2, 5); });
+        hueso(Kc, [0, 0.72, 0.3], [0, 0.35, -0.9], 0.035, 0.03, Pc.madera, 6);                         /* timón */
+        hueso(Kc, [0, 0.35, -0.9], [0, 0.03, -0.75], 0.04, 0.02, Pc.fierro, 5);                         /* reja del arado */
+        hueso(Kc, [0, 0.4, -0.95], [0.15, 0.95, -1.25], 0.025, 0.02, Pc.madera, 5);                     /* mancera */
+      },
+      marquesina: function (Kc, L, Pc) {
+        poste(Kc, -0.6, 0, 2.5, Pc.negro); poste(Kc, 0.6, 0, 2.5, Pc.negro);
+        Kc.en(0, 2.05, 0, 0, function () { this.caja(1.5, 0.7, 0.1, col('#8a2b2b')); });
+        for (var i = 0; i < 14; i++) { var x = -0.7 + (i % 7) * 0.233, y = i < 7 ? 2.39 : 1.71; focoEn(L, x, y, 0.07, '#ffd27a', 1, false); }
+        for (var j = 0; j < 2; j++) focoEn(L, j ? 0.74 : -0.74, 2.05, 0.07, '#ffd27a', 1, false);
+        FI.alPintar.push(function () { placa(L, cartel('HOY · DÍA DEL CINE', 'La memoria del valle en pantalla', '#1d1a17', '#f2c14e'), 1.3, 0.55, 0, 2.05, 0.056); });
+      },
+      proyector: function (Kc, L, Pc) {
+        [[-0.25, -0.15], [0.25, -0.15], [0, 0.25]].forEach(function (q) { hueso(Kc, [0, 1.05, 0], [q[0], 0, q[1]], 0.018, 0.015, Pc.fierro, 4); });   /* tripié */
+        Kc.en(0, 1.18, 0, 0, function () { this.caja(0.3, 0.24, 0.42, Pc.negro); });
+        [-0.12, 0.12].forEach(function (z) { Kc.en(0, 1.45, z, 0, function () { this.guardar().girarZ(Math.PI / 2).cilindro(0.14, 0.14, 0.04, 14, Pc.fierro).soltar(); }); });   /* las dos bobinas */
+        Kc.en(0, 1.18, 0.25, 0, function () { this.guardar().girarX(Math.PI / 2).cilindro(0.05, 0.06, 0.1, 10, Pc.laton).soltar(); });   /* lente */
+        focoEn(L, 0, 1.18, 0.31, '#fff2c2', 0.2, false);
+      },
+      bancaRevolucion: function (Kc, L, Pc) {
+        Kc.en(0, 0.42, 0, 0, function () { this.caja(1.3, 0.06, 0.38, Pc.madera); });
+        [-0.55, 0.55].forEach(function (x) { Kc.en(x, 0.2, 0, 0, function () { this.caja(0.08, 0.4, 0.34, Pc.madera2); }); });
+        [-0.32, 0.3].forEach(function (x, i) {                                            /* sombreros de ala ancha */
+          Kc.en(x, 0.47, 0, 0, function () { this.cilindro(0.26, 0.26, 0.015, 16, i ? Pc.palma : Pc.fieltro); });
+          Kc.en(x, 0.55, 0, 0, function () { this.cilindro(0.07, 0.1, 0.16, 12, i ? Pc.palma2 : Pc.fieltro); });
+        });
+        for (var c2 = 0; c2 < 2; c2++) {                                                  /* cananas cruzadas */
+          var z0 = c2 ? -0.08 : 0.1;
+          hueso(Kc, [-0.05, 0.46, z0], [0.15, 0.46, z0 - 0.02], 0.02, 0.02, Pc.cafe, 5);
+          for (var b = 0; b < 6; b++) Kc.en(-0.04 + b * 0.035, 0.49, z0 - 0.003 * b, 0, function () { this.cilindro(0.006, 0.006, 0.05, 5, Pc.laton); });
+        }
+      }
+    };
+    /* el camino de pétalos (Muertos) o la alfombra roja (Cine): desde la puerta hacia afuera */
+    function caminoFiesta(D, tipo) {
+      var R = rej(), pts = [];
+      for (var d = 0.6 * K; d <= 7 * K; d += 0.25 * K) {
+        var x = D.x + D.ox * d, z = D.z + D.oz * d;
+        if (!(mapa && abierto(x, z)) || (R && !pasoLibre(R.idx(x, z), R, 0.3))) break;
+        var y = pisoEn(x, z); if (y == null) break;
+        pts.push([x, y, z]);
+      }
+      if (pts.length < 4) return;
+      var px = -D.oz, pz = D.ox;
+      if (tipo === 'alfombra') {
+        var w = Math.min(D.ancho * 0.6, 1.3 * K), pos = [], idx = [];
+        pts.forEach(function (q, i) { pos.push(q[0] - px * w / 2, q[1] + 0.012 * K, q[2] - pz * w / 2, q[0] + px * w / 2, q[1] + 0.012 * K, q[2] + pz * w / 2); if (i) idx.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i - 1, 2 * i + 1, 2 * i); });
+        var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+        var m = sinRaycast(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0x9a1f24, side: THREE.DoubleSide }))); m.name = 'nocol-fiesta-alfombra';
+        FI.raiz.add(m); FI.cosas.push(m);
+        return;
+      }
+      var n = Math.min(260, pts.length * 14), geo = new THREE.CircleGeometry(0.035 * K, 6); geo.rotateX(-Math.PI / 2);
+      var inst = sinRaycast(new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: 0xffffff }), n)); inst.name = 'nocol-fiesta-petalos';
+      var M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), C = new THREE.Color(), ancho = Math.min(D.ancho * 0.45, 0.9 * K);
+      for (var i = 0; i < n; i++) {
+        var q = pts[Math.floor(Math.random() * pts.length)], l = (Math.random() - 0.5) * ancho * (0.6 + Math.random() * 0.5);
+        V.set(q[0] + px * l + (Math.random() - 0.5) * 0.1 * K, q[1] + 0.006 * K + Math.random() * 0.004 * K, q[2] + pz * l + (Math.random() - 0.5) * 0.1 * K);
+        Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random() * 6.28); S.setScalar(0.7 + Math.random() * 0.6);
+        M.compose(V, Q, S); inst.setMatrixAt(i, M); inst.setColorAt(i, C.set(Math.random() < 0.75 ? '#f39a1d' : (Math.random() < 0.5 ? '#e86d0e' : '#7b2d8f')));
+      }
+      FI.raiz.add(inst); FI.cosas.push(inst);
+    }
+    function armarFiestas() {
+      if (FI.hecho) return;
+      var C = clavesFiesta(); if (!C) { FI.hecho = true; return; }
+      if (!Gama.alMenos('media') || sinAdornos()) return;                     /* en baja: nada nuevo (se revisa de nuevo si sube la calidad) */
+      if (!rej() || !mapa || !colisiones() || ++FI.intentos > 120) return;
+      var D = puertaPrincipal(); if (!D) return;
+      FI.hecho = true; FI.D = D; FI.C = C; FI.puestos = []; FI.focos = []; FI.alPintar = []; FI.cosas = [];
+      FI.raiz = new THREE.Group(); FI.raiz.name = 'fiestas-en-la-sala';
+      var plan = [];                                     /* [pieza, lado, qué tan lejos, hacia afuera, radio] */
+      if (C.tempo === 'muertos') plan.push(['macetasCempa', -1, 0.6, 0.9, 0.7], ['veladoras', 1, 0.6, 0.9, 0.6]);
+      if (C.tempo === 'patrias') plan.push(['bandera', -1, 0.3, 0.5, 0.5], ['bandera', 1, 0.3, 0.5, 0.5], ['elotes', 1, 2.2, 1.2, 0.8]);
+      if (C.tempo === 'posadas') plan.push(['faroles', 0, 0, 0.9, 0.3], ['ponche', 1, 2.0, 1.2, 0.6]);
+      var est = { anionuevo: ['¡Feliz Año Nuevo!', 'Desde el Valle de Teotihuacán', ['#1d1a17', '#e9b949']], gestor: ['Día del Gestor Cultural', 'Gracias a quienes sostienen la cultura', ['#f4ead2', '#2f6e6a']],
+        patrimonio: ['Patrimonio Mundial', 'Cuidemos la memoria del valle', ['#f4ead2', '#3e6f8f']], revolucion: ['20 de noviembre', 'Día de la Revolución Mexicana', ['#f4ead2', '#1f5a3a']] };
+      if (C.dia === 'guadalupe') plan.push(['altarGuadalupe', -1, 2.0, 1.2, 0.7]);
+      if (C.dia === 'reyes') plan.push(['rosca', -1, 2.0, 1.2, 0.7]);
+      if (C.dia === 'mujer') plan.push(['floresMoradas', -1, 0.6, 0.9, 0.6], ['floresMoradas', 1, 0.6, 0.9, 0.6], ['cartelMujer', -1, 2.4, 1.4, 0.7]);
+      if (C.dia === 'agricultura') plan.push(['costales', -1, 0.8, 1.0, 0.8], ['yunta', 1, 1.2, 1.6, 0.9]);
+      if (C.dia === 'cine') plan.push(['marquesina', -1, 0.6, 0.9, 0.8], ['proyector', 1, 0.9, 1.0, 0.6]);
+      if (est[C.dia]) plan.push(['estandarte', -1, 2.2, 1.4, 0.7, { t: est[C.dia][0], s: est[C.dia][1], col: est[C.dia][2] }]);
+      if (C.dia === 'revolucion') plan.push(['bancaRevolucion', 1, 2.2, 1.3, 0.8]);
+      var Kc = new S3D.Maqueta._Constructor(), Pc = pal(), puestas = 0;
+      plan.forEach(function (pl) {
+        var L;
+        if (pl[0] === 'faroles') { L = { x: D.x + D.ox * 0.9 * K, z: D.z + D.oz * 0.9 * K, yaw: Math.atan2(D.ox, D.oz), r: 0.3 }; L.y = pisoEn(L.x, L.z); if (L.y == null) return; }
+        else L = lugarFiesta(D, pl[1], pl[2], pl[3], pl[4]);
+        if (!L) return;
+        Kc.guardar().mover(L.x, L.y, L.z).girarY(L.yaw).escalar(K, K, K);
+        try { PIEZA[pl[0]](Kc, L, Pc, pl[5] || {}); puestas++; } catch (e) { if (DEPURAR) console.warn('[Fiestas]', pl[0], e); }
+        Kc.soltar();
+      });
+      if (C.tempo === 'muertos') caminoFiesta(D, 'petalos');
+      if (C.dia === 'cine') caminoFiesta(D, 'alfombra');
+      if (Kc.pos && Kc.pos.length) { var mm = malla(Kc); mm.name = 'fiesta-piezas'; FI.raiz.add(mm); FI.cosas.push(mm); FI.solido = mm; }
+      FI.alPintar.forEach(function (f) { try { f(); } catch (e) {} });
+      /* focos (velas, faroles, foquitos, marquesina): una sola malla repetida que brilla */
+      if (FI.focos.length) {
+        var gF = new THREE.SphereGeometry(0.03 * K, 6, 4), iF = sinRaycast(new THREE.InstancedMesh(gF, new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), FI.focos.length));
+        iF.name = 'nocol-fiesta-focos'; iF.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        var M4f = new THREE.Matrix4();
+        FI.focos.forEach(function (f, i) { M4f.makeTranslation(f.p[0], f.p[1], f.p[2]); iF.setMatrixAt(i, M4f); iF.setColorAt(i, f.c); });
+        FI.raiz.add(iF); FI.cosas.push(iF); FI.iFocos = iF;
+      }
+      /* que nadie la atraviese: tú choca con ella y la gente que camina la rodea */
+      var ent = document.createElement('a-entity'); ent.id = 'fiestas-en-la-sala';
+      escena.appendChild(ent);
+      var listo = function () {
+        ent.object3D.add(FI.raiz);
+        var yP = pisoEn(D.x + D.ox * 1.2 * K, D.z + D.oz * 1.2 * K); if (yP == null) yP = PISO;
+        if (FI.solido) ent.setAttribute('colisionable', 'excluir: nocol, sincol; alturaMin: ' + (yP + 0.1).toFixed(2) + '; alturaMax: ' + (yP + 1.8 * K).toFixed(2));   /* (lo que cuelga arriba de la entrada no estorba el paso) */
+        var olvidar = function () { FI.puestos.forEach(function (q) { olvidarChoques(q.x, q.z, (q.r + 0.8) * K); }); try { BUSQ.clear(); } catch (e) {} };
+        setTimeout(olvidar, 1500); setTimeout(olvidar, 5000);            /* cuando el motor ya las tomó en cuenta */
+      };
+      if (ent.hasLoaded) listo(); else ent.addEventListener('loaded', listo);
+      if (C.cohetes && Gama.alMenos('alta')) prepararCohetes();
+      actividad(400);
+      console.info('[Sala 3D] Fiestas en la sala: ' + [C.tempo, C.dia].filter(Boolean).join(' + ') + ' · ' + puestas + ' piezas' + (C.cohetes ? ' · cohetes de noche' : ''));
+    }
+    /* ---------- cohetes: estallidos de colores sobre el edificio, solo de noche (calidad alta) ---------- */
+    function prepararCohetes() {
+      var N = 900, g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3).setUsage(THREE.DynamicDrawUsage));
+      g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * 3), 3).setUsage(THREE.DynamicDrawUsage));
+      var m = sinRaycast(new THREE.Points(g, new THREE.PointsMaterial({ size: 0.16 * K, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false })));
+      m.frustumCulled = false; m.name = 'nocol-fiesta-cohetes'; FI.raiz.add(m);
+      FI.cohetes = { m: m, N: N, P: [], sig: 0 };
+    }
+    var COL_COHETE = ['#ffd24a', '#ff4a6a', '#4ad8ff', '#7cff6a', '#ff9a2a', '#d07aff', '#ffffff'];
+    function cuadroFiestas(s, p) {
+      if (!FI.raiz) return false;
+      var ver = !sinAdornos() && Gama.alMenos('media'); FI.raiz.visible = ver;
+      if (!ver || !p) return false;
+      var noche = fase() === 'noche', ahora = performance.now(), t = ahora / 1000, pedir = false;
+      var cerca = Math.hypot(p.x - FI.D.x, p.z - FI.D.z) < 40 * K;
+      if (FI.iFocos && cerca && animan()) {
+        var C2 = new THREE.Color();
+        FI.focos.forEach(function (f, i) {
+          var luz = f.n && !noche ? 0.35 : 1;                                    /* de día casi apagados */
+          var bl = f.b ? 1 - f.b * (0.5 + 0.5 * Math.sin(t * (2 + f.b * 4) + f.f)) * 0.55 : 1;
+          C2.copy(f.c).multiplyScalar(luz * bl); FI.iFocos.setColorAt(i, C2);
+        });
+        FI.iFocos.instanceColor.needsUpdate = true; pedir = true;
+      }
+      var CO = FI.cohetes;
+      if (CO) {
+        var activo = noche && animan() && Math.hypot(p.x - FI.D.x, p.z - FI.D.z) < 80 * K;
+        CO.m.visible = activo || CO.P.length > 0;
+        if (activo && ahora > CO.sig && CO.P.length < CO.N - 90) {             /* un estallido nuevo */
+          CO.sig = ahora + 700 + Math.random() * 1500;
+          var b = cajaEdificio(), cx = b ? (b.min.x + b.max.x) / 2 : FI.D.x, cz = b ? (b.min.z + b.max.z) / 2 : FI.D.z, top = b ? b.max.y : PISO + 8 * K;
+          var X = cx + (Math.random() - 0.5) * 16 * K, Z = cz + (Math.random() - 0.5) * 16 * K, Y = top + (8 + Math.random() * 7) * K, c = new THREE.Color(COL_COHETE[Math.floor(Math.random() * COL_COHETE.length)]);
+          for (var k = 0; k < 80; k++) {
+            var u = Math.random() * 2 - 1, th = Math.random() * 6.2832, r = Math.sqrt(1 - u * u), v = (3 + Math.random() * 1.5) * K;
+            CO.P.push({ x: X, y: Y, z: Z, vx: r * Math.cos(th) * v, vy: u * v + 0.8 * K, vz: r * Math.sin(th) * v, t: 0, vida: 1.6 + Math.random() * 0.9, c: c });
+          }
+          tronidoCohete(X, Z);
+        }
+        if (CO.P.length) {
+          var P = CO.m.geometry.attributes.position.array, Cc = CO.m.geometry.attributes.color.array, n = 0;
+          CO.P = CO.P.filter(function (q) { q.t += s; return q.t < q.vida; });
+          CO.P.forEach(function (q) {
+            q.vy -= 2.2 * K * s; q.vx *= (1 - 1.2 * s); q.vz *= (1 - 1.2 * s); q.vy *= (1 - 0.8 * s);
+            q.x += q.vx * s; q.y += q.vy * s; q.z += q.vz * s;
+            var a = 1 - q.t / q.vida, br = a * a * (0.7 + 0.3 * Math.sin(q.t * 40 + q.x));
+            P[n * 3] = q.x; P[n * 3 + 1] = q.y; P[n * 3 + 2] = q.z; Cc[n * 3] = q.c.r * br; Cc[n * 3 + 1] = q.c.g * br; Cc[n * 3 + 2] = q.c.b * br; n++;
+          });
+          CO.m.geometry.setDrawRange(0, n); CO.m.geometry.attributes.position.needsUpdate = true; CO.m.geometry.attributes.color.needsUpdate = true;
+          pedir = true;
+        }
+      }
+      return pedir;
+    }
+    function tronidoCohete(x, z) {                                              /* un «¡pum!» lejano */
+      try {
+        var n = Sonido.nucleo && Sonido.nucleo(); if (!n || !n.ctx || !n.ruido || n.ctx.state !== 'running' || CONFIG.sonidosEdificio === false) return;
+        var ctx = n.ctx, p = pos(), d = p ? Math.hypot(p.x - x, p.z - z) / K : 20, t = ctx.currentTime + 0.25 + d / 340;
+        var src = ctx.createBufferSource(); src.buffer = n.ruido; var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380;
+        var g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09 * Math.min(1, 25 / Math.max(5, d)), t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+        src.connect(lp); lp.connect(g); g.connect(n.destino || ctx.destination); src.start(t, Math.random()); src.stop(t + 1);
+      } catch (e) {}
+    }
+
     /* dic. 2026: cada paso de la revisión por separado, para que «🚀 Fluidez» diga cuál tarda (Entorno revisar.xxx) */
     var PE = {
       clima: function () { revisarClimaMenu(); }, lluvia: function () { revisarLluvia(); revisarSonLluvia(); revisarTormenta(); },
@@ -29574,12 +29951,13 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       sombras: function () { pintarContacto(); tonoContacto(); revisarSombraSol(); },
       gato: function (p) { revisarGato(p); }, edificio: function (p) { revisarEdificio(p); }, acustica: function (p) { revisarAcustica(p); },
       bancas: function (p) { revisarBancas(p); }, viento: function () { revisarViento(); },
-      cotidiano: function (p) { revisarCotidiano(p); }, movimiento: function (p) { revisarMov(p); }, lugares: function () { vigilarLugares(); }
+      cotidiano: function (p) { revisarCotidiano(p); }, movimiento: function (p) { revisarMov(p); }, lugares: function () { vigilarLugares(); },
+      fiestas: function () { if (!FI.hecho && rinc.listos) armarFiestas(); }
     };
     function revisar() {
       if (!listo) return;
       var p = pos(); if (!p) return;
-      ['clima', 'lluvia', 'cielo', 'sombras', 'gato', 'edificio', 'acustica', 'bancas', 'viento', 'cotidiano', 'lugares'].forEach(function (k) {
+      ['clima', 'lluvia', 'cielo', 'sombras', 'gato', 'edificio', 'acustica', 'bancas', 'viento', 'cotidiano', 'lugares', 'fiestas'].forEach(function (k) {
         try { PE[k](p); } catch (e) { if (DEPURAR) console.warn('[Entorno] ' + k, e); }
       });
     }
