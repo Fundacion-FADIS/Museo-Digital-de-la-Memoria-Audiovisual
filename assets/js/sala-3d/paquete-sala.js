@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[516,"terminal-rendimiento.js"],[864,"ajustes-accesibilidad.js"],[1048,"estado-y-utilidades.js"],[1354,"en-vista.js"],[1448,"avisos-accesibles.js"],[1601,"hud-y-portada.js"],[2006,"sonido-ambiental.js"],[2631,"recorrido-guiado.js"],[3036,"notificaciones.js"],[3303,"recursos-3d-y-placas.js"],[3595,"cambio-de-modo.js"],[3687,"cuadros.js"],[4161,"atmosfera.js"],[4299,"vida-de-la-sala.js"],[6983,"conexiones.js"],[7394,"visitas.js"],[7705,"fluidez-al-caminar.js"],[8127,"juegos-de-la-sala.js"],[8569,"entrada-teclado-y-mouse.js"],[8680,"controles-tactiles.js"],[8924,"colocacion-en-puntos.js"],[9039,"secciones-por-vitrina.js"],[9362,"miniaturas-y-texturas.js"],[9938,"carga-por-zonas.js"],[10743,"edificio-y-rayos.js"],[11045,"modal.js"],[11763,"placas-creditos-y-nombre.js"],[12094,"interfaz-limpia.js"],[12272,"minimapa.js"],[12774,"progreso-y-favoritas.js"],[12907,"guia-por-secciones.js"],[13179,"movimiento.js"],[13285,"brujula.js"],[13382,"huellas-guia.js"],[17042,"indice-de-obras.js"],[17290,"encabezado.js"],[17355,"barra.js"],[17698,"menu.js"],[17928,"extras-favorita-y-compartir.js"],[18153,"cargar-menu-accesibilidad.js"],[18204,"dinamica.js"],[18606,"voz-lector.js"],[18816,"avisos-en-voz.js"],[18962,"panel-accesibilidad.js"],[19061,"proteccion.js"],[19261,"abrir-y-cerrar-ficha.js"],[19363,"medidor-rendimiento.js"],[19590,"sala-habitada.js"],[21556,"sala-viva.js"],[23337,"gama-fluidez.js"],[23725,"entorno-vivo.js"],[29592,"escena-efectos.js"],[31334,"vitrina-de-las-cartas.js"],[32602,"sala-de-despedida.js"],[33270,"sala-de-bienvenida.js"],[35041,"vestibulo-galeria.js"],[35770,"muro-de-nombres.js"],[36520,"retablos-de-creditos.js"],[37842,"prologo-y-epilogo.js"],[38048,"telon.js"],[38084,"punto-de-aparicion.js"],[38156,"maqueta.js"],[43238,"inicio-de-la-sala.js"],[43415,"diseno-del-index.js"],[44158,"avisos-sin-tapar-el-mapa.js"],[44234,"adornos-de-secciones.js"],[44900,"puerta-recompensa.js"],[45123,"tutorial-videojuego.js"],[48716,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[516,"terminal-rendimiento.js"],[864,"ajustes-accesibilidad.js"],[1048,"estado-y-utilidades.js"],[1354,"en-vista.js"],[1448,"avisos-accesibles.js"],[1601,"hud-y-portada.js"],[2006,"sonido-ambiental.js"],[2631,"recorrido-guiado.js"],[3036,"notificaciones.js"],[3303,"recursos-3d-y-placas.js"],[3595,"cambio-de-modo.js"],[3687,"cuadros.js"],[4161,"atmosfera.js"],[4299,"vida-de-la-sala.js"],[6983,"conexiones.js"],[7394,"visitas.js"],[7705,"fluidez-al-caminar.js"],[8127,"juegos-de-la-sala.js"],[8569,"entrada-teclado-y-mouse.js"],[8680,"controles-tactiles.js"],[8924,"colocacion-en-puntos.js"],[9039,"secciones-por-vitrina.js"],[9362,"miniaturas-y-texturas.js"],[9938,"carga-por-zonas.js"],[10743,"edificio-y-rayos.js"],[11045,"modal.js"],[11763,"placas-creditos-y-nombre.js"],[12094,"interfaz-limpia.js"],[12272,"minimapa.js"],[12774,"progreso-y-favoritas.js"],[12907,"guia-por-secciones.js"],[13179,"movimiento.js"],[13285,"brujula.js"],[13382,"huellas-guia.js"],[17042,"indice-de-obras.js"],[17290,"encabezado.js"],[17355,"barra.js"],[17698,"menu.js"],[17928,"extras-favorita-y-compartir.js"],[18153,"cargar-menu-accesibilidad.js"],[18204,"dinamica.js"],[18606,"voz-lector.js"],[18816,"avisos-en-voz.js"],[18962,"panel-accesibilidad.js"],[19061,"proteccion.js"],[19261,"abrir-y-cerrar-ficha.js"],[19363,"medidor-rendimiento.js"],[19590,"sala-habitada.js"],[21556,"sala-viva.js"],[23337,"gama-fluidez.js"],[23725,"entorno-vivo.js"],[29673,"escena-efectos.js"],[31415,"vitrina-de-las-cartas.js"],[32683,"sala-de-despedida.js"],[33351,"sala-de-bienvenida.js"],[35122,"vestibulo-galeria.js"],[35851,"muro-de-nombres.js"],[36601,"retablos-de-creditos.js"],[37923,"prologo-y-epilogo.js"],[38129,"telon.js"],[38165,"punto-de-aparicion.js"],[38237,"maqueta.js"],[43319,"inicio-de-la-sala.js"],[43496,"diseno-del-index.js"],[44239,"avisos-sin-tapar-el-mapa.js"],[44315,"adornos-de-secciones.js"],[44981,"puerta-recompensa.js"],[45204,"tutorial-videojuego.js"],[48797,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -25558,37 +25558,85 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
        cabeza, te mira y ronronea; de vez en cuando, cuando no lo ves, cambia de rincón.
        ================================================================== */
     var gato = null, ronron = null;
+    /* dic. 2026: EL GATO, mejorado. Gato atigrado hecho rosca: orejas con su parte rosa, cachetes, hocico blanco,
+       bigotes, ojos verdes con la pupila de rendija y la cola enroscada con la punta que se mueve.
+       · Dormido: cabeza recargada, ojos cerrados, respira lento y a ratos le tiembla una oreja; la punta de la cola
+         apenas se mece.
+       · Si te acercas: abre los ojos poco a poco, levanta la cabeza y te sigue con la mirada; las orejas giran hacia
+         ti; parpadea; si estás muy cerca te hace el «parpadeo lento» (cariño de gato); a veces bosteza al despertar;
+         la punta de la cola se mueve más. */
     function armarGato(lugares) {
       if (gato || !lugares.length) return;
-      var pelo = col('#b97a43'), raya = col('#7c4b25'), blanco = col('#eee3d0'), ojo = col('#2a2420'), nariz = col('#c98476');
+      var pelo = col('#b97a43'), raya = col('#7c4b25'), blanco = col('#eee3d0'), nariz = col('#c98476'), rosa = col('#d9a090');
       var Kc = new S3D.Maqueta._Constructor(), k;
-      Kc.guardar().mover(0, 0.09, 0).escalar(0.17, 0.1, 0.22).esfera(1, 8, 6, pelo).soltar();
-      Kc.guardar().mover(-0.06, 0.1, -0.07).escalar(0.12, 0.095, 0.12).esfera(1, 7, 5, pelo).soltar();
-      [-0.12, -0.045, 0.03, 0.1].forEach(function (z) { Kc.guardar().mover(0, 0.102, z).escalar(0.172, 0.094, 0.028).esfera(1, 8, 4, raya, true).soltar(); });
-      Kc.guardar().mover(0.03, 0.07, 0.16).escalar(0.09, 0.06, 0.06).esfera(1, 6, 4, blanco).soltar();
-      [-0.04, 0.05].forEach(function (x) { Kc.guardar().mover(x, 0.025, 0.2).escalar(0.03, 0.025, 0.07).esfera(1, 5, 3, blanco).soltar(); });
+      Kc.guardar().mover(0, 0.09, 0).escalar(0.16, 0.105, 0.23).esfera(1, 10, 7, pelo).soltar();                     /* cuerpo en rosca */
+      Kc.guardar().mover(-0.055, 0.1, -0.08).escalar(0.125, 0.1, 0.125).esfera(1, 8, 6, pelo).soltar();               /* cadera */
+      [-0.13, -0.06, 0.01, 0.08].forEach(function (z, i) { Kc.guardar().mover(0, 0.104 - i * 0.002, z).escalar(0.163, 0.094, 0.026).esfera(1, 8, 4, raya, true).soltar(); });   /* rayas */
+      Kc.guardar().mover(0.02, 0.07, 0.17).escalar(0.09, 0.066, 0.06).esfera(1, 7, 5, blanco).soltar();               /* pecho blanco */
+      [-0.04, 0.045].forEach(function (x) { Kc.guardar().mover(x, 0.024, 0.205).escalar(0.031, 0.023, 0.058).esfera(1, 6, 4, blanco).soltar(); });   /* patitas recogidas */
+      /* cola enroscada alrededor (la base); la punta va aparte para que se mueva */
       var pts = [];
       for (k = 0; k <= 7; k++) { var a = -1.9 + k * 0.42; pts.push([Math.sin(a) * 0.2, 0.035 + k * 0.003, Math.cos(a) * 0.23]); }
-      for (k = 0; k < 7; k++) {
+      for (k = 0; k < 5; k++) {
         var p0 = pts[k], p1 = pts[k + 1], dx = p1[0] - p0[0], dz = p1[2] - p0[2], l = Math.hypot(dx, dz);
         Kc.guardar().mover((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2).girarY(Math.atan2(dx, dz)).girarX(Math.PI / 2)
-          .cilindro(0.026 - k * 0.0015, 0.027 - k * 0.0015, l + 0.012, 5, k % 2 ? raya : pelo).soltar();
+          .cilindro(0.026 - k * 0.0015, 0.027 - k * 0.0015, l + 0.012, 6, k % 2 ? raya : pelo).soltar();
       }
       var cuerpo = malla(Kc);
+      /* punta de la cola: dos tramos, con su pivote al final de la base */
+      var Kt = new S3D.Maqueta._Constructor(), b0 = pts[5];
+      for (k = 5; k < 7; k++) {
+        var q0 = pts[k], q1 = pts[k + 1], ddx = q1[0] - q0[0], ddz = q1[2] - q0[2], ll = Math.hypot(ddx, ddz);
+        Kt.guardar().mover((q0[0] + q1[0]) / 2 - b0[0], (q0[1] + q1[1]) / 2 - b0[1], (q0[2] + q1[2]) / 2 - b0[2]).girarY(Math.atan2(ddx, ddz)).girarX(Math.PI / 2)
+          .cilindro(0.019 - (k - 5) * 0.003, 0.02 - (k - 5) * 0.003, ll + 0.012, 6, k === 6 ? raya : pelo).soltar();
+      }
+      var colaP = new THREE.Group(); colaP.position.set(b0[0], b0[1], b0[2]); colaP.add(malla(Kt));
+      /* cabeza */
       var Kh = new S3D.Maqueta._Constructor();
-      Kh.guardar().escalar(1, 0.9, 1).esfera(0.075, 8, 6, pelo).soltar();
-      Kh.en(0, -0.022, 0.055, 0, function () { this.escalar(1, 0.7, 0.8).esfera(0.038, 6, 4, blanco); });
-      Kh.en(0, -0.005, 0.078, 0, function () { this.esfera(0.009, 4, 3, nariz); });
-      [-1, 1].forEach(function (s) {
-        Kh.guardar().mover(s * 0.042, 0.062, -0.005).girarZ(-s * 0.35).cilindro(0, 0.028, 0.055, 4, pelo).soltar();
-        Kh.en(s * 0.028, 0.012, 0.064, 0, function () { this.escalar(1, 0.35, 0.5).esfera(0.012, 5, 3, ojo); });
+      Kh.guardar().escalar(1.05, 0.92, 0.95).esfera(0.072, 10, 7, pelo).soltar();
+      [-1, 1].forEach(function (sd) { Kh.guardar().mover(sd * 0.036, -0.02, 0.035).esfera(0.032, 6, 5, pelo).soltar(); });   /* cachetes */
+      Kh.en(0, -0.026, 0.056, 0, function () { this.escalar(1, 0.65, 0.78).esfera(0.035, 7, 5, blanco); });              /* hocico */
+      Kh.en(0, -0.006, 0.077, 0, function () { this.escalar(1.2, 0.8, 0.8).esfera(0.009, 5, 3, nariz); });
+      [-0.012, 0, 0.012].forEach(function (x) { Kh.guardar().mover(x, 0.05, 0.04).escalar(0.006, 0.022, 0.01).esfera(1, 4, 3, raya).soltar(); });   /* la «M» de la frente */
+      [-1, 1].forEach(function (sd) {                                                                                     /* bigotes */
+        [0.004, -0.006].forEach(function (dy, j) {
+          var ax = sd * 0.026, ay = -0.022 + dy, az = 0.07, bx = sd * 0.1, by = ay + (j ? -0.012 : 0.006), bz = 0.075;
+          var L = Math.hypot(bx - ax, by - ay, bz - az);
+          Kh.guardar().mover((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2).girarY(Math.atan2(bx - ax, bz - az)).girarX(Math.PI / 2 - Math.asin((by - ay) / L))
+            .cilindro(0.0014, 0.0014, L, 3, blanco).soltar();
+        });
       });
       var cabeza = malla(Kh), piv = new THREE.Group(), g = new THREE.Group();
-      piv.position.set(0.055, 0.115, 0.17); piv.rotation.x = 0.42; piv.add(cabeza);
-      g.add(cuerpo); g.add(piv); g.scale.setScalar(K);
+      piv.add(cabeza);
+      /* orejas (cada una gira sola) */
+      var orejas = [-1, 1].map(function (sd) {
+        var Ko = new S3D.Maqueta._Constructor();
+        Ko.guardar().mover(0, 0.025, 0).cilindro(0, 0.029, 0.056, 4, pelo).soltar();
+        Ko.guardar().mover(0, 0.022, 0.009).escalar(1, 1, 0.5).cilindro(0, 0.019, 0.04, 4, rosa).soltar();
+        var o = new THREE.Group(); o.position.set(sd * 0.042, 0.05, -0.005); o.rotation.z = -sd * 0.32; o.add(malla(Ko)); o.userData.lado = sd; piv.add(o);
+        return o;
+      });
+      /* ojos (se cierran escalándolos en alto): verde con la pupila de rendija */
+      var ojos = [-1, 1].map(function (sd) {
+        var Ke = new S3D.Maqueta._Constructor();
+        Ke.guardar().escalar(1, 0.72, 0.5).esfera(0.0135, 7, 5, col('#a9b84a')).soltar();
+        Ke.guardar().mover(0, 0, 0.0055).escalar(0.28, 0.9, 0.5).esfera(0.0125, 5, 4, col('#151210')).soltar();
+        Ke.guardar().mover(0.004, 0.004, 0.008).esfera(0.0025, 4, 3, col('#f4efe6')).soltar();
+        var e = new THREE.Group(); e.position.set(sd * 0.028, 0.012, 0.062); e.rotation.z = sd * 0.12; e.add(malla(Ke)); piv.add(e);
+        return e;
+      });
+      /* boca para el bostezo (escondida) */
+      var Kb = new S3D.Maqueta._Constructor();
+      Kb.guardar().escalar(1, 1, 0.6).esfera(0.02, 6, 4, col('#7a3a3a')).soltar();
+      Kb.guardar().mover(0, -0.006, 0.004).escalar(1, 0.5, 0.6).esfera(0.014, 5, 3, col('#d98a8a')).soltar();          /* lengüita */
+      var boca = new THREE.Group(); boca.position.set(0, -0.042, 0.06); boca.scale.set(1, 0.001, 1); boca.add(malla(Kb)); piv.add(boca);
+      piv.position.set(0.055, 0.118, 0.17); piv.rotation.x = 0.42;
+      g.add(cuerpo); g.add(piv); g.add(colaP); g.scale.setScalar(K);
       var sombra = manchaSombra(0.62 * K, 0.7 * K, 0, 0, 0, 0);
       raiz.add(g); raiz.add(sombra);
-      gato = { g: g, cuerpo: cuerpo, piv: piv, sombra: sombra, lugares: lugares, i: -1, mudar: performance.now() + (240 + Math.random() * 180) * 1000, cerca: false, maullo: 0 };
+      gato = { g: g, cuerpo: cuerpo, piv: piv, orejas: orejas, ojos: ojos, boca: boca, cola: colaP, sombra: sombra, lugares: lugares, i: -1,
+        mudar: performance.now() + (240 + Math.random() * 180) * 1000, cerca: false, maullo: 0,
+        abre: 0, parpadeo: 0, sigParp: 0, oreja: -1, tOreja: 0, sigOreja: performance.now() + 4000, bosteza: 0, despierto: false };
       ponerGato(Math.floor(Math.random() * lugares.length));
     }
     function ponerGato(i) {
@@ -25603,20 +25651,53 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       gato.g.visible = gato.sombra.visible = ver;
       if (!ver) return false;
       var p = pos(); if (!p) return false;
-      var d = Math.hypot(p.x - gato.g.position.x, p.z - gato.g.position.z), A = anim();
+      var G = gato, d = Math.hypot(p.x - G.g.position.x, p.z - G.g.position.z), A = anim(), ahora = performance.now(), t = seg();
       if (d > 30 * K) return false;
-      var cerca = d < 3.4 * K, rx = 0.42, ry = -0.15;
-      if (cerca) {
-        V1.copy(p); gato.g.worldToLocal(V1);
-        ry = Math.max(-0.9, Math.min(0.9, Math.atan2(V1.x - gato.piv.position.x, V1.z - gato.piv.position.z)));
-        rx = -0.12;
+      var s = Math.min(dt, 100) / 1000, k = A ? 1 - Math.exp(-dt / 380) : 1;
+      var cerca = d < 3.4 * K, muyCerca = d < 1.7 * K;
+      /* despertar: abre los ojos poco a poco; al despertar a veces bosteza */
+      if (cerca && !G.despierto) { G.despierto = true; if (A && Math.random() < 0.45) G.bosteza = ahora + 700; }
+      if (!cerca && d > 4.2 * K) G.despierto = false;
+      var rx = 0.42, ry = -0.15, rz = 0;
+      if (G.despierto) {
+        V1.copy(p); G.g.worldToLocal(V1);
+        ry = Math.max(-0.9, Math.min(0.9, Math.atan2(V1.x - G.piv.position.x, V1.z - G.piv.position.z)));
+        rx = -0.12; rz = Math.sin(t * 0.7) * 0.06;                                     /* ladea un poquito la cabeza */
       }
-      var k = A ? 1 - Math.exp(-dt / 380) : 1, mueve = false;
-      var nx = gato.piv.rotation.x + (rx - gato.piv.rotation.x) * k, ny = gato.piv.rotation.y + (ry - gato.piv.rotation.y) * k;
-      if (Math.abs(nx - gato.piv.rotation.x) > 1e-4 || Math.abs(ny - gato.piv.rotation.y) > 1e-4) mueve = true;
-      gato.piv.rotation.x = nx; gato.piv.rotation.y = ny;
-      gato.cuerpo.scale.y = A ? 1 + 0.025 * Math.sin(seg() * 1.4) : 1;            /* respira */
-      return mueve;
+      /* bostezo: echa la cabeza atrás, cierra los ojos y abre la boca */
+      var bz = 0;
+      if (G.bosteza && ahora > G.bosteza) { var u = (ahora - G.bosteza) / 1600; if (u >= 1) G.bosteza = 0; else bz = Math.sin(Math.min(1, u * 1.3) * Math.PI); }
+      rx -= 0.35 * bz;
+      G.piv.rotation.x += (rx - G.piv.rotation.x) * k; G.piv.rotation.y += (ry - G.piv.rotation.y) * k; G.piv.rotation.z += (rz - G.piv.rotation.z) * k;
+      G.boca.scale.y = Math.max(0.001, bz * 1.1);
+      /* ojos: abiertos despierto (con parpadeos y el parpadeo lento si estás muy cerca), cerrados dormido */
+      var abrirMeta = G.despierto ? 1 : 0.06;
+      G.abre += (abrirMeta - G.abre) * (A ? 1 - Math.exp(-dt / (G.despierto ? 500 : 900)) : 1);
+      var cierre = 0;
+      if (G.despierto && A) {
+        if (!G.sigParp) G.sigParp = ahora + 2500 + Math.random() * 3500;
+        if (ahora > G.sigParp && !G.parpadeo) { G.parpadeo = ahora; G.lento = muyCerca && Math.random() < 0.6; }
+        if (G.parpadeo) {
+          var dur = G.lento ? 1700 : 180, x = (ahora - G.parpadeo) / dur;
+          if (x >= 1) { G.parpadeo = 0; G.sigParp = ahora + 2500 + Math.random() * 4000; }
+          else cierre = G.lento ? (x < 0.35 ? x / 0.35 : x < 0.6 ? 0.92 : 1 - (x - 0.6) / 0.4) * 0.92 : Math.sin(x * Math.PI);
+        }
+      }
+      var ab = Math.max(0.05, G.abre * (1 - cierre) * (1 - 0.95 * bz));
+      G.ojos.forEach(function (e) { e.scale.y = ab; });
+      /* orejas: hacia ti si estás cerca; dormido, a ratos le tiembla una */
+      G.orejas.forEach(function (o, i) {
+        var sd = o.userData.lado, gy = G.despierto ? Math.max(-0.5, Math.min(0.5, (ry - G.piv.rotation.y) * 2 + ry * 0.4)) : 0, tw = 0;
+        if (G.oreja === i) { var xo = (ahora - G.tOreja) / 260; if (xo >= 1) G.oreja = -1; else tw = Math.sin(xo * Math.PI * 2) * 0.45; }
+        o.rotation.y += (gy - o.rotation.y) * k; o.rotation.z = -sd * 0.32 + tw * sd;
+      });
+      if (A && ahora > G.sigOreja) { G.oreja = Math.random() < 0.5 ? 0 : 1; G.tOreja = ahora; G.sigOreja = ahora + (G.despierto ? 3000 : 5000) + Math.random() * 6000; }
+      /* punta de la cola: apenas se mece dormido, se mueve más despierto */
+      G.cola.rotation.y = A ? Math.sin(t * (G.despierto ? 2.6 : 0.9)) * (G.despierto ? 0.5 : 0.18) + (G.despierto ? Math.sin(t * 7.3) * 0.08 : 0) : 0;
+      G.cola.rotation.x = A && G.despierto ? -0.15 - 0.12 * Math.max(0, Math.sin(t * 1.3)) : 0;
+      /* respira: dormido más lento y hondo */
+      G.cuerpo.scale.y = A ? 1 + (G.despierto ? 0.02 : 0.032) * Math.sin(t * (G.despierto ? 1.6 : 1.0)) : 1;
+      return (A && d < 12 * K) || Math.abs(G.abre - abrirMeta) > 0.01;   /* de cerca se anima; de lejos no pide cuadros */
     }
     function revisarGato(p) {
       if (!gato || !gato.g.visible) { paraRonron(); return; }
