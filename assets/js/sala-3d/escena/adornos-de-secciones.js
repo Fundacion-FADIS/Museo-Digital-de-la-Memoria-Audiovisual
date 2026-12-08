@@ -546,7 +546,7 @@ SalaPartes.parte('escena/adornos-de-secciones', function () {
       if (enCuartoEspecial(q.x, q.z)) return;
       porNum[q.seccion].lugares.push(q);
     });
-    quitar();
+    quitar(); USADOS = [];
     if (!raiz) { raiz = new THREE.Group(); raiz.name = 'adornos-de-secciones'; }
     if (raiz.parent !== esc.object3D) esc.object3D.add(raiz);
     var nivel = S3D.Gama && S3D.Gama.nivel ? S3D.Gama.nivel() : 'alta';
@@ -556,6 +556,7 @@ SalaPartes.parte('escena/adornos-de-secciones', function () {
       if (!s.lugares.length) return;
       var Kc = new Constructor(), puestos = 0;
       s.lugares.slice(0, porSeccion).forEach(function (q, i) {
+        USADOS.push({ x: q.x, z: q.z });                                          /* (para que las fiestas no se encimen) */
         Kc.guardar().mover(q.x, q.y, q.z).girarY(q.yaw).escalar(K, K, K);
         if (i === 0) {
           tapete(Kc, s.num, 1.7, 1.05, 0.38);
@@ -659,5 +660,6 @@ SalaPartes.parte('escena/adornos-de-secciones', function () {
   else if (escena) escena.addEventListener('loaded', empezar, { once: true });
   else document.addEventListener('DOMContentLoaded', function () { var e2 = document.querySelector('a-scene'); if (e2 && e2.hasLoaded) empezar(); else if (e2) e2.addEventListener('loaded', empezar, { once: true }); });
 
-  S3D.AdornosSecciones = { armar: function () { pedirArmar(0); }, quitar: quitar, _temas: TEMAS, _tapete: tapete, _maceta: maceta, _cantaro: cantaro, _temaDe: temaDe, _pintarCartel: pintarCartel, _datos: datosSecciones };
+  var USADOS = [];
+  S3D.AdornosSecciones = { armar: function () { pedirArmar(0); }, quitar: quitar, usados: function () { return USADOS.slice(); }, _temas: TEMAS, _tapete: tapete, _maceta: maceta, _cantaro: cantaro, _temaDe: temaDe, _pintarCartel: pintarCartel, _datos: datosSecciones };
 });

@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[517,"terminal-rendimiento.js"],[865,"ajustes-accesibilidad.js"],[1049,"estado-y-utilidades.js"],[1355,"en-vista.js"],[1449,"avisos-accesibles.js"],[1602,"hud-y-portada.js"],[2007,"sonido-ambiental.js"],[2632,"recorrido-guiado.js"],[3037,"notificaciones.js"],[3304,"recursos-3d-y-placas.js"],[3596,"cambio-de-modo.js"],[3688,"cuadros.js"],[4162,"atmosfera.js"],[4300,"vida-de-la-sala.js"],[6984,"conexiones.js"],[7395,"visitas.js"],[7706,"fluidez-al-caminar.js"],[8128,"juegos-de-la-sala.js"],[8570,"entrada-teclado-y-mouse.js"],[8681,"controles-tactiles.js"],[8925,"colocacion-en-puntos.js"],[9040,"secciones-por-vitrina.js"],[9363,"miniaturas-y-texturas.js"],[9939,"carga-por-zonas.js"],[10744,"edificio-y-rayos.js"],[11046,"modal.js"],[11764,"placas-creditos-y-nombre.js"],[12095,"interfaz-limpia.js"],[12273,"minimapa.js"],[12775,"progreso-y-favoritas.js"],[12908,"guia-por-secciones.js"],[13180,"movimiento.js"],[13286,"brujula.js"],[13383,"huellas-guia.js"],[17043,"indice-de-obras.js"],[17291,"encabezado.js"],[17356,"barra.js"],[17699,"menu.js"],[17929,"extras-favorita-y-compartir.js"],[18154,"cargar-menu-accesibilidad.js"],[18205,"dinamica.js"],[18607,"voz-lector.js"],[18817,"avisos-en-voz.js"],[18963,"panel-accesibilidad.js"],[19062,"proteccion.js"],[19262,"abrir-y-cerrar-ficha.js"],[19364,"medidor-rendimiento.js"],[19591,"sala-habitada.js"],[21557,"sala-viva.js"],[23338,"gama-fluidez.js"],[23726,"entorno-vivo.js"],[30242,"escena-efectos.js"],[31984,"vitrina-de-las-cartas.js"],[33252,"sala-de-despedida.js"],[33920,"sala-de-bienvenida.js"],[35691,"vestibulo-galeria.js"],[36420,"muro-de-nombres.js"],[37170,"retablos-de-creditos.js"],[38492,"prologo-y-epilogo.js"],[38698,"telon.js"],[38734,"punto-de-aparicion.js"],[38806,"maqueta.js"],[43888,"inicio-de-la-sala.js"],[44065,"diseno-del-index.js"],[44808,"avisos-sin-tapar-el-mapa.js"],[44884,"adornos-de-secciones.js"],[45550,"puerta-recompensa.js"],[45773,"tutorial-videojuego.js"],[49366,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[517,"terminal-rendimiento.js"],[865,"ajustes-accesibilidad.js"],[1049,"estado-y-utilidades.js"],[1355,"en-vista.js"],[1449,"avisos-accesibles.js"],[1602,"hud-y-portada.js"],[2007,"sonido-ambiental.js"],[2632,"recorrido-guiado.js"],[3037,"notificaciones.js"],[3304,"recursos-3d-y-placas.js"],[3596,"cambio-de-modo.js"],[3688,"cuadros.js"],[4162,"atmosfera.js"],[4300,"vida-de-la-sala.js"],[6984,"conexiones.js"],[7395,"visitas.js"],[7706,"fluidez-al-caminar.js"],[8128,"juegos-de-la-sala.js"],[8570,"entrada-teclado-y-mouse.js"],[8681,"controles-tactiles.js"],[8925,"colocacion-en-puntos.js"],[9040,"secciones-por-vitrina.js"],[9363,"miniaturas-y-texturas.js"],[9939,"carga-por-zonas.js"],[10744,"edificio-y-rayos.js"],[11046,"modal.js"],[11764,"placas-creditos-y-nombre.js"],[12095,"interfaz-limpia.js"],[12273,"minimapa.js"],[12775,"progreso-y-favoritas.js"],[12908,"guia-por-secciones.js"],[13180,"movimiento.js"],[13286,"brujula.js"],[13383,"huellas-guia.js"],[17043,"indice-de-obras.js"],[17291,"encabezado.js"],[17356,"barra.js"],[17699,"menu.js"],[17929,"extras-favorita-y-compartir.js"],[18154,"cargar-menu-accesibilidad.js"],[18205,"dinamica.js"],[18607,"voz-lector.js"],[18817,"avisos-en-voz.js"],[18963,"panel-accesibilidad.js"],[19062,"proteccion.js"],[19262,"abrir-y-cerrar-ficha.js"],[19364,"medidor-rendimiento.js"],[19591,"sala-habitada.js"],[21557,"sala-viva.js"],[23338,"gama-fluidez.js"],[23726,"entorno-vivo.js"],[30316,"escena-efectos.js"],[32058,"vitrina-de-las-cartas.js"],[33326,"sala-de-despedida.js"],[33994,"sala-de-bienvenida.js"],[35765,"vestibulo-galeria.js"],[36494,"muro-de-nombres.js"],[37244,"retablos-de-creditos.js"],[38566,"prologo-y-epilogo.js"],[38772,"telon.js"],[38808,"punto-de-aparicion.js"],[38880,"maqueta.js"],[43962,"inicio-de-la-sala.js"],[44139,"diseno-del-index.js"],[44882,"avisos-sin-tapar-el-mapa.js"],[44958,"adornos-de-secciones.js"],[45626,"puerta-recompensa.js"],[45849,"tutorial-videojuego.js"],[49442,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -29592,6 +29592,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
        sala-3d.html?fiesta=muertos (o guadalupe, cine, …) o ?temporada=posadas.
        ================================================================== */
     var FI = { hecho: false, intentos: 0 };
+    try { document.addEventListener('focine-adornos', function () { FI.adornosListos = true; }); } catch (e) {}
     function clavesFiesta() {
       var q = (location.search.match(/[?&]temporada=([a-z]+)/) || [])[1] || '';
       if (q === 'ninguna' || CONFIG.calendarioValle === false || CONFIG.fiestasEnSala === false) return null;
@@ -29830,94 +29831,163 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       }
       FI.raiz.add(inst); FI.cosas.push(inst);
     }
+    /* ---------- más piezas para adentro ---------- */
+    PIEZA.velasPiso = function (Kc, L, Pc) {                                 /* círculo de veladoras con pétalos (Muertos) */
+      for (var i = 0; i < 7; i++) { var an = i / 7 * 6.2832, x = Math.cos(an) * 0.32, z = Math.sin(an) * 0.32;
+        Kc.en(x, 0.06, z, 0, function () { this.cilindro(0.04, 0.04, 0.12, 8, i % 2 ? Pc.cera : col('#c0436e')); }); focoEn(L, x, 0.14, z, '#ffc04a', 0.4, false); }
+      for (var p = 0; p < 24; p++) { var a2 = Math.random() * 6.28, r = Math.random() * 0.3; bola(Kc, [Math.cos(a2) * r, 0.01, Math.sin(a2) * r], 0.03, p % 4 ? Pc.flor : Pc.morado, 1, 0.3, 1, 5); }
+      bola(Kc, [0, 0.1, 0], 0.09, Pc.azucar, 1, 0.95, 1, 8); bola(Kc, [-0.03, 0.11, 0.08], 0.018, Pc.negro, 1, 1, 0.5, 4); bola(Kc, [0.03, 0.11, 0.08], 0.018, Pc.negro, 1, 1, 0.5, 4);
+    };
+    PIEZA.nochebuenas = function (Kc, L, Pc) {                              /* macetas de nochebuena (diciembre) */
+      [[-0.28, 0], [0.28, 0.04]].forEach(function (q) {
+        Kc.en(q[0], 0.17, q[1], 0, function () { this.cilindro(0.17, 0.13, 0.34, 12, Pc.barro); });
+        for (var i = 0; i < 12; i++) { var an = i / 12 * 6.2832, rr = 0.07 + (i % 3) * 0.05, y = 0.42 + (i % 2) * 0.06;
+          bola(Kc, [q[0] + Math.cos(an) * rr, y, q[1] + Math.sin(an) * rr], 0.07, i % 4 === 3 ? Pc.verde : col('#b3172b'), 1.3, 0.35, 0.8, 5); }
+        bola(Kc, [q[0], 0.5, q[1]], 0.025, Pc.maiz, 1, 1, 1, 5);
+      });
+    };
+    PIEZA.pinataPie = function (Kc, L, Pc) {                                /* piñata de siete picos en su horca (al centro) */
+      Kc.en(0, 0.03, 0, 0, function () { this.caja(0.45, 0.06, 0.45, Pc.madera2); });
+      hueso(Kc, [0, 0, 0], [0, 2.1, 0], 0.03, 0.025, Pc.madera2, 6); hueso(Kc, [0, 2.08, 0], [0.55, 2.08, 0], 0.022, 0.02, Pc.madera2, 5);
+      hueso(Kc, [0.55, 2.08, 0], [0.55, 1.8, 0], 0.004, 0.004, Pc.varas2, 3);
+      bola(Kc, [0.55, 1.62, 0], 0.15, Pc.barro, 1, 1, 1, 10);
+      var cs = ['#c0392b', '#e9b949', '#2f8a4f', '#7b2d8f', '#e8741a', '#2b5f9e', '#c0436e'];
+      [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [0.7, -0.7, 0.7]].forEach(function (d, i) {
+        var c = col(cs[i]), b = [0.55 + d[0] * 0.13, 1.62 + d[1] * 0.13, d[2] * 0.13], t = [0.55 + d[0] * 0.38, 1.62 + d[1] * 0.38, d[2] * 0.38];
+        hueso(Kc, b, t, 0.07, 0.012, c, 6);
+        hueso(Kc, t, [t[0], t[1] - 0.18, t[2]], 0.012, 0.004, col(cs[(i + 2) % 7]), 3);   /* las tiras */
+      });
+    };
+    PIEZA.floresRojas = function (Kc, L, Pc) {                              /* rosas en cubetas (Guadalupe) */
+      [[-0.22, 0], [0.22, 0], [0, -0.22]].forEach(function (q) {
+        Kc.en(q[0], 0.15, q[1], 0, function () { this.cilindro(0.13, 0.11, 0.3, 10, col('#8a8f96')); });
+        for (var i = 0; i < 9; i++) { var an = i / 9 * 6.2832, rr = 0.04 + (i % 2) * 0.05; hueso(Kc, [q[0], 0.3, q[1]], [q[0] + Math.cos(an) * rr, 0.55 + (i % 3) * 0.05, q[1] + Math.sin(an) * rr], 0.006, 0.005, Pc.verde, 3);
+          bola(Kc, [q[0] + Math.cos(an) * rr, 0.57 + (i % 3) * 0.05, q[1] + Math.sin(an) * rr], 0.035, col(i % 3 ? '#b31b34' : '#d43a4f'), 1, 0.85, 1, 6); }
+      });
+    };
+    PIEZA.campanaPie = function (Kc, L, Pc) {                               /* la campana del Grito en su marco */
+      [-0.4, 0.4].forEach(function (x) { hueso(Kc, [x, 0, 0], [x, 1.6, 0], 0.035, 0.03, Pc.madera2, 6); });
+      hueso(Kc, [-0.45, 1.58, 0], [0.45, 1.58, 0], 0.04, 0.04, Pc.madera2, 6);
+      Kc.en(0, 1.32, 0, 0, function () { this.cilindro(0.1, 0.24, 0.36, 14, Pc.laton); });
+      bola(Kc, [0, 1.14, 0], 0.035, Pc.fierro, 1, 1, 1, 6);
+      [Pc.verdeB, Pc.blanco, Pc.rojo].forEach(function (c, i) { hueso(Kc, [-0.4 + i * 0.02, 1.5 - i * 0.05, 0.03], [-0.25 + i * 0.03, 1.0 - i * 0.05, 0.03], 0.03, 0.02, c, 4); });   /* listones */
+    };
+    PIEZA.juguetes = function (Kc, L, Pc) {                                 /* juguetes de madera (Reyes) */
+      Kc.en(0, 0.18, 0, 0, function () { this.caja(0.7, 0.36, 0.4, Pc.madera3); });
+      Kc.en(-0.18, 0.45, 0, 0, function () { this.cilindro(0.07, 0.0, 0.14, 10, col('#c0392b')); });                     /* trompo */
+      bola(Kc, [-0.18, 0.54, 0], 0.07, col('#e9b949'), 1, 0.6, 1, 8);
+      hueso(Kc, [0.12, 0.42, 0], [0.3, 0.42, 0], 0.05, 0.05, Pc.madera, 6); bola(Kc, [0.33, 0.5, 0], 0.06, Pc.madera, 1.2, 1, 0.8, 6);   /* caballito */
+      [0.14, 0.28].forEach(function (x) { hueso(Kc, [x, 0.42, 0], [x, 0.36, 0], 0.015, 0.015, Pc.madera2, 4); });
+      bola(Kc, [0.05, 0.42, 0.12], 0.05, col('#2b5f9e'), 1, 1, 1, 8);                                                     /* pelota */
+    };
+    PIEZA.butacas = function (Kc, L, Pc) {                                  /* dos butacas de cine antiguas */
+      [-0.3, 0.3].forEach(function (x) {
+        Kc.en(x, 0.42, 0, 0, function () { this.caja(0.5, 0.08, 0.45, col('#8a1f24')); });
+        Kc.en(x, 0.72, -0.21, 0, function () { this.guardar().girarX(-0.12).caja(0.5, 0.55, 0.08, col('#8a1f24')).soltar(); });
+        [-0.26, 0.26].forEach(function (dx) { Kc.en(x + dx, 0.32, 0, 0, function () { this.caja(0.04, 0.64, 0.45, Pc.fierro); }); });
+      });
+    };
+    PIEZA.magueyMaceta = function (Kc, L, Pc) {
+      Kc.en(0, 0.2, 0, 0, function () { this.cilindro(0.26, 0.2, 0.4, 12, Pc.barro); });
+      for (var i = 0; i < 11; i++) { var an = i / 11 * 6.2832, inc = 0.5 + (i % 3) * 0.2;
+        hueso(Kc, [0, 0.4, 0], [Math.cos(an) * 0.45 * Math.cos(inc - 0.3), 0.4 + 0.55 * Math.sin(inc), Math.sin(an) * 0.45 * Math.cos(inc - 0.3)], 0.05, 0.006, col('#6f9a7e'), 4); }
+    };
+    PIEZA.piramide = function (Kc, L, Pc) {                                 /* maquetita de la Pirámide del Sol (Patrimonio) */
+      mesita(Kc, 0.7, 0.55, 0.7, Pc.madera);
+      for (var i = 0; i < 5; i++) { var w = 0.5 - i * 0.09; Kc.en(0, 0.73 + i * 0.05, 0, 0, function () { this.caja(w, 0.05, w, col(i % 2 ? '#b8915e' : '#a47e4e')); }); }
+    };
+    /* qué se pone en cada fecha: en los rincones junto al muro (pared) y unas pocas al centro de los cuartos grandes */
+    var ADENTRO = {
+      muertos: { pared: ['macetasCempa', 'veladoras'], centro: ['velasPiso'] },
+      patrias: { pared: ['bandera', 'elotes'], centro: ['campanaPie'] },
+      posadas: { pared: ['nochebuenas', 'ponche', 'faroles'], centro: ['pinataPie'] },
+      guadalupe: { pared: ['altarGuadalupe', 'floresRojas'], centro: [] },
+      anionuevo: { pared: ['estandarte'], centro: [] },
+      reyes: { pared: ['rosca', 'juguetes'], centro: [] },
+      mujer: { pared: ['floresMoradas', 'cartelMujer'], centro: [] },
+      agricultura: { pared: ['costales', 'magueyMaceta'], centro: ['yunta'] },
+      cine: { pared: ['marquesina', 'proyector', 'butacas'], centro: [] },
+      gestor: { pared: ['estandarte'], centro: [] },
+      patrimonio: { pared: ['estandarte', 'piramide'], centro: [] },
+      revolucion: { pared: ['estandarte', 'bancaRevolucion'], centro: [] }
+    };
+    var EST = { anionuevo: ['¡Feliz Año Nuevo!', 'Desde el Valle de Teotihuacán', ['#1d1a17', '#e9b949']], gestor: ['Día del Gestor Cultural', 'Gracias a quienes sostienen la cultura', ['#f4ead2', '#2f6e6a']],
+      patrimonio: ['Patrimonio Mundial', 'Cuidemos la memoria del valle', ['#f4ead2', '#3e6f8f']], revolucion: ['20 de noviembre', 'Día de la Revolución Mexicana', ['#f4ead2', '#1f5a3a']] };
+    /* lugares al centro de los cuartos grandes: lejos de muros, de obras y de todo lo puesto, bien separados */
+    function centrosLibres(cuantos, usados) {
+      var R = rej(); if (!R || !cuantos) return [];
+      var rj = R.rej, obras = puntosDeObras(), sal = [], cand = [];
+      for (var i = 0; i < rj.N; i += 3) {
+        if (rj.lleno[i] || rj.dm[i] < 2.4 * K) continue;
+        var x = R.cx(i), z = R.cz(i);
+        if (mapa && abierto(x, z)) continue;                                   /* solo adentro */
+        cand.push(i);
+      }
+      var lejosDe = function (x, z, L, d) { return L.every(function (q) { return Math.hypot(q.x - x, q.z - z) > d; }); };
+      var obrasXZ = obras.map(function (o) { return { x: o.ox, z: o.oz }; }).concat(obras.map(function (o) { return { x: o.x, z: o.z }; }));
+      cand.sort(function () { return Math.random() - 0.5; });
+      for (var k = 0; k < cand.length && sal.length < cuantos; k++) {
+        var c = cand[k], x2 = R.cx(c), z2 = R.cz(c);
+        if (!lejosDe(x2, z2, obrasXZ, 3.2 * K) || !lejosDe(x2, z2, usados, 4.5 * K) || !lejosDe(x2, z2, sal, 9 * K)) continue;
+        if (!pasoLibre(c, R, 0.9)) continue;
+        var y = pisoEn(x2, z2); if (y == null) continue;
+        sal.push({ x: x2, y: y, z: z2, yaw: Math.random() * 6.28, r: 0.7, centro: true });
+      }
+      return sal;
+    }
     function armarFiestas() {
       if (FI.hecho) return;
       var C = clavesFiesta(); if (!C) { FI.hecho = true; console.info('[Sala 3D] Fiestas en la sala: hoy no hay fecha del calendario (pruébalo con ?fiesta=cine o ?temporada=posadas)'); return; }
-      if (!Gama.alMenos('media') || sinAdornos()) return;                     /* en baja: nada nuevo (se revisa de nuevo si sube la calidad) */
-      if (FI.esperaRincones) return;                                       /* (ya se pidieron rincones de repuesto) */
+      if (!Gama.alMenos('media') || sinAdornos()) return;                     /* en baja: nada nuevo */
+      if (FI.esperaRincones) return;
       if (++FI.intentos > 90) { FI.hecho = true; console.info('[Sala 3D] Fiestas en la sala: no se pudieron poner (' + (FI.porque || 'sin datos del edificio') + ')'); return; }
       if (!rej() || !colisiones()) { FI.porque = 'el plano del museo aún no está listo'; return; }
-      if (!FI.inicio) { var p0 = pos(); if (p0) FI.inicio = { x: p0.x, z: p0.z }; }   /* donde empezó el visitante: la entrada */
-      /* las puertas más cercanas a donde empieza el visitante (la entrada), no la más ancha de todo el edificio */
-      var ini0 = FI.inicio || { x: 0, z: 0 };
-      var Ps = puertas().filter(function (q) { return q.ancho > 1.0 * K; }).sort(function (a, b) { return Math.hypot(a.x - ini0.x, a.z - ini0.z) - Math.hypot(b.x - ini0.x, b.z - ini0.z); });
-      var plan = [];                                     /* [pieza, lado, qué tan lejos, hacia afuera, radio] */
-      if (C.tempo === 'muertos') plan.push(['macetasCempa', -1, 0.6, 0.9, 0.7], ['veladoras', 1, 0.6, 0.9, 0.6]);
-      if (C.tempo === 'patrias') plan.push(['bandera', -1, 0.3, 0.5, 0.5], ['bandera', 1, 0.3, 0.5, 0.5], ['elotes', 1, 2.2, 1.2, 0.8]);
-      if (C.tempo === 'posadas') plan.push(['faroles', 0, 0, 0.9, 0.3], ['ponche', 1, 2.0, 1.2, 0.6]);
-      var est = { anionuevo: ['¡Feliz Año Nuevo!', 'Desde el Valle de Teotihuacán', ['#1d1a17', '#e9b949']], gestor: ['Día del Gestor Cultural', 'Gracias a quienes sostienen la cultura', ['#f4ead2', '#2f6e6a']],
-        patrimonio: ['Patrimonio Mundial', 'Cuidemos la memoria del valle', ['#f4ead2', '#3e6f8f']], revolucion: ['20 de noviembre', 'Día de la Revolución Mexicana', ['#f4ead2', '#1f5a3a']] };
-      if (C.dia === 'guadalupe') plan.push(['altarGuadalupe', -1, 2.0, 1.2, 0.7]);
-      if (C.dia === 'reyes') plan.push(['rosca', -1, 2.0, 1.2, 0.7]);
-      if (C.dia === 'mujer') plan.push(['floresMoradas', -1, 0.6, 0.9, 0.6], ['floresMoradas', 1, 0.6, 0.9, 0.6], ['cartelMujer', -1, 2.4, 1.4, 0.7]);
-      if (C.dia === 'agricultura') plan.push(['costales', -1, 0.8, 1.0, 0.8], ['yunta', 1, 1.2, 1.6, 0.9]);
-      if (C.dia === 'cine') plan.push(['marquesina', -1, 0.6, 0.9, 0.8], ['proyector', 1, 0.9, 1.0, 0.6]);
-      if (est[C.dia]) plan.push(['estandarte', -1, 2.2, 1.4, 0.7, { t: est[C.dia][0], s: est[C.dia][1], col: est[C.dia][2] }]);
-      if (C.dia === 'revolucion') plan.push(['bancaRevolucion', 1, 2.2, 1.3, 0.8]);
-      if (!plan.length && !C.cohetes) { FI.hecho = true; return; }
-      /* de las 4 puertas más cercanas, en la que quepan más piezas (a igualdad, la más cercana) */
-      var mejorD = null, mejorL = null, mejorN = -1;
-      Ps.slice(0, 4).forEach(function (Dq) {
-        FI.puestos = []; FI.D = Dq;
-        var Ls = plan.map(function (pl) {
-          if (pl[0] === 'faroles') { var Lf = { x: Dq.x + Dq.ox * 0.9 * K, z: Dq.z + Dq.oz * 0.9 * K, yaw: Math.atan2(Dq.ox, Dq.oz), r: 0.3 }; Lf.y = pisoEn(Lf.x, Lf.z); return Lf.y == null ? null : Lf; }
-          return lugarFiesta(Dq, pl[1], pl[2], pl[3], pl[4]);
-        });
-        var nOk = Ls.filter(Boolean).length;
-        if (nOk > mejorN) { mejorN = nOk; mejorD = Dq; mejorL = Ls; }
-      });
-      /* PLAN B: si junto a las puertas no cupo nada (o el edificio no tiene una puerta clara), las piezas van en
-         rincones libres pegados al muro, los más cercanos a donde empieza el visitante (como las bancas y los adornos) */
-      if (plan.length && mejorN <= 0) {
-        if (FI.intentos < 8) { FI.porque = Ps.length ? 'no hay espacio libre junto a las puertas' : 'no encontré la puerta de entrada'; return; }   /* espera unos segundos más */
-        pedirRinconesFiesta(C, plan);
-        return;
-      }
-      construirFiestas(C, plan, mejorD, mejorL, 'en la entrada');
-    }
-    function pedirRinconesFiesta(C, plan) {
-      var S = sala3d(); if (!S || !S.lugaresPoco) { FI.porque = 'no hay rincones libres'; return; }
+      var S = sala3d(); if (!S || !S.lugaresPoco) { FI.porque = 'el buscador de rincones no está listo'; return; }
+      if (!FI.adornosListos && S3D.AdornosSecciones && FI.intentos < 40) { FI.porque = 'esperando a los adornos de las secciones'; return; }   /* primero ellos, para no encimarse */
+      /* qué piezas tocan (la fecha del día primero, luego la temporada) */
+      var pared = [], centro = [];
+      [C.dia, C.tempo].forEach(function (k) { var A = ADENTRO[k]; if (!A) return; A.pared.forEach(function (n) { if (pared.indexOf(n) < 0) pared.push(n); }); A.centro.forEach(function (n) { if (centro.indexOf(n) < 0) centro.push(n); }); });
+      if (!pared.length && !centro.length && !C.cohetes) { FI.hecho = true; return; }
       FI.esperaRincones = true;
-      var previos = rinconesUsados();
-      try { if (S3D.AdornosSecciones && S3D.AdornosSecciones.usados) previos = previos.concat(S3D.AdornosSecciones.usados() || []); } catch (e) {}
-      S.lugaresPoco(K, previos, function (L) {
-        L = (L || []).filter(function (q) { return q && !enJardin(q.x, q.z, 0.6 * K); });
-        var ini = FI.inicio || pos() || { x: 0, z: 0 };
-        L.sort(function (a, b) { return Math.hypot(a.x - ini.x, a.z - ini.z) - Math.hypot(b.x - ini.x, b.z - ini.z); });
-        FI.puestos = [];
-        var Ls = plan.map(function (pl) {
-          for (var i = 0; i < L.length; i++) {
-            var q = L[i], r = pl[4] || 0.6;
-            if (FI.puestos.some(function (o) { return Math.hypot(o.x - q.x, o.z - q.z) < (o.r + r + 0.4) * K; })) continue;
-            var y = q.y != null ? q.y : pisoEn(q.x, q.z); if (y == null) continue;
-            var Lq = { x: q.x, y: y, z: q.z, yaw: q.yaw || 0, r: r }; FI.puestos.push(Lq); return Lq;
+      /* TODO EL MUSEO: rincones libres junto al muro en cada sección (nunca frente a cuadros, vitrinas ni en el paso)
+         y además en los espacios vacíos de todo el edificio */
+      var previos = rinconesUsados(), metaG = CONFIG.rinconesVida, alta = Gama.alMenos('alta');
+      try { if (S3D.AdornosSecciones && S3D.AdornosSecciones.usados) previos = previos.concat(S3D.AdornosSecciones.usados()); } catch (e) {}
+      CONFIG.rinconesVida = alta ? 22 : 12;
+      try {
+        S.lugaresPoco(K, previos, function (L) {
+          L = (L || []).filter(function (q) { return q && !(mapa && abierto(q.x, q.z)) && !enJardin(q.x, q.z, 0.6 * K); });   /* nada afuera */
+          var porSec = {}, pool = [];
+          L.forEach(function (q) { if (q.seccion) (porSec[q.seccion] = porSec[q.seccion] || []).push(q); else pool.push(q); });
+          var porSeccion = alta ? 2 : 1, items = [], ip = 0, usados = previos.slice();
+          var meter = function (q) { var y = q.y != null ? q.y : pisoEn(q.x, q.z); if (y == null) return; var n = pared[ip++ % pared.length]; items.push({ n: n, L: { x: q.x, y: y, z: q.z, yaw: q.yaw || 0, r: 0.6 } }); usados.push({ x: q.x, z: q.z }); };
+          if (pared.length) {
+            Object.keys(porSec).sort(function (a, b) { return +a - +b; }).forEach(function (s) { porSec[s].slice(0, porSeccion).forEach(meter); });
+            var extra = Math.min(pool.length, alta ? 10 : 5);                       /* recepción, pasillos y cuartos sin sección: unas cuantas */
+            pool.slice(0, extra).forEach(meter);
           }
-          return null;
+          var Ce = centrosLibres(centro.length ? (alta ? 3 : 2) : 0, usados);
+          Ce.forEach(function (q, i) { items.push({ n: centro[i % centro.length], L: q }); });
+          construirFiestas(C, items);
         });
-        if (!Ls.some(Boolean)) { FI.hecho = true; console.info('[Sala 3D] Fiestas en la sala: no hubo lugar ni en la entrada ni en los rincones'); return; }
-        /* una "puerta" de mentira frente al primer rincón (para la serie de faroles y el camino) */
-        var q0 = Ls.filter(Boolean)[0], Dq = { x: q0.x, z: q0.z, ox: Math.sin(q0.yaw), oz: Math.cos(q0.yaw), ancho: 1.6 * K, falsa: true };
-        construirFiestas(C, plan, Dq, Ls, 'en rincones cerca de la entrada');
-      });
+      } finally { CONFIG.rinconesVida = metaG; }
     }
-    function construirFiestas(C, plan, D, mejorL, donde) {
+    function construirFiestas(C, items) {
       if (FI.hecho) return;
-      FI.hecho = true; FI.D = D; FI.C = C; FI.focos = []; FI.alPintar = []; FI.cosas = [];
-      FI.puestos = (mejorL || []).filter(Boolean);
+      FI.hecho = true; FI.C = C; FI.focos = []; FI.alPintar = []; FI.cosas = [];
+      FI.puestos = items.map(function (it) { return it.L; });
       FI.raiz = new THREE.Group(); FI.raiz.name = 'fiestas-en-la-sala';
-      var Kc = new S3D.Maqueta._Constructor(), Pc = pal(), puestas = 0;
-      plan.forEach(function (pl, ip) {
-        var L = mejorL[ip];
-        if (!L) return;
+      var Kc = new S3D.Maqueta._Constructor(), Pc = pal(), puestas = 0, cuenta = {};
+      items.forEach(function (it) {
+        var L = it.L, op = {};
+        if (it.n === 'estandarte') { var e = EST[C.dia] || ['Celebramos', '', ['#f4ead2', '#5c3c24']]; op = { t: e[0], s: e[1], col: e[2] }; }
+        FI.D = { x: L.x, z: L.z, ox: Math.sin(L.yaw), oz: Math.cos(L.yaw), ancho: 1.6 * K, falsa: true };   /* (para la serie de faroles, cortita) */
         Kc.guardar().mover(L.x, L.y, L.z).girarY(L.yaw).escalar(K, K, K);
-        try { PIEZA[pl[0]](Kc, L, Pc, pl[5] || {}); puestas++; } catch (e) { if (DEPURAR) console.warn('[Fiestas]', pl[0], e); }
+        try { PIEZA[it.n](Kc, L, Pc, op); puestas++; cuenta[it.n] = (cuenta[it.n] || 0) + 1; } catch (e) { if (DEPURAR) console.warn('[Fiestas]', it.n, e); }
         Kc.soltar();
       });
-      if (C.tempo === 'muertos' && !D.falsa) caminoFiesta(D, 'petalos');
-      if (C.dia === 'cine' && !D.falsa) caminoFiesta(D, 'alfombra');
       if (Kc.pos && Kc.pos.length) { var mm = malla(Kc); mm.name = 'fiesta-piezas'; FI.raiz.add(mm); FI.cosas.push(mm); FI.solido = mm; }
       FI.alPintar.forEach(function (f) { try { f(); } catch (e) {} });
-      /* focos (velas, faroles, foquitos, marquesina): una sola malla repetida que brilla */
       if (FI.focos.length) {
         var gF = new THREE.SphereGeometry(0.03 * K, 6, 4), iF = sinRaycast(new THREE.InstancedMesh(gF, new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), FI.focos.length));
         iF.name = 'nocol-fiesta-focos'; iF.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -29925,20 +29995,23 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         FI.focos.forEach(function (f, i) { M4f.makeTranslation(f.p[0], f.p[1], f.p[2]); iF.setMatrixAt(i, M4f); iF.setColorAt(i, f.c); });
         FI.raiz.add(iF); FI.cosas.push(iF); FI.iFocos = iF;
       }
-      /* que nadie la atraviese: tú choca con ella y la gente que camina la rodea */
+      var b = cajaEdificio();
+      FI.D = { x: b ? (b.min.x + b.max.x) / 2 : 0, z: b ? (b.min.z + b.max.z) / 2 : 0, ox: 0, oz: 1, ancho: 2 * K };   /* (centro del edificio, para los cohetes) */
+      /* que nadie la atraviese: tú chocas con ella y la gente que camina la rodea */
       var ent = document.createElement('a-entity'); ent.id = 'fiestas-en-la-sala';
       escena.appendChild(ent);
       var listo = function () {
         ent.object3D.add(FI.raiz);
-        var yP = pisoEn(D.x + D.ox * 1.2 * K, D.z + D.oz * 1.2 * K); if (yP == null) yP = PISO;
-        if (FI.solido) ent.setAttribute('colisionable', 'excluir: nocol, sincol; alturaMin: ' + (yP + 0.1).toFixed(2) + '; alturaMax: ' + (yP + 1.8 * K).toFixed(2));   /* (lo que cuelga arriba de la entrada no estorba el paso) */
+        var y0 = pisoReal();
+        if (FI.solido) ent.setAttribute('colisionable', 'excluir: nocol, sincol; alturaMin: ' + (y0 + 0.1).toFixed(2) + '; alturaMax: ' + (y0 + 1.8 * K).toFixed(2));
         var olvidar = function () { FI.puestos.forEach(function (q) { olvidarChoques(q.x, q.z, (q.r + 0.8) * K); }); try { BUSQ.clear(); } catch (e) {} };
-        setTimeout(olvidar, 1500); setTimeout(olvidar, 5000);            /* cuando el motor ya las tomó en cuenta */
+        setTimeout(olvidar, 1500); setTimeout(olvidar, 5000);
       };
       if (ent.hasLoaded) listo(); else ent.addEventListener('loaded', listo);
       if (C.cohetes && Gama.alMenos('alta')) prepararCohetes();
       actividad(400);
-      console.info('[Sala 3D] Fiestas en la sala: ' + [C.tempo, C.dia].filter(Boolean).join(' + ') + ' · ' + puestas + ' piezas ' + (donde || '') + (C.cohetes ? ' · cohetes de noche' : ''));
+      console.info('[Sala 3D] Fiestas en la sala: ' + [C.tempo, C.dia].filter(Boolean).join(' + ') + ' · ' + puestas + ' piezas por todo el museo (' +
+        Object.keys(cuenta).map(function (k) { return k + ' ' + cuenta[k]; }).join(', ') + ')' + (C.cohetes ? ' · cohetes de noche' : ''));
     }
     /* ---------- cohetes: estallidos de colores sobre el edificio, solo de noche (calidad alta) ---------- */
     function prepararCohetes() {
@@ -29955,7 +30028,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var ver = !sinAdornos() && Gama.alMenos('media'); FI.raiz.visible = ver;
       if (!ver || !p) return false;
       var noche = fase() === 'noche', ahora = performance.now(), t = ahora / 1000, pedir = false;
-      var cerca = Math.hypot(p.x - FI.D.x, p.z - FI.D.z) < 40 * K;
+      var cerca = true;                                                       /* (las piezas están por todo el museo) */
       if (FI.iFocos && cerca && animan()) {
         var C2 = new THREE.Color();
         FI.focos.forEach(function (f, i) {
@@ -30065,6 +30138,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       bancas.forEach(function (b) { u.push({ x: b.x, z: b.z }); });
       cot.lugares.forEach(function (l) { if (l.L) u.push({ x: l.L.x, z: l.L.z }); });
       if (gato && gato.lugares) gato.lugares.forEach(function (l) { u.push({ x: l.x, z: l.z }); });
+      if (FI.puestos) FI.puestos.forEach(function (l) { u.push({ x: l.x, z: l.z }); });   /* (las piezas de las fiestas) */
       return u;
     }
     function avisarRincones() {
@@ -45429,7 +45503,7 @@ SalaPartes.parte('escena/adornos-de-secciones', function () {
       if (enCuartoEspecial(q.x, q.z)) return;
       porNum[q.seccion].lugares.push(q);
     });
-    quitar();
+    quitar(); USADOS = [];
     if (!raiz) { raiz = new THREE.Group(); raiz.name = 'adornos-de-secciones'; }
     if (raiz.parent !== esc.object3D) esc.object3D.add(raiz);
     var nivel = S3D.Gama && S3D.Gama.nivel ? S3D.Gama.nivel() : 'alta';
@@ -45439,6 +45513,7 @@ SalaPartes.parte('escena/adornos-de-secciones', function () {
       if (!s.lugares.length) return;
       var Kc = new Constructor(), puestos = 0;
       s.lugares.slice(0, porSeccion).forEach(function (q, i) {
+        USADOS.push({ x: q.x, z: q.z });                                          /* (para que las fiestas no se encimen) */
         Kc.guardar().mover(q.x, q.y, q.z).girarY(q.yaw).escalar(K, K, K);
         if (i === 0) {
           tapete(Kc, s.num, 1.7, 1.05, 0.38);
@@ -45542,7 +45617,8 @@ SalaPartes.parte('escena/adornos-de-secciones', function () {
   else if (escena) escena.addEventListener('loaded', empezar, { once: true });
   else document.addEventListener('DOMContentLoaded', function () { var e2 = document.querySelector('a-scene'); if (e2 && e2.hasLoaded) empezar(); else if (e2) e2.addEventListener('loaded', empezar, { once: true }); });
 
-  S3D.AdornosSecciones = { armar: function () { pedirArmar(0); }, quitar: quitar, _temas: TEMAS, _tapete: tapete, _maceta: maceta, _cantaro: cantaro, _temaDe: temaDe, _pintarCartel: pintarCartel, _datos: datosSecciones };
+  var USADOS = [];
+  S3D.AdornosSecciones = { armar: function () { pedirArmar(0); }, quitar: quitar, usados: function () { return USADOS.slice(); }, _temas: TEMAS, _tapete: tapete, _maceta: maceta, _cantaro: cantaro, _temaDe: temaDe, _pintarCartel: pintarCartel, _datos: datosSecciones };
 });
 } catch (e) { console.error("[paquete-sala] falló adornos-de-secciones.js:", e); }
 /* ===== assets/js/sala-3d/escena/puerta-recompensa.js ===== */
