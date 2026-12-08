@@ -15,7 +15,7 @@
    Si algún día quieres borrar todo lo guardado en los visitantes,
    cambia el número de VERSION (por ejemplo a 'focine-2').
    ============================================================ */
-var VERSION = 'focine-257';  // focine-257: fiestas por todo el museo (adentro): rincones libres de cada sección y pocas piezas al centro de los cuartos grandes
+var VERSION = 'focine-258';  // focine-258: fiestas: fuera adornos extra (solo papel picado); música de fiesta variada por fecha
 var ESPERA_RED = 4000;   // milisegundos que se espera a la red antes de usar lo guardado
 
 /* Servidores de afuera que sí se guardan (librerías y letras) */

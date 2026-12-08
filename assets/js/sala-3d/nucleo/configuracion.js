@@ -249,7 +249,8 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     panaderoHabla: true,             // el panadero pregona («¡Pan calientito!») cuando pasa cerca y lo ves
     /* dic. 2026: EL MUSEO EN MOVIMIENTO. Calidad alta = todo; media = menos (1 paseante, 1 en banca, 4 palomas, 3 mariposas,
        telas suaves, menos chispas); baja = nada de esto. Quien camina busca su camino y nunca atraviesa muros ni vitrinas. */
-    fiestasEnSala: true,             // (alta y media) cada fecha del calendario pone sus cosas en la entrada: pétalos, banderas, faroles, altar, marquesina…; cohetes en alta
+    fiestasEnSala: false,            // adornos extra de fiesta (altar, banderas, faroles, cohetes…). Apagado: en las fiestas queda solo el papel picado
+    musicaFiestas: true,             // en las fechas del calendario suena música de la fiesta, bajito y de vez en cuando, distinta cada vez (canal «Música»)
     museoEnMovimiento: true,         // interruptor general de todo lo de abajo
     paseantes: true,                 // visitantes que van de una obra a otra, se detienen a verla y siguen
     ninosJuegan: true,               // grupitos de niños y niñas (alta 3 · media 1): afuera corren y juegan a las traes; adentro caminan tranquilos

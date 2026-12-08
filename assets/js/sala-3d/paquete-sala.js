@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[517,"terminal-rendimiento.js"],[865,"ajustes-accesibilidad.js"],[1049,"estado-y-utilidades.js"],[1355,"en-vista.js"],[1449,"avisos-accesibles.js"],[1602,"hud-y-portada.js"],[2007,"sonido-ambiental.js"],[2632,"recorrido-guiado.js"],[3037,"notificaciones.js"],[3304,"recursos-3d-y-placas.js"],[3596,"cambio-de-modo.js"],[3688,"cuadros.js"],[4162,"atmosfera.js"],[4300,"vida-de-la-sala.js"],[6984,"conexiones.js"],[7395,"visitas.js"],[7706,"fluidez-al-caminar.js"],[8128,"juegos-de-la-sala.js"],[8570,"entrada-teclado-y-mouse.js"],[8681,"controles-tactiles.js"],[8925,"colocacion-en-puntos.js"],[9040,"secciones-por-vitrina.js"],[9363,"miniaturas-y-texturas.js"],[9939,"carga-por-zonas.js"],[10744,"edificio-y-rayos.js"],[11046,"modal.js"],[11764,"placas-creditos-y-nombre.js"],[12095,"interfaz-limpia.js"],[12273,"minimapa.js"],[12775,"progreso-y-favoritas.js"],[12908,"guia-por-secciones.js"],[13180,"movimiento.js"],[13286,"brujula.js"],[13383,"huellas-guia.js"],[17043,"indice-de-obras.js"],[17291,"encabezado.js"],[17356,"barra.js"],[17699,"menu.js"],[17929,"extras-favorita-y-compartir.js"],[18154,"cargar-menu-accesibilidad.js"],[18205,"dinamica.js"],[18607,"voz-lector.js"],[18817,"avisos-en-voz.js"],[18963,"panel-accesibilidad.js"],[19062,"proteccion.js"],[19262,"abrir-y-cerrar-ficha.js"],[19364,"medidor-rendimiento.js"],[19591,"sala-habitada.js"],[21557,"sala-viva.js"],[23338,"gama-fluidez.js"],[23726,"entorno-vivo.js"],[30316,"escena-efectos.js"],[32058,"vitrina-de-las-cartas.js"],[33326,"sala-de-despedida.js"],[33994,"sala-de-bienvenida.js"],[35765,"vestibulo-galeria.js"],[36494,"muro-de-nombres.js"],[37244,"retablos-de-creditos.js"],[38566,"prologo-y-epilogo.js"],[38772,"telon.js"],[38808,"punto-de-aparicion.js"],[38880,"maqueta.js"],[43962,"inicio-de-la-sala.js"],[44139,"diseno-del-index.js"],[44882,"avisos-sin-tapar-el-mapa.js"],[44958,"adornos-de-secciones.js"],[45626,"puerta-recompensa.js"],[45849,"tutorial-videojuego.js"],[49442,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[518,"terminal-rendimiento.js"],[866,"ajustes-accesibilidad.js"],[1050,"estado-y-utilidades.js"],[1356,"en-vista.js"],[1450,"avisos-accesibles.js"],[1603,"hud-y-portada.js"],[2008,"sonido-ambiental.js"],[2633,"recorrido-guiado.js"],[3038,"notificaciones.js"],[3305,"recursos-3d-y-placas.js"],[3597,"cambio-de-modo.js"],[3689,"cuadros.js"],[4163,"atmosfera.js"],[4301,"vida-de-la-sala.js"],[6985,"conexiones.js"],[7396,"visitas.js"],[7707,"fluidez-al-caminar.js"],[8129,"juegos-de-la-sala.js"],[8571,"entrada-teclado-y-mouse.js"],[8682,"controles-tactiles.js"],[8926,"colocacion-en-puntos.js"],[9041,"secciones-por-vitrina.js"],[9364,"miniaturas-y-texturas.js"],[9940,"carga-por-zonas.js"],[10745,"edificio-y-rayos.js"],[11047,"modal.js"],[11765,"placas-creditos-y-nombre.js"],[12096,"interfaz-limpia.js"],[12274,"minimapa.js"],[12776,"progreso-y-favoritas.js"],[12909,"guia-por-secciones.js"],[13181,"movimiento.js"],[13287,"brujula.js"],[13384,"huellas-guia.js"],[17044,"indice-de-obras.js"],[17292,"encabezado.js"],[17357,"barra.js"],[17700,"menu.js"],[17930,"extras-favorita-y-compartir.js"],[18155,"cargar-menu-accesibilidad.js"],[18206,"dinamica.js"],[18608,"voz-lector.js"],[18818,"avisos-en-voz.js"],[18964,"panel-accesibilidad.js"],[19063,"proteccion.js"],[19263,"abrir-y-cerrar-ficha.js"],[19365,"medidor-rendimiento.js"],[19592,"sala-habitada.js"],[21558,"sala-viva.js"],[23339,"gama-fluidez.js"],[23727,"entorno-vivo.js"],[30489,"escena-efectos.js"],[32231,"vitrina-de-las-cartas.js"],[33499,"sala-de-despedida.js"],[34167,"sala-de-bienvenida.js"],[35938,"vestibulo-galeria.js"],[36667,"muro-de-nombres.js"],[37417,"retablos-de-creditos.js"],[38739,"prologo-y-epilogo.js"],[38945,"telon.js"],[38981,"punto-de-aparicion.js"],[39053,"maqueta.js"],[44135,"inicio-de-la-sala.js"],[44312,"diseno-del-index.js"],[45055,"avisos-sin-tapar-el-mapa.js"],[45131,"adornos-de-secciones.js"],[45799,"puerta-recompensa.js"],[46022,"tutorial-videojuego.js"],[49615,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -369,7 +369,8 @@ SalaPartes.parte('nucleo/configuracion', function* (S3D) {
     panaderoHabla: true,             // el panadero pregona («¡Pan calientito!») cuando pasa cerca y lo ves
     /* dic. 2026: EL MUSEO EN MOVIMIENTO. Calidad alta = todo; media = menos (1 paseante, 1 en banca, 4 palomas, 3 mariposas,
        telas suaves, menos chispas); baja = nada de esto. Quien camina busca su camino y nunca atraviesa muros ni vitrinas. */
-    fiestasEnSala: true,             // (alta y media) cada fecha del calendario pone sus cosas en la entrada: pétalos, banderas, faroles, altar, marquesina…; cohetes en alta
+    fiestasEnSala: false,            // adornos extra de fiesta (altar, banderas, faroles, cohetes…). Apagado: en las fiestas queda solo el papel picado
+    musicaFiestas: true,             // en las fechas del calendario suena música de la fiesta, bajito y de vez en cuando, distinta cada vez (canal «Música»)
     museoEnMovimiento: true,         // interruptor general de todo lo de abajo
     paseantes: true,                 // visitantes que van de una obra a otra, se detienen a verla y siguen
     ninosJuegan: true,               // grupitos de niños y niñas (alta 3 · media 1): afuera corren y juegan a las traes; adentro caminan tranquilos
@@ -29595,7 +29596,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     try { document.addEventListener('focine-adornos', function () { FI.adornosListos = true; }); } catch (e) {}
     function clavesFiesta() {
       var q = (location.search.match(/[?&]temporada=([a-z]+)/) || [])[1] || '';
-      if (q === 'ninguna' || CONFIG.calendarioValle === false || CONFIG.fiestasEnSala === false) return null;
+      if (q === 'ninguna' || CONFIG.calendarioValle === false) return null;
       var d = new Date(), m = d.getMonth() + 1, dia = d.getDate(), tempo = '';
       if (/^(muertos|posadas|patrias)$/.test(q)) tempo = q;
       else if (!q || q === 'fiesta') {
@@ -30077,6 +30078,178 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       } catch (e) {}
     }
 
+    /* ==================================================================
+       MÚSICA DE FIESTA (dic. 2026). En las fechas de tu calendario suena, bajito y de vez en cuando, música que va
+       con la fiesta. Cada pieza es DISTINTA: se compone al momento con el estilo de la fecha (tonalidad, compás,
+       instrumentos, acordes y melodía cambian cada vez), así nunca se repite igual. A ratos suena también una melodía
+       tradicional de dominio público (Noche de paz, La cucaracha, Auld Lang Syne).
+         · Muertos: marimba y guitara, en menor, lento y en tres (como un son istmeño).
+         · Patrias / Independencia: mariachi: trompetas, violines, vihuela y guitarrón, alegre, en seis por ocho.
+         · Posadas / Navidad / Reyes: villancico: campanitas, flauta y guitarra; a veces Noche de paz.
+         · Guadalupe: serenata de mañanitas: guitarras y violín, suave y en tres.
+         · Año Nuevo: fanfarria alegre con campanas; a veces Auld Lang Syne.
+         · Mujer: vals de piano y violín. · Agricultura: son huasteco (violín y jarana, en seis por ocho).
+         · Cine: piano de cine mudo. · Revolución: corrido con acordeón y bajo sexto (a veces La cucaracha).
+         · Gestor y Patrimonio: marimba tranquila.
+       Va por el canal «Música» del mezclador (se sube, baja o silencia ahí). Entre pieza y pieza hay silencios
+       (no satura). No suena si quitaste el sonido, si la pestaña está oculta o con CONFIG.musicaFiestas = false.
+       ================================================================== */
+    var MF = { sig: 0, sonando: null, n: 0 };
+    var ESTILO = {
+      muertos: { modo: 'menor', compas: 3, bpm: [72, 88], mel: 'marimba', acomp: 'guitarra', bajo: 'bajo', patron: 'vals', tonos: [57, 62, 64] },
+      patrias: { modo: 'mayor', compas: 6, bpm: [118, 138], mel: 'trompeta', mel2: 'violin', acomp: 'vihuela', bajo: 'guitarron', patron: 'sesquialtera', tonos: [60, 62, 65, 67] },
+      posadas: { modo: 'mayor', compas: 3, bpm: [96, 116], mel: 'flauta', mel2: 'campana', acomp: 'guitarra', bajo: 'bajo', patron: 'vals', tonos: [60, 62, 65, 67], tradicional: ['nochePaz'] },
+      guadalupe: { modo: 'mayor', compas: 3, bpm: [80, 96], mel: 'violin', acomp: 'guitarra', bajo: 'bajo', patron: 'vals', tonos: [60, 62, 65] },
+      anionuevo: { modo: 'mayor', compas: 4, bpm: [108, 126], mel: 'trompeta', mel2: 'campana', acomp: 'piano', bajo: 'bajo', patron: 'marcha', tonos: [60, 65, 67], tradicional: ['auld'] },
+      mujer: { modo: 'mayor', compas: 3, bpm: [92, 112], mel: 'violin', acomp: 'piano', bajo: 'bajo', patron: 'vals', tonos: [60, 62, 64, 67] },
+      agricultura: { modo: 'mayor', compas: 6, bpm: [124, 140], mel: 'violin', acomp: 'jarana', bajo: 'bajo', patron: 'son', tonos: [62, 64, 67] },
+      cine: { modo: 'mayor', compas: 4, bpm: [112, 132], mel: 'piano', acomp: 'piano', bajo: 'bajo', patron: 'ragtime', tonos: [60, 63, 65, 67] },
+      revolucion: { modo: 'mayor', compas: 3, bpm: [104, 124], mel: 'acordeon', acomp: 'bajosexto', bajo: 'bajo', patron: 'corrido', tonos: [60, 62, 67], tradicional: ['cucaracha'] },
+      gestor: { modo: 'mayor', compas: 3, bpm: [84, 100], mel: 'marimba', acomp: 'marimbaB', bajo: 'bajo', patron: 'vals', tonos: [60, 65, 67] },
+      patrimonio: { modo: 'menor', compas: 4, bpm: [76, 92], mel: 'flauta', acomp: 'marimbaB', bajo: 'bajo', patron: 'marcha', tonos: [57, 62, 64] }
+    };
+    ESTILO.navidad = ESTILO.posadas; ESTILO.reyes = ESTILO.posadas; ESTILO.independencia = ESTILO.patrias;
+    /* melodías tradicionales de dominio público (notas MIDI y duración en tiempos; acordes por compás) */
+    var TRAD = {
+      nochePaz: { bpm: 84, compas: 3, mel: [[67, 1.5], [69, .5], [67, 1], [64, 3], [67, 1.5], [69, .5], [67, 1], [64, 3], [74, 2], [74, 1], [71, 3], [72, 2], [72, 1], [67, 3],
+        [69, 2], [69, 1], [72, 1.5], [71, .5], [69, 1], [67, 1.5], [69, .5], [67, 1], [64, 3], [69, 2], [69, 1], [72, 1.5], [71, .5], [69, 1], [67, 1.5], [69, .5], [67, 1], [64, 3],
+        [74, 2], [74, 1], [77, 1.5], [74, .5], [71, 1], [72, 3], [76, 3], [72, 1.5], [67, .5], [64, 1], [67, 1.5], [65, .5], [62, 1], [60, 6]],
+        ac: ['C', 'C', 'C', 'C', 'G', 'G', 'C', 'C', 'F', 'F', 'C', 'C', 'F', 'F', 'C', 'C', 'G', 'G', 'C', 'C', 'C', 'G', 'C', 'C'], mi: 'flauta', ai: 'guitarra' },
+      cucaracha: { bpm: 132, compas: 3, mel: [[60, .5], [60, .5], [60, .5], [65, 1.5], [69, 1], [60, .5], [60, .5], [60, .5], [65, 1.5], [69, 2.5], [65, 1], [65, .5], [64, .5], [64, .5], [62, .5], [62, .5], [60, 3],
+        [60, .5], [60, .5], [60, .5], [64, 1.5], [67, 1], [60, .5], [60, .5], [60, .5], [64, 1.5], [67, 2.5], [72, 1], [74, .5], [72, .5], [70, .5], [69, .5], [67, .5], [65, 3]],
+        ac: ['F', 'F', 'F', 'F', 'C', 'C', 'C', 'C', 'C', 'C', 'F'], mi: 'acordeon', ai: 'bajosexto' },
+      auld: { bpm: 88, compas: 4, mel: [[55, 1], [60, 1.5], [60, .5], [60, 1], [64, 1], [62, 1.5], [60, .5], [62, 1], [64, .5], [62, .5], [60, 1.5], [60, .5], [64, 1], [67, 1], [69, 3],
+        [69, 1], [67, 1.5], [64, .5], [64, 1], [60, 1], [62, 1.5], [60, .5], [62, 1], [64, .5], [62, .5], [60, 1.5], [57, .5], [57, 1], [55, 1], [60, 3]],
+        ac: ['C', 'C', 'G', 'F', 'C', 'C', 'G', 'C'], mi: 'trompeta', ai: 'piano' }
+    };
+    function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+    /* ---------- instrumentos (osciladores: nada que descargar) ---------- */
+    function nota(ctx, sal, ins, m, t, dur, vol) {
+      var f = hz(m), g = ctx.createGain(), o, o2, lp = null, fin = t + dur;
+      var env = function (a, d, s, r) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + a); g.gain.setTargetAtTime(vol * s, t + a, d); g.gain.setTargetAtTime(0.0001, fin, r); };
+      if (ins === 'marimba' || ins === 'marimbaB') {
+        o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f; o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 4.0;
+        var g2 = ctx.createGain(); g2.gain.value = 0.25; o2.connect(g2); g2.connect(g);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.005); g.gain.setTargetAtTime(0.0001, t + 0.01, ins === 'marimbaB' ? 0.18 : 0.28); fin = t + 1.6;
+      } else if (ins === 'campana') {
+        o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f * 2; o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2 * 2.76;
+        var g3 = ctx.createGain(); g3.gain.value = 0.3; o2.connect(g3); g3.connect(g);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol * 0.7, t + 0.004); g.gain.setTargetAtTime(0.0001, t + 0.01, 0.6); fin = t + 3;
+      } else if (ins === 'guitarra' || ins === 'vihuela' || ins === 'jarana' || ins === 'bajosexto') {
+        o = ctx.createOscillator(); o.type = ins === 'vihuela' || ins === 'jarana' ? 'sawtooth' : 'triangle'; o.frequency.value = f;
+        lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(f * 6, t); lp.frequency.setTargetAtTime(f * 1.5, t, 0.12);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.004); g.gain.setTargetAtTime(0.0001, t + 0.01, ins === 'vihuela' || ins === 'jarana' ? 0.12 : 0.35); fin = t + 1.5;
+      } else if (ins === 'bajo' || ins === 'guitarron') {
+        o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.setTargetAtTime(0.0001, t + 0.02, ins === 'guitarron' ? 0.3 : 0.45); fin = t + 1.6;
+      } else if (ins === 'piano') {
+        o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2;
+        var g4 = ctx.createGain(); g4.gain.value = 0.2; o2.connect(g4); g4.connect(g);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.006); g.gain.setTargetAtTime(vol * 0.3, t + 0.01, 0.25); g.gain.setTargetAtTime(0.0001, fin, 0.2); fin += 1;
+      } else {                                                              /* violín, trompeta, flauta, acordeón: sostenidos */
+        o = ctx.createOscillator(); o.type = ins === 'flauta' ? 'sine' : ins === 'acordeon' ? 'square' : 'sawtooth'; o.frequency.value = f;
+        lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = ins === 'trompeta' ? f * 4 : ins === 'violin' ? f * 3.5 : ins === 'acordeon' ? f * 3 : f * 2.5;
+        var vib = ctx.createOscillator(), vg = ctx.createGain(); vib.frequency.value = ins === 'acordeon' ? 6.5 : 5.4; vg.gain.value = f * (ins === 'flauta' ? 0.004 : 0.008);
+        vib.connect(vg); vg.connect(o.frequency); vib.start(t); vib.stop(t + dur + 0.6);
+        env(ins === 'trompeta' ? 0.03 : ins === 'violin' ? 0.07 : 0.04, 0.2, 0.75, 0.08); fin += 0.5;
+      }
+      if (lp) { o.connect(lp); lp.connect(g); } else o.connect(g);
+      g.connect(sal);
+      o.start(t); o.stop(fin); if (o2) { o2.start(t); o2.stop(fin); }
+    }
+    /* ---------- el compositor: una pieza nueva cada vez ---------- */
+    var ESC = { mayor: [0, 2, 4, 5, 7, 9, 11], menor: [0, 2, 3, 5, 7, 8, 10] };
+    var PROG = { mayor: [[0, 3, 4, 0], [0, 4, 4, 0], [0, 5, 3, 4], [0, 3, 0, 4], [0, 0, 3, 4]], menor: [[0, 3, 4, 0], [0, 5, 3, 4], [0, 3, 6, 4], [0, 6, 3, 4]] };
+    function acordeDe(modo, grado, raiz) {                                   /* tres notas del acorde de ese grado */
+      var e = ESC[modo], r = [0, 2, 4].map(function (k) { var i = grado + k; return raiz + e[i % 7] + 12 * Math.floor(i / 7); });
+      if (modo === 'menor' && grado === 4) r[1] += 1;                       /* la dominante mayor (sensible) */
+      return r;
+    }
+    function componer(E) {
+      var modo = E.modo, raiz = E.tonos[Math.floor(Math.random() * E.tonos.length)], bpm = E.bpm[0] + Math.random() * (E.bpm[1] - E.bpm[0]);
+      var tiempos = E.compas === 6 ? 6 : E.compas, beat = E.compas === 6 ? 60 / bpm / 2 : 60 / bpm;
+      var P = PROG[modo], A = P[Math.floor(Math.random() * P.length)], B = P[Math.floor(Math.random() * P.length)];
+      var forma = Math.random() < 0.5 ? [A, A, B, A] : [A, B, A, B];        /* 16 compases */
+      var grados = [].concat.apply([], forma);
+      var esc = ESC[modo], prev = 4 + Math.floor(Math.random() * 3), notas = [], acordes = [];
+      var ritmos = E.compas === 3 ? [[1, 1, 1], [2, 1], [1.5, .5, 1], [3], [1, .5, .5, 1]] : E.compas === 6 ? [[1, 1, 1, 1, 1, 1], [2, 1, 2, 1], [3, 3], [1, 1, 1, 3], [2, 2, 2]] : [[1, 1, 1, 1], [2, 2], [1.5, .5, 2], [1, 1, 2], [.5, .5, 1, 2]];
+      var motivo = ritmos[Math.floor(Math.random() * ritmos.length)];
+      grados.forEach(function (gr, c) {
+        var ac = acordeDe(modo, gr, raiz); acordes.push(ac);
+        var r = (c % 4 === 3) ? [tiempos] : (c % 2 ? ritmos[Math.floor(Math.random() * ritmos.length)] : motivo);   /* el motivo se repite: suena a canción */
+        var t = 0;
+        r.forEach(function (d, k) {
+          var paso;
+          if (k === 0 || d >= 2) {                                          /* en tiempo fuerte: nota del acorde, cerca de la anterior */
+            var opc = []; ac.forEach(function (m) { for (var o = 0; o < 2; o++) opc.push(m + 12 * o); });
+            var objetivo = raiz + 12 + esc[prev % 7] + 12 * Math.floor(prev / 7);
+            opc.sort(function (a, b) { return Math.abs(a - objetivo) - Math.abs(b - objetivo); });
+            paso = opc[Math.random() < 0.7 ? 0 : 1];
+          } else {                                                          /* de paso: un grado arriba o abajo */
+            prev += Math.random() < 0.5 ? 1 : -1; prev = Math.max(2, Math.min(11, prev));
+            paso = raiz + 12 + esc[((prev % 7) + 7) % 7] + 12 * Math.floor(prev / 7);
+          }
+          if (c === grados.length - 1 && k === r.length - 1) paso = raiz + 12;   /* termina en la tónica */
+          notas.push([c * tiempos + t, paso, d]); t += d;
+          var idx = esc.indexOf(((paso - raiz) % 12 + 12) % 12); if (idx >= 0) prev = idx + 7 * Math.floor((paso - raiz - 12) / 12);
+        });
+      });
+      return { beat: beat, tiempos: tiempos, notas: notas, acordes: acordes, raiz: raiz };
+    }
+    function acordeLetra(l) { var R = { C: 60, D: 62, E: 64, F: 65, G: 67, A: 69 }[l] || 60; return [R - 12, R - 8, R - 5]; }
+    function tocarPieza(n, E) {
+      var ctx = n.ctx, sal = ctx.createGain(), t0 = ctx.currentTime + 0.3, vol = 0.055;
+      sal.gain.value = 0; sal.gain.setTargetAtTime(1, t0, 0.8); sal.connect(n.musica || n.destino);
+      var trad = E.tradicional && Math.random() < 0.3 ? TRAD[E.tradicional[Math.floor(Math.random() * E.tradicional.length)]] : null, dur;
+      if (trad) {
+        var b = 60 / trad.bpm, t = 0;
+        trad.mel.forEach(function (q) { nota(ctx, sal, trad.mi, q[0], t0 + t * b, q[1] * b * 0.95, vol); t += q[1]; });
+        trad.ac.forEach(function (l, c) {
+          var ac = acordeLetra(l), tc = t0 + c * trad.compas * b;
+          nota(ctx, sal, 'bajo', ac[0] - 12, tc, b * 1.5, vol * 0.8);
+          for (var k = 1; k < trad.compas; k++) ac.forEach(function (m) { nota(ctx, sal, trad.ai, m + 12, tc + k * b, b * 0.8, vol * 0.25); });
+        });
+        dur = Math.max(t, trad.ac.length * trad.compas) * b;
+      } else {
+        var Pz = componer(E), bt = Pz.beat, T = Pz.tiempos, melodia = Math.random() < 0.5 && E.mel2 ? [E.mel, E.mel2] : [E.mel];
+        Pz.notas.forEach(function (q, i) {
+          var ins = melodia[Math.floor(q[0] / (T * 8)) % melodia.length];   /* a mitad de la pieza, a veces la melodía cambia de instrumento */
+          nota(ctx, sal, ins, q[1], t0 + q[0] * bt, q[2] * bt * 0.92, vol * (ins === 'campana' ? 0.8 : 1));
+          if (E.mel === 'trompeta' && ins === 'trompeta') nota(ctx, sal, 'trompeta', q[1] - 4 + (E.modo === 'menor' ? 1 : 0), t0 + q[0] * bt, q[2] * bt * 0.92, vol * 0.45);   /* segunda voz en terceras (mariachi) */
+        });
+        Pz.acordes.forEach(function (ac, c) {
+          var tc = t0 + c * T * bt, bajo = ac[0] - 12, pat = E.patron;
+          var golpe = function (k, v) { ac.forEach(function (m) { nota(ctx, sal, E.acomp, m, tc + k * bt, bt * 0.7, vol * v); }); };
+          if (pat === 'vals' || pat === 'corrido') { nota(ctx, sal, E.bajo, bajo, tc, bt * 1.2, vol * 0.9); golpe(1, 0.28); golpe(2, 0.28); if (pat === 'corrido') nota(ctx, sal, E.bajo, bajo + 7, tc + 2 * bt, bt, vol * 0.5); }
+          else if (pat === 'sesquialtera' || pat === 'son') { nota(ctx, sal, E.bajo, bajo, tc, bt * 1.4, vol); nota(ctx, sal, E.bajo, bajo + 7, tc + 3 * bt, bt * 1.4, vol * 0.8); [0, 2, 3, 5].forEach(function (k, i) { golpe(k + (c % 2 && pat === 'sesquialtera' ? (i % 2) : 0), 0.22); }); }
+          else if (pat === 'ragtime') { [0, 2].forEach(function (k) { nota(ctx, sal, E.bajo, k ? bajo + 7 : bajo, tc + k * bt, bt * 0.8, vol * 0.8); }); [1, 3].forEach(function (k) { golpe(k, 0.25); }); }
+          else { nota(ctx, sal, E.bajo, bajo, tc, bt * 1.5, vol * 0.8); nota(ctx, sal, E.bajo, bajo + 7, tc + 2 * bt, bt * 1.5, vol * 0.6); golpe(1, 0.2); golpe(3, 0.2); }
+        });
+        dur = Pz.acordes.length * T * bt;
+      }
+      MF.sonando = { sal: sal, fin: performance.now() + (dur + 2.5) * 1000, ctx: ctx };
+      return dur;
+    }
+    function revisarMusicaFiesta() {
+      if (CONFIG.musicaFiestas === false) return;
+      var ahora = performance.now();
+      if (MF.sonando) {                                                       /* ¿ya acabó o hay que callar? */
+        var callar = document.hidden || sinAdornos() || !nucleoS();
+        if (callar || ahora > MF.sonando.fin) {
+          var S = MF.sonando; MF.sonando = null;
+          try { S.sal.gain.setTargetAtTime(0, S.ctx.currentTime, callar ? 0.3 : 0.8); setTimeout(function () { try { S.sal.disconnect(); } catch (e) {} }, 4000); } catch (e) {}
+          MF.sig = ahora + (callar ? 8000 : 25000 + Math.random() * 35000);   /* un silencio entre pieza y pieza */
+        }
+        return;
+      }
+      if (ahora < MF.sig || document.hidden) return;
+      var C = clavesFiesta(); if (!C) { MF.sig = ahora + 600000; return; }
+      var E = ESTILO[C.dia] || ESTILO[C.tempo]; if (!E) { MF.sig = ahora + 600000; return; }
+      var n = nucleoS(); if (!n || !n.ctx || n.ctx.state !== 'running') { MF.sig = ahora + 5000; return; }
+      if (!MF.n) { MF.n = 1; MF.sig = ahora + 12000; return; }                /* la primera, ya que llegaste y se asentó todo */
+      try { tocarPieza(n, E); MF.n++; } catch (e) { MF.sig = ahora + 60000; if (DEPURAR) console.warn('[Música de fiesta]', e); }
+    }
+
     /* dic. 2026: cada paso de la revisión por separado, para que «🚀 Fluidez» diga cuál tarda (Entorno revisar.xxx) */
     var PE = {
       clima: function () { revisarClimaMenu(); }, lluvia: function () { revisarLluvia(); revisarSonLluvia(); revisarTormenta(); },
@@ -30085,7 +30258,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       gato: function (p) { revisarGato(p); }, edificio: function (p) { revisarEdificio(p); }, acustica: function (p) { revisarAcustica(p); },
       bancas: function (p) { revisarBancas(p); }, viento: function () { revisarViento(); },
       cotidiano: function (p) { revisarCotidiano(p); }, movimiento: function (p) { revisarMov(p); }, lugares: function () { vigilarLugares(); },
-      fiestas: function () { if (!FI.hecho && rinc.listos) armarFiestas(); }
+      fiestas: function () { if (CONFIG.fiestasEnSala === true && !FI.hecho && rinc.listos) armarFiestas(); try { revisarMusicaFiesta(); } catch (e) {} }   /* adornos de fiesta: apagados (solo papel picado) · música: sí */
     };
     function revisar() {
       if (!listo) return;
