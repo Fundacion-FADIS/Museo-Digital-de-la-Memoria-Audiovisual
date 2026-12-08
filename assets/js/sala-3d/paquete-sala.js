@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[517,"terminal-rendimiento.js"],[865,"ajustes-accesibilidad.js"],[1049,"estado-y-utilidades.js"],[1355,"en-vista.js"],[1449,"avisos-accesibles.js"],[1602,"hud-y-portada.js"],[2007,"sonido-ambiental.js"],[2632,"recorrido-guiado.js"],[3037,"notificaciones.js"],[3304,"recursos-3d-y-placas.js"],[3596,"cambio-de-modo.js"],[3688,"cuadros.js"],[4162,"atmosfera.js"],[4300,"vida-de-la-sala.js"],[6984,"conexiones.js"],[7395,"visitas.js"],[7706,"fluidez-al-caminar.js"],[8128,"juegos-de-la-sala.js"],[8570,"entrada-teclado-y-mouse.js"],[8681,"controles-tactiles.js"],[8925,"colocacion-en-puntos.js"],[9040,"secciones-por-vitrina.js"],[9363,"miniaturas-y-texturas.js"],[9939,"carga-por-zonas.js"],[10744,"edificio-y-rayos.js"],[11046,"modal.js"],[11764,"placas-creditos-y-nombre.js"],[12095,"interfaz-limpia.js"],[12273,"minimapa.js"],[12775,"progreso-y-favoritas.js"],[12908,"guia-por-secciones.js"],[13180,"movimiento.js"],[13286,"brujula.js"],[13383,"huellas-guia.js"],[17043,"indice-de-obras.js"],[17291,"encabezado.js"],[17356,"barra.js"],[17699,"menu.js"],[17929,"extras-favorita-y-compartir.js"],[18154,"cargar-menu-accesibilidad.js"],[18205,"dinamica.js"],[18607,"voz-lector.js"],[18817,"avisos-en-voz.js"],[18963,"panel-accesibilidad.js"],[19062,"proteccion.js"],[19262,"abrir-y-cerrar-ficha.js"],[19364,"medidor-rendimiento.js"],[19591,"sala-habitada.js"],[21557,"sala-viva.js"],[23338,"gama-fluidez.js"],[23726,"entorno-vivo.js"],[30182,"escena-efectos.js"],[31924,"vitrina-de-las-cartas.js"],[33192,"sala-de-despedida.js"],[33860,"sala-de-bienvenida.js"],[35631,"vestibulo-galeria.js"],[36360,"muro-de-nombres.js"],[37110,"retablos-de-creditos.js"],[38432,"prologo-y-epilogo.js"],[38638,"telon.js"],[38674,"punto-de-aparicion.js"],[38746,"maqueta.js"],[43828,"inicio-de-la-sala.js"],[44005,"diseno-del-index.js"],[44748,"avisos-sin-tapar-el-mapa.js"],[44824,"adornos-de-secciones.js"],[45490,"puerta-recompensa.js"],[45713,"tutorial-videojuego.js"],[49306,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[517,"terminal-rendimiento.js"],[865,"ajustes-accesibilidad.js"],[1049,"estado-y-utilidades.js"],[1355,"en-vista.js"],[1449,"avisos-accesibles.js"],[1602,"hud-y-portada.js"],[2007,"sonido-ambiental.js"],[2632,"recorrido-guiado.js"],[3037,"notificaciones.js"],[3304,"recursos-3d-y-placas.js"],[3596,"cambio-de-modo.js"],[3688,"cuadros.js"],[4162,"atmosfera.js"],[4300,"vida-de-la-sala.js"],[6984,"conexiones.js"],[7395,"visitas.js"],[7706,"fluidez-al-caminar.js"],[8128,"juegos-de-la-sala.js"],[8570,"entrada-teclado-y-mouse.js"],[8681,"controles-tactiles.js"],[8925,"colocacion-en-puntos.js"],[9040,"secciones-por-vitrina.js"],[9363,"miniaturas-y-texturas.js"],[9939,"carga-por-zonas.js"],[10744,"edificio-y-rayos.js"],[11046,"modal.js"],[11764,"placas-creditos-y-nombre.js"],[12095,"interfaz-limpia.js"],[12273,"minimapa.js"],[12775,"progreso-y-favoritas.js"],[12908,"guia-por-secciones.js"],[13180,"movimiento.js"],[13286,"brujula.js"],[13383,"huellas-guia.js"],[17043,"indice-de-obras.js"],[17291,"encabezado.js"],[17356,"barra.js"],[17699,"menu.js"],[17929,"extras-favorita-y-compartir.js"],[18154,"cargar-menu-accesibilidad.js"],[18205,"dinamica.js"],[18607,"voz-lector.js"],[18817,"avisos-en-voz.js"],[18963,"panel-accesibilidad.js"],[19062,"proteccion.js"],[19262,"abrir-y-cerrar-ficha.js"],[19364,"medidor-rendimiento.js"],[19591,"sala-habitada.js"],[21557,"sala-viva.js"],[23338,"gama-fluidez.js"],[23726,"entorno-vivo.js"],[30205,"escena-efectos.js"],[31947,"vitrina-de-las-cartas.js"],[33215,"sala-de-despedida.js"],[33883,"sala-de-bienvenida.js"],[35654,"vestibulo-galeria.js"],[36383,"muro-de-nombres.js"],[37133,"retablos-de-creditos.js"],[38455,"prologo-y-epilogo.js"],[38661,"telon.js"],[38697,"punto-de-aparicion.js"],[38769,"maqueta.js"],[43851,"inicio-de-la-sala.js"],[44028,"diseno-del-index.js"],[44771,"avisos-sin-tapar-el-mapa.js"],[44847,"adornos-de-secciones.js"],[45513,"puerta-recompensa.js"],[45736,"tutorial-videojuego.js"],[49329,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -29616,18 +29616,26 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     }
     /* un lugar libre de afuera junto a la puerta: lado (−1 izquierda / +1 derecha), qué tan lejos del marco y hacia afuera */
     function lugarFiesta(D, lado, lejos, afuera, r) {
-      var px = -D.oz, pz = D.ox, y0 = pisoEn(D.x + D.ox * 1.2 * K, D.z + D.oz * 1.2 * K);
-      for (var t = 0; t < 10; t++) {
-        var lat = (D.ancho / 2 + (lejos + t * 0.35) * K) * lado, out = (afuera + (t % 3) * 0.4) * K;
-        var x = D.x + D.ox * out + px * lat, z = D.z + D.oz * out + pz * lat;
-        if (!(mapa && abierto(x, z)) || enJardin(x, z, r * K)) continue;
-        var y = pisoEn(x, z); if (y == null || (y0 != null && Math.abs(y - y0) > 0.35 * K)) continue;
-        var libre = true;
-        for (var a = 0; a < 8 && libre; a++) { var an = a / 8 * 6.2832; if (rayo(x, y + 0.5 * K, z, Math.sin(an), 0, Math.cos(an), r * K)) libre = false; }
-        if (!libre || FI.puestos.some(function (q) { return Math.hypot(q.x - x, q.z - z) < (q.r + r) * K; })) continue;
-        var L = { x: x, y: y, z: z, yaw: Math.atan2(D.ox, D.oz), r: r };
-        FI.puestos.push(L);
-        return L;
+      /* dic. 2026: más flexible. A un lado de la puerta, fuera del paso: primero por afuera; si no cabe, por dentro.
+         Basta con piso libre y parejo (el mismo plano por donde camina la gente) y espacio alrededor */
+      var R = rej(), px = -D.oz, pz = D.ox;
+      for (var sentido = 1; sentido >= -1; sentido -= 2) {
+        var y0 = pisoEn(D.x + D.ox * 1.2 * K * sentido, D.z + D.oz * 1.2 * K * sentido);
+        for (var t = 0; t < 12; t++) {
+          var lat = (D.ancho / 2 + (lejos + (t % 6) * 0.35) * K) * (lado || 1), out = (afuera + Math.floor(t / 6) * 0.6) * K * sentido;
+          if (!lado) lat = 0;
+          var x = D.x + D.ox * out + px * lat, z = D.z + D.oz * out + pz * lat;
+          if (R) { var i = R.idx(x, z); if (i < 0 || R.rej.lleno[i] || R.rej.dm[i] < r * 0.8 * K) continue; }
+          if (enJardin(x, z, r * K)) continue;
+          var y = pisoEn(x, z); if (y == null || (y0 != null && Math.abs(y - y0) > 0.35 * K)) continue;
+          var libre = true;
+          for (var a = 0; a < 8 && libre; a++) { var an = a / 8 * 6.2832; if (rayo(x, y + 0.5 * K, z, Math.sin(an), 0, Math.cos(an), r * 0.8 * K)) libre = false; }
+          if (!libre || FI.puestos.some(function (q) { return Math.hypot(q.x - x, q.z - z) < (q.r + r) * K; })) continue;
+          var L = { x: x, y: y, z: z, yaw: Math.atan2(D.ox * sentido, D.oz * sentido), r: r };
+          FI.puestos.push(L);
+          return L;
+        }
+        if (!lado) break;
       }
       return null;
     }
@@ -29797,7 +29805,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var R = rej(), pts = [];
       for (var d = 0.6 * K; d <= 7 * K; d += 0.25 * K) {
         var x = D.x + D.ox * d, z = D.z + D.oz * d;
-        if (!(mapa && abierto(x, z)) || (R && !pasoLibre(R.idx(x, z), R, 0.3))) break;
+        if (R && !pasoLibre(R.idx(x, z), R, 0.3)) break;
         var y = pisoEn(x, z); if (y == null) break;
         pts.push([x, y, z]);
       }
@@ -29824,13 +29832,13 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     }
     function armarFiestas() {
       if (FI.hecho) return;
-      var C = clavesFiesta(); if (!C) { FI.hecho = true; return; }
+      var C = clavesFiesta(); if (!C) { FI.hecho = true; console.info('[Sala 3D] Fiestas en la sala: hoy no hay fecha del calendario (pruébalo con ?fiesta=cine o ?temporada=posadas)'); return; }
       if (!Gama.alMenos('media') || sinAdornos()) return;                     /* en baja: nada nuevo (se revisa de nuevo si sube la calidad) */
-      if (!rej() || !mapa || !colisiones() || ++FI.intentos > 120) return;
-      var D = puertaPrincipal(); if (!D) return;
-      FI.hecho = true; FI.D = D; FI.C = C; FI.puestos = []; FI.focos = []; FI.alPintar = []; FI.cosas = [];
-      FI.raiz = new THREE.Group(); FI.raiz.name = 'fiestas-en-la-sala';
-      var plan = [];                                     /* [pieza, lado, qué tan lejos, hacia afuera, radio] */
+      if (++FI.intentos > 90) { FI.hecho = true; console.info('[Sala 3D] Fiestas en la sala: no se pudieron poner (' + (FI.porque || 'sin datos del edificio') + ')'); return; }
+      if (!rej() || !colisiones()) { FI.porque = 'el plano del museo aún no está listo'; return; }
+      var Ps = puertas().slice().sort(function (a, b) { return b.ancho - a.ancho; });
+      if (!Ps.length) { FI.porque = 'no encontré la puerta de entrada'; return; }
+      /* plan: [pieza, lado, qué tan lejos, hacia afuera, radio] */
       if (C.tempo === 'muertos') plan.push(['macetasCempa', -1, 0.6, 0.9, 0.7], ['veladoras', 1, 0.6, 0.9, 0.6]);
       if (C.tempo === 'patrias') plan.push(['bandera', -1, 0.3, 0.5, 0.5], ['bandera', 1, 0.3, 0.5, 0.5], ['elotes', 1, 2.2, 1.2, 0.8]);
       if (C.tempo === 'posadas') plan.push(['faroles', 0, 0, 0.9, 0.3], ['ponche', 1, 2.0, 1.2, 0.6]);
@@ -29843,11 +29851,26 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       if (C.dia === 'cine') plan.push(['marquesina', -1, 0.6, 0.9, 0.8], ['proyector', 1, 0.9, 1.0, 0.6]);
       if (est[C.dia]) plan.push(['estandarte', -1, 2.2, 1.4, 0.7, { t: est[C.dia][0], s: est[C.dia][1], col: est[C.dia][2] }]);
       if (C.dia === 'revolucion') plan.push(['bancaRevolucion', 1, 2.2, 1.3, 0.8]);
+      if (!plan.length && !C.cohetes) { FI.hecho = true; return; }
+      /* en qué puerta caben más piezas (la más ancha primero) */
+      var mejorD = null, mejorL = null, mejorN = -1;
+      Ps.slice(0, 4).forEach(function (Dq) {
+        FI.puestos = []; FI.D = Dq;
+        var Ls = plan.map(function (pl) {
+          if (pl[0] === 'faroles') { var Lf = { x: Dq.x + Dq.ox * 0.9 * K, z: Dq.z + Dq.oz * 0.9 * K, yaw: Math.atan2(Dq.ox, Dq.oz), r: 0.3 }; Lf.y = pisoEn(Lf.x, Lf.z); return Lf.y == null ? null : Lf; }
+          return lugarFiesta(Dq, pl[1], pl[2], pl[3], pl[4]);
+        });
+        var nOk = Ls.filter(Boolean).length;
+        if (nOk > mejorN) { mejorN = nOk; mejorD = Dq; mejorL = Ls; }
+      });
+      if (plan.length && mejorN <= 0) { FI.porque = 'no hay espacio libre junto a las puertas'; return; }   /* se reintenta luego */
+      var D = mejorD;
+      FI.hecho = true; FI.D = D; FI.C = C; FI.focos = []; FI.alPintar = []; FI.cosas = [];
+      FI.puestos = (mejorL || []).filter(Boolean);
+      FI.raiz = new THREE.Group(); FI.raiz.name = 'fiestas-en-la-sala';
       var Kc = new S3D.Maqueta._Constructor(), Pc = pal(), puestas = 0;
-      plan.forEach(function (pl) {
-        var L;
-        if (pl[0] === 'faroles') { L = { x: D.x + D.ox * 0.9 * K, z: D.z + D.oz * 0.9 * K, yaw: Math.atan2(D.ox, D.oz), r: 0.3 }; L.y = pisoEn(L.x, L.z); if (L.y == null) return; }
-        else L = lugarFiesta(D, pl[1], pl[2], pl[3], pl[4]);
+      plan.forEach(function (pl, ip) {
+        var L = mejorL[ip];
         if (!L) return;
         Kc.guardar().mover(L.x, L.y, L.z).girarY(L.yaw).escalar(K, K, K);
         try { PIEZA[pl[0]](Kc, L, Pc, pl[5] || {}); puestas++; } catch (e) { if (DEPURAR) console.warn('[Fiestas]', pl[0], e); }

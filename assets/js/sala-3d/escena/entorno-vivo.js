@@ -5891,18 +5891,26 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     }
     /* un lugar libre de afuera junto a la puerta: lado (−1 izquierda / +1 derecha), qué tan lejos del marco y hacia afuera */
     function lugarFiesta(D, lado, lejos, afuera, r) {
-      var px = -D.oz, pz = D.ox, y0 = pisoEn(D.x + D.ox * 1.2 * K, D.z + D.oz * 1.2 * K);
-      for (var t = 0; t < 10; t++) {
-        var lat = (D.ancho / 2 + (lejos + t * 0.35) * K) * lado, out = (afuera + (t % 3) * 0.4) * K;
-        var x = D.x + D.ox * out + px * lat, z = D.z + D.oz * out + pz * lat;
-        if (!(mapa && abierto(x, z)) || enJardin(x, z, r * K)) continue;
-        var y = pisoEn(x, z); if (y == null || (y0 != null && Math.abs(y - y0) > 0.35 * K)) continue;
-        var libre = true;
-        for (var a = 0; a < 8 && libre; a++) { var an = a / 8 * 6.2832; if (rayo(x, y + 0.5 * K, z, Math.sin(an), 0, Math.cos(an), r * K)) libre = false; }
-        if (!libre || FI.puestos.some(function (q) { return Math.hypot(q.x - x, q.z - z) < (q.r + r) * K; })) continue;
-        var L = { x: x, y: y, z: z, yaw: Math.atan2(D.ox, D.oz), r: r };
-        FI.puestos.push(L);
-        return L;
+      /* dic. 2026: más flexible. A un lado de la puerta, fuera del paso: primero por afuera; si no cabe, por dentro.
+         Basta con piso libre y parejo (el mismo plano por donde camina la gente) y espacio alrededor */
+      var R = rej(), px = -D.oz, pz = D.ox;
+      for (var sentido = 1; sentido >= -1; sentido -= 2) {
+        var y0 = pisoEn(D.x + D.ox * 1.2 * K * sentido, D.z + D.oz * 1.2 * K * sentido);
+        for (var t = 0; t < 12; t++) {
+          var lat = (D.ancho / 2 + (lejos + (t % 6) * 0.35) * K) * (lado || 1), out = (afuera + Math.floor(t / 6) * 0.6) * K * sentido;
+          if (!lado) lat = 0;
+          var x = D.x + D.ox * out + px * lat, z = D.z + D.oz * out + pz * lat;
+          if (R) { var i = R.idx(x, z); if (i < 0 || R.rej.lleno[i] || R.rej.dm[i] < r * 0.8 * K) continue; }
+          if (enJardin(x, z, r * K)) continue;
+          var y = pisoEn(x, z); if (y == null || (y0 != null && Math.abs(y - y0) > 0.35 * K)) continue;
+          var libre = true;
+          for (var a = 0; a < 8 && libre; a++) { var an = a / 8 * 6.2832; if (rayo(x, y + 0.5 * K, z, Math.sin(an), 0, Math.cos(an), r * 0.8 * K)) libre = false; }
+          if (!libre || FI.puestos.some(function (q) { return Math.hypot(q.x - x, q.z - z) < (q.r + r) * K; })) continue;
+          var L = { x: x, y: y, z: z, yaw: Math.atan2(D.ox * sentido, D.oz * sentido), r: r };
+          FI.puestos.push(L);
+          return L;
+        }
+        if (!lado) break;
       }
       return null;
     }
@@ -6072,7 +6080,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       var R = rej(), pts = [];
       for (var d = 0.6 * K; d <= 7 * K; d += 0.25 * K) {
         var x = D.x + D.ox * d, z = D.z + D.oz * d;
-        if (!(mapa && abierto(x, z)) || (R && !pasoLibre(R.idx(x, z), R, 0.3))) break;
+        if (R && !pasoLibre(R.idx(x, z), R, 0.3)) break;
         var y = pisoEn(x, z); if (y == null) break;
         pts.push([x, y, z]);
       }
@@ -6099,13 +6107,13 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     }
     function armarFiestas() {
       if (FI.hecho) return;
-      var C = clavesFiesta(); if (!C) { FI.hecho = true; return; }
+      var C = clavesFiesta(); if (!C) { FI.hecho = true; console.info('[Sala 3D] Fiestas en la sala: hoy no hay fecha del calendario (pruébalo con ?fiesta=cine o ?temporada=posadas)'); return; }
       if (!Gama.alMenos('media') || sinAdornos()) return;                     /* en baja: nada nuevo (se revisa de nuevo si sube la calidad) */
-      if (!rej() || !mapa || !colisiones() || ++FI.intentos > 120) return;
-      var D = puertaPrincipal(); if (!D) return;
-      FI.hecho = true; FI.D = D; FI.C = C; FI.puestos = []; FI.focos = []; FI.alPintar = []; FI.cosas = [];
-      FI.raiz = new THREE.Group(); FI.raiz.name = 'fiestas-en-la-sala';
-      var plan = [];                                     /* [pieza, lado, qué tan lejos, hacia afuera, radio] */
+      if (++FI.intentos > 90) { FI.hecho = true; console.info('[Sala 3D] Fiestas en la sala: no se pudieron poner (' + (FI.porque || 'sin datos del edificio') + ')'); return; }
+      if (!rej() || !colisiones()) { FI.porque = 'el plano del museo aún no está listo'; return; }
+      var Ps = puertas().slice().sort(function (a, b) { return b.ancho - a.ancho; });
+      if (!Ps.length) { FI.porque = 'no encontré la puerta de entrada'; return; }
+      /* plan: [pieza, lado, qué tan lejos, hacia afuera, radio] */
       if (C.tempo === 'muertos') plan.push(['macetasCempa', -1, 0.6, 0.9, 0.7], ['veladoras', 1, 0.6, 0.9, 0.6]);
       if (C.tempo === 'patrias') plan.push(['bandera', -1, 0.3, 0.5, 0.5], ['bandera', 1, 0.3, 0.5, 0.5], ['elotes', 1, 2.2, 1.2, 0.8]);
       if (C.tempo === 'posadas') plan.push(['faroles', 0, 0, 0.9, 0.3], ['ponche', 1, 2.0, 1.2, 0.6]);
@@ -6118,11 +6126,26 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       if (C.dia === 'cine') plan.push(['marquesina', -1, 0.6, 0.9, 0.8], ['proyector', 1, 0.9, 1.0, 0.6]);
       if (est[C.dia]) plan.push(['estandarte', -1, 2.2, 1.4, 0.7, { t: est[C.dia][0], s: est[C.dia][1], col: est[C.dia][2] }]);
       if (C.dia === 'revolucion') plan.push(['bancaRevolucion', 1, 2.2, 1.3, 0.8]);
+      if (!plan.length && !C.cohetes) { FI.hecho = true; return; }
+      /* en qué puerta caben más piezas (la más ancha primero) */
+      var mejorD = null, mejorL = null, mejorN = -1;
+      Ps.slice(0, 4).forEach(function (Dq) {
+        FI.puestos = []; FI.D = Dq;
+        var Ls = plan.map(function (pl) {
+          if (pl[0] === 'faroles') { var Lf = { x: Dq.x + Dq.ox * 0.9 * K, z: Dq.z + Dq.oz * 0.9 * K, yaw: Math.atan2(Dq.ox, Dq.oz), r: 0.3 }; Lf.y = pisoEn(Lf.x, Lf.z); return Lf.y == null ? null : Lf; }
+          return lugarFiesta(Dq, pl[1], pl[2], pl[3], pl[4]);
+        });
+        var nOk = Ls.filter(Boolean).length;
+        if (nOk > mejorN) { mejorN = nOk; mejorD = Dq; mejorL = Ls; }
+      });
+      if (plan.length && mejorN <= 0) { FI.porque = 'no hay espacio libre junto a las puertas'; return; }   /* se reintenta luego */
+      var D = mejorD;
+      FI.hecho = true; FI.D = D; FI.C = C; FI.focos = []; FI.alPintar = []; FI.cosas = [];
+      FI.puestos = (mejorL || []).filter(Boolean);
+      FI.raiz = new THREE.Group(); FI.raiz.name = 'fiestas-en-la-sala';
       var Kc = new S3D.Maqueta._Constructor(), Pc = pal(), puestas = 0;
-      plan.forEach(function (pl) {
-        var L;
-        if (pl[0] === 'faroles') { L = { x: D.x + D.ox * 0.9 * K, z: D.z + D.oz * 0.9 * K, yaw: Math.atan2(D.ox, D.oz), r: 0.3 }; L.y = pisoEn(L.x, L.z); if (L.y == null) return; }
-        else L = lugarFiesta(D, pl[1], pl[2], pl[3], pl[4]);
+      plan.forEach(function (pl, ip) {
+        var L = mejorL[ip];
         if (!L) return;
         Kc.guardar().mover(L.x, L.y, L.z).girarY(L.yaw).escalar(K, K, K);
         try { PIEZA[pl[0]](Kc, L, Pc, pl[5] || {}); puestas++; } catch (e) { if (DEPURAR) console.warn('[Fiestas]', pl[0], e); }

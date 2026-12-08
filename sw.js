@@ -15,7 +15,7 @@
    Si algún día quieres borrar todo lo guardado en los visitantes,
    cambia el número de VERSION (por ejemplo a 'focine-2').
    ============================================================ */
-var VERSION = 'focine-253';  // focine-253: fiestas en la sala: cada fecha del calendario adorna la entrada (pétalos, banderas, faroles, altar, marquesina, rosca, yunta…) y cohetes de noche
+var VERSION = 'focine-254';  // focine-254: fiestas en la sala más flexibles (prueba varias puertas, por fuera o por dentro) y avisan en la consola por qué no salen
 var ESPERA_RED = 4000;   // milisegundos que se espera a la red antes de usar lo guardado
 
 /* Servidores de afuera que sí se guardan (librerías y letras) */
