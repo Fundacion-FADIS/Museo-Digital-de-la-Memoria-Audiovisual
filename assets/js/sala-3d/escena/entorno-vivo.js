@@ -6113,7 +6113,7 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       if (!rej() || !colisiones()) { FI.porque = 'el plano del museo aún no está listo'; return; }
       var Ps = puertas().slice().sort(function (a, b) { return b.ancho - a.ancho; });
       if (!Ps.length) { FI.porque = 'no encontré la puerta de entrada'; return; }
-      /* plan: [pieza, lado, qué tan lejos, hacia afuera, radio] */
+      var plan = [];                                     /* [pieza, lado, qué tan lejos, hacia afuera, radio] */
       if (C.tempo === 'muertos') plan.push(['macetasCempa', -1, 0.6, 0.9, 0.7], ['veladoras', 1, 0.6, 0.9, 0.6]);
       if (C.tempo === 'patrias') plan.push(['bandera', -1, 0.3, 0.5, 0.5], ['bandera', 1, 0.3, 0.5, 0.5], ['elotes', 1, 2.2, 1.2, 0.8]);
       if (C.tempo === 'posadas') plan.push(['faroles', 0, 0, 0.9, 0.3], ['ponche', 1, 2.0, 1.2, 0.6]);
