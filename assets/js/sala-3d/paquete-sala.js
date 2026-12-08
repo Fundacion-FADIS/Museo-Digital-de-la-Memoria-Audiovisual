@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[516,"terminal-rendimiento.js"],[864,"ajustes-accesibilidad.js"],[1048,"estado-y-utilidades.js"],[1354,"en-vista.js"],[1448,"avisos-accesibles.js"],[1601,"hud-y-portada.js"],[2006,"sonido-ambiental.js"],[2631,"recorrido-guiado.js"],[3036,"notificaciones.js"],[3303,"recursos-3d-y-placas.js"],[3595,"cambio-de-modo.js"],[3687,"cuadros.js"],[4161,"atmosfera.js"],[4299,"vida-de-la-sala.js"],[6983,"conexiones.js"],[7394,"visitas.js"],[7705,"fluidez-al-caminar.js"],[8127,"juegos-de-la-sala.js"],[8569,"entrada-teclado-y-mouse.js"],[8680,"controles-tactiles.js"],[8924,"colocacion-en-puntos.js"],[9039,"secciones-por-vitrina.js"],[9362,"miniaturas-y-texturas.js"],[9938,"carga-por-zonas.js"],[10743,"edificio-y-rayos.js"],[11045,"modal.js"],[11763,"placas-creditos-y-nombre.js"],[12094,"interfaz-limpia.js"],[12272,"minimapa.js"],[12774,"progreso-y-favoritas.js"],[12907,"guia-por-secciones.js"],[13179,"movimiento.js"],[13285,"brujula.js"],[13382,"huellas-guia.js"],[17042,"indice-de-obras.js"],[17290,"encabezado.js"],[17355,"barra.js"],[17698,"menu.js"],[17928,"extras-favorita-y-compartir.js"],[18153,"cargar-menu-accesibilidad.js"],[18204,"dinamica.js"],[18606,"voz-lector.js"],[18816,"avisos-en-voz.js"],[18962,"panel-accesibilidad.js"],[19061,"proteccion.js"],[19261,"abrir-y-cerrar-ficha.js"],[19363,"medidor-rendimiento.js"],[19590,"sala-habitada.js"],[21556,"sala-viva.js"],[23337,"gama-fluidez.js"],[23725,"entorno-vivo.js"],[29548,"escena-efectos.js"],[31290,"vitrina-de-las-cartas.js"],[32558,"sala-de-despedida.js"],[33226,"sala-de-bienvenida.js"],[34997,"vestibulo-galeria.js"],[35726,"muro-de-nombres.js"],[36476,"retablos-de-creditos.js"],[37798,"prologo-y-epilogo.js"],[38004,"telon.js"],[38040,"punto-de-aparicion.js"],[38112,"maqueta.js"],[43194,"inicio-de-la-sala.js"],[43371,"diseno-del-index.js"],[44114,"avisos-sin-tapar-el-mapa.js"],[44190,"adornos-de-secciones.js"],[44856,"puerta-recompensa.js"],[45079,"tutorial-videojuego.js"],[48672,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[516,"terminal-rendimiento.js"],[864,"ajustes-accesibilidad.js"],[1048,"estado-y-utilidades.js"],[1354,"en-vista.js"],[1448,"avisos-accesibles.js"],[1601,"hud-y-portada.js"],[2006,"sonido-ambiental.js"],[2631,"recorrido-guiado.js"],[3036,"notificaciones.js"],[3303,"recursos-3d-y-placas.js"],[3595,"cambio-de-modo.js"],[3687,"cuadros.js"],[4161,"atmosfera.js"],[4299,"vida-de-la-sala.js"],[6983,"conexiones.js"],[7394,"visitas.js"],[7705,"fluidez-al-caminar.js"],[8127,"juegos-de-la-sala.js"],[8569,"entrada-teclado-y-mouse.js"],[8680,"controles-tactiles.js"],[8924,"colocacion-en-puntos.js"],[9039,"secciones-por-vitrina.js"],[9362,"miniaturas-y-texturas.js"],[9938,"carga-por-zonas.js"],[10743,"edificio-y-rayos.js"],[11045,"modal.js"],[11763,"placas-creditos-y-nombre.js"],[12094,"interfaz-limpia.js"],[12272,"minimapa.js"],[12774,"progreso-y-favoritas.js"],[12907,"guia-por-secciones.js"],[13179,"movimiento.js"],[13285,"brujula.js"],[13382,"huellas-guia.js"],[17042,"indice-de-obras.js"],[17290,"encabezado.js"],[17355,"barra.js"],[17698,"menu.js"],[17928,"extras-favorita-y-compartir.js"],[18153,"cargar-menu-accesibilidad.js"],[18204,"dinamica.js"],[18606,"voz-lector.js"],[18816,"avisos-en-voz.js"],[18962,"panel-accesibilidad.js"],[19061,"proteccion.js"],[19261,"abrir-y-cerrar-ficha.js"],[19363,"medidor-rendimiento.js"],[19590,"sala-habitada.js"],[21556,"sala-viva.js"],[23337,"gama-fluidez.js"],[23725,"entorno-vivo.js"],[29569,"escena-efectos.js"],[31311,"vitrina-de-las-cartas.js"],[32579,"sala-de-despedida.js"],[33247,"sala-de-bienvenida.js"],[35018,"vestibulo-galeria.js"],[35747,"muro-de-nombres.js"],[36497,"retablos-de-creditos.js"],[37819,"prologo-y-epilogo.js"],[38025,"telon.js"],[38061,"punto-de-aparicion.js"],[38133,"maqueta.js"],[43215,"inicio-de-la-sala.js"],[43392,"diseno-del-index.js"],[44135,"avisos-sin-tapar-el-mapa.js"],[44211,"adornos-de-secciones.js"],[44877,"puerta-recompensa.js"],[45100,"tutorial-videojuego.js"],[48693,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -26464,20 +26464,38 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         return F;
       },
       /* perro dormido: levanta la cabeza si te acercas */
+      /* dic. 2026: EL PERRO ECHADO, con el mismo diseño que el perro de pie: echado como esfinge, patas delanteras
+         estiradas al frente, traseras dobladas a los lados, cola enroscada en el piso. Descansa con la cabeza sobre las
+         patas; si te acercas, levanta la cabeza y menea la cola */
       perro: function () {
-        var F = nuevaFig(), Pc = pal(), a = F.P[0], h = F.P[2];
-        bola(a, [0, 0.13, 0], 0.13, Pc.perro, 1.2, 0.95, 2.3, 10);
-        bola(a, [0, 0.095, 0.03], 0.11, Pc.perro2, 1.15, 0.7, 2.1, 8);
-        bola(a, [0.1, 0.11, -0.16], 0.1, Pc.perro, 0.9, 1, 1.3, 7);
-        [-1, 1].forEach(function (s) { hueso(a, [s * 0.07, 0.04, 0.22], [s * 0.065, 0.034, 0.42], 0.03, 0.028, Pc.perro, 6); bola(a, [s * 0.065, 0.033, 0.43], 0.032, Pc.perro2, 1, 0.8, 1.3, 5); });
-        var cola = [[0.05, 0.08, -0.28], [0.14, 0.06, -0.24], [0.19, 0.05, -0.1], [0.18, 0.045, 0.05]];
-        for (var i = 0; i < 3; i++) hueso(a, cola[i], cola[i + 1], 0.03 - i * 0.006, 0.026 - i * 0.006, Pc.perro, 5);
-        bola(h, [0, 0.105, 0.43], 0.07, Pc.perro, 0.9, 0.8, 1.25, 8);
-        bola(h, [0, 0.09, 0.52], 0.04, Pc.perro2, 0.9, 0.75, 1.25, 6);
-        bola(h, [0, 0.097, 0.565], 0.014, Pc.negro, 1, 0.8, 0.8, 4);
-        [-1, 1].forEach(function (s) { bola(h, [s * 0.055, 0.14, 0.4], 0.035, Pc.cafe, 0.45, 1, 1.2, 5); });
-        F.piv[2] = [0, 0.12, 0.3, -1];
-        F.amp[2] = [0.02, 0, 0, 0]; F.fr[2] = [0.5];
+        var F = nuevaFig(), Pc = pal(), a = F.P[0], h = F.P[2], cola = F.P[7];
+        bola(a, [0, 0.15, -0.02], 0.115, Pc.perro, 1.05, 0.85, 2.25, 10);                       /* lomo */
+        bola(a, [0, 0.14, 0.15], 0.102, Pc.perro2, 0.95, 0.92, 1.0, 9);                         /* pecho */
+        bola(a, [0.02, 0.15, -0.2], 0.1, Pc.perro, 1.15, 0.88, 1.0, 8);                         /* cadera (un poco de lado) */
+        hueso(a, [0, 0.17, 0.19], [0, 0.25, 0.28], 0.058, 0.048, Pc.perro, 7);                  /* cuello */
+        [-1, 1].forEach(function (sd) {
+          hueso(a, [sd * 0.06, 0.06, 0.17], [sd * 0.065, 0.034, 0.38], 0.032, 0.026, Pc.perro, 6);   /* pata delantera estirada */
+          bola(a, [sd * 0.065, 0.03, 0.405], 0.03, Pc.perro2, 1, 0.7, 1.45, 6);
+          bola(a, [sd * 0.1, 0.12, -0.18], 0.07, Pc.perro, 0.7, 1.0, 1.3, 7);                     /* muslo doblado */
+          hueso(a, [sd * 0.125, 0.045, -0.27], [sd * 0.115, 0.033, -0.09], 0.026, 0.023, Pc.perro, 6);   /* pata trasera recogida */
+          bola(a, [sd * 0.11, 0.026, -0.065], 0.029, Pc.perro2, 1, 0.7, 1.45, 6);
+        });
+        /* cabeza (la misma del perro de pie) */
+        bola(h, [0, 0.31, 0.36], 0.068, Pc.perro, 0.95, 0.86, 1.0, 9);
+        hueso(h, [0, 0.292, 0.4], [0, 0.27, 0.5], 0.04, 0.03, Pc.perro2, 7);
+        bola(h, [0, 0.274, 0.515], 0.017, Pc.negro, 1.1, 0.85, 0.9, 5);
+        bola(h, [0, 0.248, 0.465], 0.02, Pc.perro2, 1.1, 0.5, 1.4, 5);
+        [-1, 1].forEach(function (sd) {
+          bola(h, [sd * 0.034, 0.325, 0.415], 0.012, Pc.negro, 1, 1, 0.7, 5);
+          bola(h, [sd * 0.031, 0.329, 0.424], 0.004, col('#f4efe6'), 1, 1, 1, 4);
+          hueso(h, [sd * 0.045, 0.355, 0.34], [sd * 0.062, 0.435, 0.325], 0.026, 0.006, Pc.cafe, 5);
+        });
+        /* cola enroscada en el piso */
+        var cp = [[0, 0.12, -0.29], [0.07, 0.06, -0.34], [0.15, 0.04, -0.3], [0.2, 0.035, -0.2], [0.21, 0.032, -0.1]];
+        for (var i = 0; i < 4; i++) hueso(cola, cp[i], cp[i + 1], 0.026 - i * 0.004, 0.022 - i * 0.004, Pc.perro, 5);
+        F.piv[2] = [0, 0.2, 0.24, -1]; F.piv[7] = [0, 0.12, -0.29, -1];
+        F.off[2] = [0.42, 0, 0];                                                                 /* descansa: cabeza sobre las patas */
+        F.amp[2] = [0.02, 0, 0, 0]; F.fr[2] = [0.5];                                            /* respira */
         F.w = 1.2;
         return F;
       },
@@ -28691,8 +28709,11 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       if (A) { try { if (cuadroMov(s, p, cam)) pedir = true; } catch (e) { if (!MOV.err) { MOV.err = 1; console.warn('[Sala 3D] movimiento', e); } } }
       /* el perro */
       if (cot.perro && cot.perro.m.visible) {
-        var pr = cot.perro, meta = (pr.alzarMeta || 0) * -0.5, o = pr.u.off.value[2];
+        /* dic. 2026: si te acercas levanta la cabeza (de sobre sus patas) y menea la cola, echado */
+        var pr = cot.perro, alza = pr.alzarMeta || 0, meta = alza ? 0 : 0.42, o = pr.u.off.value[2], oc = pr.u.off.value[7];
         if (Math.abs(o.x - meta) > 0.002) { o.x += (meta - o.x) * Math.min(1, s * (A ? 2.5 : 30)); pedir = true; }
+        var colaMeta = alza && A ? Math.sin(performance.now() / 1000 * 9) * 0.35 : 0;
+        if (Math.abs(oc.y - colaMeta) > 0.002) { oc.y += (colaMeta - oc.y) * Math.min(1, s * 12); pedir = true; }
       }
       /* el panadero */
       var v = cot.vendedor;

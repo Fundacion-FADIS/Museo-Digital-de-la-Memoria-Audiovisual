@@ -2740,20 +2740,38 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         return F;
       },
       /* perro dormido: levanta la cabeza si te acercas */
+      /* dic. 2026: EL PERRO ECHADO, con el mismo diseño que el perro de pie: echado como esfinge, patas delanteras
+         estiradas al frente, traseras dobladas a los lados, cola enroscada en el piso. Descansa con la cabeza sobre las
+         patas; si te acercas, levanta la cabeza y menea la cola */
       perro: function () {
-        var F = nuevaFig(), Pc = pal(), a = F.P[0], h = F.P[2];
-        bola(a, [0, 0.13, 0], 0.13, Pc.perro, 1.2, 0.95, 2.3, 10);
-        bola(a, [0, 0.095, 0.03], 0.11, Pc.perro2, 1.15, 0.7, 2.1, 8);
-        bola(a, [0.1, 0.11, -0.16], 0.1, Pc.perro, 0.9, 1, 1.3, 7);
-        [-1, 1].forEach(function (s) { hueso(a, [s * 0.07, 0.04, 0.22], [s * 0.065, 0.034, 0.42], 0.03, 0.028, Pc.perro, 6); bola(a, [s * 0.065, 0.033, 0.43], 0.032, Pc.perro2, 1, 0.8, 1.3, 5); });
-        var cola = [[0.05, 0.08, -0.28], [0.14, 0.06, -0.24], [0.19, 0.05, -0.1], [0.18, 0.045, 0.05]];
-        for (var i = 0; i < 3; i++) hueso(a, cola[i], cola[i + 1], 0.03 - i * 0.006, 0.026 - i * 0.006, Pc.perro, 5);
-        bola(h, [0, 0.105, 0.43], 0.07, Pc.perro, 0.9, 0.8, 1.25, 8);
-        bola(h, [0, 0.09, 0.52], 0.04, Pc.perro2, 0.9, 0.75, 1.25, 6);
-        bola(h, [0, 0.097, 0.565], 0.014, Pc.negro, 1, 0.8, 0.8, 4);
-        [-1, 1].forEach(function (s) { bola(h, [s * 0.055, 0.14, 0.4], 0.035, Pc.cafe, 0.45, 1, 1.2, 5); });
-        F.piv[2] = [0, 0.12, 0.3, -1];
-        F.amp[2] = [0.02, 0, 0, 0]; F.fr[2] = [0.5];
+        var F = nuevaFig(), Pc = pal(), a = F.P[0], h = F.P[2], cola = F.P[7];
+        bola(a, [0, 0.15, -0.02], 0.115, Pc.perro, 1.05, 0.85, 2.25, 10);                       /* lomo */
+        bola(a, [0, 0.14, 0.15], 0.102, Pc.perro2, 0.95, 0.92, 1.0, 9);                         /* pecho */
+        bola(a, [0.02, 0.15, -0.2], 0.1, Pc.perro, 1.15, 0.88, 1.0, 8);                         /* cadera (un poco de lado) */
+        hueso(a, [0, 0.17, 0.19], [0, 0.25, 0.28], 0.058, 0.048, Pc.perro, 7);                  /* cuello */
+        [-1, 1].forEach(function (sd) {
+          hueso(a, [sd * 0.06, 0.06, 0.17], [sd * 0.065, 0.034, 0.38], 0.032, 0.026, Pc.perro, 6);   /* pata delantera estirada */
+          bola(a, [sd * 0.065, 0.03, 0.405], 0.03, Pc.perro2, 1, 0.7, 1.45, 6);
+          bola(a, [sd * 0.1, 0.12, -0.18], 0.07, Pc.perro, 0.7, 1.0, 1.3, 7);                     /* muslo doblado */
+          hueso(a, [sd * 0.125, 0.045, -0.27], [sd * 0.115, 0.033, -0.09], 0.026, 0.023, Pc.perro, 6);   /* pata trasera recogida */
+          bola(a, [sd * 0.11, 0.026, -0.065], 0.029, Pc.perro2, 1, 0.7, 1.45, 6);
+        });
+        /* cabeza (la misma del perro de pie) */
+        bola(h, [0, 0.31, 0.36], 0.068, Pc.perro, 0.95, 0.86, 1.0, 9);
+        hueso(h, [0, 0.292, 0.4], [0, 0.27, 0.5], 0.04, 0.03, Pc.perro2, 7);
+        bola(h, [0, 0.274, 0.515], 0.017, Pc.negro, 1.1, 0.85, 0.9, 5);
+        bola(h, [0, 0.248, 0.465], 0.02, Pc.perro2, 1.1, 0.5, 1.4, 5);
+        [-1, 1].forEach(function (sd) {
+          bola(h, [sd * 0.034, 0.325, 0.415], 0.012, Pc.negro, 1, 1, 0.7, 5);
+          bola(h, [sd * 0.031, 0.329, 0.424], 0.004, col('#f4efe6'), 1, 1, 1, 4);
+          hueso(h, [sd * 0.045, 0.355, 0.34], [sd * 0.062, 0.435, 0.325], 0.026, 0.006, Pc.cafe, 5);
+        });
+        /* cola enroscada en el piso */
+        var cp = [[0, 0.12, -0.29], [0.07, 0.06, -0.34], [0.15, 0.04, -0.3], [0.2, 0.035, -0.2], [0.21, 0.032, -0.1]];
+        for (var i = 0; i < 4; i++) hueso(cola, cp[i], cp[i + 1], 0.026 - i * 0.004, 0.022 - i * 0.004, Pc.perro, 5);
+        F.piv[2] = [0, 0.2, 0.24, -1]; F.piv[7] = [0, 0.12, -0.29, -1];
+        F.off[2] = [0.42, 0, 0];                                                                 /* descansa: cabeza sobre las patas */
+        F.amp[2] = [0.02, 0, 0, 0]; F.fr[2] = [0.5];                                            /* respira */
         F.w = 1.2;
         return F;
       },
@@ -4967,8 +4985,11 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       if (A) { try { if (cuadroMov(s, p, cam)) pedir = true; } catch (e) { if (!MOV.err) { MOV.err = 1; console.warn('[Sala 3D] movimiento', e); } } }
       /* el perro */
       if (cot.perro && cot.perro.m.visible) {
-        var pr = cot.perro, meta = (pr.alzarMeta || 0) * -0.5, o = pr.u.off.value[2];
+        /* dic. 2026: si te acercas levanta la cabeza (de sobre sus patas) y menea la cola, echado */
+        var pr = cot.perro, alza = pr.alzarMeta || 0, meta = alza ? 0 : 0.42, o = pr.u.off.value[2], oc = pr.u.off.value[7];
         if (Math.abs(o.x - meta) > 0.002) { o.x += (meta - o.x) * Math.min(1, s * (A ? 2.5 : 30)); pedir = true; }
+        var colaMeta = alza && A ? Math.sin(performance.now() / 1000 * 9) * 0.35 : 0;
+        if (Math.abs(oc.y - colaMeta) > 0.002) { oc.y += (colaMeta - oc.y) * Math.min(1, s * 12); pedir = true; }
       }
       /* el panadero */
       var v = cot.vendedor;
