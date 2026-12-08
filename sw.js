@@ -15,7 +15,7 @@
    Si algún día quieres borrar todo lo guardado en los visitantes,
    cambia el número de VERSION (por ejemplo a 'focine-2').
    ============================================================ */
-var VERSION = 'focine-249';  // focine-249: el perro echado con el mismo diseño que el de pie (esfinge, cabeza sobre las patas, cola enroscada) y menea la cola
+var VERSION = 'focine-250';  // focine-250: el perro se para y se echa con sus patas (primero el pecho, luego la cadera) y se sacude al pararse
 var ESPERA_RED = 4000;   // milisegundos que se espera a la red antes de usar lo guardado
 
 /* Servidores de afuera que sí se guardan (librerías y letras) */

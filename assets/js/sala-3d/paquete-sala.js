@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[516,"terminal-rendimiento.js"],[864,"ajustes-accesibilidad.js"],[1048,"estado-y-utilidades.js"],[1354,"en-vista.js"],[1448,"avisos-accesibles.js"],[1601,"hud-y-portada.js"],[2006,"sonido-ambiental.js"],[2631,"recorrido-guiado.js"],[3036,"notificaciones.js"],[3303,"recursos-3d-y-placas.js"],[3595,"cambio-de-modo.js"],[3687,"cuadros.js"],[4161,"atmosfera.js"],[4299,"vida-de-la-sala.js"],[6983,"conexiones.js"],[7394,"visitas.js"],[7705,"fluidez-al-caminar.js"],[8127,"juegos-de-la-sala.js"],[8569,"entrada-teclado-y-mouse.js"],[8680,"controles-tactiles.js"],[8924,"colocacion-en-puntos.js"],[9039,"secciones-por-vitrina.js"],[9362,"miniaturas-y-texturas.js"],[9938,"carga-por-zonas.js"],[10743,"edificio-y-rayos.js"],[11045,"modal.js"],[11763,"placas-creditos-y-nombre.js"],[12094,"interfaz-limpia.js"],[12272,"minimapa.js"],[12774,"progreso-y-favoritas.js"],[12907,"guia-por-secciones.js"],[13179,"movimiento.js"],[13285,"brujula.js"],[13382,"huellas-guia.js"],[17042,"indice-de-obras.js"],[17290,"encabezado.js"],[17355,"barra.js"],[17698,"menu.js"],[17928,"extras-favorita-y-compartir.js"],[18153,"cargar-menu-accesibilidad.js"],[18204,"dinamica.js"],[18606,"voz-lector.js"],[18816,"avisos-en-voz.js"],[18962,"panel-accesibilidad.js"],[19061,"proteccion.js"],[19261,"abrir-y-cerrar-ficha.js"],[19363,"medidor-rendimiento.js"],[19590,"sala-habitada.js"],[21556,"sala-viva.js"],[23337,"gama-fluidez.js"],[23725,"entorno-vivo.js"],[29569,"escena-efectos.js"],[31311,"vitrina-de-las-cartas.js"],[32579,"sala-de-despedida.js"],[33247,"sala-de-bienvenida.js"],[35018,"vestibulo-galeria.js"],[35747,"muro-de-nombres.js"],[36497,"retablos-de-creditos.js"],[37819,"prologo-y-epilogo.js"],[38025,"telon.js"],[38061,"punto-de-aparicion.js"],[38133,"maqueta.js"],[43215,"inicio-de-la-sala.js"],[43392,"diseno-del-index.js"],[44135,"avisos-sin-tapar-el-mapa.js"],[44211,"adornos-de-secciones.js"],[44877,"puerta-recompensa.js"],[45100,"tutorial-videojuego.js"],[48693,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[516,"terminal-rendimiento.js"],[864,"ajustes-accesibilidad.js"],[1048,"estado-y-utilidades.js"],[1354,"en-vista.js"],[1448,"avisos-accesibles.js"],[1601,"hud-y-portada.js"],[2006,"sonido-ambiental.js"],[2631,"recorrido-guiado.js"],[3036,"notificaciones.js"],[3303,"recursos-3d-y-placas.js"],[3595,"cambio-de-modo.js"],[3687,"cuadros.js"],[4161,"atmosfera.js"],[4299,"vida-de-la-sala.js"],[6983,"conexiones.js"],[7394,"visitas.js"],[7705,"fluidez-al-caminar.js"],[8127,"juegos-de-la-sala.js"],[8569,"entrada-teclado-y-mouse.js"],[8680,"controles-tactiles.js"],[8924,"colocacion-en-puntos.js"],[9039,"secciones-por-vitrina.js"],[9362,"miniaturas-y-texturas.js"],[9938,"carga-por-zonas.js"],[10743,"edificio-y-rayos.js"],[11045,"modal.js"],[11763,"placas-creditos-y-nombre.js"],[12094,"interfaz-limpia.js"],[12272,"minimapa.js"],[12774,"progreso-y-favoritas.js"],[12907,"guia-por-secciones.js"],[13179,"movimiento.js"],[13285,"brujula.js"],[13382,"huellas-guia.js"],[17042,"indice-de-obras.js"],[17290,"encabezado.js"],[17355,"barra.js"],[17698,"menu.js"],[17928,"extras-favorita-y-compartir.js"],[18153,"cargar-menu-accesibilidad.js"],[18204,"dinamica.js"],[18606,"voz-lector.js"],[18816,"avisos-en-voz.js"],[18962,"panel-accesibilidad.js"],[19061,"proteccion.js"],[19261,"abrir-y-cerrar-ficha.js"],[19363,"medidor-rendimiento.js"],[19590,"sala-habitada.js"],[21556,"sala-viva.js"],[23337,"gama-fluidez.js"],[23725,"entorno-vivo.js"],[29592,"escena-efectos.js"],[31334,"vitrina-de-las-cartas.js"],[32602,"sala-de-despedida.js"],[33270,"sala-de-bienvenida.js"],[35041,"vestibulo-galeria.js"],[35770,"muro-de-nombres.js"],[36520,"retablos-de-creditos.js"],[37842,"prologo-y-epilogo.js"],[38048,"telon.js"],[38084,"punto-de-aparicion.js"],[38156,"maqueta.js"],[43238,"inicio-de-la-sala.js"],[43415,"diseno-del-index.js"],[44158,"avisos-sin-tapar-el-mapa.js"],[44234,"adornos-de-secciones.js"],[44900,"puerta-recompensa.js"],[45123,"tutorial-videojuego.js"],[48716,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -28074,22 +28074,45 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       if (M.est === 'echado') {
         if (dC < 3.5 * K && dC > 1.6 * K && (!M.ultimo || ahora - M.ultimo > 40000)) {
           M.ultimo = ahora; M.sigue = ahora; M.est = 'levanta'; M.k = 0;
-          if (!M.f) { M.f = ponerFig('perroAnda', M.casa.x, M.casa.y, M.casa.z, M.casa.yaw); M.f.fuera = true; }
+          if (!M.f) { M.f = ponerFig('perroAnda', M.casa.x, M.casa.y, M.casa.z, M.casa.yaw); M.f.fuera = true; M.f.m.rotation.order = 'YXZ'; }   /* (el cabeceo, sobre su propio eje)
           M.x = M.casa.x; M.z = M.casa.z; M.yaw = M.casa.yaw; M.v = 0;
-          verFig(pr, false); verFig(M.f, true); moverFig(M.f, M.x, M.z, M.yaw);
+          M.f.m.scale.setScalar(K);
+          var u0 = M.f.u.off.value; u0[3].x = u0[4].x = -1.45; u0[5].x = u0[6].x = -1.3;   /* arranca en la misma postura que el echado */
+          moverFig(M.f, M.x, M.z, M.yaw); M.f.m.position.y = M.casa.y - 0.28 * K; M.f.m.updateMatrix();
+          verFig(pr, false); verFig(M.f, true);
         } else return false;
       }
       var f = M.f, R = rej();
       vidaPerro(M, f, p, s, ahora);
-      if (M.est === 'levanta' || M.est === 'echa') {          /* se para primero de adelante (como los perros) / se echa bajando la cadera */
-        M.k = Math.min(1, M.k + s / 0.6);
-        var e = M.k * M.k * (3 - 2 * M.k), alto = M.est === 'levanta' ? 0.42 + 0.58 * e : 1 - 0.58 * e;
-        var cab = M.est === 'levanta' ? -0.22 * Math.sin(e * Math.PI) : 0.18 * Math.sin(e * Math.PI);
-        f.m.scale.set(K, K * alto, K); f.m.rotation.x = cab; f.m.updateMatrix();
+      if (M.est === 'levanta' || M.est === 'echa') {
+        /* dic. 2026: PARARSE Y ECHARSE COMO UN PERRO, con las coyunturas del perro de pie:
+           al pararse, primero estira las patas delanteras y levanta el pecho, luego empuja con las traseras y sube la
+           cadera (y se sacude un poquito); al echarse, baja el pecho estirando las delanteras al frente y después
+           dobla las traseras y baja la cadera. Empieza y termina en la misma postura que el perro echado. */
+        var dur = M.est === 'levanta' ? 1.15 : 1.35;
+        M.k = Math.min(1, M.k + s / dur);
+        var suave = function (a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+        var hf, hr;                                                  /* qué tan arriba va el frente y la cadera (0 echado · 1 de pie) */
+        if (M.est === 'levanta') { hf = suave(0, 0.55, M.k); hr = suave(0.38, 1, M.k); }
+        else { hf = 1 - suave(0, 0.55, M.k); hr = 1 - suave(0.4, 1, M.k); }
+        var u = f.u.off.value, baja = 0.28;
+        u[3].x = u[4].x = -1.45 * (1 - hf);                          /* delanteras: estiradas al frente → derechas */
+        u[5].x = u[6].x = -1.3 * (1 - hr);                           /* traseras: dobladas bajo el cuerpo → derechas */
+        var cabeceo = Math.atan2((hr - hf) * baja, 0.4);             /* frente arriba antes que la cadera (o al revés) */
+        var sacude = M.est === 'levanta' && M.k > 0.85 ? Math.sin((M.k - 0.85) / 0.15 * Math.PI * 3) * 0.08 * (1 - M.k) / 0.15 : 0;
+        escalarPaso(f, 0);
+        f.m.position.y = M.casa.y - baja * K * (1 - (hf + hr) / 2);
+        f.m.rotation.x = cabeceo; f.m.rotation.z = sacude;
+        f.m.updateMatrix();
+        if (f.sombra) { var ss = 0.85 + 0.15 * (hf + hr) / 2; f.sombra.scale.set(ss, 1, ss); f.sombra.updateMatrix(); }
         if (M.k >= 1) {
+          u[3].x = u[4].x = u[5].x = u[6].x = 0; f.m.rotation.x = 0; f.m.rotation.z = 0; f.m.position.y = M.casa.y; f.m.updateMatrix();
           if (M.est === 'levanta') M.est = 'anda';
-          else { M.est = 'echado'; verFig(f, false); f.m.scale.setScalar(K); f.m.rotation.x = 0; f.m.updateMatrix(); moverFig(pr, M.casa.x, M.casa.z, M.casa.yaw); verFig(pr, true); return true; }
-          f.m.rotation.x = 0; f.m.updateMatrix();
+          else {
+            M.est = 'echado'; verFig(f, false);
+            pr.u.off.value[2].x = 0;                                 /* queda con la cabeza en alto (luego la recarga si te vas) */
+            moverFig(pr, M.casa.x, M.casa.z, M.casa.yaw); verFig(pr, true); return true;
+          }
         }
         return true;
       }

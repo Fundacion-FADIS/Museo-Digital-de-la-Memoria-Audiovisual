@@ -4350,22 +4350,45 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       if (M.est === 'echado') {
         if (dC < 3.5 * K && dC > 1.6 * K && (!M.ultimo || ahora - M.ultimo > 40000)) {
           M.ultimo = ahora; M.sigue = ahora; M.est = 'levanta'; M.k = 0;
-          if (!M.f) { M.f = ponerFig('perroAnda', M.casa.x, M.casa.y, M.casa.z, M.casa.yaw); M.f.fuera = true; }
+          if (!M.f) { M.f = ponerFig('perroAnda', M.casa.x, M.casa.y, M.casa.z, M.casa.yaw); M.f.fuera = true; M.f.m.rotation.order = 'YXZ'; }   /* (el cabeceo, sobre su propio eje)
           M.x = M.casa.x; M.z = M.casa.z; M.yaw = M.casa.yaw; M.v = 0;
-          verFig(pr, false); verFig(M.f, true); moverFig(M.f, M.x, M.z, M.yaw);
+          M.f.m.scale.setScalar(K);
+          var u0 = M.f.u.off.value; u0[3].x = u0[4].x = -1.45; u0[5].x = u0[6].x = -1.3;   /* arranca en la misma postura que el echado */
+          moverFig(M.f, M.x, M.z, M.yaw); M.f.m.position.y = M.casa.y - 0.28 * K; M.f.m.updateMatrix();
+          verFig(pr, false); verFig(M.f, true);
         } else return false;
       }
       var f = M.f, R = rej();
       vidaPerro(M, f, p, s, ahora);
-      if (M.est === 'levanta' || M.est === 'echa') {          /* se para primero de adelante (como los perros) / se echa bajando la cadera */
-        M.k = Math.min(1, M.k + s / 0.6);
-        var e = M.k * M.k * (3 - 2 * M.k), alto = M.est === 'levanta' ? 0.42 + 0.58 * e : 1 - 0.58 * e;
-        var cab = M.est === 'levanta' ? -0.22 * Math.sin(e * Math.PI) : 0.18 * Math.sin(e * Math.PI);
-        f.m.scale.set(K, K * alto, K); f.m.rotation.x = cab; f.m.updateMatrix();
+      if (M.est === 'levanta' || M.est === 'echa') {
+        /* dic. 2026: PARARSE Y ECHARSE COMO UN PERRO, con las coyunturas del perro de pie:
+           al pararse, primero estira las patas delanteras y levanta el pecho, luego empuja con las traseras y sube la
+           cadera (y se sacude un poquito); al echarse, baja el pecho estirando las delanteras al frente y después
+           dobla las traseras y baja la cadera. Empieza y termina en la misma postura que el perro echado. */
+        var dur = M.est === 'levanta' ? 1.15 : 1.35;
+        M.k = Math.min(1, M.k + s / dur);
+        var suave = function (a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+        var hf, hr;                                                  /* qué tan arriba va el frente y la cadera (0 echado · 1 de pie) */
+        if (M.est === 'levanta') { hf = suave(0, 0.55, M.k); hr = suave(0.38, 1, M.k); }
+        else { hf = 1 - suave(0, 0.55, M.k); hr = 1 - suave(0.4, 1, M.k); }
+        var u = f.u.off.value, baja = 0.28;
+        u[3].x = u[4].x = -1.45 * (1 - hf);                          /* delanteras: estiradas al frente → derechas */
+        u[5].x = u[6].x = -1.3 * (1 - hr);                           /* traseras: dobladas bajo el cuerpo → derechas */
+        var cabeceo = Math.atan2((hr - hf) * baja, 0.4);             /* frente arriba antes que la cadera (o al revés) */
+        var sacude = M.est === 'levanta' && M.k > 0.85 ? Math.sin((M.k - 0.85) / 0.15 * Math.PI * 3) * 0.08 * (1 - M.k) / 0.15 : 0;
+        escalarPaso(f, 0);
+        f.m.position.y = M.casa.y - baja * K * (1 - (hf + hr) / 2);
+        f.m.rotation.x = cabeceo; f.m.rotation.z = sacude;
+        f.m.updateMatrix();
+        if (f.sombra) { var ss = 0.85 + 0.15 * (hf + hr) / 2; f.sombra.scale.set(ss, 1, ss); f.sombra.updateMatrix(); }
         if (M.k >= 1) {
+          u[3].x = u[4].x = u[5].x = u[6].x = 0; f.m.rotation.x = 0; f.m.rotation.z = 0; f.m.position.y = M.casa.y; f.m.updateMatrix();
           if (M.est === 'levanta') M.est = 'anda';
-          else { M.est = 'echado'; verFig(f, false); f.m.scale.setScalar(K); f.m.rotation.x = 0; f.m.updateMatrix(); moverFig(pr, M.casa.x, M.casa.z, M.casa.yaw); verFig(pr, true); return true; }
-          f.m.rotation.x = 0; f.m.updateMatrix();
+          else {
+            M.est = 'echado'; verFig(f, false);
+            pr.u.off.value[2].x = 0;                                 /* queda con la cabeza en alto (luego la recarga si te vas) */
+            moverFig(pr, M.casa.x, M.casa.z, M.casa.yaw); verFig(pr, true); return true;
+          }
         }
         return true;
       }
