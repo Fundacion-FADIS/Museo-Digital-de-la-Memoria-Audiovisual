@@ -392,6 +392,7 @@ SalaPartes.parte('escena/sala-viva', function* (S3D) {
             [[300, 1, 0.07, 280], [700, 1.3, 0.04, 220]].forEach(function (b) { var g = capa([['bandpass', b[0], b[1]], ['lowpass', 1500]], b[2]); vaiven(g, b[2], 0.4, 1.1, b[3]); });
             cada(14, 26, function (t) {                                      /* la banda del pueblo, muy lejos (casi solo se oyen la tuba y el bombo) */
               if ((Museo.__radioOye || 0) > 0.15) return;                   /* el radio está tocando: la banda espera */
+              if (S3D.MusicaFiesta && S3D.MusicaFiesta.manda()) return;       /* día de fiesta: suena solo la música de la fiesta */
               var raiz = elige([116.5, 130.8]), compas = 0.45, k = 8 + Math.floor(Math.random() * 8), out = salida(1, 650);
               for (var i = 0; i < k; i++) {
                 var tt = t + i * compas, f = i % 2 ? raiz * 1.5 : raiz, o = ctx.createOscillator(), g = ctx.createGain();

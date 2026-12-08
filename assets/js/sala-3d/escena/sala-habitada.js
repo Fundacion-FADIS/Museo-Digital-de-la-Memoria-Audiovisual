@@ -1540,6 +1540,8 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
     var reloj = null;
     function revisarRadio(pj) {
       var n = Sonido.nucleo ? Sonido.nucleo() : null;
+      /* dic. 2026: los días de fiesta la música es la de la fiesta (entorno-vivo.js → MusicaFiesta); el radio se calla */
+      try { if (n && S3D.MusicaFiesta && S3D.MusicaFiesta.manda()) { n = null; Museo.__radioOye = 0; } } catch (e) {}
       var L = secciones(), cerca = null, dc = Infinity;
       /* (antes se callaba al abrir una ficha; ahora solo baja: el administrador de audio lo agacha si la ficha tiene voz o video) */
       if (n && activo('radioSecciones') && !Museo.enPortada) L.forEach(function (s) {
