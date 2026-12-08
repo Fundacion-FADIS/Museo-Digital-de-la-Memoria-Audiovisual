@@ -15,7 +15,7 @@
    Si algún día quieres borrar todo lo guardado en los visitantes,
    cambia el número de VERSION (por ejemplo a 'focine-2').
    ============================================================ */
-var VERSION = 'focine-251';  // focine-251: el gato mejorado: orejas, ojos verdes que se abren y parpadean, bigotes, bostezo, cola viva
+var VERSION = 'focine-252';  // focine-252: el panadero y la señora del cántaro caminan solo afuera, dando la vuelta al edificio, sin desaparecer
 var ESPERA_RED = 4000;   // milisegundos que se espera a la red antes de usar lo guardado
 
 /* Servidores de afuera que sí se guardan (librerías y letras) */

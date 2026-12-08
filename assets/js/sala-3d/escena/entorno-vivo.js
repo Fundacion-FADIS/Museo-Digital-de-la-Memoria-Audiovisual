@@ -4359,6 +4359,117 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       }
     }
 
+    /* ---------- RONDA DE AFUERA (dic. 2026): el panadero y la señora del cántaro caminan SOLO POR AFUERA, en una vuelta
+       completa alrededor de todo el edificio (o de ida y vuelta, si el edificio no deja dar la vuelta). Nunca entran y
+       nunca desaparecen a media calle: siguen caminando, se paran un rato (el panadero pregona) y siguen.
+       El camino se busca por casillas del patio/calle a la misma altura (sin jardineras ni muros), de a poco. ---------- */
+    PERFIL.ronda = { vel: 0.72, acel: 0.8, frena: 1.6, giro: 2.4, radio: 0.38, ref: 0.72 };
+    function filtroAfuera(R) {
+      var b = cajaEdificio();
+      return function (i) {
+        var x = R.cx(i), z = R.cz(i);
+        if (!(mapa && abierto(x, z))) return false;
+        if (enJardin(x, z, 0.4 * K)) return false;
+        if (!b) return true;
+        var dx = Math.max(b.min.x - x, 0, x - b.max.x), dz = Math.max(b.min.z - z, 0, z - b.max.z), d = Math.hypot(dx, dz);
+        return d > 0.6 * K && d < 10 * K;                                   /* cerca del edificio, pero afuera */
+      };
+    }
+    function puntoAfuera(R, x, z) {                                       /* la casilla libre de afuera más cercana a (x, z) */
+      var F = filtroAfuera(R);
+      for (var r = 0; r <= 4 * K; r += R.G) for (var a = 0; a < 12; a++) {
+        var an = a / 12 * 6.2832, xx = x + Math.sin(an) * r, zz = z + Math.cos(an) * r, i = R.idx(xx, zz);
+        if (i >= 0 && pasoLibre(i, R, 0.5) && F(i)) return [R.cx(i), R.cz(i)];
+        if (!r) break;
+      }
+      return null;
+    }
+    function prepararRonda() {
+      var RD = MOV.ronda || (MOV.ronda = { estado: 'puntos' }), R = rej(), b = cajaEdificio();
+      if (!R || !b || !mapa || RD.estado === 'lista' || RD.estado === 'nada') return;
+      if (RD.estado === 'puntos') {
+        var m = 3.2 * K, x0 = b.min.x - m, x1 = b.max.x + m, z0 = b.min.z - m, z1 = b.max.z + m, xm = (x0 + x1) / 2, zm = (z0 + z1) / 2;
+        var base = [[x0, z0], [xm, z0], [x1, z0], [x1, zm], [x1, z1], [xm, z1], [x0, z1], [x0, zm]];
+        RD.wp = base.map(function (q) { return puntoAfuera(R, q[0], q[1]); }).filter(Boolean);
+        if (RD.wp.length < 2) { RD.estado = 'nada'; return; }
+        RD.tramos = []; RD.k = 0; RD.estado = 'tramos';
+      }
+      if (RD.estado === 'tramos') {
+        var n = RD.wp.length, a = RD.wp[RD.k], c = RD.wp[(RD.k + 1) % n];
+        var r = rutaEntre(a[0], a[1], c[0], c[1], { patio: true, r: 0.5, filtro: filtroAfuera(R) });
+        if (r && r.pendiente) return;
+        RD.tramos.push(r || null); RD.k++;
+        if (RD.k < n) return;
+        /* juntar: si todos los tramos salieron, es una vuelta cerrada; si no, el tramo seguido más largo (ida y vuelta) */
+        var cerrada = RD.tramos.every(Boolean), mejor = [], cur = [];
+        if (cerrada) mejor = RD.tramos.slice();
+        else {
+          var dob = RD.tramos.concat(RD.tramos);
+          dob.forEach(function (t) { if (t) { cur.push(t); if (cur.length > mejor.length) mejor = cur.slice(); } else cur = []; });
+          if (mejor.length > n) mejor = mejor.slice(0, n - 1);
+        }
+        if (!mejor.length) { RD.estado = 'nada'; return; }
+        var pts = [];
+        mejor.forEach(function (t) { t.pts.forEach(function (q, i) { if (i === 0 && pts.length) return; pts.push(q); }); });
+        var largo = 0; for (var i = 1; i < pts.length; i++) largo += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        if (largo < 12 * K) { RD.estado = 'nada'; return; }
+        RD.ruta = { pts: pts, largo: largo }; RD.cerrada = cerrada; RD.estado = 'lista';
+        console.info('[Sala 3D] Ronda de afuera: ' + (cerrada ? 'vuelta completa' : 'ida y vuelta') + ' de ' + (largo / K).toFixed(0) + ' m');
+      }
+    }
+    function puntoRonda(RD, s) {
+      var L = RD.ruta.largo;
+      if (RD.cerrada) { s = ((s % L) + L) % L; } else s = Math.max(0, Math.min(L, s));
+      return puntoRuta(RD.ruta, s);
+    }
+    function armarRonda() {
+      var RD = MOV.ronda; if (!RD || RD.estado !== 'lista' || MOV.rondaAg) return;
+      MOV.rondaAg = [];
+      var L = RD.ruta.largo;
+      if (cot.vendedor) {
+        var v = cot.vendedor; v.estado = 'ronda'; v.m.visible = false; if (v.sombra) v.sombra.visible = false;
+        var a = agente(v, 'ronda'); a.quien = 'panadero'; a.s = Math.random() * L; a.dir = 1; a.carac = 1.0;
+        MOV.rondaAg.push(a);
+      }
+      if (cot.afuera && cot.afuera.va && cot.afuera.va.quien === 'cantaro') { cot.afuera.va = null; cot.tAfuera = performance.now() + 30000; }   /* deja su paseíto corto de antes */
+      if (cot.afuera && cot.afuera.figs && cot.afuera.figs.cantaro) {
+        var c = cot.afuera.figs.cantaro, b2 = agente(c, 'ronda'); b2.quien = 'cantaro'; b2.s = (MOV.rondaAg.length ? MOV.rondaAg[0].s + L / 2 : Math.random() * L); b2.dir = -1; b2.carac = 0.82;
+        MOV.rondaAg.push(b2);
+      }
+      MOV.rondaAg.forEach(function (a) { var q = puntoRonda(RD, a.s); a.x = q.x; a.z = q.z; a.yaw = q.yaw + (a.dir < 0 ? Math.PI : 0); a.f.y = pisoEn(q.x, q.z) || a.f.y; a.hasta = performance.now() + 15000 + Math.random() * 20000; a.estado = 'anda'; });
+    }
+    function pasoRonda(a, s, p, ahora) {
+      var RD = MOV.ronda, L = RD.ruta.largo;
+      if (a.estado === 'pausa') {
+        velHacia(a, 0, s);
+        if (a.quien === 'panadero' && p && !a.dijo && Math.hypot(a.x - p.x, a.z - p.z) < 6 * K && S3D.SalaViva && S3D.SalaViva.decir && CONFIG.panaderoHabla !== false) {
+          var PREGON = ['¡Pan calientito! ¡Pan!', '¡Hay conchas, bolillos y cuernitos!', '¡El pan de hoy, recién salido del horno!', 'Buenas… ¿va a querer pan?', '¡Lleve su pan para el cafecito!'];
+          a.f.a = 1; a.f.x = a.x; a.f.z = a.z;
+          if (S3D.SalaViva.decir(a.f, PREGON[Math.floor(Math.random() * PREGON.length)], 'El panadero', 2.05)) a.dijo = true;
+        }
+        if (ahora > a.hasta) { a.estado = 'anda'; a.hasta = ahora + 18000 + Math.random() * 25000; a.dijo = false; }
+        return;
+      }
+      if (a.estado === 'vuelta') {                                          /* (ida y vuelta) al final da media vuelta */
+        velHacia(a, 0, s); girar(a, a.yawVuelta, s, 1.2);
+        if (Math.abs(angDif(a.yaw, a.yawVuelta)) < 0.08) a.estado = 'anda';
+        return;
+      }
+      var libre = libreDelante(a, p), meta = a.P.vel * a.carac * libre;
+      if (!RD.cerrada) { var falta = a.dir > 0 ? L - a.s : a.s; meta = Math.min(meta, Math.sqrt(2 * a.P.frena * K * Math.max(0, falta)) + 0.03 * K); }
+      velHacia(a, meta, s);
+      a.s += a.dir * a.v * s;
+      if (!RD.cerrada && (a.s <= 0.02 * K || a.s >= L - 0.02 * K)) { a.s = Math.max(0, Math.min(L, a.s)); a.dir = -a.dir; a.estado = 'vuelta'; a.yawVuelta = a.yaw + Math.PI; return; }
+      var q = puntoRonda(RD, a.s), m = puntoRonda(RD, a.s + a.dir * 0.7 * K);
+      a.x = q.x; a.z = q.z;
+      if (Math.hypot(m.x - q.x, m.z - q.z) > 0.04 * K) girar(a, Math.atan2(m.x - q.x, m.z - q.z), s);
+      /* la altura del piso de afuera cambia (banqueta, tierra): la va siguiendo, suave */
+      if (!a.tPiso || ahora - a.tPiso > 250) { a.tPiso = ahora; var y = pisoEn(a.x, a.z); if (y != null) a.yPiso = y; }
+      if (a.yPiso != null) a.f.y += (a.yPiso - a.f.y) * Math.min(1, s * 6);
+      /* de vez en cuando se detiene un rato (el panadero a pregonar, la señora a descansar el cántaro) */
+      if (ahora > a.hasta && a.v > 0.3 * K) { a.estado = 'pausa'; a.hasta = ahora + (a.quien === 'panadero' ? 5000 + Math.random() * 4000 : 3000 + Math.random() * 3000); }
+    }
+
     /* ---------- el paso de todos los agentes (cada cuadro) ---------- */
     function cuadroAgentes(s, p, ahora) {
       if (ahora - AG.tHolos > 150) {                                   /* dónde están los hologramas (unas veces por segundo basta) */
@@ -4372,6 +4483,15 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
         if (!G.activo) { G.ags.forEach(function (a) { verAgente(a, p); }); return; }
         pasoNinos(G, s, p, ahora);
         G.ags.forEach(function (a) { if (verAgente(a, p)) { aplicar(a); pedir = true; } });
+      });
+      /* la ronda de afuera: activos según su hora, el clima y la calidad; si dejan de tocarle, se van cuando no los ves */
+      (MOV.rondaAg || []).forEach(function (a) {
+        var toca = MOV.rondaPermite && MOV.rondaPermite[a.quien];
+        if (!toca && a.activo && a.f.m.visible && p && Math.hypot(a.x - p.x, a.z - p.z) < 26 * K) toca = true;   /* no desaparece frente a ti */
+        a.activo = !!toca;
+        if (!a.activo) { verFig(a.f, false); return; }
+        pasoRonda(a, s, p, ahora);
+        if (verAgente(a, p)) { aplicar(a); pedir = true; }
       });
       var E = MOV.escuela;
       if (E) {
@@ -4913,6 +5033,15 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
       if (n && (MOV.memoI || 0) < ((rej() || {}).rej || {}).N) try { calentarChoques(); calentarEnOcio(); } catch (e) {}
       if (n && !MOV.hecho) armarMov();
       if (!MOV.hecho) return;
+      /* ronda de afuera: se prepara de a poco; luego el panadero y la señora del cántaro ya solo andan por ahí */
+      if (on('genteEpoca') || on('gentePasa')) { try { prepararRonda(); armarRonda(); } catch (e) { if (DEPURAR) console.warn('[Sala 3D] ronda', e); } }
+      if (MOV.rondaAg) {
+        var hR = horaVida(), porHora = CONFIG.rutinasPorHora !== false, llueve = (clima.lluvia || 0) > 0.2, puede = Gama.alMenos('media') && animan();
+        MOV.rondaPermite = {
+          panadero: puede && on('genteEpoca') && !llueve && (!porHora || tocaPanadero()),
+          cantaro: puede && on('gentePasa') && !llueve && (!porHora || (hR >= 6 && hR < 11.5))
+        };
+      }
       var gruposNinos = !on('ninosJuegan') || n === 0 ? 0 : n === 2 ? 3 : 1;
       if (gruposNinos && (!MOV.ninos || MOV.ninos.length < gruposNinos) && (MOV.intNinos = (MOV.intNinos || 0) + 1) < 200) { try { armarNinos(gruposNinos); } catch (e) {} }   /* de a poco (máx. ~3 ms cada vez) */
       if (n && MOV.paseantes.length < N_PASEO) try { armarPaseantes(N_PASEO); } catch (e) {}          /* las obras llegan por zonas */
@@ -5026,13 +5155,15 @@ SalaPartes.parte('escena/entorno-vivo', function* (S3D) {
     function horaVida() { try { return S3D.Vida && S3D.Vida.hora ? S3D.Vida.hora() : new Date().getHours(); } catch (e) { return 12; } }
     function tocaPanadero() { if (CONFIG.rutinasPorHora === false) return true; var h = horaVida(); return (h >= 6 && h < 12) || (h >= 17 && h < 19.5); }
     function quienAfuera() {
-      if (CONFIG.rutinasPorHora === false) return Math.random() < 0.55 ? 'cantaro' : 'arriero';
-      var h = horaVida(), cant = h >= 6 && h < 11.5, arr = h >= 9 && h < 18.5;
+      var sinCantaro = !!(MOV.rondaAg && MOV.rondaAg.some(function (a) { return a.quien === 'cantaro'; }));   /* ella ya anda en la ronda */
+      if (CONFIG.rutinasPorHora === false) return sinCantaro || Math.random() >= 0.55 ? 'arriero' : 'cantaro';
+      var h = horaVida(), cant = h >= 6 && h < 11.5 && !sinCantaro, arr = h >= 9 && h < 18.5;
       if ((clima.lluvia || 0) > 0.2) return null;                         /* llueve: nadie sale */
       return cant && arr ? (Math.random() < 0.5 ? 'cantaro' : 'arriero') : cant ? 'cantaro' : arr ? 'arriero' : null;
     }
     function revisarPanadero(p, ahora) {
       var f = cot.vendedor;
+      if (f.estado === 'ronda') return;                                   /* (anda en la ronda de afuera) */
       if (f.estado === 'espera' && ahora > f.espera && !tocaPanadero()) { f.espera = ahora + 60000; return; }   /* no es su hora */
       if (f.estado === 'espera' && ahora > f.espera && on('genteEpoca') && Gama.alMenos('media') && animan()) {
         /* sale por la puerta de un lado solo si no estás parado ahí mismo */
