@@ -136,12 +136,16 @@
   function angulo(a, b, k) { var d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * k; }
   /* el invitado se desliza suave hacia donde está el guía */
   (function seguir() {
-    if (V.rol === 'invitado' && V.siguiendo && V.objetivo) {
+    var activo = V.rol === 'invitado' && V.siguiendo && V.objetivo;
+    if (activo) {
       var j = jugador(), l = lc(), o = V.objetivo, k = 0.14;
       if (j && j.object3D) { j.object3D.position.x += (o.x - j.object3D.position.x) * k; j.object3D.position.z += (o.z - j.object3D.position.z) * k; }
       if (l && l.yawObject && l.pitchObject) { l.yawObject.rotation.y = angulo(l.yawObject.rotation.y, o.yaw, k); l.pitchObject.rotation.x += (o.pitch - l.pitchObject.rotation.x) * k; }
     }
-    requestAnimationFrame(seguir);
+    /* dic. 2026: cuadro por cuadro SOLO mientras sigues a un guía. Sin visita compartida (lo normal, y siempre en la
+       portada y en las salas) se revisa cada 300 ms: antes este ciclo pedía un cuadro 60 veces por segundo en todas
+       las páginas, aunque no hubiera visita, y no dejaba descansar a los teléfonos. */
+    if (activo) requestAnimationFrame(seguir); else setTimeout(seguir, 300);
   })();
   /* si el invitado se mueve por su cuenta, deja de seguir (y se le ofrece volver) */
   function tomoControl() {

@@ -73,9 +73,9 @@
     requestAnimationFrame(function () {
       pendiente = false;
       var max = (window.FocineFluidez ? FocineFluidez.altoPagina() : document.documentElement.scrollHeight) - innerHeight;
-      var y = window.scrollY || window.pageYOffset;
+      var y = (window.FocineFluidez && FocineFluidez.posY ? FocineFluidez.posY() : (window.scrollY || 0));   /* dic. 2026: posición guardada (fluidez.js), sin forzar a recalcular la página */
       barra.style.setProperty('--pp-avance', max > 0 ? Math.min(1, y / max).toFixed(4) : 0);
-      html.classList.toggle('pp-bajando', y > 40);
+      if (html.classList.contains('pp-bajando') !== (y > 40)) html.classList.toggle('pp-bajando', y > 40);
     });
   }
   window.addEventListener('scroll', alBajar, { passive: true });
@@ -992,9 +992,11 @@
     var anillo = b.querySelector('.pp-arriba__anillo'), pend = false;
     function pintar() {
       pend = false;
-      var max = (window.FocineFluidez ? FocineFluidez.altoPagina() : document.documentElement.scrollHeight) - innerHeight, p = max > 0 ? Math.min(1, scrollY / max) : 0;
+      var y = (window.FocineFluidez && FocineFluidez.posY ? FocineFluidez.posY() : (window.scrollY || 0));
+      var max = (window.FocineFluidez ? FocineFluidez.altoPagina() : document.documentElement.scrollHeight) - innerHeight, p = max > 0 ? Math.min(1, y / max) : 0;
       anillo.style.strokeDashoffset = (100 - p * 100).toFixed(1);
-      b.classList.toggle('is-visible', scrollY > innerHeight * (innerWidth <= 640 ? 2 : 0.9));   /* en el celular aparece después de bajar un buen tramo */
+      var v = y > innerHeight * (innerWidth <= 640 ? 2 : 0.9);   /* en el celular aparece después de bajar un buen tramo */
+      if (b.classList.contains('is-visible') !== v) b.classList.toggle('is-visible', v);
     }
     addEventListener('scroll', function () { if (!pend) { pend = true; requestAnimationFrame(pintar); } }, { passive: true });
     addEventListener('resize', pintar);

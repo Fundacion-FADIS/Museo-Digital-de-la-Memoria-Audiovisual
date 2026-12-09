@@ -190,6 +190,19 @@
   /* optimización: se sabe cuándo la persona está desplazando la página para aligerar el trabajo en ese momento */
   var desplazando = false, tDesp = 0;
   addEventListener('scroll', function () { desplazando = true; clearTimeout(tDesp); tDesp = setTimeout(function () { desplazando = false; }, 140); }, { passive: true });
+  /* dic. 2026: la posición al bajar se lee UNA vez por cuadro (fluidez.js), no en cada dibujante: releerla después de
+     que otro cambió algo obligaba a recalcular toda la página y trababa el scroll en teléfonos de gama media y baja */
+  function posY() { var F = window.FocineFluidez; return F && F.posY ? F.posY() : (window.scrollY || 0); }
+  function gamaAlta() { var F = window.FocineFluidez; return !F || !F.nivel || F.nivel() === 'alta'; }
+  /* lo que hay que MEDIR en la página (qué sección se ve) se hace a lo más cada 150 ms y fuera del cuadro de dibujo */
+  function cadaRato(fn, ms) {
+    var t = 0, ultimo = 0;
+    return function () {
+      if (t) return;
+      var falta = Math.max(0, (ms || 150) - (performance.now() - ultimo));
+      t = setTimeout(function () { t = 0; ultimo = performance.now(); fn(); }, falta);
+    };
+  }
 
   function crearValle(host, op) {
     if (!host || !window.HTMLCanvasElement) return null;
@@ -1406,10 +1419,18 @@
       if (brillo > 0) { brillo = Math.max(0, brillo - 0.004); sombrear(); sucio = true; }
       /* optimización: 30 cuadros por segundo bastan para la maqueta; mientras la página se desplaza baja a ~15 para que el scroll vaya fluido */
       var paso = desplazando ? 66 : extra ? 20 : (ahorro() ? 50 : (op.quieta ? 50 : 33));
-      if (animar || sucio || humo.length || extra) { if (ahora - ultimo > paso) { ultimo = ahora; dibujar(ahora); } }
-      if (animar || brillo > 0 || humo.length || sucio || extra) raf = requestAnimationFrame(bucle);
+      var dibujo = false;
+      if (animar || sucio || humo.length || extra) { if (ahora - ultimo > paso) { ultimo = ahora; dibujar(ahora); dibujo = true; } }
+      if (animar || brillo > 0 || humo.length || sucio || extra) {
+        /* dic. 2026: si todavía no toca dibujar, se espera con un temporizador hasta que toque (antes se despertaba en
+           CADA cuadro solo para ver si ya era hora: 60 veces por segundo, quitándole tiempo al scroll) */
+        var falta = dibujo ? paso : paso - (ahora - ultimo);
+        if (falta > 20) { raf = -1; esperaT = setTimeout(function () { raf = requestAnimationFrame(bucle); }, falta - 12); }
+        else raf = requestAnimationFrame(bucle);
+      }
     }
-    function pedir() { sucio = true; if (!raf) raf = requestAnimationFrame(bucle); }
+    var esperaT = 0;
+    function pedir() { sucio = true; if (raf === -1) { clearTimeout(esperaT); raf = 0; } if (!raf) raf = requestAnimationFrame(bucle); }
     construir(); calcularCielo(); calcularClima(); sombrear(); medir(); pedir();
     if ('ResizeObserver' in window) new ResizeObserver(function () { medir(); pedir(); }).observe(host);
     else addEventListener('resize', function () { medir(); pedir(); });
@@ -1772,9 +1793,16 @@
     var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 1.5), motas = [], visible = true, raf = 0, ultimo = 0;
     var FF = window.FocineFluidez;                                      /* fluidez.js: en baja se apaga; en media, 30 cuadros y menos resolución */
     if (FF) dpr = FF.dpr(1.5);
-    function medir() { W = hero.clientWidth; H = hero.clientHeight; cv.width = W * dpr; cv.height = H * dpr; }
+    /* dic. 2026: el lienzo cubría TODO el héroe (en teléfono, 618×2373 píxeles que se borraban y pintaban 60 veces por
+       segundo); el polvo solo se aprecia en la primera pantalla: el lienzo mide eso. En pantallas táctiles, resolución 1. */
+    if (window.matchMedia && matchMedia('(pointer: coarse)').matches) dpr = 1;
+    function medir() {
+      W = hero.clientWidth; H = Math.min(hero.clientHeight, Math.round(innerHeight * 1.1));
+      cv.style.height = H + 'px'; cv.style.bottom = 'auto';
+      cv.width = W * dpr; cv.height = H * dpr;
+    }
     medir(); addEventListener('resize', medir);
-    if (FF) FF.cada(function () { dpr = FF.dpr(1.5); medir(); if (visible && !raf) raf = requestAnimationFrame(paso); });
+    if (FF) FF.cada(function () { dpr = FF.dpr(1.5); if (window.matchMedia && matchMedia('(pointer: coarse)').matches) dpr = 1; medir(); if (visible && !raf) raf = requestAnimationFrame(paso); });
     var N = Math.min(70, Math.round(W / 22));
     for (var i = 0; i < N; i++) motas.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + 0.4, v: Math.random() * 0.00012 + 0.00004, f: Math.random() * 6.28, a: Math.random() * 0.5 + 0.2 });
     function paso(t) {
@@ -1829,7 +1857,7 @@
     var raf = 0;
     addEventListener('scroll', function () {
       if (raf || nivel() < 2) return;
-      raf = requestAnimationFrame(function () { raf = 0; m.style.setProperty('--pp-giro', (scrollY * 0.12 % 360).toFixed(1) + 'deg'); });
+      raf = requestAnimationFrame(function () { raf = 0; m.style.setProperty('--pp-giro', (posY() * 0.12 % 360).toFixed(1) + 'deg'); });
     }, { passive: true });
   })();
 
@@ -2877,16 +2905,22 @@
     m.className = 'pp-metraje'; m.setAttribute('aria-hidden', 'true');
     m.innerHTML = '<i></i><span>00:00:00:00</span>';
     document.body.appendChild(m);
-    var sp = m.querySelector('span'), raf = 0;
+    var sp = m.querySelector('span'), raf = 0, texto = '', vis = null, ultimoM = 0;
     function dos(n) { return (n < 10 ? '0' : '') + n; }
     function pintar() {
       raf = 0;
-      var max = (window.FocineFluidez ? FocineFluidez.altoPagina() : document.documentElement.scrollHeight) - innerHeight, f = max > 0 ? Math.min(1, scrollY / max) : 0;
+      var y = posY(), max = (window.FocineFluidez ? FocineFluidez.altoPagina() : document.documentElement.scrollHeight) - innerHeight, f = max > 0 ? Math.min(1, y / max) : 0;
       var seg = f * 85 * 60, h = Math.floor(seg / 3600), mi = Math.floor(seg / 60) % 60, s = Math.floor(seg) % 60, fr = Math.floor((seg % 1) * 24);
-      sp.textContent = dos(h) + ':' + dos(mi) + ':' + dos(s) + ':' + dos(fr);
-      m.classList.toggle('is-visible', scrollY > 240);
+      var t = dos(h) + ':' + dos(mi) + ':' + dos(s) + ':' + dos(fr);
+      if (t !== texto) { texto = t; sp.textContent = t; }
+      var v = y > 240; if (v !== vis) { vis = v; m.classList.toggle('is-visible', v); }
     }
-    addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(pintar); }, { passive: true });
+    /* en media y baja el contador avanza 8 veces por segundo (es un adorno; así no compite con el scroll) */
+    addEventListener('scroll', function () {
+      if (raf) return;
+      if (!gamaAlta()) { var falta = 125 - (performance.now() - ultimoM); if (falta > 0) { raf = setTimeout(function () { raf = 0; ultimoM = performance.now(); pintar(); }, falta); return; } ultimoM = performance.now(); }
+      raf = requestAnimationFrame(pintar);
+    }, { passive: true });
     pintar();
   })();
 
@@ -3167,15 +3201,23 @@
       ['archivo', 'El archivo'], ['recorrer', 'Cómo recorrer'], ['salas', 'Las salas'], ['accesibilidad', 'Accesibilidad']]
       .map(function (s) { return [document.getElementById(s[0]), s[1]]; }).filter(function (s) { return s[0]; });
     var pend = false, ultimo = null, compacta = null;
-    function pintar() {
+    function posY() { var F = window.FocineFluidez; return F && F.posY ? F.posY() : (window.scrollY || 0); }
+    function cadaRato(fn, ms) { var t = 0, ult = 0; return function () { if (t) return; t = setTimeout(function () { t = 0; ult = performance.now(); fn(); }, Math.max(0, (ms || 150) - (performance.now() - ult))); }; }
+    /* dic. 2026: lo compacto (solo la posición) va con el dedo; el nombre de la sección se busca a lo más cada 150 ms
+       y fuera del cuadro de dibujo (medir 8 secciones en cada cuadro forzaba a recalcular la página) */
+    function compactar() {
       pend = false;
-      var y = window.scrollY || 0, nombre = '', linea = innerHeight * 0.35;
-      for (var i = 0; i < SEC.length; i++) { var r = SEC[i][0].getBoundingClientRect(); if (r.top <= linea && r.bottom > linea) { nombre = SEC[i][1]; break; } }
-      var c = y > 140;
+      var c = posY() > 140;
       if (c !== compacta) { compacta = c; cab.classList.toggle('pp-compacta', c); }
+    }
+    function nombrar() {
+      var nombre = '', linea = innerHeight * 0.35;
+      for (var i = 0; i < SEC.length; i++) { var r = SEC[i][0].getBoundingClientRect(); if (r.top <= linea && r.bottom > linea) { nombre = SEC[i][1]; break; } }
       if (nombre !== ultimo) { ultimo = nombre; et.textContent = nombre; }
     }
-    addEventListener('scroll', function () { if (!pend) { pend = true; requestAnimationFrame(pintar); } }, { passive: true });
+    var nombrarLuego = cadaRato(nombrar, 150);
+    function pintar() { compactar(); nombrar(); }
+    addEventListener('scroll', function () { if (!pend) { pend = true; requestAnimationFrame(compactar); } nombrarLuego(); }, { passive: true });
     addEventListener('resize', function () { if (!pend) { pend = true; requestAnimationFrame(pintar); } });
     pintar();
   })();
@@ -3410,7 +3452,9 @@
       secs.forEach(function (s, i) { if (s.getBoundingClientRect().top <= linea) k = i; });
       Array.prototype.forEach.call(links, function (a, i) { a.classList.toggle('is-activo', i === k); if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
     }
-    addEventListener('scroll', function () { if (!pend && innerWidth <= 640) { pend = true; requestAnimationFrame(marcar); } }, { passive: true });
+    function cadaRato(fn, ms) { var t = 0, ult = 0; return function () { if (t) return; t = setTimeout(function () { t = 0; ult = performance.now(); fn(); }, Math.max(0, (ms || 150) - (performance.now() - ult))); }; }
+    var marcarLuego = cadaRato(function () { pend = false; marcar(); }, 150);   /* dic. 2026: medir secciones, fuera del cuadro de dibujo */
+    addEventListener('scroll', function () { if (!pend && innerWidth <= 640) { pend = true; marcarLuego(); } }, { passive: true });
     marcar();
   })();
 

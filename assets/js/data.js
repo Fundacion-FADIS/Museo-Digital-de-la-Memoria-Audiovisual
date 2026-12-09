@@ -2655,10 +2655,21 @@ const museoData = crearMuseo({
             }
         }
     }
-    var pend = false;
-    function pedir() { if (pend) return; pend = true; (window.requestIdleCallback || setTimeout)(function () { pend = false; marcar(document.body); }, { timeout: 800 }); }
+    var pend = false, raices = [];
+    function pedir() { if (pend) return; pend = true; (window.requestIdleCallback || setTimeout)(function () { pend = false; var l = raices; raices = []; for (var i = 0; i < l.length; i++) if (l[i].isConnected !== false) marcar(l[i]); }, { timeout: 800 }); }
+    /* dic. 2026: solo se revisa LO QUE CAMBIÓ (elementos nuevos o un src nuevo). Antes cualquier cambio de la página
+       —incluido el texto del contador de metraje, que cambia en cada cuadro al bajar— volvía a revisar todas las
+       imágenes de la página. */
+    function alCambiar(ms) {
+        for (var i = 0; i < ms.length; i++) {
+            var m = ms[i];
+            if (m.type === 'attributes') { if (m.target.parentElement) raices.push(m.target.parentElement); continue; }
+            for (var k = 0; k < m.addedNodes.length; k++) { var n = m.addedNodes[k]; if (n.nodeType === 1) raices.push(/^(IMG|IFRAME)$/.test(n.tagName) && n.parentElement ? n.parentElement : n); }
+        }
+        if (raices.length) pedir();
+    }
     if (window.MutationObserver) document.addEventListener('DOMContentLoaded', function () {
         marcar(document.body);
-        new MutationObserver(pedir).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+        new MutationObserver(alCambiar).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
     });
 })();

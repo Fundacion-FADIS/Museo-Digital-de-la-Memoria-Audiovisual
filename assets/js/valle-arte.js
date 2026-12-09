@@ -197,13 +197,18 @@
     function mezcla(p, L) { var k = p < 0.5 ? 0 : 1, t = p < 0.5 ? p * 2 : (p - 0.5) * 2; return L[k].map(function (c, i) { return Math.round(c + (L[k + 1][i] - c) * t); }); }
     function pintar() {
       raf = 0;
-      var max = document.documentElement.scrollHeight - innerHeight, p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+      var max = (window.FocineFluidez ? FocineFluidez.altoPagina() : document.documentElement.scrollHeight) - innerHeight, p = max > 0 ? Math.min(1, Math.max(0, (window.FocineFluidez && FocineFluidez.posY ? FocineFluidez.posY() : (window.scrollY || 0)) / max)) : 0;
       if (Math.abs(p - ultimo) < 0.01) return; ultimo = p;
       var c = mezcla(p, digital() ? Dg : A);
       capa.style.setProperty('--pp-epoca-c', c.join(','));
       capa.setAttribute('data-decada', String(1905 + Math.round(p * 8.5) * 10).slice(0, 3) + '0');
     }
-    addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(pintar); }, { passive: true });
+    /* dic. 2026: la capa de luz cubre toda la pantalla y cambia de color con transición; cambiarla en cada cuadro al bajar
+       la repintaba completa todo el tiempo. Ahora el tono de la época cambia cuando dejas de bajar (con la misma
+       transición suave): se ve igual y el scroll queda libre. */
+    var pedirLuz = function () { if (!raf) raf = requestAnimationFrame(pintar); };
+    if (window.FocineFluidez && FocineFluidez.alDetenerse) FocineFluidez.alDetenerse(pedirLuz, 160);
+    else addEventListener('scroll', pedirLuz, { passive: true });
     new MutationObserver(function () { ultimo = -1; pintar(); }).observe(html, { attributes: true, attributeFilter: ['data-mode'] });
     pintar();
   });
@@ -241,7 +246,7 @@
     }
     b.addEventListener('click', function () { poner(!html.classList.contains('pp-cine')); });
     addEventListener('scroll', alBajar, { passive: true });
-    addEventListener('scroll', function () { b.classList.toggle('is-visible', scrollY > 240); }, { passive: true });
+    addEventListener('scroll', function () { var v = (window.FocineFluidez && FocineFluidez.posY ? FocineFluidez.posY() : (window.scrollY || 0)) > 240; if (b.classList.contains('is-visible') !== v) b.classList.toggle('is-visible', v); }, { passive: true });
     document.addEventListener('keydown', function (e) {
       if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test((e.target.tagName || '')) || e.target.isContentEditable) return;
       if (e.key === 'c' || e.key === 'C') { poner(!html.classList.contains('pp-cine')); }

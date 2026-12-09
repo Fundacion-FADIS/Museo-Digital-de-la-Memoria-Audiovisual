@@ -47,8 +47,37 @@
   }
   function pedir() { if (pend) return; pend = true; (window.requestAnimationFrame || setTimeout)(revisar); }
   revisar();
+  /* dic. 2026: solo se revisa si el cambio toca alguna de las piezas de la lista. Antes CUALQUIER cambio de clase en la
+     página (y al bajar hay varios por cuadro: metraje, barra, anillo, menú…) volvía a revisar las 15 reglas. */
+  var PIEZAS = ['a11y-panel', 'mm-overlay', 'mm-portada', 'mm-ayuda', 'mm-cine', 'pp-telon', 'pp-metraje', 'a11y-bienvenida', 'cookies', 'fb', 'pp-barra', 'pp-intro-capa', 'tr-capa'];
+  function esPieza(n) {
+    if (!n || n.nodeType !== 1 || !n.classList) return false;
+    for (var i = 0; i < PIEZAS.length; i++) if (n.classList.contains(PIEZAS[i])) return true;
+    return false;
+  }
+  function contienePieza(n) {
+    if (esPieza(n)) return true;
+    if (!n || n.nodeType !== 1 || !n.querySelector) return false;
+    for (var i = 0; i < PIEZAS.length; i++) if (n.getElementsByClassName(PIEZAS[i]).length) return true;
+    return false;
+  }
+  function importa(lista) {
+    for (var i = 0; i < lista.length; i++) {
+      var m = lista[i];
+      if (m.type === 'attributes') {
+        if (m.target === html) continue;                                     /* las clases de <html> las pone esta misma revisión */
+        /* la pieza cambió su clase (abierta, visible…) o alguien le puso o quitó la clase de pieza */
+        if (esPieza(m.target) || (m.attributeName === 'class' && m.oldValue && PIEZAS.some(function (c) { return (' ' + m.oldValue + ' ').indexOf(' ' + c + ' ') >= 0; }))) return true;
+      } else {
+        var k;
+        for (k = 0; k < m.addedNodes.length; k++) if (contienePieza(m.addedNodes[k])) return true;
+        for (k = 0; k < m.removedNodes.length; k++) if (m.removedNodes[k].nodeType === 1) return true;   /* algo salió: se revisa (barato y seguro) */
+      }
+    }
+    return false;
+  }
   if (window.MutationObserver) {
-    new MutationObserver(pedir).observe(html, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+    new MutationObserver(function (lista) { if (!pend && importa(lista)) pedir(); }).observe(html, { subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'hidden'] });
   }
   document.addEventListener('DOMContentLoaded', revisar);
   window.FocineEstadoClases = { revisar: revisar };
@@ -210,7 +239,10 @@
   function drawMesh(t) {
     if (!ctx) return;
     /* la malla solo se ve en modo Digital: en modo Antiguo no se gasta en dibujarla */
-    if (html.getAttribute("data-mode") !== "digital" || document.hidden || (html.getAttribute("data-animaciones") || "max") !== "max") { mallaQuieta = false; if (!reduceMotion) { requestAnimationFrame(drawMesh); } return; }
+    /* dic. 2026: cuando la malla no se dibuja (modo Antiguo, pestaña oculta o menos animaciones) se vuelve a revisar cada
+       medio segundo con un temporizador. Antes se pedía un cuadro nuevo 60 veces por segundo SOLO para revisar: la
+       página nunca descansaba y eso le quitaba tiempo al scroll. */
+    if (html.getAttribute("data-mode") !== "digital" || document.hidden || (html.getAttribute("data-animaciones") || "max") !== "max") { mallaQuieta = false; if (!reduceMotion) { setTimeout(function () { requestAnimationFrame(drawMesh); }, 500); } return; }
     /* fluidez.js: en calidad baja la malla se dibuja una vez y se queda quieta; en media, a 30 cuadros por segundo */
     var FF = window.FocineFluidez, cada = FF ? FF.cuadroCada() : 0;
     if (FF && FF.nivel() === "baja") { if (mallaQuieta) { if (!reduceMotion) { setTimeout(function () { requestAnimationFrame(drawMesh); }, 500); } return; } mallaQuieta = true; }
@@ -307,15 +339,18 @@ Independiente de app.js. Todo respeta "reducir movimiento".
 
     if (reduceMotion) { pintar(0.55); return; }
 
-    var ticking = false;
+    var ticking = false, altoHero = 0, ultimoP = -1;
     function quieto() { var n = document.documentElement.getAttribute('data-animaciones'); return n === 'pocas' || n === 'nada'; }
     document.addEventListener('focine-animaciones', function () { actualizar(); });
     function actualizar() {
       /* optimización: si la maqueta 3D ya reemplazó este dibujo, no se recalcula al desplazar */
       if (document.querySelector('.hero-panel.con-3d')) { ticking = false; return; }
       if (quieto()) { pintar(0.55); ticking = false; return; }   /* pocas o ninguna animación: el dibujo se queda fijo */
-      var alto = hero.offsetHeight || window.innerHeight;
-      var p = Math.min(Math.max(window.scrollY / (alto * 0.9), 0), 1);
+      /* dic. 2026: el alto del héroe se mide solo al cambiar el tamaño, y la posición es la guardada (fluidez.js) */
+      var alto = altoHero || (altoHero = hero.offsetHeight || window.innerHeight);
+      var yh = window.FocineFluidez && FocineFluidez.posY ? FocineFluidez.posY() : window.scrollY;
+      if (yh > alto * 1.2 && ultimoP === 1) { ticking = false; return; }          /* ya pasaste el héroe: no hay nada que mover */
+      var p = Math.min(Math.max(yh / (alto * 0.9), 0), 1); ultimoP = p;
       /* un pequeño avance inicial para que la escena no se vea vacía */
       pintar(0.3 + p * 0.7);
       ticking = false;
@@ -323,7 +358,7 @@ Independiente de app.js. Todo respeta "reducir movimiento".
     window.addEventListener('scroll', function () {
       if (!ticking) { ticking = true; window.requestAnimationFrame(actualizar); }
     }, { passive: true });
-    window.addEventListener('resize', actualizar);
+    window.addEventListener('resize', function () { altoHero = 0; actualizar(); });
     actualizar();
   })();
 

@@ -463,7 +463,10 @@
     function empezar() {
       limpiar();
       if (window.MutationObserver) {                           /* las tarjetas se arman con JavaScript: se revisa al aparecer */
-        var mo = new MutationObserver(limpiar); mo.observe(document.body, { childList: true, subtree: true });
+        /* dic. 2026: agrupado (una revisión cada 200 ms a lo más). Antes revisaba TODAS las tarjetas en cada cambio de
+           la página, y al bajar el contador de metraje cambia su texto en cada cuadro: el scroll se trababa al inicio. */
+        var t = 0, mo = new MutationObserver(function () { if (!t) t = setTimeout(function () { t = 0; limpiar(); }, 200); });
+        mo.observe(document.body, { childList: true, subtree: true });
         setTimeout(function () { mo.disconnect(); }, 15000);
       }
     }

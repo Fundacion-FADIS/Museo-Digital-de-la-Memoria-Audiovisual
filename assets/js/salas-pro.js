@@ -42,6 +42,10 @@
     setTimeout(function () { t.classList.remove('is-visible'); setTimeout(function () { t.remove(); }, 500); }, 3800);
   }
   function rafUna(fn) { var p = false; return function () { if (p) return; p = true; requestAnimationFrame(function () { p = false; fn(); }); }; }
+  /* dic. 2026: la posición al bajar se lee una vez por cuadro (fluidez.js): releerla en cada dibujante, después de que
+     otro ya cambió algo, obligaba a recalcular la página y trababa el scroll en teléfonos de gama media y baja */
+  function posY() { var F = window.FocineFluidez; return F && F.posY ? F.posY() : (window.scrollY || 0); }
+  function gamaAlta() { var F = window.FocineFluidez; return !F || !F.nivel || F.nivel() === 'alta'; }
 
   function iniciar() {
     html.classList.add('sp-lista');
@@ -124,7 +128,7 @@
       cab.appendChild(barra);
       var relleno = barra.firstChild, compacta = null;
       var pintar = rafUna(function () {
-        var y = window.scrollY || 0, alto = Math.max(1, (window.FocineFluidez ? FocineFluidez.altoPagina() : document.documentElement.scrollHeight) - innerHeight);
+        var y = posY(), alto = Math.max(1, (window.FocineFluidez ? FocineFluidez.altoPagina() : document.documentElement.scrollHeight) - innerHeight);
         var c = y > 140;
         if (c !== compacta) { compacta = c; cab.classList.toggle('pp-compacta', c); }
         relleno.style.transform = 'scaleX(' + Math.min(1, y / alto).toFixed(4) + ')';
@@ -177,8 +181,8 @@
       document.body.appendChild(b);
       var anillo = b.querySelector('.pp-arriba__anillo');
       var pintar = rafUna(function () {
-        var y = window.scrollY || 0, alto = Math.max(1, (window.FocineFluidez ? FocineFluidez.altoPagina() : document.documentElement.scrollHeight) - innerHeight);
-        b.classList.toggle('is-visible', y > innerHeight * 0.8);
+        var y = posY(), alto = Math.max(1, (window.FocineFluidez ? FocineFluidez.altoPagina() : document.documentElement.scrollHeight) - innerHeight);
+        var v = y > innerHeight * 0.8; if (b.classList.contains('is-visible') !== v) b.classList.toggle('is-visible', v);
         anillo.style.strokeDashoffset = String(100 - Math.min(100, y / alto * 100));
       });
       addEventListener('scroll', pintar, { passive: true });
@@ -663,13 +667,21 @@
       document.body.appendChild(m);
       var sp = m.querySelector('.pp-metraje__n');
       function dos(n) { return (n < 10 ? '0' : '') + n; }
+      var texto = '', vis = null, ultimoM = 0, espera = 0;
       var pintar = rafUna(function () {
-        var max = (window.FocineFluidez ? FocineFluidez.altoPagina() : document.documentElement.scrollHeight) - innerHeight, f = max > 0 ? Math.min(1, scrollY / max) : 0;
+        var y = posY(), max = (window.FocineFluidez ? FocineFluidez.altoPagina() : document.documentElement.scrollHeight) - innerHeight, f = max > 0 ? Math.min(1, y / max) : 0;
         var seg = f * 85 * 60, h = Math.floor(seg / 3600), mi = Math.floor(seg / 60) % 60, s = Math.floor(seg) % 60, fr = Math.floor((seg % 1) * 24);
-        sp.textContent = dos(h) + ':' + dos(mi) + ':' + dos(s) + ':' + dos(fr);
-        m.classList.toggle('is-visible', scrollY > 240);
+        var t = dos(h) + ':' + dos(mi) + ':' + dos(s) + ':' + dos(fr);
+        if (t !== texto) { texto = t; sp.textContent = t; }
+        var v = y > 240; if (v !== vis) { vis = v; m.classList.toggle('is-visible', v); }
       });
-      addEventListener('scroll', pintar, { passive: true });
+      /* en media y baja el contador avanza 8 veces por segundo (es un adorno; así no compite con el scroll) */
+      addEventListener('scroll', function () {
+        if (gamaAlta()) { pintar(); return; }
+        if (espera) return;
+        var falta = 125 - (performance.now() - ultimoM);
+        espera = setTimeout(function () { espera = 0; ultimoM = performance.now(); pintar(); }, Math.max(0, falta));
+      }, { passive: true });
       pintar();
     })();
 

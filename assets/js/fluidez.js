@@ -71,6 +71,9 @@
         else {
           var info = gl.getExtension('WEBGL_debug_renderer_info'), t = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER) || '');
           if (/swiftshader|llvmpipe|software|mali-[234]\d\d|mali-t[678]|adreno[^0-9]*[2-4]\d\d\b|powervr sgx|\bgma\b|intel\(r\) hd graphics( [2-4]\d{3})?\s*$/i.test(t)) pts += 2;
+          /* dic. 2026: tarjetas de gama media de teléfono (Mali-G31/G51/G52/G57, Adreno 5xx y 610–619, PowerVR GE/GM):
+             con más de 4 GB de memoria empezaban en ALTA y se trababan los primeros segundos hasta que bajaba sola */
+          else if (/mali-g(31|51|52|57)\b|adreno[^0-9]*(5\d\d|61\d)\b|powervr (ge|gm)\d/i.test(t)) pts += 1;
           var ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext();
         }
       } catch (e) {}
@@ -109,6 +112,11 @@
     /* baja: sin sombras de texto ni desenfoques de adorno (las fotos y los íconos se quedan como están) */
     'html.fx-baja *:not(img):not(svg):not(video):not(canvas):not(picture) { text-shadow: none !important; }',
     'html.fx-baja .pp-intro__grano, html.fx-baja .pp-polvo { display: none !important; }',   /* grano de película y polvo de proyector: puro adorno */
+    /* dic. 2026: el grano de la portada (pz-grano) es una capa de pantalla completa con mezcla «multiply» que se mueve
+       4 veces por segundo; casi no se ve (opacidad 4 %) y en media y baja obligaba a volver a mezclar toda la pantalla.
+       En baja, la capa de tono tampoco se mezcla: el mismo color, puesto encima con transparencia. */
+    'html.fx-media .pz-grano, html.fx-baja .pz-grano { display: none !important; }',
+    'html.fx-baja .pz-tono { mix-blend-mode: normal !important; opacity: .55; }',
     /* las secciones de abajo no se dibujan hasta acercarse (las elige fluidez.js: solo las que no tienen nada fijo dentro) */
     'html.fx-media .fx-diferida, html.fx-baja .fx-diferida { content-visibility: auto; }',
     /* recuadro de cuadros por segundo (como en la sala 3D) */
@@ -398,6 +406,21 @@
      recalcular estilos a media animación; así se lee solo cuando la página cambia de tamaño */
   var altoDoc = 0;
   function altoPagina() { if (!altoDoc) altoDoc = html.scrollHeight; return altoDoc; }
+  /* POSICIÓN AL BAJAR, guardada (dic. 2026): leer window.scrollY después de que otro script cambió algo en el
+     mismo cuadro obliga al navegador a recalcular la página. Había ~10 dibujantes de scroll (metraje, barra de
+     avance, anillo de «volver arriba», luz de época…) y cada uno releía scrollY tras la escritura del anterior:
+     en teléfonos de gama media y baja eso trababa el desplazamiento. Este archivo va primero en <head>, así que
+     su oyente es el primero en cada scroll y lee la posición cuando todavía no hay nada pendiente. */
+  var posYc = window.scrollY || 0;
+  function leerPosY() { posYc = window.scrollY || window.pageYOffset || 0; }
+  addEventListener('scroll', leerPosY, { passive: true });
+  addEventListener('resize', leerPosY);
+  function posY() { return posYc; }
+  /* «cuando dejes de bajar»: para lo que no necesita seguir el dedo cuadro por cuadro (tonos de luz de fondo) */
+  function alDetenerse(fn, ms) {
+    var t = 0;
+    addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(fn, ms || 140); }, { passive: true });
+  }
   /* se mide en el aviso de cambio de tamaño: llega cuando el navegador ya acomodó todo, así medir es gratis */
   if ('ResizeObserver' in window) {
     try {
@@ -448,6 +471,8 @@
   window.FocineFluidez = {
     salidaSegura: salidaSegura,
     altoPagina: altoPagina,
+    posY: posY,
+    alDetenerse: alDetenerse,
     nivel: function () { return nivel; },
     alMenos: function (n) { return ORDEN.indexOf(nivel) >= ORDEN.indexOf(n); },
     cada: function (fn) { if (typeof fn === 'function') oyentes.push(fn); },

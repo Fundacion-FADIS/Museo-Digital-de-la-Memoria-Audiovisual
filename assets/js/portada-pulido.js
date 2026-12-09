@@ -70,12 +70,17 @@
     var pend = false;
     function pintar() {
       pend = false;
-      var max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-      var c = mezcla(html.getAttribute('data-mode') === 'digital' ? DIGI : PAPEL, scrollY / max);
+      var max = Math.max(1, (window.FocineFluidez ? FocineFluidez.altoPagina() : document.documentElement.scrollHeight) - innerHeight);
+      var c = mezcla(html.getAttribute('data-mode') === 'digital' ? DIGI : PAPEL, (window.FocineFluidez && FocineFluidez.posY ? FocineFluidez.posY() : (window.scrollY || 0)) / max);
       tono.style.backgroundColor = 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + c[3].toFixed(3) + ')';
     }
     function pedir() { if (!pend) { pend = true; requestAnimationFrame(pintar); } }
-    addEventListener('scroll', pedir, { passive: true }); addEventListener('resize', pedir);
+    /* dic. 2026: la capa de tono cubre toda la pantalla y se MEZCLA con lo de abajo; cambiarle el color en cada cuadro
+       al bajar obligaba a repintar y mezclar toda la pantalla 60 veces por segundo. Ahora el tono cambia cuando dejas
+       de bajar (con su transición suave de .5 s): se ve igual y el scroll queda libre. */
+    if (window.FocineFluidez && FocineFluidez.alDetenerse) FocineFluidez.alDetenerse(pedir, 160);
+    else addEventListener('scroll', pedir, { passive: true });
+    addEventListener('resize', pedir);
     try { new MutationObserver(pedir).observe(html, { attributes: true, attributeFilter: ['data-mode'] }); } catch (e) {}
     pintar();
 
