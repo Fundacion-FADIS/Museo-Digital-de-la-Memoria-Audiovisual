@@ -341,7 +341,15 @@ SalaPartes.parte('navegacion/fluidez-al-caminar', function* (S3D) {
             /* dic. 2026: el aviso dice QUIÉN causó el tirón (lo que midió la pestaña Fluidez en ese mismo cuadro) */
             setTimeout(function () {
               var P = S3D.Perf, q = P && P.ultimoTiron ? P.ultimoTiron() : null, quien = '';
-              if (q && Math.abs(q.dur - dur) < 25) {
+              /* dic. 2026: si la pestaña Fluidez no lo contó como tirón porque la ventana se ocultó o perdió el foco
+                 en ese rato (o pasó de 1.5 s casi sin código), fue una PAUSA: antes salía como «tirón de 3053 ms ·
+                 tarjeta de video 3015 ms» al cambiar de ventana. */
+              var real = q && Math.abs(q.dur - dur) < 25;
+              if (!real && P && P.esPausa && P.esPausa(performance.now() - 80, dur, 0)) {
+                console.info('[Fluidez] pausa de ' + (dur >= 1000 ? (dur / 1000).toFixed(1) + ' s' : Math.round(dur) + ' ms') + ' (la ventana estuvo tapada, en segundo plano o sin foco; no es un tirón)');
+                return;
+              }
+              if (real) {
                 quien = q.top.filter(function (x) { return x[1] >= 1; }).map(function (x) { return x[0] + ' ' + x[1].toFixed(0) + ' ms'; }).join(' | ');
                 if (q.sinExplicar > 15) quien += (quien ? ' | ' : '') + 'tarjeta de video/navegador ' + q.sinExplicar.toFixed(0) + ' ms';
               }

@@ -96,14 +96,24 @@ SalaPartes.parte('nucleo/terminal-rendimiento', function* (S3D) {
 
     /* 2) cada cuadro: se cierra el anterior y se guarda */
     var ultimo = ahora(), pausado = false;
+    /* PAUSAS QUE NO SON TIRONES (dic. 2026): si la ventana se tapa, se cambia de pestaña o de programa, o se
+       minimiza, el navegador deja de dibujar; al volver, ese «cuadro» medía 3 o 20 segundos y salía como tirón de
+       la tarjeta de video. Ahora, si en ese cuadro la página se ocultó o perdió el foco, o si duró más de 1.5 s
+       casi sin código, es una pausa y no se cuenta. */
+    var ultimaPausa = -1e9;
+    function marcarPausa(e) { if (!e || e.type === 'visibilitychange' || e.target === window || e.target === document) ultimaPausa = ahora(); }
+    ['visibilitychange', 'pagehide', 'pageshow', 'freeze', 'resume'].forEach(function (ev) { document.addEventListener(ev, marcarPausa); });
+    ['blur', 'focus', 'pagehide', 'pageshow'].forEach(function (ev) { window.addEventListener(ev, marcarPausa); });
+    function esPausa(fin, dur, medido) { return ultimaPausa >= fin - dur - 100 || (dur > 1500 && medido < dur * 0.05); }
     (function latido(t) {
       var n = ahora(), dur = n - ultimo; ultimo = n;
-      if (!pausado && !document.hidden) {
+      var medidoC = 0; for (var kc in cuadro) medidoC += cuadro[kc];
+      if (!pausado && !document.hidden && !(dur > 40 && esPausa(n, dur, medidoC))) {
         var marco = { t: n, dur: dur, obra: cuadro };
         marcos.push(marco); if (marcos.length > MAXM) marcos.shift();
         if (dur > 40) {
           var lista = Object.keys(cuadro).map(function (k) { return [k, cuadro[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3);
-          var medido = 0; Object.keys(cuadro).forEach(function (k) { medido += cuadro[k]; });
+          var medido = medidoC;
           tirones.unshift({ t: n, dur: dur, top: lista, sinExplicar: Math.max(0, dur - base() - medido), caminando: caminandoAhora() });
           if (tirones.length > 25) tirones.pop();
         }
@@ -340,6 +350,6 @@ SalaPartes.parte('nucleo/terminal-rendimiento', function* (S3D) {
     function limpiar() { marcos.length = 0; tirones.length = 0; largas.length = 0; }
     /* el último tirón con sus culpables (para que el aviso de la consola diga quién fue) */
     function ultimoTiron() { return tirones[0] || null; }
-    return { activo: true, enganchar: enganchar, abrir: abrir, texto: texto, limpiar: limpiar, ultimoTiron: ultimoTiron };
+    return { activo: true, enganchar: enganchar, abrir: abrir, texto: texto, limpiar: limpiar, ultimoTiron: ultimoTiron, esPausa: esPausa };
   })(); S3D.Perf = Perf;
 });

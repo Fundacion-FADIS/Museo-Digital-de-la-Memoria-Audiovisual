@@ -1,7 +1,7 @@
 /* paquete-sala.js — NO lo edites: lo arma herramientas/empaquetar-sala.py con los archivos de
    assets/js/sala-3d/ (edita esos y vuelve a correr el comando). */
 window.__paqueteSala = true;
-window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[518,"terminal-rendimiento.js"],[866,"ajustes-accesibilidad.js"],[1050,"estado-y-utilidades.js"],[1356,"en-vista.js"],[1450,"avisos-accesibles.js"],[1603,"hud-y-portada.js"],[2008,"sonido-ambiental.js"],[2633,"recorrido-guiado.js"],[3038,"notificaciones.js"],[3305,"recursos-3d-y-placas.js"],[3597,"cambio-de-modo.js"],[3689,"cuadros.js"],[4163,"atmosfera.js"],[4301,"vida-de-la-sala.js"],[6985,"conexiones.js"],[7396,"visitas.js"],[7707,"fluidez-al-caminar.js"],[8129,"juegos-de-la-sala.js"],[8571,"entrada-teclado-y-mouse.js"],[8682,"controles-tactiles.js"],[8926,"colocacion-en-puntos.js"],[9041,"secciones-por-vitrina.js"],[9364,"miniaturas-y-texturas.js"],[9940,"carga-por-zonas.js"],[10745,"edificio-y-rayos.js"],[11047,"modal.js"],[11765,"placas-creditos-y-nombre.js"],[12096,"interfaz-limpia.js"],[12274,"minimapa.js"],[12776,"progreso-y-favoritas.js"],[12909,"guia-por-secciones.js"],[13181,"movimiento.js"],[13287,"brujula.js"],[13384,"huellas-guia.js"],[17044,"indice-de-obras.js"],[17292,"encabezado.js"],[17357,"barra.js"],[17700,"menu.js"],[17930,"extras-favorita-y-compartir.js"],[18155,"cargar-menu-accesibilidad.js"],[18206,"dinamica.js"],[18608,"voz-lector.js"],[18818,"avisos-en-voz.js"],[18964,"panel-accesibilidad.js"],[19063,"proteccion.js"],[19263,"abrir-y-cerrar-ficha.js"],[19365,"medidor-rendimiento.js"],[19592,"sala-habitada.js"],[21808,"sala-viva.js"],[23589,"gama-fluidez.js"],[23977,"entorno-vivo.js"],[30569,"escena-efectos.js"],[32311,"vitrina-de-las-cartas.js"],[33579,"sala-de-despedida.js"],[34247,"sala-de-bienvenida.js"],[36018,"vestibulo-galeria.js"],[36747,"muro-de-nombres.js"],[37497,"retablos-de-creditos.js"],[38819,"prologo-y-epilogo.js"],[39025,"telon.js"],[39061,"punto-de-aparicion.js"],[39133,"maqueta.js"],[44215,"inicio-de-la-sala.js"],[44392,"diseno-del-index.js"],[45135,"avisos-sin-tapar-el-mapa.js"],[45211,"adornos-de-secciones.js"],[45879,"puerta-recompensa.js"],[46102,"tutorial-videojuego.js"],[49695,"ejecutar.js"]];
+window.MAPA_PAQUETE = [[7,"registro.js"],[55,"tren-de-carga.js"],[121,"configuracion.js"],[518,"terminal-rendimiento.js"],[876,"ajustes-accesibilidad.js"],[1060,"estado-y-utilidades.js"],[1366,"en-vista.js"],[1460,"avisos-accesibles.js"],[1613,"hud-y-portada.js"],[2018,"sonido-ambiental.js"],[2643,"recorrido-guiado.js"],[3048,"notificaciones.js"],[3315,"recursos-3d-y-placas.js"],[3607,"cambio-de-modo.js"],[3699,"cuadros.js"],[4173,"atmosfera.js"],[4311,"vida-de-la-sala.js"],[6995,"conexiones.js"],[7406,"visitas.js"],[7717,"fluidez-al-caminar.js"],[8147,"juegos-de-la-sala.js"],[8589,"entrada-teclado-y-mouse.js"],[8700,"controles-tactiles.js"],[8944,"colocacion-en-puntos.js"],[9059,"secciones-por-vitrina.js"],[9382,"miniaturas-y-texturas.js"],[9958,"carga-por-zonas.js"],[10763,"edificio-y-rayos.js"],[11065,"modal.js"],[11783,"placas-creditos-y-nombre.js"],[12114,"interfaz-limpia.js"],[12292,"minimapa.js"],[12794,"progreso-y-favoritas.js"],[12927,"guia-por-secciones.js"],[13199,"movimiento.js"],[13305,"brujula.js"],[13402,"huellas-guia.js"],[17062,"indice-de-obras.js"],[17310,"encabezado.js"],[17375,"barra.js"],[17718,"menu.js"],[17948,"extras-favorita-y-compartir.js"],[18173,"cargar-menu-accesibilidad.js"],[18224,"dinamica.js"],[18626,"voz-lector.js"],[18836,"avisos-en-voz.js"],[18982,"panel-accesibilidad.js"],[19081,"proteccion.js"],[19281,"abrir-y-cerrar-ficha.js"],[19383,"medidor-rendimiento.js"],[19610,"sala-habitada.js"],[21848,"sala-viva.js"],[23629,"gama-fluidez.js"],[24017,"entorno-vivo.js"],[30609,"escena-efectos.js"],[32351,"vitrina-de-las-cartas.js"],[33619,"sala-de-despedida.js"],[34287,"sala-de-bienvenida.js"],[36058,"vestibulo-galeria.js"],[36787,"muro-de-nombres.js"],[37537,"retablos-de-creditos.js"],[38859,"prologo-y-epilogo.js"],[39065,"telon.js"],[39101,"punto-de-aparicion.js"],[39173,"maqueta.js"],[44255,"inicio-de-la-sala.js"],[44432,"diseno-del-index.js"],[45175,"avisos-sin-tapar-el-mapa.js"],[45251,"adornos-de-secciones.js"],[45919,"puerta-recompensa.js"],[46142,"tutorial-videojuego.js"],[49735,"ejecutar.js"]];
 /* ===== assets/js/sala-3d/registro.js ===== */
 try {
 /**
@@ -613,14 +613,24 @@ SalaPartes.parte('nucleo/terminal-rendimiento', function* (S3D) {
 
     /* 2) cada cuadro: se cierra el anterior y se guarda */
     var ultimo = ahora(), pausado = false;
+    /* PAUSAS QUE NO SON TIRONES (dic. 2026): si la ventana se tapa, se cambia de pestaña o de programa, o se
+       minimiza, el navegador deja de dibujar; al volver, ese «cuadro» medía 3 o 20 segundos y salía como tirón de
+       la tarjeta de video. Ahora, si en ese cuadro la página se ocultó o perdió el foco, o si duró más de 1.5 s
+       casi sin código, es una pausa y no se cuenta. */
+    var ultimaPausa = -1e9;
+    function marcarPausa(e) { if (!e || e.type === 'visibilitychange' || e.target === window || e.target === document) ultimaPausa = ahora(); }
+    ['visibilitychange', 'pagehide', 'pageshow', 'freeze', 'resume'].forEach(function (ev) { document.addEventListener(ev, marcarPausa); });
+    ['blur', 'focus', 'pagehide', 'pageshow'].forEach(function (ev) { window.addEventListener(ev, marcarPausa); });
+    function esPausa(fin, dur, medido) { return ultimaPausa >= fin - dur - 100 || (dur > 1500 && medido < dur * 0.05); }
     (function latido(t) {
       var n = ahora(), dur = n - ultimo; ultimo = n;
-      if (!pausado && !document.hidden) {
+      var medidoC = 0; for (var kc in cuadro) medidoC += cuadro[kc];
+      if (!pausado && !document.hidden && !(dur > 40 && esPausa(n, dur, medidoC))) {
         var marco = { t: n, dur: dur, obra: cuadro };
         marcos.push(marco); if (marcos.length > MAXM) marcos.shift();
         if (dur > 40) {
           var lista = Object.keys(cuadro).map(function (k) { return [k, cuadro[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3);
-          var medido = 0; Object.keys(cuadro).forEach(function (k) { medido += cuadro[k]; });
+          var medido = medidoC;
           tirones.unshift({ t: n, dur: dur, top: lista, sinExplicar: Math.max(0, dur - base() - medido), caminando: caminandoAhora() });
           if (tirones.length > 25) tirones.pop();
         }
@@ -857,7 +867,7 @@ SalaPartes.parte('nucleo/terminal-rendimiento', function* (S3D) {
     function limpiar() { marcos.length = 0; tirones.length = 0; largas.length = 0; }
     /* el último tirón con sus culpables (para que el aviso de la consola diga quién fue) */
     function ultimoTiron() { return tirones[0] || null; }
-    return { activo: true, enganchar: enganchar, abrir: abrir, texto: texto, limpiar: limpiar, ultimoTiron: ultimoTiron };
+    return { activo: true, enganchar: enganchar, abrir: abrir, texto: texto, limpiar: limpiar, ultimoTiron: ultimoTiron, esPausa: esPausa };
   })(); S3D.Perf = Perf;
 });
 } catch (e) { console.error("[paquete-sala] falló terminal-rendimiento.js:", e); }
@@ -8047,7 +8057,15 @@ SalaPartes.parte('navegacion/fluidez-al-caminar', function* (S3D) {
             /* dic. 2026: el aviso dice QUIÉN causó el tirón (lo que midió la pestaña Fluidez en ese mismo cuadro) */
             setTimeout(function () {
               var P = S3D.Perf, q = P && P.ultimoTiron ? P.ultimoTiron() : null, quien = '';
-              if (q && Math.abs(q.dur - dur) < 25) {
+              /* dic. 2026: si la pestaña Fluidez no lo contó como tirón porque la ventana se ocultó o perdió el foco
+                 en ese rato (o pasó de 1.5 s casi sin código), fue una PAUSA: antes salía como «tirón de 3053 ms ·
+                 tarjeta de video 3015 ms» al cambiar de ventana. */
+              var real = q && Math.abs(q.dur - dur) < 25;
+              if (!real && P && P.esPausa && P.esPausa(performance.now() - 80, dur, 0)) {
+                console.info('[Fluidez] pausa de ' + (dur >= 1000 ? (dur / 1000).toFixed(1) + ' s' : Math.round(dur) + ' ms') + ' (la ventana estuvo tapada, en segundo plano o sin foco; no es un tirón)');
+                return;
+              }
+              if (real) {
                 quien = q.top.filter(function (x) { return x[1] >= 1; }).map(function (x) { return x[0] + ' ' + x[1].toFixed(0) + ' ms'; }).join(' | ');
                 if (q.sinExplicar > 15) quien += (quien ? ' | ' : '') + 'tarjeta de video/navegador ' + q.sinExplicar.toFixed(0) + ' ms';
               }
@@ -21003,6 +21021,11 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
       posadas: ['polka', 'villancico', 'son'], navidad: ['campanas', 'villancico', 'arrullo'], reyes: ['procesion', 'villancico'], guadalupe: ['ranchera', 'bolero', 'penta'],
       anionuevo: ['campanas', 'danzon', 'bolero'], mujer: ['bolero', 'ranchera'], agricultura: ['son', 'penta', 'polka'], cine: ['cine', 'bolero', 'cine'],
       revolucion: ['ranchera', 'polka', 'marcha'], gestor: ['son', 'bolero'], patrimonio: ['procesion', 'penta'], celebracion: ['son', 'polka'] };
+    /* VOLUMEN PAREJO (dic. 2026): las fiestas tocan más notas a la vez (terceras, acompañamiento más denso, dos bajos
+       por compás) y sonaban 2–6 dB más fuerte que la música de siempre. Cada receta se baja lo que medía de más, para
+       que un día de fiesta suene al mismo volumen que un día normal. */
+    var AJUSTE_VOL = { marcha: 0.50, polka: 0.53, villancico: 0.60, son: 0.61, llorona: 0.67, ranchera: 0.68, arrullo: 0.71,
+      penta: 0.73, sandunga: 0.73, danzon: 0.77, cine: 0.77, campanas: 0.78, bolero: 0.81, procesion: 0.94 };
     Object.keys(FIESTA_M).forEach(function (f) { FIESTA_M[f].forEach(function (k, i) { var r = (RECETA_DE[f] || [])[i]; if (r && RECETAS[r]) ESTILOS[k].receta = r; }); });
     function componerFiesta(num, idx, dig, clave) {
       var E = ESTILOS[clave], Rc = RECETAS[E.receta];
@@ -21119,7 +21142,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         fin = tf + P * 2;
       }
       ev.sort(function (a, b) { return a.t - b.t; });
-      return { ev: ev, beat: beat, largo: fin * beat + 2.5, instr: instr, dig: dig, modo: modo, estilo: clave, nombre: E.nombre };
+      return { ev: ev, beat: beat, largo: fin * beat + 2.5, instr: instr, dig: dig, modo: modo, estilo: clave, nombre: E.nombre, gan: AJUSTE_VOL[E.receta] || 1 };
     }
     function componer(num, idx, dig, hora) {
       if (ESTILOS[hora] && ESTILOS[hora].receta && RECETAS[ESTILOS[hora].receta]) return componerFiesta(num, idx, dig, hora);   /* días de fiesta: suena a la fiesta */
@@ -21230,19 +21253,36 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
        navegador la produce en su propio hilo, no en el de la sala) y suena como UN solo audio. La siguiente se graba
        durante el silencio. 22 050 Hz en una sola pista: es un radio, y así ocupa poco (≈ 3–8 MB mientras suena). */
     var OFFLINE = window.OfflineAudioContext || window.webkitOfflineAudioContext || null;
-    function grabarPieza(p) {
+    function grabarPieza(p, vigente) {
       if (!OFFLINE) return null;
       var sr = 22050, off;
       try { off = new OFFLINE(1, Math.ceil((p.largo + 0.2) * sr), sr); } catch (e) { return null; }
       var g = off.createGain(); g.gain.value = 1; g.connect(off.destination);
-      var fr = { ctx: off, entrada: g }, base = p.dig ? 0.05 : 0.065;
-      p.ev.forEach(function (e) { tocar(fr, 0.05 + e.t * p.beat, e.s, e.d * p.beat, base * e.v, p.instr, e.k); });
+      var fr = { ctx: off, entrada: g }, base = (p.dig ? 0.05 : 0.065) * (p.gan || 1);
+      /* POR TANDAS (dic. 2026): una pieza de fiesta trae ~475 notas (las de siempre ~60) y crear sus nodos de un
+         jalón tardaba 40–57 ms («rato libre armar» en Fluidez). Ahora se crean unas cuantas en cada rato libre del
+         navegador (máximo ~4 ms seguidos) y, cuando están todas, se graba. Si cambiaste de sección o de modo a
+         la mitad (vigente() da falso), se deja. */
+      var ev = p.ev, i = 0;
       return new Promise(function (ok, no) {
-        try {
-          var pr = off.startRendering();
-          if (pr && pr.then) pr.then(ok, no);
-          else off.oncomplete = function (ev) { ok(ev.renderedBuffer); };
-        } catch (e) { no(e); }
+        function tanda(dl) {
+          if (vigente && !vigente()) { no(new Error('pieza descartada')); return; }
+          var hasta = performance.now() + 4;
+          try {
+            while (i < ev.length) {
+              var e = ev[i++];
+              tocar(fr, 0.05 + e.t * p.beat, e.s, e.d * p.beat, base * e.v, p.instr, e.k);
+              if ((i & 7) === 0 && (performance.now() > hasta || (dl && !dl.didTimeout && dl.timeRemaining() < 1))) break;
+            }
+          } catch (x) { no(x); return; }
+          if (i < ev.length) { if (window.requestIdleCallback) requestIdleCallback(tanda, { timeout: 250 }); else setTimeout(tanda, 16); return; }
+          try {
+            var pr = off.startRendering();
+            if (pr && pr.then) pr.then(ok, no);
+            else off.oncomplete = function (r) { ok(r.renderedBuffer); };
+          } catch (x) { no(x); }
+        }
+        tanda(null);
       });
     }
     function pararFuente(r) {
@@ -21294,7 +21334,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         radio.grabando = true;
         var armar = function () {
           if (tok !== radio.token) return;
-          var p = siguientePieza(sec), pr = grabarPieza(p);
+          var p = siguientePieza(sec), pr = grabarPieza(p, function () { return tok === radio.token; });
           if (!pr) { radio.grabando = false; radio.enVivo = true; return; }
           pr.then(function (buf) {
             if (tok !== radio.token) return;                               /* cambiaste de sección o de modo: ya no sirve */
@@ -21322,7 +21362,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         if (!radio.pieza) return;
         mencionar(radio.pieza);
       }
-      var p = radio.pieza, base = p.dig ? 0.05 : 0.065;
+      var p = radio.pieza, base = (p.dig ? 0.05 : 0.065) * (p.gan || 1);
       while (radio.ev < p.ev.length) {
         var e = p.ev[radio.ev], te = radio.t0 + e.t * p.beat;
         if (te > hasta) break;

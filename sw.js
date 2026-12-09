@@ -15,7 +15,7 @@
    Si algún día quieres borrar todo lo guardado en los visitantes,
    cambia el número de VERSION (por ejemplo a 'focine-2').
    ============================================================ */
-var VERSION = 'focine-262';  // focine-262: los colores (Vivo, Suave, Grises, daltonismo) ya no parpadean al quitar el sonido o cambiar un ajuste
+var VERSION = 'focine-262';  // focine-262: colores sin parpadeo al cambiar ajustes; música de fiesta al volumen de siempre y armada por tandas (sin tirones); las pausas de ventana ya no cuentan como tirones
 // focine-261: la música de fiesta del radio suena a la fiesta (son, ranchera, polka, villancico, llorona, danzón…) con los mismos instrumentos
 var ESPERA_RED = 4000;   // milisegundos que se espera a la red antes de usar lo guardado
 

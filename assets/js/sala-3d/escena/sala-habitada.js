@@ -1644,19 +1644,36 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
        navegador la produce en su propio hilo, no en el de la sala) y suena como UN solo audio. La siguiente se graba
        durante el silencio. 22 050 Hz en una sola pista: es un radio, y así ocupa poco (≈ 3–8 MB mientras suena). */
     var OFFLINE = window.OfflineAudioContext || window.webkitOfflineAudioContext || null;
-    function grabarPieza(p) {
+    function grabarPieza(p, vigente) {
       if (!OFFLINE) return null;
       var sr = 22050, off;
       try { off = new OFFLINE(1, Math.ceil((p.largo + 0.2) * sr), sr); } catch (e) { return null; }
       var g = off.createGain(); g.gain.value = 1; g.connect(off.destination);
       var fr = { ctx: off, entrada: g }, base = (p.dig ? 0.05 : 0.065) * (p.gan || 1);
-      p.ev.forEach(function (e) { tocar(fr, 0.05 + e.t * p.beat, e.s, e.d * p.beat, base * e.v, p.instr, e.k); });
+      /* POR TANDAS (dic. 2026): una pieza de fiesta trae ~475 notas (las de siempre ~60) y crear sus nodos de un
+         jalón tardaba 40–57 ms («rato libre armar» en Fluidez). Ahora se crean unas cuantas en cada rato libre del
+         navegador (máximo ~4 ms seguidos) y, cuando están todas, se graba. Si cambiaste de sección o de modo a
+         la mitad (vigente() da falso), se deja. */
+      var ev = p.ev, i = 0;
       return new Promise(function (ok, no) {
-        try {
-          var pr = off.startRendering();
-          if (pr && pr.then) pr.then(ok, no);
-          else off.oncomplete = function (ev) { ok(ev.renderedBuffer); };
-        } catch (e) { no(e); }
+        function tanda(dl) {
+          if (vigente && !vigente()) { no(new Error('pieza descartada')); return; }
+          var hasta = performance.now() + 4;
+          try {
+            while (i < ev.length) {
+              var e = ev[i++];
+              tocar(fr, 0.05 + e.t * p.beat, e.s, e.d * p.beat, base * e.v, p.instr, e.k);
+              if ((i & 7) === 0 && (performance.now() > hasta || (dl && !dl.didTimeout && dl.timeRemaining() < 1))) break;
+            }
+          } catch (x) { no(x); return; }
+          if (i < ev.length) { if (window.requestIdleCallback) requestIdleCallback(tanda, { timeout: 250 }); else setTimeout(tanda, 16); return; }
+          try {
+            var pr = off.startRendering();
+            if (pr && pr.then) pr.then(ok, no);
+            else off.oncomplete = function (r) { ok(r.renderedBuffer); };
+          } catch (x) { no(x); }
+        }
+        tanda(null);
       });
     }
     function pararFuente(r) {
@@ -1708,7 +1725,7 @@ SalaPartes.parte('escena/sala-habitada', function* (S3D) {
         radio.grabando = true;
         var armar = function () {
           if (tok !== radio.token) return;
-          var p = siguientePieza(sec), pr = grabarPieza(p);
+          var p = siguientePieza(sec), pr = grabarPieza(p, function () { return tok === radio.token; });
           if (!pr) { radio.grabando = false; radio.enVivo = true; return; }
           pr.then(function (buf) {
             if (tok !== radio.token) return;                               /* cambiaste de sección o de modo: ya no sirve */
