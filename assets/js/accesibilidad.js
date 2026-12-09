@@ -730,6 +730,12 @@
       'html.a11y-en-sala.a11y-con-filtro a-scene, html.a11y-en-sala.a11y-con-filtro .mm-overlay > *, html.a11y-en-sala.a11y-con-filtro .a11y-lectura { filter: var(--a11y-filtro); }',
       /* …y también la INTERFAZ de la sala, igual en teléfono y computadora: filtroPorPiezas() marca cada pieza */
       'html.a11y-en-sala.a11y-con-filtro [data-a11y-f] { filter: var(--a11y-filtro) !important; }',   /* gana a los filtros de adorno (desenfoques de entrada, sombras) */
+      /* repintado SIN PARPADEO (dic. 2026): durante dos cuadros el filtro lleva un brightness(1) de más, que se ve
+         igual pero obliga al navegador a volver a pintar la pieza. Antes se le ponía «filter: none» y los colores
+         (Vivo, Suave, Grises, daltonismo, contraste) se quitaban un instante y volvían: se notaba el parpadeo. */
+      'html.a11y-en-sala.a11y-con-filtro.a11y-repinta a-scene, html.a11y-en-sala.a11y-con-filtro.a11y-repinta .mm-overlay > *, html.a11y-en-sala.a11y-con-filtro.a11y-repinta .a11y-lectura { filter: var(--a11y-filtro) brightness(1); }',
+      'html.a11y-en-sala.a11y-con-filtro.a11y-repinta [data-a11y-f] { filter: var(--a11y-filtro) brightness(1) !important; }',
+      'html.a11y-en-sala.a11y-repinta:not(.a11y-con-filtro) a-scene, html.a11y-en-sala.a11y-repinta:not(.a11y-con-filtro) [data-a11y-r] { filter: brightness(1); }',
 
       /* ===== Piezas nuevas del menú (colores del menú: todos salen de la paleta) ===== */
       '.a11y-panel { --an: var(--fa-acento); --an-fuerte: var(--fa-acento-fuerte); --an-sobre: var(--fa-sobre); --an-linea: var(--fa-linea);',
@@ -1182,30 +1188,38 @@
   /* Chrome en Android a veces no vuelve a pintar una pieza cuando su filtro cambia en vivo (sobre todo la
      primera vez, cuando los filtros de color se acaban de crear): se le quita y se le vuelve a poner la marca
      en el siguiente cuadro para obligarlo a repintar. Así el cambio se ve al momento, sin recargar. */
+  /* dic. 2026: ya no se toca el estilo propio de cada pieza (antes se le ponía «filter: none» y luego se le
+     regresaba su valor: los colores parpadeaban y, si la pieza cambiaba su propio filtro en esos dos cuadros
+     —un desenfoque de entrada, un aviso que se desvanece—, se le regresaba el valor viejo y se quedaba mal). Ahora
+     una clase en <html> cambia el filtro por uno que se ve idéntico, y se quita dos cuadros después. */
+  var repintaT = 0;
   function repintarPiezas() {
     if (!document.body) return;
-    var ps = Array.prototype.slice.call(document.querySelectorAll('[data-a11y-f], a-scene, .mm-overlay > *, .a11y-lectura'));
-    ps.forEach(function (e) {
-      /* el valor propio de la pieza se guarda una sola vez, aunque se junten dos repintados */
-      if (!e.hasAttribute('data-a11y-rep')) e.setAttribute('data-a11y-rep', JSON.stringify([e.style.getPropertyValue('filter'), e.style.getPropertyPriority('filter')]));
-      e.style.setProperty('filter', 'none', 'important');
-    });
-    void html.offsetWidth;                                   /* fuerza el recálculo con «sin filtro» */
-    requestAnimationFrame(function () { requestAnimationFrame(function () {
-      ps.forEach(function (e) {
-        if (!e.hasAttribute('data-a11y-rep')) return;
-        var v = ['', '']; try { v = JSON.parse(e.getAttribute('data-a11y-rep')); } catch (x) {}
-        e.removeAttribute('data-a11y-rep');
-        if (v[0]) e.style.setProperty('filter', v[0], v[1]); else e.style.removeProperty('filter');
-      });
+    if (repintaT) cancelAnimationFrame(repintaT);
+    html.classList.add('a11y-repinta');
+    void html.offsetWidth;                                   /* fuerza el recálculo con el filtro equivalente */
+    repintaT = requestAnimationFrame(function () { repintaT = requestAnimationFrame(function () {
+      repintaT = 0;
+      html.classList.remove('a11y-repinta');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-a11y-r]'), function (e) { e.removeAttribute('data-a11y-r'); });
     }); });
   }
   window.addEventListener('orientationchange', function () { if (html.classList.contains('a11y-con-filtro')) setTimeout(repintarPiezas, 400); });
-  function filtroPorPiezas() {
+  /* cambio = el filtro de color es otro que el que ya estaba. Si no cambió (quitar el sonido, mover un volumen,
+     cambiar la letra…) no se vuelve a marcar ni a repintar nada: las piezas ya tienen su filtro correcto. */
+  function filtroPorPiezas(cambio) {
     var on = html.classList.contains('a11y-con-filtro');
-    if (!on) { if (piezasObs) { piezasObs.disconnect(); piezasObs = null; } marcarPiezas(); repintarPiezas(); return; }
-    if (!document.body) { document.addEventListener('DOMContentLoaded', filtroPorPiezas, { once: true }); return; }
-    marcarPiezas(); repintarPiezas(); setTimeout(repintarPiezas, 450);
+    if (!on) {
+      if (piezasObs) { piezasObs.disconnect(); piezasObs = null; }
+      if (cambio) {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-a11y-f]'), function (e) { e.setAttribute('data-a11y-r', ''); });   /* las que tenían filtro se repintan sin él */
+        marcarPiezas(); repintarPiezas();
+      }
+      return;
+    }
+    if (!document.body) { document.addEventListener('DOMContentLoaded', function () { filtroPorPiezas(true); }, { once: true }); return; }
+    if (cambio || !piezasObs) marcarPiezas();
+    if (cambio) { repintarPiezas(); setTimeout(repintarPiezas, 450); }
     if (!piezasObs && window.MutationObserver) {
       /* cuando aparecen piezas nuevas (avisos, menús, la mariposa, los chips de Mar) se marca SOLO lo nuevo,
          antes de que se pinte (así nunca se ve un instante sin filtro). Antes se revisaba toda la página cada
@@ -1374,6 +1388,7 @@
       Array.prototype.forEach.call(c.querySelectorAll('[data-tono]'), function (b) { var t = parseInt(b.getAttribute('data-tono'), 10); b.disabled = !libre; b.setAttribute('aria-pressed', String(t === h)); });
     });
   }
+  var filtroEnSala = null;                                   /* el filtro que ya tienen las piezas de la sala */
   function aplicar() {
     var c = clasesActivas(), f = filtro();
     CLASES.forEach(function (n) { html.classList.toggle(n, c.indexOf(n) >= 0); });
@@ -1381,8 +1396,11 @@
        En la sala 3D ya no se le ponen a TODA la página: en teléfonos, filtrar a la vez el 3D y todas las
        capas de la interfaz era demasiado trabajo y la sala se trababa (no abría la ficha de las fotos).
        Ahí el filtro va solo a la escena 3D y a la ficha, cada una por separado. */
-    if (html.classList.contains('a11y-en-sala')) { html.style.filter = ''; html.style.setProperty('--a11y-filtro', f || 'none'); html.classList.toggle('a11y-con-filtro', !!f); filtroPorPiezas(); }
-    else html.style.filter = f;
+    if (html.classList.contains('a11y-en-sala')) {
+      var cambioF = f !== filtroEnSala; filtroEnSala = f;
+      html.style.filter = ''; html.style.setProperty('--a11y-filtro', f || 'none'); html.classList.toggle('a11y-con-filtro', !!f); filtroPorPiezas(cambioF);
+    }
+    else { filtroEnSala = null; html.style.filter = f; }
     html.setAttribute('data-animaciones', nivel);
     html.setAttribute('data-a11y-tiempo', String(estado.tiempo));
     aplicarTono();
